@@ -17,6 +17,15 @@ function uniquePath(dir, name) {
   return p;
 }
 
+// Folder simpanan: "Fail Laporan" di sebelah fail EXE (versi Portable) atau dalam folder
+// pemasangan aplikasi (versi Setup). Jika tidak boleh ditulis, guna folder Muat Turun.
+function outputDir() {
+  const base = process.env.PORTABLE_EXECUTABLE_DIR || path.dirname(app.getPath('exe'));
+  const dir = path.join(base, 'Fail Laporan');
+  try { fs.mkdirSync(dir, { recursive: true }); fs.accessSync(dir, fs.constants.W_OK); return dir; }
+  catch { return app.getPath('downloads'); }
+}
+
 function create() {
   win = new BrowserWindow({
     width: 1400, height: 900, minWidth: 360, minHeight: 500, show: false,
@@ -33,13 +42,13 @@ function create() {
   });
   win.loadURL(LIVE_URL + '?app=desktop');
 
-  // Simpan PDF dan Word terus ke folder Muat Turun tanpa kotak dialog
+  // Simpan PDF dan Word terus ke folder aplikasi pada PC pengguna sendiri, tanpa kotak dialog
   win.webContents.session.on('will-download', (_e, item) => {
-    const target = uniquePath(app.getPath('downloads'), item.getFilename());
+    const target = uniquePath(outputDir(), item.getFilename());
     item.setSavePath(target);
     item.once('done', (_ev, state) => {
       if (state === 'completed' && Notification.isSupported()) {
-        const n = new Notification({ title: 'Fail disimpan', body: path.basename(target) + ' disimpan dalam folder Muat Turun.' });
+        const n = new Notification({ title: 'Fail disimpan', body: path.basename(target) + ' disimpan dalam ' + path.dirname(target) });
         n.on('click', () => shell.showItemInFolder(target)); n.show();
       }
     });
