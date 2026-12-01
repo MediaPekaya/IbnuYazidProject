@@ -1,0 +1,46 @@
+name: Terbitkan web Laporan Siasatan
+
+# Menyalin app web ke laman GitHub Pages (folder docs/laporan-siasatan pada cawangan Pages)
+# dan menukar version.json supaya semua peranti memuat versi baharu secara automatik.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/practical-mccarthy-7p85tm']
+    paths:
+      - 'laporan-siasatan/web/**'
+      - '.github/workflows/laporan-siasatan-web.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: laporan-siasatan-web
+  cancel-in-progress: false
+
+env:
+  PAGES_BRANCH: claude/nice-johnson-upa2xp
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: src
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.PAGES_BRANCH }}
+          path: pages
+      - name: Salin fail web
+        run: |
+          mkdir -p pages/docs/laporan-siasatan
+          rsync -a --delete src/laporan-siasatan/web/ pages/docs/laporan-siasatan/
+          echo "{\"version\": \"$(date -u +%Y%m%d%H%M%S)-${GITHUB_SHA::7}\"}" > pages/docs/laporan-siasatan/version.json
+      - name: Komit dan tolak ke cawangan Pages
+        working-directory: pages
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898333+github-actions[bot]@users.noreply.github.com"
+          git add docs/laporan-siasatan
+          git commit -m "Kemas kini Sistem Laporan Siasatan (${GITHUB_SHA::7})" || { echo "Tiada perubahan"; exit 0; }
+          git push origin HEAD:${PAGES_BRANCH}

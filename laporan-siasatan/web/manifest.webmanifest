@@ -1,0 +1,18 @@
+{
+  "name": "Sistem Laporan Siasatan",
+  "short_name": "Laporan Siasatan",
+  "description": "Isi borang laporan hasil siasatan, masukkan gambar, dan simpan sebagai PDF dan Word.",
+  "lang": "ms",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#F4F1F1",
+  "theme_color": "#6B1D2A",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

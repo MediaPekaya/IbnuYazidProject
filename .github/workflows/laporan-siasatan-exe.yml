@@ -1,0 +1,55 @@
+name: Bina EXE Laporan Siasatan
+
+# Membina pemasang Windows (.exe) dan menerbitkannya pada release tetap "laporan-siasatan".
+# Pautan muat turun kekal sama setiap kali dibina semula.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'laporan-siasatan/desktop/**'
+      - '.github/workflows/laporan-siasatan-exe.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: laporan-siasatan-exe
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: laporan-siasatan/desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Salin app web ke dalam app desktop (untuk guna luar talian)
+        shell: bash
+        run: cp -r ../web ./web
+      - name: Pasang kebergantungan
+        run: npm install --no-audit --no-fund
+      - name: Bina EXE
+        run: npm run dist
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - name: Terbitkan ke release laporan-siasatan
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls -la dist
+          if ! gh release view laporan-siasatan >/dev/null 2>&1; then
+            gh release create laporan-siasatan --target "$GITHUB_SHA" --latest=false \
+              --title "Sistem Laporan Siasatan (Windows)" \
+              --notes "Pemasang Windows untuk Sistem Laporan Siasatan. Aplikasi memuat versi terbaharu secara automatik setiap kali dibuka."
+          fi
+          gh release upload laporan-siasatan dist/Laporan-Siasatan-Setup.exe dist/Laporan-Siasatan-Portable.exe --clobber
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Laporan-Siasatan-Windows
+          path: laporan-siasatan/desktop/dist/*.exe
