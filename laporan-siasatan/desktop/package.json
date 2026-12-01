@@ -1,7 +1,7 @@
 {
   "name": "laporan-siasatan",
   "productName": "Laporan Siasatan",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Sistem Laporan Siasatan: isi borang, masukkan gambar, simpan PDF dan Word.",
   "author": "MediaPekaya",
   "main": "main.js",
@@ -18,17 +18,30 @@
     "appId": "com.mediapekaya.laporansiasatan",
     "productName": "Laporan Siasatan",
     "copyright": "MediaPekaya",
-    "files": ["main.js", "web/**/*", "build/icon.png"],
-    "directories": { "output": "dist", "buildResources": "build" },
-    "win": { "icon": "build/icon.ico" },
+    "files": [
+      "main.js",
+      "preload.js",
+      "web/**/*",
+      "build/icon.png"
+    ],
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "win": {
+      "icon": "build/icon.ico"
+    },
     "nsis": {
       "oneClick": true,
       "perMachine": false,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
       "shortcutName": "Laporan Siasatan",
-      "artifactName": "Laporan-Siasatan-Setup.${ext}"
+      "artifactName": "Laporan-Siasatan-Setup.${ext}",
+      "include": "build/installer.nsh"
     },
-    "portable": { "artifactName": "Laporan-Siasatan-Portable.${ext}" }
+    "portable": {
+      "artifactName": "Laporan-Siasatan-Portable.${ext}"
+    }
   }
 }
