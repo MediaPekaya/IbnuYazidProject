@@ -1,6 +1,6 @@
 /* Sentiasa ambil versi terbaharu daripada rangkaian; guna simpanan hanya bila luar talian. */
-const CACHE = 'laporan-siasatan-v1';
-self.addEventListener('install', (e) => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./', 'index.html', 'app.css', 'app.js', 'manifest.webmanifest', 'icons/icon.svg']).catch(() => {}))); });
+const CACHE = 'laporan-siasatan-v2';
+self.addEventListener('install', (e) => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./', 'index.html', 'app.css', 'app.js', 'manifest.webmanifest', 'icons/icon.svg', 'logo-default.png']).catch(() => {}))); });
 self.addEventListener('activate', (e) => { e.waitUntil(Promise.all([self.clients.claim(), caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k))))])); });
 self.addEventListener('fetch', (e) => {
   const r = e.request; if (r.method !== 'GET') return;
