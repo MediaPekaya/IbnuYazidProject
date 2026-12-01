@@ -6,9 +6,9 @@
 const PRESETS = ['#6B1D2A', '#8B1E3F', '#1E3A5F', '#14532D', '#4C1D95', '#0F766E', '#7C2D12', '#1F2937'];
 
 const blank = () => ({
-  v: 1,
+  v: 2,
   color: '#6B1D2A',
-  logo: null, // {src, w, h}
+  logo: 'default', // 'default' = logo asal (logo-default.png), null = tiada logo, atau {src, w, h}
   header: { org: 'Rumah Anak Yatim Permata Camar', title: 'Laporan Hasil Siasatan', sub: 'Permohonan Kemasukan Pelajar Baharu', name: '' },
   infoTitle: 'Maklumat Pemohon',
   info: [
@@ -103,20 +103,25 @@ async function processImage(file, max, keepAlpha) {
   x.imageSmoothingQuality = 'high'; x.drawImage(i, 0, 0, w, h); URL.revokeObjectURL(u);
   return { src: keepAlpha ? c.toDataURL('image/png') : c.toDataURL('image/jpeg', 0.85), w, h };
 }
-// Logo atas petak putih bersudut bulat (untuk PDF dan Word)
-function logoBadge() {
+// Logo PNG asal (lutsinar, tanpa bingkai) untuk PDF dan Word: {src (data URL), w, h} atau null
+const DEFAULT_LOGO = 'logo-default.png';
+let defaultLogoCache = null;
+function loadDefaultLogo() {
+  if (defaultLogoCache) return Promise.resolve(defaultLogoCache);
   return new Promise((res) => {
-    if (!S.logo) return res(null);
     const i = new Image();
     i.onload = () => {
-      const N = 360, pad = 40, c = document.createElement('canvas'); c.width = c.height = N; const x = c.getContext('2d');
-      const r = 64; x.fillStyle = '#fff'; x.beginPath(); x.moveTo(r, 0); x.arcTo(N, 0, N, N, r); x.arcTo(N, N, 0, N, r); x.arcTo(0, N, 0, 0, r); x.arcTo(0, 0, N, 0, r); x.closePath(); x.fill();
-      const sc = Math.min((N - pad * 2) / i.naturalWidth, (N - pad * 2) / i.naturalHeight); const w = i.naturalWidth * sc, h = i.naturalHeight * sc;
-      x.drawImage(i, (N - w) / 2, (N - h) / 2, w, h); res(c.toDataURL('image/png'));
+      try {
+        const c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = i.naturalHeight;
+        c.getContext('2d').drawImage(i, 0, 0);
+        defaultLogoCache = { src: c.toDataURL('image/png'), w: c.width, h: c.height }; res(defaultLogoCache);
+      } catch { res(null); }
     };
-    i.onerror = () => res(null); i.src = S.logo.src;
+    i.onerror = () => res(null); i.src = DEFAULT_LOGO;
   });
 }
+const logoSrc = () => (S.logo === 'default' ? DEFAULT_LOGO : S.logo ? S.logo.src : null);
+async function logoData() { if (!S.logo) return null; if (S.logo === 'default') return loadDefaultLogo(); return S.logo; }
 
 /* ---------- Borang ---------- */
 const X = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M6.7 5.3 12 10.6l5.3-5.3 1.4 1.4-5.3 5.3 5.3 5.3-1.4 1.4-5.3-5.3-5.3 5.3-1.4-1.4 5.3-5.3-5.3-5.3z"/></svg>';
@@ -128,11 +133,12 @@ const area = (k, ph = '', rows = 5) => `<textarea data-k="${k}" rows="${rows}" p
 function renderForm() {
   const n0 = 1, nSyor = S.sections.length + 2;
   const f = [];
-  f.push(`<div class="card"><h3>Tema dan Logo</h3><p class="hint">Pilih warna utama laporan dan masukkan logo. Logo dipaparkan di penjuru kanan kepala laporan.</p>
+  const ls = logoSrc();
+  f.push(`<div class="card"><h3>Tema dan Logo</h3><p class="hint">Pilih warna utama laporan dan masukkan logo PNG. Logo dipaparkan di penjuru kanan kepala laporan tanpa bingkai.</p>
     <div class="theme">${PRESETS.map((c) => `<button class="swatch ${c.toUpperCase() === S.color.toUpperCase() ? 'on' : ''}" style="background:${c}" data-act="color" data-v="${c}" aria-label="Warna ${c}"></button>`).join('')}
     <label class="picker"><input type="color" id="colorIn" value="${S.color}"> Warna lain</label></div>
-    <div class="logo-box" style="margin-top:14px"><div class="logo-prev">${S.logo ? `<img src="${S.logo.src}" alt="Logo">` : 'Tiada logo'}</div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn small" data-act="logo">${S.logo ? 'Tukar logo' : 'Masukkan logo'}</button>${S.logo ? '<button class="btn small danger" data-act="logo-del">Buang logo</button>' : ''}</div>
+    <div class="logo-box" style="margin-top:14px"><div class="logo-prev">${ls ? `<img src="${ls}" alt="Logo">` : 'Tiada logo'}</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn small" data-act="logo">${ls ? 'Tukar logo' : 'Masukkan logo'}</button>${S.logo !== 'default' ? '<button class="btn small" data-act="logo-def">Guna logo asal</button>' : ''}${ls ? '<button class="btn small danger" data-act="logo-del">Buang logo</button>' : ''}</div>
     <input type="file" id="logoFile" accept="image/*" hidden></div></div>`);
 
   f.push(`<div class="card"><h3>Kepala Laporan</h3><p class="hint">Semua teks di kepala laporan boleh diubah.</p>
@@ -180,7 +186,7 @@ function renderPreview() {
   const meta = document.querySelector('meta[name=theme-color]'); if (meta) meta.content = P.main;
   const nm = studentName();
   const h = [];
-  h.push(`<div class="pv-hero"><div class="t"><div class="org">${esc(S.header.org)}</div><h1>${esc(S.header.title)}</h1><div class="sub">${esc(S.header.sub)}${nm ? ' &nbsp;·&nbsp; ' + esc(nm) : ''}</div><div class="bar"></div></div>${S.logo ? `<div class="logo"><img src="${S.logo.src}" alt=""></div>` : ''}</div>`);
+  h.push(`<div class="pv-hero"><div class="t"><div class="org">${esc(S.header.org)}</div><h1>${esc(S.header.title)}</h1><div class="sub">${esc(S.header.sub)}${nm ? ' &nbsp;·&nbsp; ' + esc(nm) : ''}</div><div class="bar"></div></div>${logoSrc() ? `<img class="logo" src="${logoSrc()}" alt="Logo">` : ''}</div>`);
   h.push(`<div class="pv-h2"><span class="n">1</span>${esc(S.infoTitle)}</div><table class="pv-info">${S.info.map((x) => `<tr><td class="k">${esc(x.k)}</td><td>${esc(x.v) || '<span class="empty">—</span>'}</td></tr>`).join('')}</table>`);
   S.sections.forEach((s, i) => {
     h.push(`<div class="pv-h2"><span class="n">${i + 2}</span>${esc(s.t)}</div>`);
@@ -216,6 +222,7 @@ function bind() {
     if (a === 'color') { S.color = b.dataset.v; changed(true); }
     else if (a === 'logo') $('#logoFile').click();
     else if (a === 'logo-del') { S.logo = null; changed(true); }
+    else if (a === 'logo-def') { S.logo = 'default'; changed(true); }
     else if (a === 'add-info') { S.info.push({ k: '', v: '' }); changed(true); }
     else if (a === 'add-sec') { S.sections.push({ t: 'Bahagian Baharu', b: '' }); changed(true); }
     else if (a === 'add-factor') addFactor();
@@ -254,14 +261,15 @@ const libs = () => Promise.all([loadScript('vendor/pdfmake.min.js').then(() => l
 
 /* ---------- PDF (pdfmake) ---------- */
 async function buildPdf() {
-  const P = palette(), W = 481, nm = studentName(), badge = await logoBadge();
+  const P = palette(), W = 481, nm = studentName(), lg = await logoData();
+  const lgFit = lg ? (lg.w / lg.h >= 1.25 ? [110, 70] : [84, 84]) : null;
   const heroText = { stack: [
     { text: S.header.org.toUpperCase(), color: P.tint, fontSize: 8, bold: true, characterSpacing: 1.4 },
     { text: S.header.title, color: '#fff', fontSize: 21, bold: true, margin: [0, 5, 0, 3] },
     { text: S.header.sub + (nm ? '  ·  ' + nm : ''), color: '#F3E9EA', fontSize: 10 },
     { canvas: [{ type: 'rect', x: 0, y: 0, w: 46, h: 3.4, r: 1.7, color: P.tint }], margin: [0, 12, 0, 0] },
   ] };
-  const hero = { table: { widths: ['*'], body: [[{ fillColor: P.main, columns: badge ? [heroText, { image: badge, width: 66, margin: [10, 0, 0, 0] }] : [heroText], columnGap: 10 }]] },
+  const hero = { table: { widths: ['*'], body: [[{ fillColor: P.main, columns: lg ? [heroText, { image: lg.src, fit: lgFit, width: lgFit[0], alignment: 'right' }] : [heroText], columnGap: 10 }]] },
     layout: { hLineWidth: () => 0, vLineWidth: () => 0, paddingLeft: () => 22, paddingRight: () => 20, paddingTop: () => 20, paddingBottom: () => 18 } };
   const h2 = (n, t) => ({ stack: [
     { columns: [
@@ -307,7 +315,9 @@ async function buildPdf() {
 /* ---------- Word (docx) ---------- */
 function b64ToBytes(dataUrl) { const b = atob(dataUrl.split(',')[1]); const u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
 async function buildDocx() {
-  const D = window.docx, P = palette(), hx = (c) => c.replace('#', ''), nm = studentName(), badge = await logoBadge();
+  const D = window.docx, P = palette(), hx = (c) => c.replace('#', ''), nm = studentName(), lg = await logoData();
+  const badge = lg ? lg.src : null;
+  const lgSc = lg ? Math.min(96 / lg.w, 86 / lg.h) : 0; const LGW = 2100;
   const { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType, ShadingType, AlignmentType, ImageRun, BorderStyle, Footer, PageNumber, TabStopType, PageBreak, VerticalAlign } = D;
   const FONT = 'Calibri';
   const run = (text, o = {}) => new TextRun({ text, font: FONT, size: Math.round((o.size || 10.5) * 2), bold: o.bold, color: o.color ? hx(o.color) : undefined, characterSpacing: o.sp });
@@ -326,9 +336,9 @@ async function buildDocx() {
     new Paragraph({ children: [run(S.header.title, { size: 22, bold: true, color: '#FFFFFF' })], spacing: { before: 60, after: 40 } }),
     new Paragraph({ children: [run(S.header.sub + (nm ? '  ·  ' + nm : ''), { size: 10.5, color: '#F3E9EA' })], spacing: { after: 140 } }),
   ];
-  const heroCells = [new TableCell({ children: heroKids, shading: shade(P.main), borders: noB, margins: { left: 300, right: 200, top: 120, bottom: 120 }, verticalAlign: VerticalAlign.CENTER, width: { size: badge ? W - 1500 : W, type: WidthType.DXA } })];
-  if (badge) heroCells.push(new TableCell({ children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new ImageRun({ type: 'png', data: b64ToBytes(badge), transformation: { width: 78, height: 78 } })] })], shading: shade(P.main), borders: noB, verticalAlign: VerticalAlign.CENTER, width: { size: 1500, type: WidthType.DXA } }));
-  const K = [new Table({ rows: [new TableRow({ children: heroCells })], width: { size: W, type: WidthType.DXA }, columnWidths: badge ? [W - 1500, 1500] : [W] })];
+  const heroCells = [new TableCell({ children: heroKids, shading: shade(P.main), borders: noB, margins: { left: 300, right: 200, top: 120, bottom: 120 }, verticalAlign: VerticalAlign.CENTER, width: { size: badge ? W - LGW : W, type: WidthType.DXA } })];
+  if (badge) heroCells.push(new TableCell({ children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new ImageRun({ type: /^data:image\/jpe?g/.test(badge) ? 'jpg' : 'png', data: b64ToBytes(badge), transformation: { width: Math.round(lg.w * lgSc), height: Math.round(lg.h * lgSc) } })] })], shading: shade(P.main), borders: noB, margins: { left: 80, right: 240, top: 120, bottom: 120 }, verticalAlign: VerticalAlign.CENTER, width: { size: LGW, type: WidthType.DXA } }));
+  const K = [new Table({ rows: [new TableRow({ children: heroCells })], width: { size: W, type: WidthType.DXA }, columnWidths: badge ? [W - LGW, LGW] : [W], borders: { top: none, bottom: none, left: none, right: none, insideHorizontal: none, insideVertical: none } })];
 
   K.push(h2(1, S.infoTitle));
   K.push(new Table({ width: { size: W, type: WidthType.DXA }, columnWidths: [3470, W - 3470], rows: S.info.map((x) => new TableRow({ children: [
@@ -429,7 +439,11 @@ async function safeReload() {
 /* ---------- Mula ---------- */
 (async () => {
   document.body.dataset.tab = 'form';
-  try { const d = await DB.get('draft'); if (d && d.v === 1) S = Object.assign(blank(), d); } catch {}
+  try {
+    const d = await DB.get('draft');
+    if (d && d.v === 1) { d.v = 2; if (!d.logo) d.logo = 'default'; }
+    if (d && d.v === 2) S = Object.assign(blank(), d);
+  } catch {}
   renderForm(); renderPreview(); bind(); autoUpdate();
   const idle = window.requestIdleCallback || ((f) => setTimeout(f, 2500));
   idle(() => libs().catch(() => {}));
