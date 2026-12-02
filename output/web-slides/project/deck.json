@@ -1,0 +1,82 @@
+{
+ "v": 5,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-02T08:32:53Z"
+ },
+ "lists": "css",
+ "format": {
+  "v": 1,
+  "shared": [
+   "project/deck.css"
+  ]
+ },
+ "title": "AI Bijak ke Kita Bijak?",
+ "cover": "cover",
+ "order": [
+  "cover",
+  "agenda",
+  "apa-itu-ai",
+  "ai-vs-manusia",
+  "siapa-bijak",
+  "ajar-ai",
+  "pelajar",
+  "guru",
+  "kajian",
+  "harvard",
+  "wharton",
+  "mit",
+  "microsoft",
+  "lima-cara",
+  "kesimpulan",
+  "hasil-website",
+  "hasil-aplikasi",
+  "hasil-video",
+  "hasil-poster"
+ ],
+ "sections": {
+  "s1": {
+   "description": "Pembukaan dan kandungan",
+   "start": "cover"
+  },
+  "s2": {
+   "description": "Apa itu AI dan siapa yang menjadikannya bijak",
+   "start": "apa-itu-ai"
+  },
+  "s3": {
+   "description": "Cara AI membantu pelajar dan guru",
+   "start": "pelajar"
+  },
+  "s4": {
+   "description": "Bukti kajian tentang AI dan pemikiran",
+   "start": "kajian"
+  },
+  "s5": {
+   "description": "Cara kekal bijak dan kesimpulan",
+   "start": "lima-cara"
+  },
+  "s6": {
+   "description": "Hasil kerja: website, aplikasi, video dan poster",
+   "start": "hasil-website"
+  }
+ },
+ "faces": {
+  "chakra-petch": {
+   "family": "Chakra Petch",
+   "href": "https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&display=swap"
+  },
+  "dm-serif-display": {
+   "family": "DM Serif Display",
+   "href": "https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&display=swap"
+  },
+  "patrick-hand": {
+   "family": "Patrick Hand",
+   "href": "https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap"
+  },
+  "poppins": {
+   "family": "Poppins",
+   "href": "https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,600;0,700;1,400&display=swap"
+  }
+ },
+ "designSystems": []
+}
