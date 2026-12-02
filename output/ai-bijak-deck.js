@@ -414,6 +414,67 @@ function layout(title, bg, ph, numColor = "4B4468", extraObjects = []) {
   txt(s, "Sumber: Kestin et al. (Scientific Reports, 2025) · Bastani et al. (PNAS, 2025) · Kosmyna et al. (MIT Media Lab, 2025) · Lee et al. (Microsoft & CMU, CHI 2025) · UNESCO (2023) · KPM Kurikulum 2027 · ClassPoint · Komuniti Malaysia Mendidik",
     { x: 1, y: 9.75, w: 11.2, h: 0.9, fontSize: 12, color: "A99BD8" });
 
+  // ===== 16–19. Hasil kerja (QR + pautan) =====
+  const QRCode = require("qrcode");
+  async function qr(url) {
+    const svg = await QRCode.toString(url, { type: "svg", errorCorrectionLevel: "M", margin: 1, color: { dark: "#140C2EFF", light: "#FFFFFFFF" } });
+    return png(svg.replace("<svg ", '<svg width="900" height="900" '));
+  }
+  layout("SHOWCASE", BG.ink, Object.assign({ fontFace: F.ai, bold: true, color: C.background1 }, std), "A99BD8");
+  pres.addSection({ title: "Hasil Kerja" });
+  const groups = [
+    ["HASIL KERJA  ·  01  ·  LAMAN WEB", "Hasil website", F.ai, fa.FaGlobeAsia, [
+      ["Genius Digital", "https://geniusdigital.space"],
+      ["Nadwah Pahang", "https://nadwahpahang.org"],
+      ["Temu Homestay", "https://temuhomestay.com"]]],
+    ["HASIL KERJA  ·  02  ·  APLIKASI AWAM", "Hasil aplikasi awam", F.ai, fa.FaMobileAlt, [
+      ["Genius Digital FlashLink", "https://genius-digital-flashlink-40bc9-5effc.web.app"],
+      ["Solat Digital MY", "https://solat-digital-my.web.app"],
+      ["Lunara Music", "https://lunara-music.web.app"]]],
+    ["HASIL KERJA  ·  03  ·  VIDEO", "Hasil video", F.ai, fa.FaTiktok, [
+      ["Video 1  ·  @1bnuyazid_", "https://www.tiktok.com/@1bnuyazid_/video/7681382607694859527"],
+      ["Video 2  ·  @1bnuyazid_", "https://www.tiktok.com/@1bnuyazid_/video/7675413497844370705"],
+      ["Video 3  ·  @permatacamarofficial", "https://www.tiktok.com/@permatacamarofficial/video/7710810358427946258"]]],
+  ];
+  for (const [kick, title, font, ic, items] of groups) {
+    s = pres.addSlide({ masterName: "SHOWCASE", sectionTitle: "Hasil Kerja" });
+    kicker(s, kick, "C4B5FD");
+    s.addText(title, { placeholder: "title" });
+    txt(s, "Imbas kod QR atau klik pautan", { x: 11, y: 0.95, w: 8, h: 1.3, fontSize: 20, color: "D6CCFF", align: "right", valign: "middle" });
+    for (let i = 0; i < 3; i++) {
+      const [name, url] = items[i], x = 1 + i * 6.1;
+      s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y: 2.6, w: 4.6, h: 4.6, rectRadius: 0.3, fill: { color: "FFFFFF" }, line: { type: "none" },
+        shadow: { type: "outer", color: "000000", opacity: 0.35, blur: 20, offset: 6, angle: 90 }, objectName: "Plat QR " + (i + 1) });
+      s.addImage({ data: await qr(url), x: x + 0.35, y: 2.95, w: 3.9, h: 3.9, altText: "Kod QR untuk " + url, objectName: "QR " + name, hyperlink: { url, tooltip: url } });
+      txt(s, "0" + (i + 1), { x: x + 4.85, y: 2.5, w: 1.0, h: 0.9, fontFace: F.ai, bold: true, fontSize: 36, color: "FBBF24" });
+      s.addImage({ data: await icon(ic, "A78BFA"), x: x + 4.95, y: 3.5, w: 0.6, h: 0.6, altText: "Ikon", objectName: "Ikon " + (i + 1) });
+      txt(s, name, { x, y: 7.55, w: 5.6, h: 1.1, fontFace: F.human, fontSize: name.length > 28 ? 24 : name.length > 22 ? 28 : 34, color: C.background1, valign: "bottom" });
+      txt(s, [{ text: url, options: { hyperlink: { url, tooltip: "Buka pautan" }, color: "C4B5FD", underline: { style: "sng", color: "C4B5FD" } } }],
+        { x, y: 8.8, w: 5.6, h: 1.3, fontSize: url.length > 45 ? 14 : 17, objectName: "Pautan " + (i + 1) });
+    }
+  }
+  // Galeri poster
+  s = pres.addSlide({ masterName: "SHOWCASE", sectionTitle: "Hasil Kerja" });
+  kicker(s, "HASIL KERJA  ·  04  ·  GAMBAR & POSTER", "C4B5FD");
+  s.addText("Hasil gambar & poster", { placeholder: "title" });
+  const IMG = "/tmp/claude-0/-home-user-IbnuYazidProject/37f5d641-f76c-50e6-9c26-27c90845cd0b/scratchpad/build/img/";
+  const shot = () => ({ type: "outer", color: "000000", opacity: 0.4, blur: 18, offset: 6, angle: 90 });
+  const gal = [
+    ["3.png", 1, 2.6, 5.51, 7.8, "Poster Dewan Permata Camar — pakej perkahwinan"],
+    ["5.png", 6.85, 2.6, 4.8, 4.8, "Poster 1 Rabi'ul Awwal 1448H"],
+    ["2.png", 6.85, 7.7, 4.8, 2.7, "Banner hadis anak yatim — Permata Camar"],
+    ["1.png", 11.95, 2.6, 7.05, 2.44, "Banner hadis anak yatim — PEKAYA Pahang"],
+    ["4.png", 11.95, 5.34, 7.05, 2.44, "Banner SPM 2026 — PEKAYA Pahang"],
+  ];
+  for (const [f, x, y, w, h, alt] of gal) s.addImage({ path: IMG + f, x, y, w, h, altText: alt, objectName: alt, shadow: shot() });
+  txt(s, [
+    { text: "Poster & banner untuk ", options: {} },
+    { text: "PEKAYA Pahang", options: { bold: true, color: "FBBF24" } },
+    { text: " dan ", options: {} },
+    { text: "Permata Camar", options: { bold: true, color: "FBBF24" } },
+    { text: " — promosi, hadis, ucapan peperiksaan dan sambutan Islam.", options: {} },
+  ], { x: 11.95, y: 8.2, w: 7.05, h: 2.0, fontFace: F.human, fontSize: 26, color: C.background1, valign: "bottom" });
+
   await pres.writeFile({ fileName: OUT });
   await applyTheme(OUT, THEME);
   console.log("wrote", OUT);
