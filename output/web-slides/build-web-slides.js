@@ -56,8 +56,9 @@ ${pg()}`);
 // 3 Apa itu AI
 const work = [['01','Automasi tugas rutin','Kerja berulang seperti menyusun data, menaip draf dan menjawab soalan lazim.'],['02','Analisis data pantas','Mencari corak dan ringkasan daripada data besar dalam beberapa saat.'],['03','Tingkatkan produktiviti','Masa dijimatkan untuk kerja yang perlukan pemikiran dan sentuhan manusia.']];
 slide('apa-itu-ai', 'light split', `
+<div class="vbg"></div>
+<img class="pixa" src="${b(A.pixA)}" alt="">
 <div class="vpanel">
-<img class="pfill" src="${b(A.pixA)}" alt="">
 ${kick('01  ·  APA ITU AI', '#E9E3FF')}
 ${words('Apa itu AI (Kecerdasan Buatan)?', 'w-ai white', 150, 90)}
 <p class="def a" style="--d:800">Teknologi komputer yang <span class="gold"><b>meniru keupayaan manusia</b></span> untuk berfikir, belajar dan menyelesaikan masalah — dengan mempelajari corak daripada data yang sangat banyak.</p>
@@ -72,15 +73,17 @@ ${pg()}`);
 const aiL = ['Meramal jawapan daripada corak data — bukan benar-benar faham','Tiada pengalaman hidup, nilai atau niat sendiri','Boleh “berhalusinasi”: fakta salah disampaikan dengan yakin','Hasil bergantung sepenuhnya pada arahan yang diberi'];
 const huL = ['Faham konteks, emosi dan budaya','Menilai betul atau salah, wajar atau tidak','Mencipta idea baharu daripada pengalaman sebenar','Bertanggungjawab atas keputusan yang dibuat'];
 slide('ai-vs-manusia', 'light', `
+<div class="hbg hbl"></div>
+<img class="himg hil" src="${b(A.pixB)}" alt="">
+<div class="hbg hbr"></div>
+<img class="himg hir" src="${b(A.blobs)}" alt="">
 ${kick('02  ·  AI VS OTAK MANUSIA', '#D97706')}
 ${words('AI belum mampu menandingi otak manusia', 'w-hu')}
 <div class="half hl">
-<img class="hfill" src="${b(A.pixB)}" alt="">
 ${letters([[['AI','ai white']]], 'giant', 500, 120)}
 ${aiL.map((t,i)=>`<p class="li white a" style="--d:${900+i*160}">—  ${esc(t)}</p>`).join('\n')}
 </div>
 <div class="half hr2">
-<img class="hfill" src="${b(A.blobs)}" alt="">
 ${letters([[['Manusia','hu inkc']]], 'giant2', 600, 70)}
 ${huL.map((t,i)=>`<p class="li a" style="--d:${1000+i*160}">—  ${esc(t)}</p>`).join('\n')}
 </div>
@@ -127,13 +130,13 @@ ${pg('pl')}`, 'Tip: minta AI menerangkan langkah dan menguji anda, bukan sekadar
 const guru = [['Penyediaan bahan','Merangka rancangan mengajar, lembaran kerja, soalan latihan dan slaid dengan lebih pantas.'],['Pemantauan & maklum balas','Mengenal pasti jurang pembelajaran dan menyusun strategi sesuai untuk setiap murid.'],['Kebolehcapaian','Menyokong terjemahan bahasa dan alat pembelajaran interaktif untuk semua murid.']];
 slide('guru', 'chalk', `
 <img class="bg" src="${b(A.chalk)}" alt="">
+<img class="paperimg ap" style="--d:500" src="${b(A.paper)}" alt="">
 ${kick('03  ·  AI DALAM PENDIDIKAN', '#86EFAC')}
 ${words('Cara AI membantu guru & pembelajaran', 'w-edu', 150, 90)}
 <p class="gl a" style="--d:700">Guru tetap pakar di dalam kelas —</p>
 <p class="gl gold a" style="--d:950">AI pembantu di sebelah.</p>
 <p class="gsrc af" style="--d:1200">Rujukan: ClassPoint Blog; Komuniti Malaysia Mendidik</p>
 <div class="paper ap" style="--d:500">
-<img class="pfill2" src="${b(A.paper)}" alt="">
 <p class="ph af" style="--d:800">Senarai semak guru</p>
 ${guru.map(([t,d],i)=>`<div class="gi aL" style="--d:${1100+i*250}"><x-icon name="CheckCircle" class="gck"></x-icon><div class="gtx"><p class="gt">${esc(t)}</p><p class="gd">${esc(d)}</p></div></div>`).join('\n')}
 </div>
@@ -228,13 +231,14 @@ ${pg()}`);
 // 14 Tips
 const tips = [['Fikir dahulu','Cuba jawab sendiri sebelum bertanya AI'],['Beri konteks jelas','Arahan, contoh dan format yang tepat'],['Semak & sahkan','Fakta AI mesti disemak dengan sumber sahih'],['Minta penerangan','Suruh AI bimbing, bukan beri jawapan terus'],['Guna secara beretika','Jujur, jaga privasi dan akui bantuan AI']];
 slide('lima-cara', 'light', `
+<div class="mbg ar2" style="--d:500"></div>
+<img class="mart ar2" style="--d:500" src="${b(A.panel)}" alt="Seni piksel-organik">
 ${kick('PENUTUP  ·  APA KITA PERLU BUAT?', '#D97706')}
 ${words('5 cara untuk kekal lebih bijak daripada AI', 'w-hu')}
 <div class="tips">
 ${tips.map(([t,d],i)=>`<div class="tip ar${i?' rule':''}" style="--d:${700+i*200}"><p class="tn">${i+1}</p><p class="tt2">${t}</p><p class="td">${d}</p></div>`).join('\n')}
 </div>
 <div class="mpanel ar2" style="--d:500">
-<img class="mart" src="${b(A.panel)}" alt="Seni piksel-organik">
 <p class="mk">KONTEKS MALAYSIA</p>
 <p class="mt">Kurikulum Persekolahan 2027 memperkenalkan asas AI, dengan penekanan literasi digital serta penggunaan AI yang selamat & beretika.</p>
 <p class="ms">UNESCO turut menyarankan pendekatan AI yang berpusatkan manusia.</p>
