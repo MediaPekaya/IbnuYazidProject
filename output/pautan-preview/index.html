@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Bijak ke Kita Bijak?</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=DM+Serif+Display:ital@0;1&family=Poppins:wght@400;600&display=swap">
+<style>
+/*
+VOICE: a presenter's backstage kit — calm, ready to use, nothing to read twice.
+IDEA: the deck's own title slide, turned into a launch pad: open, download, share.
+PICTURE: the real cover slide large, with every slide in a strip below it.
+COLOUR and TYPE: the deck's ink, violet and amber; Chakra Petch for "AI", DM Serif for "Kita", Poppins for text.
+LAYOUT: title, then cover beside three actions, then the slide strip; stacks on a phone.
+*/
+:root{color-scheme:light dark;--bg:light-dark(#F7F5FF,#140C2E);--card:light-dark(#FFFFFF,#1F1645);--ink:light-dark(#140C2E,#F3F0FF);--soft:light-dark(#4B4468,#C9C0EA);--line:light-dark(#E4DFF0,#2E2560);--violet:light-dark(#5B2EE6,#B9A6FF);--amber:light-dark(#B45309,#FBBF24)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Poppins,Arial,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1{font:400 clamp(34px,5vw,52px)/1.05 'DM Serif Display',Georgia,serif;margin:0 0 6px;text-wrap:balance}
+h1 .ai{font-family:'Chakra Petch',Arial,sans-serif;font-weight:700;color:var(--violet)}
+h1 .kita{font-style:italic;color:var(--amber)}
+.lede{color:var(--soft);margin:0 0 28px;max-width:62ch}
+.top{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start}
+.cover{display:block;border-radius:14px;overflow:hidden;box-shadow:0 18px 50px rgba(20,12,46,.28);aspect-ratio:16/9;background:#140C2E}
+.cover img{width:100%;height:100%;object-fit:cover;display:block}
+.acts{display:grid;gap:14px}
+.act{display:grid;grid-template-columns:52px 1fr;gap:14px;align-items:center;padding:16px 18px;border-radius:14px;background:var(--card);border:1px solid var(--line);color:inherit;text-decoration:none;font:inherit;text-align:left;cursor:pointer;min-height:44px;width:100%}
+.act:hover{border-color:var(--violet)}
+.act:focus-visible{outline:3px solid var(--violet);outline-offset:2px}
+.ic{width:52px;height:52px;border-radius:12px;display:grid;place-items:center;font:700 15px 'Chakra Petch',Arial,sans-serif;color:#fff}
+.ic.l{background:#6C3BFF}.ic.p{background:#C2410C}.ic.d{background:#B91C1C}
+.act b{display:block;font-weight:600;font-size:17px}
+.act span{color:var(--soft);font-size:14px}
+.status{min-height:22px;font-size:14px;color:var(--soft);margin:2px 0 0}
+.url{display:flex;gap:8px;margin-top:6px}
+.url input{flex:1;font:15px Poppins,Arial,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:44px}
+.url button{font:600 15px Poppins,Arial,sans-serif;padding:0 16px;border-radius:10px;border:0;background:#6C3BFF;color:#fff;cursor:pointer;min-height:44px}
+.url button:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+h2{font:400 28px/1.1 'DM Serif Display',Georgia,serif;margin:0 0 4px}
+.note{color:var(--soft);font-size:14px;margin:0 0 14px}
+.strip{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 14px}
+.strip a{flex:none;width:min(300px,72vw);scroll-snap-align:start;color:inherit;text-decoration:none}
+.strip img{width:100%;aspect-ratio:16/9;border-radius:10px;display:block;border:1px solid var(--line)}
+.strip small{display:block;font-size:13px;color:var(--soft);margin-top:6px}
+.nav{display:flex;gap:8px;justify-content:flex-end;margin-bottom:8px}
+.nav button{width:44px;height:44px;border-radius:22px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:18px;cursor:pointer}
+.hint{font-size:14px;color:var(--soft);border-top:1px solid var(--line);padding-top:16px;margin-top:8px}
+@media(max-width:760px){.top{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:no-preference){.cover{animation:up .7s ease-out both}.act{animation:up .6s ease-out both}.act:nth-child(2){animation-delay:.1s}.act:nth-child(3){animation-delay:.2s}@keyframes up{from{opacity:0;transform:translateY(16px)}}}
+</style>
+</head>
+<body>
+<main class="band">
+  <h1><span class="ai">AI</span> Bijak ke <span class="kita">Kita</span> Bijak?</h1>
+  <p class="lede">19 slaid · 1920×1080 · beranimasi. Buka pautan untuk membentang terus dalam pelayar, atau muat turun PPTX dan PDF.</p>
+
+  <section class="top">
+    <a class="cover" href="https://claude.ai/artifact/Sjkt9XXjKEWt7VkadDYJFb" aria-label="Buka pembentangan">
+      <img src="thumbs/s-01.jpg" alt="Slaid tajuk: AI Bijak ke Kita Bijak?">
+    </a>
+    <div>
+      <div class="acts">
+        <a class="act" href="https://claude.ai/artifact/Sjkt9XXjKEWt7VkadDYJFb">
+          <div class="ic l">LINK</div>
+          <div><b>Buka pembentangan</b><span>Slaid beranimasi, QR boleh diimbas, pautan boleh diklik</span></div>
+        </a>
+        <button class="act" type="button" data-file="pptx">
+          <div class="ic p">PPTX</div>
+          <div><b>Muat turun PPTX</b><span>Untuk PowerPoint, dengan animasi · pasang fon dahulu</span></div>
+        </button>
+        <button class="act" type="button" data-file="pdf">
+          <div class="ic d">PDF</div>
+          <div><b>Muat turun PDF</b><span>Statik, fon terbenam, pautan boleh diklik</span></div>
+        </button>
+      </div>
+      <p class="status" id="status" role="status"></p>
+      <label for="u" class="note" style="display:block;margin:6px 0 0">Pautan untuk dikongsi atau ditekan semasa membentang</label>
+      <div class="url">
+        <input id="u" readonly value="https://claude.ai/artifact/Sjkt9XXjKEWt7VkadDYJFb">
+        <button type="button" id="copy">Salin</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<section class="band" aria-labelledby="sl">
+  <h2 id="sl">Semua slaid</h2>
+  <p class="note">Tekan mana-mana slaid untuk membuka pembentangan pada slaid itu.</p>
+  <div class="nav"><button type="button" id="prev" aria-label="Slaid sebelum">‹</button><button type="button" id="next" aria-label="Slaid seterusnya">›</button></div>
+  <div class="strip" id="strip"></div>
+  <p class="hint">Pembentangan masih peribadi. Untuk berkongsi, buka pautan dan tekan <b>Share</b>. PPTX menggunakan fon Chakra Petch, DM Serif Display, Patrick Hand, Zilla Slab dan Poppins (dalam fon-slaid-AI-Bijak.zip).</p>
+</section>
+
+<script>
+{
+const URL0 = "https://claude.ai/artifact/Sjkt9XXjKEWt7VkadDYJFb";
+const FILES = {
+  pptx: { name: "AI-Bijak-ke-Kita-Bijak.pptx", blob: "/_blob/b16ff45c88ed2b03e010983421dcabc3", local: "../AI-Bijak-ke-Kita-Bijak.pptx", type: "application/vnd.openxmlformats-officedocument.presentationml.presentation" },
+  pdf:  { name: "AI-Bijak-ke-Kita-Bijak.pdf",  blob: "/_blob/f72ce10edbc5dcc8ba9adad7bb31f8c6",  local: "../AI-Bijak-ke-Kita-Bijak.pdf",  type: "application/pdf" }
+};
+const titles = ["Tajuk","Kandungan","Apa itu AI?","AI vs Manusia","Siapa yang bijak?","Ajar AI dahulu","Cara AI bantu pelajar","Cara AI bantu guru","Apa kata kajian?","Kajian Harvard","Kajian Wharton","Kajian MIT","Kajian Microsoft","5 cara kekal bijak","Kesimpulan","Hasil website","Hasil aplikasi","Hasil video","Hasil poster"];
+const strip = document.getElementById("strip");
+strip.innerHTML = titles.map((t, i) => {
+  const n = String(i + 1).padStart(2, "0");
+  return `<a href="${URL0}#slide-${i + 1}"><img loading="lazy" src="thumbs/s-${n}.jpg" alt="Slaid ${i + 1}: ${t}"><small>${i + 1} · ${t}</small></a>`;
+}).join("");
+const step = d => strip.scrollBy({ left: d * strip.clientWidth * 0.8, behavior: "smooth" });
+document.getElementById("prev").addEventListener("click", () => step(-1));
+document.getElementById("next").addEventListener("click", () => step(1));
+strip.tabIndex = 0;
+strip.addEventListener("keydown", e => { if (e.key === "ArrowRight") step(1); if (e.key === "ArrowLeft") step(-1); });
+
+const status = document.getElementById("status");
+document.getElementById("copy").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(URL0); status.textContent = "Pautan disalin."; }
+  catch { document.getElementById("u").select(); status.textContent = "Pilih pautan di atas dan salin secara manual."; }
+});
+
+let dl = null;
+const inArtifact = !location.protocol.startsWith("file");
+if (window.claude && window.claude.use) window.claude.use("downloads").then(d => { dl = d; }).catch(() => {});
+
+document.querySelectorAll("[data-file]").forEach(btn => btn.addEventListener("click", async () => {
+  const f = FILES[btn.dataset.file];
+  if (!dl || f.blob.startsWith("__")) {
+    if (!inArtifact || f.blob.startsWith("__")) { location.href = f.local; return; }
+    status.textContent = "Muat turun tidak tersedia di sini. Cuba buka halaman ini di claude.ai.";
+    return;
+  }
+  status.textContent = "Menyediakan " + f.name + "…";
+  try {
+    const res = await fetch(f.blob);
+    const data = await res.blob();
+    await dl.save({ filename: f.name, data: new Blob([data], { type: f.type }) });
+    status.textContent = f.name + " sedia.";
+  } catch (e) {
+    status.textContent = "Muat turun dibatalkan atau gagal. Cuba lagi.";
+  }
+}));
+}
+</script>
+</body>
+</html>
