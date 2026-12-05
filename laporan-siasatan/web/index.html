@@ -53,8 +53,16 @@
 <main class="layout">
   <section class="form" id="form" aria-label="Borang laporan"></section>
   <section class="preview-wrap" id="previewWrap" aria-label="Pratonton laporan">
-    <div class="preview-label">Pratonton langsung</div>
-    <div class="paper" id="preview"></div>
+    <div class="pv-bar">
+      <div class="preview-label">Pratonton A4</div>
+      <div class="pager">
+        <button class="pg-btn" id="pgPrev" aria-label="Halaman sebelumnya"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M15.4 5.4 14 4l-8 8 8 8 1.4-1.4L8.8 12z"/></svg></button>
+        <span id="pgLabel" aria-live="polite">Halaman 1 / 1</span>
+        <button class="pg-btn" id="pgNext" aria-label="Halaman seterusnya"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8.6 5.4 10 4l8 8-8 8-1.4-1.4 6.6-6.6z"/></svg></button>
+      </div>
+    </div>
+    <div class="viewport" id="viewport" tabindex="0" aria-label="Pratonton laporan. Guna anak panah kiri dan kanan untuk menukar halaman."><div class="track" id="track"></div></div>
+    <div class="dots" id="dots"></div>
   </section>
 </main>
 

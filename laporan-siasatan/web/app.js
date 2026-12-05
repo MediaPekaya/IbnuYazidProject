@@ -180,30 +180,103 @@ function renderForm() {
   $('#form').innerHTML = f.join('');
 }
 
-/* ---------- Pratonton ---------- */
+/* ---------- Pratonton (halaman A4 sebenar, satu halaman sekali lihat) ---------- */
+// Ukuran A4 pada 96 dpi, sama dengan margin PDF (pt x 4/3).
+const A4 = { w: 794, h: 1123, top: 68, side: 76, bottom: 76 };
+const BODY_H = A4.h - A4.top - A4.bottom;
+let pageIdx = 0, pageCount = 1;
+
+// Senarai unit kandungan. Tajuk bahagian dicantum dengan perenggan pertama supaya tidak tertinggal di hujung halaman.
+function previewUnits() {
+  const nm = studentName(), U = [];
+  const hero = `<div class="pv-hero"><div class="t"><div class="org">${esc(S.header.org)}</div><h1>${esc(S.header.title)}</h1><div class="sub">${esc(S.header.sub)}${nm ? ' &nbsp;·&nbsp; ' + esc(nm) : ''}</div><div class="bar"></div></div>${logoSrc() ? `<img class="logo" src="${logoSrc()}" alt="Logo">` : ''}</div>`;
+  const h2 = (n, t) => `<div class="pv-h2"><span class="n">${n}</span>${esc(t)}</div>`;
+  U.push({ html: hero });
+  U.push({ html: h2(1, S.infoTitle) + `<table class="pv-info">${S.info.map((x) => `<tr><td class="k">${esc(x.k)}</td><td>${esc(x.v) || '<span class="empty">—</span>'}</td></tr>`).join('')}</table>` });
+  S.sections.forEach((s, i) => {
+    const ps = paras(s.b);
+    if (!ps.length) { U.push({ html: h2(i + 2, s.t) + '<p class="empty">Belum diisi.</p>' }); return; }
+    ps.forEach((p, j) => U.push({ text: p, pre: j ? '' : h2(i + 2, s.t) }));
+  });
+  const ps = paras(S.syor.b);
+  U.push({ html: h2(S.sections.length + 2, S.syor.t) + `<div class="pv-syor">${S.syor.factors.length ? `<div class="lab">${esc(S.syor.lab)}</div><div class="fac">${S.syor.factors.map(esc).join(' &nbsp;•&nbsp; ')}</div>` : ''}${ps.length ? ps.map((p) => `<p>${esc(p)}</p>`).join('') : '<p class="empty">Belum diisi.</p>'}</div>` });
+  U.push({ html: `<div class="pv-sign">${S.sign.map((g) => `<div><h4>${esc(g.t)}</h4>${g.f.map((x) => `<div class="fl ${/tandatangan/i.test(x.k) ? 'big' : ''}">${esc(x.k)}<i>${esc(x.v)}</i></div>`).join('')}</div>`).join('')}</div>` });
+  for (let i = 0; i < S.photos.length; i += 2) {
+    U.push({ brk: true, html: `<div class="pv-apx">${esc(S.apxTitle)}${i ? ' (Sambungan)' : ''}</div>` +
+      S.photos.slice(i, i + 2).map((p, j) => `<figure class="pv-fig"><div class="fr"><img src="${p.src}" alt=""></div><figcaption><b>Gambar ${i + j + 1}:</b> ${esc(p.cap)}</figcaption></figure>`).join('') });
+  }
+  return U;
+}
+const pHtml = (pre, words) => `${pre || ''}<p>${esc(words).replace(/\n/g, '<br>')}</p>`;
+
+function paginate(units) {
+  let m = document.getElementById('pvMeasure');
+  if (!m) { m = document.createElement('div'); m.id = 'pvMeasure'; m.className = 'a4 measure'; m.innerHTML = '<div class="pg-body"></div>'; document.body.appendChild(m); }
+  const body = m.firstChild, pages = [];
+  let cur = [];
+  const fits = (extra) => { body.innerHTML = cur.concat(extra).join(''); return body.scrollHeight <= BODY_H + 1; };
+  const flush = () => { if (cur.length) pages.push(cur); cur = []; };
+  for (const u of units) {
+    if (u.brk) flush();
+    if (u.html !== undefined) { if (!fits(u.html) && cur.length) { flush(); } cur.push(u.html); continue; }
+    // Perenggan: muatkan seberapa banyak perkataan yang boleh, sambung ke halaman seterusnya
+    let words = u.text.split(/(\s+)/), pre = u.pre;
+    while (words.length) {
+      const all = words.join('');
+      if (fits(pHtml(pre, all))) { cur.push(pHtml(pre, all)); break; }
+      let lo = 0, hi = words.length; // cari bilangan token maksimum yang muat
+      while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (fits(pHtml(pre, words.slice(0, mid).join('')))) lo = mid; else hi = mid - 1; }
+      if (lo < 6) { if (cur.length) { flush(); continue; } lo = Math.max(lo, 1); }
+      cur.push(pHtml(pre, words.slice(0, lo).join('').trimEnd()) .replace('<p>', '<p class="cont">'));
+      words = words.slice(lo); while (words.length && !words[0].trim()) words.shift();
+      pre = ''; flush();
+    }
+  }
+  flush();
+  return pages.length ? pages : [[]];
+}
+
 function renderPreview() {
   const P = palette();
   const r = document.documentElement.style;
   r.setProperty('--main', P.main); r.setProperty('--accent', P.accent); r.setProperty('--soft', P.soft); r.setProperty('--line', P.line);
   const meta = document.querySelector('meta[name=theme-color]'); if (meta) meta.content = P.main;
-  const nm = studentName();
-  const h = [];
-  h.push(`<div class="pv-hero"><div class="t"><div class="org">${esc(S.header.org)}</div><h1>${esc(S.header.title)}</h1><div class="sub">${esc(S.header.sub)}${nm ? ' &nbsp;·&nbsp; ' + esc(nm) : ''}</div><div class="bar"></div></div>${logoSrc() ? `<img class="logo" src="${logoSrc()}" alt="Logo">` : ''}</div>`);
-  h.push(`<div class="pv-h2"><span class="n">1</span>${esc(S.infoTitle)}</div><table class="pv-info">${S.info.map((x) => `<tr><td class="k">${esc(x.k)}</td><td>${esc(x.v) || '<span class="empty">—</span>'}</td></tr>`).join('')}</table>`);
-  S.sections.forEach((s, i) => {
-    h.push(`<div class="pv-h2"><span class="n">${i + 2}</span>${esc(s.t)}</div>`);
-    const ps = paras(s.b); h.push(ps.length ? ps.map((p) => `<p>${esc(p).replace(/\n/g, '<br>')}</p>`).join('') : '<p class="empty">Belum diisi.</p>');
-  });
-  const ps = paras(S.syor.b);
-  h.push(`<div class="pv-h2"><span class="n">${S.sections.length + 2}</span>${esc(S.syor.t)}</div><div class="pv-syor">${S.syor.factors.length ? `<div class="lab">${esc(S.syor.lab)}</div><div class="fac">${S.syor.factors.map(esc).join(' &nbsp;•&nbsp; ')}</div>` : ''}${ps.length ? ps.map((p) => `<p>${esc(p)}</p>`).join('') : '<p class="empty">Belum diisi.</p>'}</div>`);
-  h.push(`<div class="pv-sign">${S.sign.map((g) => `<div><h4>${esc(g.t)}</h4>${g.f.map((x) => `<div class="fl ${/tandatangan/i.test(x.k) ? 'big' : ''}">${esc(x.k)}<i>${esc(x.v)}</i></div>`).join('')}</div>`).join('')}</div>`);
-  if (S.photos.length) {
-    for (let i = 0; i < S.photos.length; i += 2) {
-      h.push(`<div class="pv-pb"></div><div class="pv-apx">${esc(S.apxTitle)}${i ? ' (Sambungan)' : ''}</div>`);
-      S.photos.slice(i, i + 2).forEach((p, j) => h.push(`<figure class="pv-fig"><div class="fr"><img src="${p.src}" alt=""></div><figcaption><b>Gambar ${i + j + 1}:</b> ${esc(p.cap)}</figcaption></figure>`));
-    }
-  }
-  $('#preview').innerHTML = h.join('');
+  const pages = paginate(previewUnits()), ft = esc(footerText());
+  pageCount = pages.length; pageIdx = Math.min(pageIdx, pageCount - 1);
+  $('#track').innerHTML = pages.map((p, i) => `<div class="slide" aria-roledescription="halaman" aria-label="Halaman ${i + 1} daripada ${pageCount}"><div class="sheet"><div class="a4"><div class="pg-body">${p.join('')}</div><div class="pg-foot"><span>${ft}</span><b>Halaman ${i + 1} / ${pageCount}</b></div></div></div></div>`).join('');
+  $('#dots').innerHTML = pages.map((_, i) => `<button data-pg="${i}" aria-label="Pergi ke halaman ${i + 1}"></button>`).join('');
+  fitPages(); showPage(pageIdx, true);
+}
+function fitPages() {
+  const vp = $('#viewport'); if (!vp || !vp.clientWidth) return;
+  const wide = window.matchMedia('(min-width: 1100px)').matches;
+  let s = vp.clientWidth / A4.w;
+  if (wide) s = Math.min(s, (window.innerHeight - 190) / A4.h);
+  s = Math.max(0.2, s);
+  document.documentElement.style.setProperty('--pg-s', s.toFixed(4));
+}
+function showPage(i, instant) {
+  pageIdx = Math.max(0, Math.min(pageCount - 1, i));
+  const t = $('#track'); if (!t) return;
+  t.classList.toggle('instant', !!instant);
+  t.style.transform = `translateX(${-pageIdx * 100}%)`;
+  $('#pgLabel').textContent = `Halaman ${pageIdx + 1} / ${pageCount}`;
+  $('#pgPrev').disabled = pageIdx === 0; $('#pgNext').disabled = pageIdx >= pageCount - 1;
+  $('#dots').querySelectorAll('button').forEach((b, k) => b.classList.toggle('on', k === pageIdx));
+  $('#viewport').closest('.preview-wrap').classList.toggle('multi', pageCount > 1);
+}
+function bindPager() {
+  $('#pgPrev').addEventListener('click', () => showPage(pageIdx - 1));
+  $('#pgNext').addEventListener('click', () => showPage(pageIdx + 1));
+  $('#dots').addEventListener('click', (e) => { const b = e.target.closest('[data-pg]'); if (b) showPage(+b.dataset.pg); });
+  const vp = $('#viewport');
+  vp.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') { e.preventDefault(); showPage(pageIdx + 1); } if (e.key === 'ArrowLeft') { e.preventDefault(); showPage(pageIdx - 1); } });
+  // Leret ke kiri / kanan seperti menyelak muka surat
+  let sx = 0, sy = 0, drag = false;
+  vp.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse') return; sx = e.clientX; sy = e.clientY; drag = true; });
+  vp.addEventListener('pointerup', (e) => { if (!drag) return; drag = false; const dx = e.clientX - sx, dy = e.clientY - sy; if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.3) showPage(pageIdx + (dx < 0 ? 1 : -1)); });
+  vp.addEventListener('pointercancel', () => { drag = false; });
+  let rz; window.addEventListener('resize', () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { fitPages(); showPage(pageIdx, true); }); });
 }
 let pvRaf;
 function schedulePreview() { cancelAnimationFrame(pvRaf); pvRaf = requestAnimationFrame(renderPreview); }
@@ -244,7 +317,7 @@ function bind() {
   form.addEventListener('drop', (e) => { const d = e.target.closest('#drop'); if (d) { e.preventDefault(); d.classList.remove('over'); addPhotos(e.dataTransfer.files); } });
   form.addEventListener('keydown', (e) => { if (e.target.id === 'drop' && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); $('#photoFile').click(); } });
 
-  $('#tabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; document.body.dataset.tab = b.dataset.tab; $('#tabs').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); window.scrollTo({ top: 0 }); });
+  $('#tabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; document.body.dataset.tab = b.dataset.tab; $('#tabs').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); window.scrollTo({ top: 0 }); if (b.dataset.tab === 'preview') { fitPages(); showPage(pageIdx, true); } });
   $('#btnNew').addEventListener('click', () => { if (confirm('Mula laporan baharu? Draf semasa akan dikosongkan.')) { const c = S.color, l = S.logo, h = { ...S.header, name: '' }; S = blank(); S.color = c; S.logo = l; S.header = h; changed(true); toast('Laporan baharu dimulakan'); } });
   $('#btnSample').addEventListener('click', () => { if (confirm('Isi borang dengan contoh? Draf semasa akan diganti.')) { const c = S.color, l = S.logo; S = sample(); S.color = c; S.logo = l; changed(true); toast('Contoh dimuatkan'); } });
   $('#btnSave').addEventListener('click', saveBoth);
@@ -268,7 +341,7 @@ async function buildPdf(blank = false) {
   const P = palette(), W = 481, nm = blank ? '' : studentName(), lg = await logoData();
   // Garisan kosong untuk ditulis tangan (mod borang kosong)
   const lines = (n, w = W, gap = 22) => ({ canvas: Array.from({ length: n }, (_, k) => ({ type: 'line', x1: 0, y1: gap * (k + 1), x2: w, y2: gap * (k + 1), lineWidth: 0.5, lineColor: '#B8C0C8' })), margin: [0, 0, 0, 8] });
-  const lgFit = lg ? (lg.w / lg.h >= 1.25 ? [110, 70] : [84, 84]) : null;
+  const lgFit = lg ? (lg.w / lg.h >= 1.25 ? [150, 92] : [120, 108]) : null;
   const heroText = { stack: [
     { text: S.header.org.toUpperCase(), color: P.tint, fontSize: 8, bold: true, characterSpacing: 1.4 },
     { text: S.header.title, color: '#fff', fontSize: 21, bold: true, margin: [0, 5, 0, 3] },
@@ -332,7 +405,7 @@ function b64ToBytes(dataUrl) { const b = atob(dataUrl.split(',')[1]); const u = 
 async function buildDocx(blank = false) {
   const D = window.docx, P = palette(), hx = (c) => c.replace('#', ''), nm = blank ? '' : studentName(), lg = await logoData();
   const badge = lg ? lg.src : null;
-  const lgSc = lg ? Math.min(96 / lg.w, 86 / lg.h) : 0; const LGW = 2100;
+  const lgSc = lg ? Math.min(150 / lg.w, 122 / lg.h) : 0; const LGW = 2500;
   const { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType, ShadingType, AlignmentType, ImageRun, BorderStyle, Footer, PageNumber, TabStopType, PageBreak, VerticalAlign } = D;
   const FONT = 'Calibri';
   const run = (text, o = {}) => new TextRun({ text, font: FONT, size: Math.round((o.size || 10.5) * 2), bold: o.bold, color: o.color ? hx(o.color) : undefined, characterSpacing: o.sp });
@@ -419,13 +492,34 @@ function fileBase() {
   return ('Laporan_Siasatan_' + nm).replace(/[^\p{L}\p{N}]+/gu, '_').replace(/_+$/, '').slice(0, 90);
 }
 function download(blob, name) { const u = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = u; a.download = name; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); }
+const DESK = window.desktopApp && window.desktopApp.isDesktop ? window.desktopApp : null;
 const isIOS = () => /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-async function deliver(items, msgOk) {
+const isMobile = () => isIOS() || /Android|Mobi/i.test(navigator.userAgent);
+const photoFiles = (base) => S.photos.map((p, i) => new File([b64ToBytes(p.src)], `${base}_Gambar_${i + 1}.jpg`, { type: 'image/jpeg' }));
+
+// Hantar fail ke peranti: Windows terus ke Documents\Data Sistem Siasatan, iPhone kongsi ke Fail,
+// Android/komputer muat turun. withPhotos: gambar lampiran disimpan juga (Galeri / folder Gambar).
+async function deliver(items, msgOk, base, withPhotos) {
+  if (DESK) {
+    const files = await Promise.all(items.map(async ([b, n, t]) => ({ name: n, kind: t === PDF_T ? 'pdf' : 'word', data: new Uint8Array(await b.arrayBuffer()) })));
+    if (withPhotos) files.push(...S.photos.map((p, i) => ({ name: `Gambar_${i + 1}.jpg`, kind: 'gambar', sub: base, overwrite: true, data: b64ToBytes(p.src) })));
+    const r = await DESK.saveFiles(files);
+    showSaved(`Disimpan dalam folder ${r.root}`, [{ t: 'Buka folder', f: () => DESK.openFolder() }]);
+    return;
+  }
   const files = items.map(([b, n, t]) => new File([b], n, { type: t }));
   if (isIOS() && navigator.canShare && navigator.canShare({ files })) {
-    try { await navigator.share({ files, title: items[0][1] }); toast('Fail sedia. Pilih "Simpan ke Fail".'); return; } catch (e) { if (e.name === 'AbortError') return; }
+    try { await navigator.share({ files, title: base }); } catch (e) { if (e.name === 'AbortError') return; items.forEach(([b, n], i) => setTimeout(() => download(b, n), i * 700)); }
+    if (withPhotos && S.photos.length) showSaved('Fail sedia dalam Fail. Simpan gambar ke Galeri pula:', [{ t: 'Simpan gambar ke Galeri', f: () => shareToGallery(base) }]);
+    else toast('Pilih "Simpan ke Fail" dan folder Data Sistem Siasatan.');
+    return;
   }
   items.forEach(([b, n], i) => setTimeout(() => download(b, n), i * 700));
+  if (withPhotos && isMobile() && S.photos.length) {
+    photoFiles(base).forEach((f, i) => setTimeout(() => download(f, f.name), 1400 + i * 500));
+    showSaved('Fail disimpan dalam Fail (folder Download). Gambar disimpan ke Galeri.', []);
+    return;
+  }
   toast(msgOk);
 }
 const PDF_T = 'application/pdf', DOCX_T = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
@@ -441,7 +535,7 @@ function saveReport(kind = 'both') {
     if (kind !== 'docx') items.push([await buildPdf(), base + '.pdf', PDF_T]);
     if (kind !== 'pdf') items.push([await buildDocx(), base + '.docx', DOCX_T]);
     $('#busy').classList.remove('show');
-    await deliver(items, `${label} dimuat turun`);
+    await deliver(items, `${label} dimuat turun`, base, true);
   });
 }
 const saveBoth = () => saveReport('both');
@@ -452,8 +546,20 @@ function saveBlank(kind = 'pdf') {
     const base = ('Borang_Kosong_' + (S.header.title || 'Laporan')).replace(/[^\p{L}\p{N}]+/gu, '_').replace(/_+$/, '');
     const item = kind === 'pdf' ? [await buildPdf(true), base + '.pdf', PDF_T] : [await buildDocx(true), base + '.docx', DOCX_T];
     $('#busy').classList.remove('show');
-    await deliver([item], `${label} borang kosong dimuat turun`);
+    await deliver([item], `${label} borang kosong dimuat turun`, base, false);
   });
+}
+async function shareToGallery(base) {
+  const files = photoFiles(base);
+  try { if (navigator.canShare && navigator.canShare({ files })) { await navigator.share({ files }); return; } } catch (e) { if (e.name === 'AbortError') return; }
+  files.forEach((f, i) => setTimeout(() => download(f, f.name), i * 500));
+}
+function showSaved(msg, acts) {
+  let d = $('#savedBox');
+  if (!d) { d = document.createElement('div'); d.id = 'savedBox'; d.className = 'saved'; d.setAttribute('role', 'status'); document.body.appendChild(d); }
+  d.innerHTML = `<p>${esc(msg)}</p><div>${acts.map((a, i) => `<button class="btn small primary" data-i="${i}">${esc(a.t)}</button>`).join('')}<button class="btn small" data-x>Tutup</button></div>`;
+  d.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.i !== undefined) acts[+b.dataset.i].f(); d.classList.remove('show'); };
+  d.classList.add('show'); clearTimeout(d._t); d._t = setTimeout(() => d.classList.remove('show'), 15000);
 }
 
 /* ---------- Kemas kini automatik ---------- */
@@ -491,7 +597,13 @@ async function safeReload() {
     if (d && d.v === 1) { d.v = 2; if (!d.logo) d.logo = 'default'; }
     if (d && d.v === 2) S = Object.assign(blank(), d);
   } catch {}
-  renderForm(); renderPreview(); bind(); autoUpdate();
+  if (DESK) {
+    const b = document.createElement('button'); b.className = 'btn ghost'; b.id = 'btnFolder'; b.title = 'Buka folder Data Sistem Siasatan';
+    b.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M3 6a2 2 0 0 1 2-2h4.6l2 2H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>Folder Data</span>';
+    b.addEventListener('click', () => DESK.openFolder()); $('.actions').prepend(b);
+  }
+  renderForm(); bindPager(); renderPreview(); bind(); autoUpdate();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => renderPreview());
   const idle = window.requestIdleCallback || ((f) => setTimeout(f, 2500));
   idle(() => libs().catch(() => {}));
 })();

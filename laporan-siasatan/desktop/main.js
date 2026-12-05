@@ -1,6 +1,6 @@
 // Sistem Laporan Siasatan (desktop). Memuat versi dalam talian supaya setiap kemas kini
 // terus diterima tanpa butang kemas kini; guna salinan terbina bila luar talian.
-const { app, BrowserWindow, shell, Notification, Menu } = require('electron');
+const { app, BrowserWindow, shell, Notification, Menu, ipcMain } = require('electron');
 const path = require('path');
 const fs = require('fs');
 
@@ -17,21 +17,52 @@ function uniquePath(dir, name) {
   return p;
 }
 
-// Folder simpanan: "Fail Laporan" di sebelah fail EXE (versi Portable) atau dalam folder
-// pemasangan aplikasi (versi Setup). Jika tidak boleh ditulis, guna folder Muat Turun.
-function outputDir() {
-  const base = process.env.PORTABLE_EXECUTABLE_DIR || path.dirname(app.getPath('exe'));
-  const dir = path.join(base, 'Fail Laporan');
-  try { fs.mkdirSync(dir, { recursive: true }); fs.accessSync(dir, fs.constants.W_OK); return dir; }
-  catch { return app.getPath('downloads'); }
+// Folder data: Documents\Data Sistem Siasatan, dengan subfolder PDF, Word dan Gambar.
+// Dicipta oleh pemasang (Setup) dan dicipta semula setiap kali aplikasi dibuka (termasuk Portable).
+const DATA_NAME = 'Data Sistem Siasatan';
+const SUBS = { pdf: 'PDF', word: 'Word', gambar: 'Gambar' };
+function dataRoot() {
+  for (const base of [app.getPath('documents'), app.getPath('home'), app.getPath('downloads')]) {
+    try {
+      const dir = path.join(base, DATA_NAME);
+      fs.mkdirSync(dir, { recursive: true }); fs.accessSync(dir, fs.constants.W_OK);
+      for (const s of Object.values(SUBS)) fs.mkdirSync(path.join(dir, s), { recursive: true });
+      return dir;
+    } catch {}
+  }
+  return app.getPath('downloads');
 }
+function kindDir(kind, sub) {
+  let dir = path.join(dataRoot(), SUBS[kind] || '');
+  if (sub) dir = path.join(dir, String(sub).replace(/[<>:"/\\|?*\x00-\x1F]+/g, '_').slice(0, 80));
+  fs.mkdirSync(dir, { recursive: true });
+  return dir;
+}
+const kindOf = (name) => (/\.pdf$/i.test(name) ? 'pdf' : /\.docx?$/i.test(name) ? 'word' : /\.(png|jpe?g|webp|gif)$/i.test(name) ? 'gambar' : '');
+
+// Hanya halaman aplikasi sendiri (dalam talian atau salinan terbina) boleh menulis fail.
+const trusted = (e) => { const u = (e.senderFrame && e.senderFrame.url) || ''; return u.startsWith(LIVE_URL) || u.startsWith('file:'); };
+ipcMain.handle('data:path', () => dataRoot());
+ipcMain.handle('data:open', (e, kind) => !trusted(e) ? '' : shell.openPath(kind && SUBS[kind] ? kindDir(kind) : dataRoot()));
+ipcMain.handle('data:save', (e, files) => {
+  if (!trusted(e)) throw new Error('Tidak dibenarkan');
+  const saved = [];
+  for (const f of files || []) {
+    const name = path.basename(String(f.name || 'fail')).replace(/[<>:"/\\|?*\x00-\x1F]+/g, '_');
+    const kind = SUBS[f.kind] ? f.kind : kindOf(name);
+    const target = f.overwrite ? path.join(kindDir(kind, f.sub), name) : uniquePath(kindDir(kind, f.sub), name);
+    fs.writeFileSync(target, Buffer.from(f.data));
+    saved.push(target);
+  }
+  return { root: dataRoot(), saved };
+});
 
 function create() {
   win = new BrowserWindow({
     width: 1400, height: 900, minWidth: 360, minHeight: 500, show: false,
     title: 'Sistem Laporan Siasatan', backgroundColor: '#F4F1F1',
     icon: path.join(__dirname, 'build', 'icon.png'),
-    webPreferences: { contextIsolation: true, nodeIntegration: false, spellcheck: true },
+    webPreferences: { contextIsolation: true, nodeIntegration: false, spellcheck: true, preload: path.join(__dirname, 'preload.js') },
   });
   Menu.setApplicationMenu(null);
   win.once('ready-to-show', () => win.show());
@@ -44,7 +75,7 @@ function create() {
 
   // Simpan PDF dan Word terus ke folder aplikasi pada PC pengguna sendiri, tanpa kotak dialog
   win.webContents.session.on('will-download', (_e, item) => {
-    const target = uniquePath(outputDir(), item.getFilename());
+    const target = uniquePath(kindDir(kindOf(item.getFilename())), item.getFilename());
     item.setSavePath(target);
     item.once('done', (_ev, state) => {
       if (state === 'completed' && Notification.isSupported()) {
@@ -61,5 +92,5 @@ function create() {
 }
 
 app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
-app.whenReady().then(create);
+app.whenReady().then(() => { try { dataRoot(); } catch {} create(); });
 app.on('window-all-closed', () => app.quit());
