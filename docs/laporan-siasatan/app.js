@@ -134,6 +134,7 @@ function renderForm() {
   const n0 = 1, nSyor = S.sections.length + 2;
   const f = [];
   const ls = logoSrc();
+  f.push(`<div class="card"><h3>Borang Kosong</h3><p class="hint">Jana borang yang belum diisi, dalam format PDF atau Word, untuk ditulis tangan. Logo, tajuk dan label kekal. Semua ruang isian dikosongkan.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="blank" data-kind="pdf">Borang kosong (PDF)</button><button class="btn" data-act="blank" data-kind="docx">Borang kosong (Word)</button></div></div>`);
   f.push(`<div class="card"><h3>Tema dan Logo</h3><p class="hint">Pilih warna utama laporan dan masukkan logo PNG. Logo dipaparkan di penjuru kanan kepala laporan tanpa bingkai.</p>
     <div class="theme">${PRESETS.map((c) => `<button class="swatch ${c.toUpperCase() === S.color.toUpperCase() ? 'on' : ''}" style="background:${c}" data-act="color" data-v="${c}" aria-label="Warna ${c}"></button>`).join('')}
     <label class="picker"><input type="color" id="colorIn" value="${S.color}"> Warna lain</label></div>
@@ -175,6 +176,7 @@ function renderForm() {
       <div class="ph-tools"><span>Gambar ${i + 1}</span><div><button class="iconbtn" data-act="mv" data-list="photos" data-i="${i}" data-d="-1" aria-label="Ke depan">${UP}</button><button class="iconbtn" data-act="mv" data-list="photos" data-i="${i}" data-d="1" aria-label="Ke belakang">${DOWN}</button><button class="iconbtn" data-act="del" data-list="photos" data-i="${i}" aria-label="Buang gambar">${X}</button></div></div></div></div>`).join('')}</div></div>`);
 
   f.push(`<div class="card"><h3>Kaki Halaman</h3>${inp('footer', footerText())}</div>`);
+  f.push(`<div class="card"><h3>Simpan Laporan</h3><p class="hint">Pilih format fail. Butang di bahagian atas menyimpan kedua-duanya sekali gus.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" data-act="save" data-kind="both">PDF + Word</button><button class="btn" data-act="save" data-kind="pdf">PDF sahaja</button><button class="btn" data-act="save" data-kind="docx">Word sahaja</button></div></div>`);
   $('#form').innerHTML = f.join('');
 }
 
@@ -296,6 +298,8 @@ function bind() {
     else if (a === 'logo') $('#logoFile').click();
     else if (a === 'logo-del') { S.logo = null; changed(true); }
     else if (a === 'logo-def') { S.logo = 'default'; changed(true); }
+    else if (a === 'blank') saveBlank(b.dataset.kind);
+    else if (a === 'save') saveReport(b.dataset.kind);
     else if (a === 'add-info') { S.info.push({ k: '', v: '' }); changed(true); }
     else if (a === 'add-sec') { S.sections.push({ t: 'Bahagian Baharu', b: '' }); changed(true); }
     else if (a === 'add-factor') addFactor();
@@ -333,8 +337,10 @@ function loadScript(src) { return loaded[src] || (loaded[src] = new Promise((res
 const libs = () => Promise.all([loadScript('vendor/pdfmake.min.js').then(() => loadScript('vendor/vfs_fonts.js')), loadScript('vendor/docx.iife.js')]);
 
 /* ---------- PDF (pdfmake) ---------- */
-async function buildPdf() {
-  const P = palette(), W = 481, nm = studentName(), lg = await logoData();
+async function buildPdf(blank = false) {
+  const P = palette(), W = 481, nm = blank ? '' : studentName(), lg = await logoData();
+  // Garisan kosong untuk ditulis tangan (mod borang kosong)
+  const lines = (n, w = W, gap = 22) => ({ canvas: Array.from({ length: n }, (_, k) => ({ type: 'line', x1: 0, y1: gap * (k + 1), x2: w, y2: gap * (k + 1), lineWidth: 0.5, lineColor: '#B8C0C8' })), margin: [0, 0, 0, 8] });
   const lgFit = lg ? (lg.w / lg.h >= 1.25 ? [150, 92] : [120, 108]) : null;
   const heroText = { stack: [
     { text: S.header.org.toUpperCase(), color: P.tint, fontSize: 8, bold: true, characterSpacing: 1.4 },
@@ -354,20 +360,29 @@ async function buildPdf() {
   const body = (t) => { const ps = paras(t); return ps.length ? ps.map((p) => ({ text: p, alignment: 'justify', margin: [0, 0, 0, 7], lineHeight: 1.3 })) : [{ text: ' ' }]; };
   const lineTbl = { hLineWidth: () => 0.6, vLineWidth: () => 0.6, hLineColor: () => P.line, vLineColor: () => P.line, paddingLeft: () => 9, paddingRight: () => 9, paddingTop: () => 5, paddingBottom: () => 5 };
 
-  const C = [hero, h2(1, S.infoTitle), { table: { widths: ['36%', '*'], body: S.info.map((x) => [{ text: x.k, bold: true, color: P.main, fillColor: P.soft }, { text: x.v || ' ' }]) }, layout: lineTbl }];
-  S.sections.forEach((s, i) => { C.push(h2(i + 2, s.t)); C.push(...body(s.b)); });
+  const C = [hero, h2(1, S.infoTitle), { table: { widths: ['36%', '*'], body: S.info.map((x) => [{ text: x.k, bold: true, color: P.main, fillColor: P.soft, margin: blank ? [0, 5, 0, 5] : 0 }, { text: blank ? ' ' : (x.v || ' ') }]) }, layout: lineTbl }];
+  S.sections.forEach((s, i) => { C.push(h2(i + 2, s.t)); C.push(...(blank ? [lines(7)] : body(s.b))); });
   C.push(h2(S.sections.length + 2, S.syor.t));
   const sy = [];
-  if (S.syor.factors.length) { sy.push({ text: S.syor.lab.toUpperCase(), color: P.accent, bold: true, fontSize: 7.5, characterSpacing: 1.2 }); sy.push({ text: S.syor.factors.join('   •   '), color: P.main, bold: true, fontSize: 9.5, margin: [0, 3, 0, 8] }); }
-  sy.push(...body(S.syor.b));
+  if (blank) { sy.push({ text: S.syor.lab.toUpperCase(), color: P.accent, bold: true, fontSize: 7.5, characterSpacing: 1.2 }, lines(2, W - 36), lines(6, W - 36)); }
+  else if (S.syor.factors.length) { sy.push({ text: S.syor.lab.toUpperCase(), color: P.accent, bold: true, fontSize: 7.5, characterSpacing: 1.2 }); sy.push({ text: S.syor.factors.join('   •   '), color: P.main, bold: true, fontSize: 9.5, margin: [0, 3, 0, 8] }); }
+  if (!blank) sy.push(...body(S.syor.b));
   C.push({ table: { widths: ['*'], body: [[{ stack: sy, fillColor: P.soft }]] }, layout: { hLineWidth: () => 0, vLineWidth: (i) => (i === 0 ? 4 : 0), vLineColor: () => P.accent, paddingLeft: () => 16, paddingRight: () => 16, paddingTop: () => 12, paddingBottom: () => 6 } });
   const signCell = (g) => ({ stack: [{ text: g.t.toUpperCase(), bold: true, color: P.main, fontSize: 8.5, characterSpacing: 1, margin: [0, 0, 0, 8] }, ...g.f.flatMap((x) => {
     const big = /tandatangan/i.test(x.k);
-    return [{ text: x.k, fontSize: 8.5, color: '#52606D' }, { text: x.v || ' ', fontSize: 9.5, margin: [0, big ? 18 : 6, 0, 1] }, { canvas: [{ type: 'line', x1: 0, y1: 0, x2: 208, y2: 0, lineWidth: 0.6, lineColor: '#9AA5B1' }], margin: [0, 0, 0, 10] }];
+    return [{ text: x.k, fontSize: 8.5, color: '#52606D' }, { text: blank ? ' ' : (x.v || ' '), fontSize: 9.5, margin: [0, big ? 18 : 6, 0, 1] }, { canvas: [{ type: 'line', x1: 0, y1: 0, x2: 208, y2: 0, lineWidth: 0.6, lineColor: '#9AA5B1' }], margin: [0, 0, 0, 10] }];
   })] });
   C.push({ table: { widths: ['*', '*'], body: [[signCell(S.sign[0]), signCell(S.sign[1])]] }, layout: { ...lineTbl, paddingLeft: () => 12, paddingRight: () => 12, paddingTop: () => 12, paddingBottom: () => 2 }, margin: [0, 18, 0, 0], unbreakable: true });
 
-  for (let i = 0; i < S.photos.length; i += 2) {
+  if (blank) {
+    C.push({ stack: [{ text: S.apxTitle.toUpperCase(), bold: true, color: P.main, fontSize: 11.5 }, { canvas: [{ type: 'line', x1: 0, y1: 5, x2: W, y2: 5, lineWidth: 1.6, lineColor: P.main }] }], pageBreak: 'before', margin: [0, 0, 0, 14] });
+    [1, 2].forEach((n) => C.push({ stack: [
+      { canvas: [{ type: 'rect', x: 0, y: 0, w: W, h: 250, r: 6, lineWidth: 0.8, lineColor: P.line, dash: { length: 5, space: 4 } }] },
+      { text: 'Tampal gambar di sini', color: '#9AA5B1', fontSize: 10, alignment: 'center', relativePosition: { x: 0, y: -132 } },
+      { columns: [{ text: `Gambar ${n}:`, bold: true, color: P.main, fontSize: 9.5, width: 'auto', margin: [0, 10, 6, 0] }, lines(1, W - 60, 20)], margin: [0, 6, 0, 16] },
+    ], unbreakable: true }));
+  }
+  for (let i = 0; !blank && i < S.photos.length; i += 2) {
     C.push({ stack: [{ text: S.apxTitle.toUpperCase() + (i ? ' (SAMBUNGAN)' : ''), bold: true, color: P.main, fontSize: 11.5 }, { canvas: [{ type: 'line', x1: 0, y1: 5, x2: W, y2: 5, lineWidth: 1.6, lineColor: P.main }] }], pageBreak: 'before', margin: [0, 0, 0, 14] });
     S.photos.slice(i, i + 2).forEach((p, j) => {
       C.push({ stack: [
@@ -380,15 +395,15 @@ async function buildPdf() {
     pageSize: 'A4', pageMargins: [56.7, 51, 56.7, 56.7], content: C,
     defaultStyle: { font: 'Roboto', fontSize: 10.5, color: '#1F2933', lineHeight: 1.15 },
     footer: (cur, tot) => ({ columns: [{ text: footerText(), color: '#7B8794' }, { text: `Halaman ${cur} / ${tot}`, alignment: 'right', color: P.main, bold: true }], fontSize: 7.5, margin: [56.7, 22, 56.7, 0] }),
-    info: { title: `${S.header.title} - ${nm}`, author: S.header.org, subject: S.header.sub },
+    info: { title: blank ? `${S.header.title} - Borang Kosong` : `${S.header.title} - ${nm}`, author: S.header.org, subject: S.header.sub },
   };
   return new Promise((res) => pdfMake.createPdf(doc).getBlob(res));
 }
 
 /* ---------- Word (docx) ---------- */
 function b64ToBytes(dataUrl) { const b = atob(dataUrl.split(',')[1]); const u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
-async function buildDocx() {
-  const D = window.docx, P = palette(), hx = (c) => c.replace('#', ''), nm = studentName(), lg = await logoData();
+async function buildDocx(blank = false) {
+  const D = window.docx, P = palette(), hx = (c) => c.replace('#', ''), nm = blank ? '' : studentName(), lg = await logoData();
   const badge = lg ? lg.src : null;
   const lgSc = lg ? Math.min(150 / lg.w, 122 / lg.h) : 0; const LGW = 2500;
   const { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType, ShadingType, AlignmentType, ImageRun, BorderStyle, Footer, PageNumber, TabStopType, PageBreak, VerticalAlign } = D;
@@ -402,6 +417,13 @@ async function buildDocx() {
   const W = 9638; // 170 mm dalam twip
   const just = (text) => new Paragraph({ children: [run(text)], alignment: AlignmentType.JUSTIFIED, spacing: { after: 140, line: 312 } });
   const body = (t) => { const ps = paras(t); return ps.length ? ps.map(just) : [new Paragraph('')]; };
+  // Garisan kosong untuk ditulis tangan (mod borang kosong)
+  const wlines = (n, w = W) => {
+    const ul = { style: BorderStyle.SINGLE, size: 4, color: 'B8C0C8' };
+    return [new Table({ width: { size: w, type: WidthType.DXA }, columnWidths: [w],
+      borders: { top: none, left: none, right: none, bottom: ul, insideHorizontal: ul, insideVertical: none },
+      rows: Array.from({ length: n }, (_, k) => new TableRow({ height: { value: 440, rule: 'exact' }, children: [new TableCell({ width: { size: w, type: WidthType.DXA }, borders: { top: k ? ul : none, bottom: ul, left: none, right: none }, children: [new Paragraph('')] })] })) })];
+  };
   const h2 = (n, t) => new Paragraph({ children: [run(`${n}.  `, { size: 12, bold: true, color: P.accent }), run((t || '').toUpperCase(), { size: 12, bold: true, color: P.main })], spacing: { before: 280, after: 120 }, keepNext: true, border: { bottom: { style: BorderStyle.SINGLE, size: 6, color: hx(P.line), space: 3 } } });
 
   const heroKids = [
@@ -416,13 +438,14 @@ async function buildDocx() {
   K.push(h2(1, S.infoTitle));
   K.push(new Table({ width: { size: W, type: WidthType.DXA }, columnWidths: [3470, W - 3470], rows: S.info.map((x) => new TableRow({ children: [
     new TableCell({ children: [new Paragraph({ children: [run(x.k, { size: 10, bold: true, color: P.main })], spacing: { before: 60, after: 60 } })], shading: shade(P.soft), borders: allB, margins: { left: 140, right: 140 }, width: { size: 3470, type: WidthType.DXA } }),
-    new TableCell({ children: [new Paragraph({ children: [run(x.v || '', { size: 10 })], spacing: { before: 60, after: 60 } })], borders: allB, margins: { left: 140, right: 140 }, width: { size: W - 3470, type: WidthType.DXA } }),
+    new TableCell({ children: [new Paragraph({ children: [run(blank ? '' : (x.v || ''), { size: 10 })], spacing: { before: blank ? 120 : 60, after: blank ? 120 : 60 } })], borders: allB, margins: { left: 140, right: 140 }, width: { size: W - 3470, type: WidthType.DXA } }),
   ] })) }));
-  S.sections.forEach((s, i) => { K.push(h2(i + 2, s.t)); K.push(...body(s.b)); });
+  S.sections.forEach((s, i) => { K.push(h2(i + 2, s.t)); K.push(...(blank ? wlines(7) : body(s.b))); });
   K.push(h2(S.sections.length + 2, S.syor.t));
   const sy = [];
-  if (S.syor.factors.length) { sy.push(new Paragraph({ children: [run(S.syor.lab.toUpperCase(), { size: 8, bold: true, color: P.accent, sp: 16 })], spacing: { before: 100 } })); sy.push(new Paragraph({ children: [run(S.syor.factors.join('   •   '), { size: 9.5, bold: true, color: P.main })], spacing: { after: 120 } })); }
-  sy.push(...body(S.syor.b));
+  if (blank) { sy.push(new Paragraph({ children: [run(S.syor.lab.toUpperCase(), { size: 8, bold: true, color: P.accent, sp: 16 })], spacing: { before: 100 } }), ...wlines(2, W - 600), new Paragraph({ spacing: { after: 60 } }), ...wlines(6, W - 600), new Paragraph({ spacing: { after: 60 } })); }
+  else if (S.syor.factors.length) { sy.push(new Paragraph({ children: [run(S.syor.lab.toUpperCase(), { size: 8, bold: true, color: P.accent, sp: 16 })], spacing: { before: 100 } })); sy.push(new Paragraph({ children: [run(S.syor.factors.join('   •   '), { size: 9.5, bold: true, color: P.main })], spacing: { after: 120 } })); }
+  if (!blank) sy.push(...body(S.syor.b));
   K.push(new Table({ width: { size: W, type: WidthType.DXA }, columnWidths: [W], rows: [new TableRow({ children: [new TableCell({ children: sy, shading: shade(P.soft), borders: { ...noB, left: { style: BorderStyle.SINGLE, size: 36, color: hx(P.accent) } }, margins: { left: 280, right: 280, top: 100, bottom: 60 }, width: { size: W, type: WidthType.DXA } })] })] }));
   K.push(new Paragraph({ spacing: { after: 200 } }));
   const half = Math.floor(W / 2);
@@ -430,12 +453,20 @@ async function buildDocx() {
     new Paragraph({ children: [run(g.t.toUpperCase(), { size: 8.5, bold: true, color: P.main, sp: 14 })], spacing: { after: 120 } }),
     ...g.f.flatMap((x) => [
       new Paragraph({ children: [run(x.k, { size: 8.5, color: '#52606D' })], spacing: { before: 80 } }),
-      new Paragraph({ children: [run(x.v || ' ', { size: 9.5 })], spacing: { before: /tandatangan/i.test(x.k) ? 360 : 100 }, border: { bottom: { style: BorderStyle.SINGLE, size: 4, color: '9AA5B1', space: 2 } } }),
+      new Paragraph({ children: [run(blank ? ' ' : (x.v || ' '), { size: 9.5 })], spacing: { before: /tandatangan/i.test(x.k) ? 360 : 100 }, border: { bottom: { style: BorderStyle.SINGLE, size: 4, color: '9AA5B1', space: 2 } } }),
     ]),
   ] });
   K.push(new Table({ width: { size: W, type: WidthType.DXA }, columnWidths: [half, W - half], rows: [new TableRow({ cantSplit: true, children: [signCell(S.sign[0]), signCell(S.sign[1])] })] }));
 
-  for (let i = 0; i < S.photos.length; i += 2) {
+  if (blank) {
+    K.push(new Paragraph({ children: [new PageBreak(), run(S.apxTitle.toUpperCase(), { size: 12, bold: true, color: P.main })], spacing: { after: 200 }, border: { bottom: { style: BorderStyle.SINGLE, size: 12, color: hx(P.main), space: 3 } } }));
+    const dash = { style: BorderStyle.DASHED, size: 6, color: hx(P.line) };
+    [1, 2].forEach((n) => {
+      K.push(new Table({ width: { size: W, type: WidthType.DXA }, columnWidths: [W], rows: [new TableRow({ height: { value: 4900, rule: 'exact' }, cantSplit: true, children: [new TableCell({ borders: { top: dash, bottom: dash, left: dash, right: dash }, verticalAlign: VerticalAlign.CENTER, width: { size: W, type: WidthType.DXA }, children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [run('Tampal gambar di sini', { size: 10, color: '#9AA5B1' })] })] })] })] }));
+      K.push(new Paragraph({ spacing: { before: 160, after: 320 }, children: [run(`Gambar ${n}:  `, { size: 9.5, bold: true, color: P.main }), run('_'.repeat(70), { size: 9.5, color: '#B8C0C8' })] }));
+    });
+  }
+  for (let i = 0; !blank && i < S.photos.length; i += 2) {
     K.push(new Paragraph({ children: [new PageBreak(), run(S.apxTitle.toUpperCase() + (i ? ' (SAMBUNGAN)' : ''), { size: 12, bold: true, color: P.main })], spacing: { after: 200 }, border: { bottom: { style: BorderStyle.SINGLE, size: 12, color: hx(P.main), space: 3 } } }));
     S.photos.slice(i, i + 2).forEach((p, j) => {
       const maxW = 620, maxH = 340; const sc = Math.min(maxW / p.w, maxH / p.h);
@@ -444,7 +475,7 @@ async function buildDocx() {
     });
   }
   const doc = new Document({
-    creator: S.header.org, title: `${S.header.title} - ${nm}`,
+    creator: S.header.org, title: blank ? `${S.header.title} - Borang Kosong` : `${S.header.title} - ${nm}`,
     styles: { default: { document: { run: { font: FONT, size: 21 } } } },
     sections: [{
       properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: 1020, bottom: 1020, left: 1134, right: 1134 } } },
@@ -466,48 +497,57 @@ const isIOS = () => /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.pla
 const isMobile = () => isIOS() || /Android|Mobi/i.test(navigator.userAgent);
 const photoFiles = (base) => S.photos.map((p, i) => new File([b64ToBytes(p.src)], `${base}_Gambar_${i + 1}.jpg`, { type: 'image/jpeg' }));
 
-async function saveBoth() {
-  const busy = $('#busy'); busy.classList.add('show');
-  try {
-    await libs();
-    const [pdf, word] = await Promise.all([buildPdf(), buildDocx()]);
-    const base = fileBase();
-    const pdfName = base + '.pdf', docName = base + '.docx';
-
-    // Aplikasi Windows: terus ke Documents\Data Sistem Siasatan\{PDF, Word, Gambar}
-    if (DESK) {
-      const files = [
-        { name: pdfName, kind: 'pdf', data: new Uint8Array(await pdf.arrayBuffer()) },
-        { name: docName, kind: 'word', data: new Uint8Array(await word.arrayBuffer()) },
-        ...S.photos.map((p, i) => ({ name: `Gambar_${i + 1}.jpg`, kind: 'gambar', sub: base, overwrite: true, data: b64ToBytes(p.src) })),
-      ];
-      const r = await DESK.saveFiles(files);
-      busy.classList.remove('show');
-      showSaved(`Disimpan dalam folder ${r.root}`, [{ t: 'Buka folder', f: () => DESK.openFolder() }]);
-      return;
-    }
-    busy.classList.remove('show');
-    const docs = [new File([pdf], pdfName, { type: 'application/pdf' }), new File([word], docName, { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' })];
-
-    // iPhone / iPad: PDF dan Word ke aplikasi Fail, gambar ke Galeri (Foto)
-    if (isIOS() && navigator.canShare && navigator.canShare({ files: docs })) {
-      try { await navigator.share({ files: docs, title: base }); } catch (e) { if (e.name === 'AbortError') return; download(pdf, pdfName); setTimeout(() => download(word, docName), 700); }
-      if (S.photos.length) showSaved('PDF dan Word sedia dalam Fail. Simpan gambar ke Galeri pula:', [{ t: 'Simpan gambar ke Galeri', f: () => shareToGallery(base) }]);
-      else toast('Pilih "Simpan ke Fail" dan folder Data Sistem Siasatan.');
-      return;
-    }
-    download(pdf, pdfName);
-    setTimeout(() => download(word, docName), 700);
-    // Android: gambar dimuat turun juga, dan terus kelihatan dalam Galeri (album Download)
-    if (isMobile() && S.photos.length) {
-      photoFiles(base).forEach((f, i) => setTimeout(() => download(f, f.name), 1400 + i * 500));
-      showSaved('PDF dan Word disimpan dalam Fail (folder Download). Gambar disimpan ke Galeri.', []);
-      return;
-    }
-    toast('PDF dan Word dimuat turun');
-  } catch (e) {
-    busy.classList.remove('show'); console.error(e); toast('Gagal menyimpan: ' + e.message, 5000);
+// Hantar fail ke peranti: Windows terus ke Documents\Data Sistem Siasatan, iPhone kongsi ke Fail,
+// Android/komputer muat turun. withPhotos: gambar lampiran disimpan juga (Galeri / folder Gambar).
+async function deliver(items, msgOk, base, withPhotos) {
+  if (DESK) {
+    const files = await Promise.all(items.map(async ([b, n, t]) => ({ name: n, kind: t === PDF_T ? 'pdf' : 'word', data: new Uint8Array(await b.arrayBuffer()) })));
+    if (withPhotos) files.push(...S.photos.map((p, i) => ({ name: `Gambar_${i + 1}.jpg`, kind: 'gambar', sub: base, overwrite: true, data: b64ToBytes(p.src) })));
+    const r = await DESK.saveFiles(files);
+    showSaved(`Disimpan dalam folder ${r.root}`, [{ t: 'Buka folder', f: () => DESK.openFolder() }]);
+    return;
   }
+  const files = items.map(([b, n, t]) => new File([b], n, { type: t }));
+  if (isIOS() && navigator.canShare && navigator.canShare({ files })) {
+    try { await navigator.share({ files, title: base }); } catch (e) { if (e.name === 'AbortError') return; items.forEach(([b, n], i) => setTimeout(() => download(b, n), i * 700)); }
+    if (withPhotos && S.photos.length) showSaved('Fail sedia dalam Fail. Simpan gambar ke Galeri pula:', [{ t: 'Simpan gambar ke Galeri', f: () => shareToGallery(base) }]);
+    else toast('Pilih "Simpan ke Fail" dan folder Data Sistem Siasatan.');
+    return;
+  }
+  items.forEach(([b, n], i) => setTimeout(() => download(b, n), i * 700));
+  if (withPhotos && isMobile() && S.photos.length) {
+    photoFiles(base).forEach((f, i) => setTimeout(() => download(f, f.name), 1400 + i * 500));
+    showSaved('Fail disimpan dalam Fail (folder Download). Gambar disimpan ke Galeri.', []);
+    return;
+  }
+  toast(msgOk);
+}
+const PDF_T = 'application/pdf', DOCX_T = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+async function withBusy(text, fn) {
+  const busy = $('#busy'); busy.querySelector('p').textContent = text; busy.classList.add('show');
+  try { await fn(); } catch (e) { console.error(e); toast('Gagal menyimpan: ' + e.message, 5000); } finally { busy.classList.remove('show'); }
+}
+function saveReport(kind = 'both') {
+  const label = kind === 'pdf' ? 'PDF' : kind === 'docx' ? 'Word' : 'PDF dan Word';
+  return withBusy(`Menyediakan ${label}…`, async () => {
+    await libs();
+    const base = fileBase(), items = [];
+    if (kind !== 'docx') items.push([await buildPdf(), base + '.pdf', PDF_T]);
+    if (kind !== 'pdf') items.push([await buildDocx(), base + '.docx', DOCX_T]);
+    $('#busy').classList.remove('show');
+    await deliver(items, `${label} dimuat turun`, base, true);
+  });
+}
+const saveBoth = () => saveReport('both');
+function saveBlank(kind = 'pdf') {
+  const label = kind === 'pdf' ? 'PDF' : 'Word';
+  return withBusy(`Menyediakan ${label} borang kosong…`, async () => {
+    await libs();
+    const base = ('Borang_Kosong_' + (S.header.title || 'Laporan')).replace(/[^\p{L}\p{N}]+/gu, '_').replace(/_+$/, '');
+    const item = kind === 'pdf' ? [await buildPdf(true), base + '.pdf', PDF_T] : [await buildDocx(true), base + '.docx', DOCX_T];
+    $('#busy').classList.remove('show');
+    await deliver([item], `${label} borang kosong dimuat turun`, base, false);
+  });
 }
 async function shareToGallery(base) {
   const files = photoFiles(base);
