@@ -23,12 +23,12 @@ Mula di sini untuk apa-apa kerja footage drone. Skill ini memanggil skill pakar 
 - Sentiasa semak dalam monitor/telefon sebenar sebelum serah.
 - Jika ada suara user bercakap: subtitle WAJIB ikut `video-subtitle-style`.
 
-## Pilihan alat (tiada default — pilih ikut tugas)
+## Pilihan alat (utamakan yang PERCUMA — tiada API key)
 - **DaVinci Resolve** (percuma): grade, stabil, deflicker (Studio), Fairlight. Terbaik untuk kerja pro.
 - **ffmpeg** (dalam container ini): batch convert, LUT, stabil vidstab, eksport — boleh dijalankan terus oleh Claude.
 - **Premiere / Final Cut / CapCut**: jika user sudah biasa.
 - **Remotion / Hyperframes**: overlay teks, peta, tajuk lokasi animasi.
-- **Higgsfield MCP**: upscale video, isi shot hilang dengan AI (sahkan kos kredit dahulu).
-- **Jana shot drone dengan AI** (reveal/orbit/flyover/top-down) bila tiada footage → `muapi-drone-style-video` (muapi / Veo 3.1) atau Higgsfield; sahkan kos dahulu.
+- **Tiada footage / perlu shot tambahan (percuma)** → `drone-free-footage` (stok Pexels/Pixabay/Mixkit atau prompt untuk Flow/Kling/Wan).
+- **Higgsfield MCP** (berbayar, pilihan): upscale/jana AI; sahkan kos kredit dahulu.
 
 Checklist ringkas: `.claude/templates/video/drone-edit-checklist.md`.

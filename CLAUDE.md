@@ -5,7 +5,7 @@ This repo carries the shared Pekaya skill set in `.claude/skills/` (index: `.cla
 code, debug, website, presentation, learning plan, automation, personas, competitors, custom workflow)
 plus video skills (`video-2d-infographic-style`, `video-storyboard`, `shot-list`, `short-form-video-script`, `voiceover-script`, `video-thumbnail-title`, `video-content-calendar`) with templates in `.claude/templates/video/`.
 Extra BM video skills: `video-script-bm`, `video-hook-library`, `video-remotion-builder`, `video-sound-and-captions`, with Remotion components in `templates/video/remotion/`.
-Drone video skills (professional editor workflow): start with `drone-edit-pro`, plus `drone-footage-prep`, `drone-stabilize-and-fix`, `drone-color-grading`, `drone-cinematic-storytelling`, `drone-sound-design`, `drone-export-delivery`.
+Drone video skills (professional editor workflow): start with `drone-edit-pro`, plus `drone-footage-prep`, `drone-stabilize-and-fix`, `drone-color-grading`, `drone-cinematic-storytelling`, `drone-sound-design`, `drone-export-delivery`, `drone-free-footage`. Drone skills use FREE tools only (ffmpeg, DaVinci Resolve free, Gyroflow, stock footage); no API key needed.
 
 Video tools have **no default**: auto-pick per task between **Higgsfield MCP** (`.mcp.json`, guide `docs/higgsfield-mcp.md`; AI images, video, voice, upscale, ads), **Hyperframes**, **Remotion** and Canva/Figma, combining them as needed. Use `video-auto-pipeline`; always confirm Higgsfield credit cost before generating.
 
