@@ -22,3 +22,6 @@ Every NEW repo must get these skills: run `.claude/scripts/sync-skills.sh <new-r
 
 ## Gaya subtitle tetap (semua video)
 Setiap video yang ada suara user bercakap (Hyperframes, Remotion, infografik, ffmpeg, apa-apa): subtitle ucapan = **Poppins SemiBold (600)**, warna **biru air cerah `#38BDF8`**, **perkataan Inggeris (contoh *actually*) dalam italic**, dan **teks Bahasa Arab dalam font Traditional Arabic (regular, tanpa bold/italic, warna sama `#38BDF8`)**. Ini hanya untuk subtitle ucapan, bukan font infografik. Butiran: skill `video-subtitle-style`, komponen `templates/video/remotion/Subtitle.tsx`.
+
+## Terbitkan terus (arahan tetap user)
+Setiap kali skill/templat ditambah atau dikemas kini dalam repo ini: commit, kemudian **merge terus ke `main` dan push** (tak perlu tanya lagi, user dah beri kebenaran tetap). Repo ini tiada server untuk deploy; `main` yang dipush = versi live. Jika skill baru perlu ke repo lain juga (IbnuYazidProject ↔ video-drone), jalankan `.claude/scripts/sync-skills.sh <repo>` dan push `main` repo itu juga. Jangan commit API key/rahsia (repo `video-drone` public).
