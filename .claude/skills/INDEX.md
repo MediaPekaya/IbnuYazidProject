@@ -100,3 +100,4 @@ Templat tambahan: `templates/video/` (dokumen skrip/storyboard/senarai semak dan
 | `free-llm-apis` | Pick and configure free LLM API providers. |
 - Anthropic cloud skills: docs, docx, pdf, pptx, xlsx, google-workspace, import-memory, morning, setup-writing-style, skill-creator, session-start-hook.
 - video-subtitle-style: gaya tetap subtitle ucapan (Poppins SemiBold, biru air cerah, Inggeris italic, Arab = Traditional Arabic).
+- Drone video (edit cara editor pro): `drone-edit-pro` (mula di sini), `drone-footage-prep`, `drone-stabilize-and-fix`, `drone-color-grading`, `drone-cinematic-storytelling`, `drone-sound-design`, `drone-export-delivery`. Checklist: `.claude/templates/video/drone-edit-checklist.md`.
