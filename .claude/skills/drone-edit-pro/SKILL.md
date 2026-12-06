@@ -29,5 +29,6 @@ Mula di sini untuk apa-apa kerja footage drone. Skill ini memanggil skill pakar 
 - **Premiere / Final Cut / CapCut**: jika user sudah biasa.
 - **Remotion / Hyperframes**: overlay teks, peta, tajuk lokasi animasi.
 - **Higgsfield MCP**: upscale video, isi shot hilang dengan AI (sahkan kos kredit dahulu).
+- **Jana shot drone dengan AI** (reveal/orbit/flyover/top-down) bila tiada footage → `muapi-drone-style-video` (muapi / Veo 3.1) atau Higgsfield; sahkan kos dahulu.
 
 Checklist ringkas: `.claude/templates/video/drone-edit-checklist.md`.
