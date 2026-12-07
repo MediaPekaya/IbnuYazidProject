@@ -12,4 +12,4 @@ Jangan tulis no. telefon dalam catatan kunci (repo/halaman boleh dibaca umum).
 
 ## Semak sebelum live
 - Ganti `aset/qr-permata-camar.png` dengan QR asal. Sahkan `AKAUN_NAMA` dalam index.html.
-- Jika dipindah ke `main`, tukar `GITHUB_BRANCH` dalam `config.js`.
+- Jika dipindah ke `main`, tukar `GITHUB_BRANCH` dalam `config.js`. Laman diterbitkan oleh .github/workflows/iftar-camar-web.yml ke https://mediapekaya.github.io/IbnuYazidProject/iftar-camar/
