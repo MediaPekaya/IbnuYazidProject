@@ -1,19 +1,15 @@
 # Sistem Tajaan & Sumbangan Iftar – Permata Camar
 
-Laman web satu halaman (tanpa build). Penyumbang: isi nama → pilih pakej/jumlah → pilih tarikh pada kalendar
-(Masihi + Hijri JAKIM, waktu Malaysia/Pahang) → bayar (Maybank/CIMB/QR) → hantar resit ke WhatsApp.
-Admin (`#admin`): sahkan tajaan, kunci/lepas tarikh, lihat jumlah, salin CSV.
+Laman statik (tanpa server/pangkalan data). Dihos di GitHub Pages; data tarikh dikunci = `data/tarikh-kunci.json` dalam repo.
 
-## Hijri
-`hijri-jakim.js` = data JAKIM (API e-Solat, zon PHG02) hingga 31 Dis 2027. Pelayar juga muat data langsung
-dari JAKIM dan menggantikannya jika berjaya. 1 Ramadan 1448H = 8 Feb 2027 (unjuran JAKIM; sahkan selepas rukyah).
+- Penyumbang: nama → pakej/jumlah → tarikh (kalendar Masihi + Hijri JAKIM) → bayar → butang WhatsApp hantar tempahan & resit ke admin.
+- Admin (`.../#admin`): tampal token GitHub → kunci/lepas tarikh. Setiap kunci = satu commit ke repo.
+- Hijri: `hijri-jakim.js` (data JAKIM e-Solat hingga Dis 2027) + semakan langsung dari JAKIM setiap kali dibuka.
 
-## Mod demo vs sebenar
-- Kosong `config.js` = demo (data dalam pelayar, PIN admin 1234).
-- Sebenar: cipta projek Supabase, jalankan `supabase.sql`, matikan sign-up e-mel, cipta akaun admin,
-  isi `SUPABASE_URL` + `SUPABASE_ANON_KEY` (anon/publishable sahaja) dalam `config.js`, kemudian hos folder ini
-  (GitHub Pages / Cloudflare Pages).
+## Token admin
+GitHub > Settings > Developer settings > Fine-grained tokens: repo `IbnuYazidProject` sahaja, Contents = Read and write. Jangan kongsi.
+Jangan tulis no. telefon dalam catatan kunci (repo/halaman boleh dibaca umum).
 
 ## Semak sebelum live
-- Ganti `aset/qr-permata-camar.png` dengan fail QR asal (yang ini dipotong daripada poster).
-- Sahkan nama pemegang akaun (`AKAUN_NAMA` dalam index.html).
+- Ganti `aset/qr-permata-camar.png` dengan QR asal. Sahkan `AKAUN_NAMA` dalam index.html.
+- Jika dipindah ke `main`, tukar `GITHUB_BRANCH` dalam `config.js`.

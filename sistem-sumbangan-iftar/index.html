@@ -186,8 +186,7 @@ footer a{color:var(--teal)}
 <script>
 (function(){
 'use strict';
-const CFG = Object.assign({ZONE:'PHG02',RAMADAN_ONLY:true,DEMO_ADMIN_PIN:'1234',WHATSAPP:'60179588575',SUPABASE_URL:'',SUPABASE_ANON_KEY:''}, window.IFTAR_CONFIG||{});
-const REMOTE = !!(CFG.SUPABASE_URL && CFG.SUPABASE_ANON_KEY);
+const CFG = Object.assign({ZONE:'PHG02',RAMADAN_ONLY:true,WHATSAPP:'60179588575',GITHUB_REPO:'',GITHUB_BRANCH:'main',DATA_PATH:''}, window.IFTAR_CONFIG||{});
 
 /* ---------- Pakej (ikut poster) ---------- */
 const PAKEJ = {
@@ -268,55 +267,31 @@ function h(tag,attrs,...kids){
 }
 const $ = s => document.querySelector(s);
 
-/* ---------- Stor data ---------- */
-const LSK='camar_iftar_demo_v1';
-const Demo = {
-  _d(){ try{ const d=JSON.parse(localStorage.getItem(LSK)); if(d) return d; }catch(e){}
-    const d={pledges:[],locks:[
-      {id:1,tarikh:'2027-02-08',pakej:'A',catatan:'Contoh demo',pledge_id:null},
-      {id:2,tarikh:'2027-02-09',pakej:'SEMUA',catatan:'Contoh demo',pledge_id:null},
-      {id:3,tarikh:'2027-02-12',pakej:'B',catatan:'Contoh demo',pledge_id:null}],seq:3};
-    this._w(d); return d; },
-  _w(d){ try{ localStorage.setItem(LSK,JSON.stringify(d)); }catch(e){} },
-  async avail(){ const d=this._d(); const o=[];
-    d.locks.forEach(l=>o.push({tarikh:l.tarikh,pakej:l.pakej,status:'kunci'}));
-    d.pledges.filter(p=>p.status==='baru'&&p.tarikh&&p.pakej!=='AM').forEach(p=>o.push({tarikh:p.tarikh,pakej:p.pakej,status:'tunggu'}));
-    return o; },
-  async submit(p){ const d=this._d();
-    if(p.tarikh && p.pakej!=='AM'){
-      const taken=d.locks.some(l=>l.tarikh===p.tarikh&&(l.pakej===p.pakej||l.pakej==='SEMUA'))||d.pledges.some(x=>x.tarikh===p.tarikh&&x.pakej===p.pakej&&x.status!=='batal');
-      if(taken) throw new Error('TARIKH_DITEMPAH'); }
-    d.pledges.unshift(Object.assign({created_at:new Date().toISOString(),status:'baru'},p)); this._w(d); },
-  async login(pin){ if(pin!==CFG.DEMO_ADMIN_PIN) throw new Error('PIN salah'); return true; },
-  async pledges(){ return this._d().pledges; },
-  async setStatus(id,st){ const d=this._d(); const p=d.pledges.find(x=>x.id===id); if(!p) return; p.status=st;
-    d.locks=d.locks.filter(l=>l.pledge_id!==id);
-    if(st==='sah'&&p.tarikh&&p.pakej!=='AM'&&!d.locks.some(l=>l.tarikh===p.tarikh&&l.pakej===p.pakej)) d.locks.push({id:++d.seq,tarikh:p.tarikh,pakej:p.pakej,catatan:'Ditaja: '+p.nama,pledge_id:id});
-    this._w(d); },
-  async locks(){ return this._d().locks.slice().sort((a,b)=>a.tarikh.localeCompare(b.tarikh)); },
-  async addLock(tarikh,pakej,catatan){ const d=this._d(); if(d.locks.some(l=>l.tarikh===tarikh&&l.pakej===pakej)) throw new Error('Sudah dikunci');
-    d.locks.push({id:++d.seq,tarikh,pakej,catatan,pledge_id:null}); this._w(d); },
-  async delLock(id){ const d=this._d(); d.locks=d.locks.filter(l=>l.id!==id); this._w(d); },
-  async reset(){ try{localStorage.removeItem(LSK);}catch(e){} }
-};
+/* ---------- Stor data (fail JSON dalam GitHub) ---------- */
+const API='https://api.github.com/repos/'+CFG.GITHUB_REPO+'/contents/'+CFG.DATA_PATH;
 let token=null;
-async function sb(path,{method='GET',body,auth,prefer}={}){
-  const r=await fetch(CFG.SUPABASE_URL.replace(/\/$/,'')+path,{method,headers:Object.assign({apikey:CFG.SUPABASE_ANON_KEY,Authorization:'Bearer '+(auth?token:CFG.SUPABASE_ANON_KEY),'Content-Type':'application/json'},prefer?{Prefer:prefer}:{}),body:body?JSON.stringify(body):undefined});
-  const t=await r.text(); let j=null; try{ j=t?JSON.parse(t):null; }catch(e){}
-  if(!r.ok){ const msg=(j&&(j.message||j.msg||j.error_description||j.error))||('Ralat '+r.status); throw new Error(/TARIKH_DITEMPAH/.test(msg)?'TARIKH_DITEMPAH':msg); }
-  return j;
+const b64d=t=>new TextDecoder().decode(Uint8Array.from(atob(t.replace(/\s/g,'')),c=>c.charCodeAt(0)));
+const b64e=t=>{ let bin=''; new TextEncoder().encode(t).forEach(c=>bin+=String.fromCharCode(c)); return btoa(bin); };
+async function ghRead(){
+  const r=await fetch(API+'?ref='+CFG.GITHUB_BRANCH,{headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json'}});
+  if(r.status===401||r.status===403) throw new Error('Token tidak sah / tiada kebenaran');
+  if(!r.ok) throw new Error('Gagal baca data ('+r.status+')');
+  const j=await r.json(); return {sha:j.sha,list:JSON.parse(b64d(j.content)||'[]')};
 }
-const Remote = {
-  avail:()=>sb('/rest/v1/status_tarikh?select=tarikh,pakej,status'),
-  submit:p=>sb('/rest/v1/sumbangan',{method:'POST',body:p,prefer:'return=minimal'}),
-  async login(email,pw){ const j=await sb('/auth/v1/token?grant_type=password',{method:'POST',body:{email,password:pw}}); token=j.access_token; return true; },
-  pledges:()=>sb('/rest/v1/sumbangan?select=*&order=created_at.desc&limit=1000',{auth:true}),
-  setStatus:(id,status)=>sb('/rest/v1/sumbangan?id=eq.'+encodeURIComponent(id),{method:'PATCH',body:{status},auth:true,prefer:'return=minimal'}),
-  locks:()=>sb('/rest/v1/tarikh_kunci?select=*&order=tarikh.asc',{auth:true}),
-  addLock:(tarikh,pakej,catatan)=>sb('/rest/v1/tarikh_kunci',{method:'POST',body:{tarikh,pakej,catatan},auth:true,prefer:'return=minimal'}),
-  delLock:id=>sb('/rest/v1/tarikh_kunci?id=eq.'+encodeURIComponent(id),{method:'DELETE',auth:true})
+async function ghWrite(list,sha,msg){
+  const r=await fetch(API,{method:'PUT',headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json','Content-Type':'application/json'},
+    body:JSON.stringify({message:msg,content:b64e(JSON.stringify(list,null,2)+'\n'),sha,branch:CFG.GITHUB_BRANCH})});
+  if(!r.ok) throw new Error(r.status===409||r.status===422?'Data telah berubah, sila muat semula':'Gagal simpan ('+r.status+')');
+}
+const Store={
+  async avail(){ const r=await fetch('data/tarikh-kunci.json?t='+Date.now(),{cache:'no-store'}); if(!r.ok) throw new Error('data'); return (await r.json()).map(l=>({tarikh:l.tarikh,pakej:l.pakej,status:'kunci'})); },
+  async submit(p){ try{ const k='camar_iftar_saya'; const a=JSON.parse(localStorage.getItem(k)||'[]'); a.unshift(p); localStorage.setItem(k,JSON.stringify(a.slice(0,20))); }catch(e){} },
+  async login(t){ token=t.trim(); try{ await ghRead(); }catch(e){ token=null; throw e; } return true; },
+  async locks(){ return (await ghRead()).list.sort((a,b)=>a.tarikh.localeCompare(b.tarikh)); },
+  async addLock(l){ const {sha,list}=await ghRead(); if(list.some(x=>x.tarikh===l.tarikh&&x.pakej===l.pakej)) throw new Error('Sudah dikunci');
+    list.push(Object.assign({id:Date.now()},l)); await ghWrite(list,sha,'Kunci tarikh '+l.tarikh+' ('+l.pakej+')'); },
+  async delLock(id){ const {sha,list}=await ghRead(); await ghWrite(list.filter(x=>x.id!==id),sha,'Lepas tarikh kunci'); }
 };
-const Store = REMOTE?Remote:Demo;
 
 /* ---------- Keadaan ---------- */
 const today = todayISO();
@@ -354,7 +329,6 @@ const app=$('#app');
 function render(){
   const route=location.hash==='#admin';
   app.replaceChildren();
-  if(!REMOTE) app.append(h('div',{class:'demo'},'🧪 Mod demo: data disimpan dalam pelayar ini sahaja (belum disambung ke pangkalan data sebenar).'));
   app.append(todayBar());
   if(route) return renderAdmin();
   if(S.done) return app.append(doneCard());
@@ -515,7 +489,7 @@ function doneCard(){
   const wa=`https://wa.me/${CFG.WHATSAPP}?text=${encodeURIComponent(msg)}`;
   return h('div',null,
     h('div',{class:'ok'},h('h2',null,'Jazakumullah khairan 🤲'),
-      h('p',null,'Sumbangan anda telah direkodkan. Sila lengkapkan pembayaran dan hantar resit supaya tarikh anda dapat dikunci.'),
+      h('p',null,'Langkah terakhir: buat pembayaran, kemudian tekan butang WhatsApp di bawah untuk hantar maklumat & resit. Tarikh hanya dikunci selepas admin mengesahkan resit.'),
       h('dl',{class:'sum'},
         h('dt',null,'Rujukan'),h('dd',null,d.kod),
         h('dt',null,'Nama'),h('dd',null,d.nama),
@@ -532,76 +506,45 @@ function doneCard(){
 }
 
 /* ---------- Admin ---------- */
-const A={ok:false,tab:'baru',pledges:[],locks:[],err:'',msg:''};
-async function loadAdmin(){ A.pledges=await Store.pledges(); A.locks=await Store.locks(); }
+const A={ok:false,locks:[],err:'',msg:''};
+async function loadAdmin(){ A.locks=await Store.locks(); }
 function renderAdmin(){
   app.append(h('div',{class:'card'},h('h2',{style:'color:var(--teal-d);margin-bottom:6px'},'Panel Admin'),
     h('a',{href:'#',onclick:e=>{ e.preventDefault(); location.hash=''; },style:'font-size:13px;color:var(--teal)'},'← Kembali ke borang sumbangan')));
-  if(!A.ok) return app.append(adminLogin());
-  app.append(adminBody());
+  app.append(A.ok?adminBody():adminLogin());
 }
 function adminLogin(){
-  const em=h('input',{class:'in',type:'email',placeholder:'E-mel admin',autocomplete:'username'});
-  const pw=h('input',{class:'in',type:'password',placeholder:REMOTE?'Kata laluan':'PIN demo (1234)',autocomplete:'current-password',style:'margin-top:8px'});
-  const go=async()=>{ try{ await (REMOTE?Store.login(em.value.trim(),pw.value):Store.login(pw.value)); A.ok=true; A.err=''; await loadAdmin(); }catch(e){ A.err=e.message||'Log masuk gagal'; } render(); };
-  pw.addEventListener('keydown',e=>{ if(e.key==='Enter') go(); });
-  return h('div',{class:'card'},h('b',null,'Log masuk'),h('div',{style:'height:8px'}),REMOTE?em:null,pw,A.err?h('div',{class:'err'},A.err):null,
-    h('div',{style:'height:10px'}),h('button',{type:'button',class:'btn p',onclick:go},'Masuk'));
-}
-function adminBody(){
-  const P=A.pledges, sah=P.filter(p=>p.status==='sah'), baru=P.filter(p=>p.status==='baru');
-  const sum=a=>a.reduce((t,p)=>t+Number(p.jumlah||0),0);
-  const stats=h('div',{class:'stats'},
-    h('div',{class:'stat'},h('small',null,'Disahkan'),h('b',null,rm(sum(sah)))),
-    h('div',{class:'stat'},h('small',null,'Menunggu pengesahan'),h('b',null,rm(sum(baru)))),
-    h('div',{class:'stat'},h('small',null,'Bil. disahkan / baru'),h('b',null,`${sah.length} / ${baru.length}`)),
-    h('div',{class:'stat'},h('small',null,'Tarikh dikunci'),h('b',null,A.locks.length)));
-  const tabs=h('div',{class:'tabs'},...[['baru','Baru'],['sah','Disahkan'],['batal','Dibatalkan'],['semua','Semua'],['kunci','🔒 Kunci tarikh']].map(([k,l])=>h('button',{type:'button',class:'tab','aria-pressed':A.tab===k,onclick:()=>{A.tab=k;render();}},l)));
-  const body = A.tab==='kunci'?lockPanel():pledgeList();
-  const tools=h('div',{style:'display:flex;gap:8px;flex-wrap:wrap;margin-top:10px'},
-    h('button',{type:'button',class:'btn s',onclick:async()=>{ await loadAdmin(); render(); }},'↻ Muat semula'),
-    copyBtn(csv(),'Salin CSV'),
-    h('button',{type:'button',class:'btn s',onclick:()=>{ A.ok=false; token=null; render(); }},'Log keluar'),
-    !REMOTE?h('button',{type:'button',class:'btn s',onclick:async()=>{ await Demo.reset(); await loadAdmin(); setAvail(await Store.avail()); render(); }},'Set semula demo'):null);
-  return h('div',{class:'card'},stats,tabs,A.msg?h('div',{class:'hint'},A.msg):null,body,tools);
+  const tk=h('input',{class:'in',type:'password',placeholder:'Token GitHub (github_pat_...)',autocomplete:'off'});
+  const go=async()=>{ try{ await Store.login(tk.value); A.ok=true; A.err=''; await loadAdmin(); }catch(e){ A.err=e.message||'Log masuk gagal'; } render(); };
+  tk.addEventListener('keydown',e=>{ if(e.key==='Enter') go(); });
+  return h('div',{class:'card'},h('b',null,'Log masuk admin'),
+    h('div',{class:'hint'},'Tampal token GitHub (fine-grained, repo ini sahaja, kebenaran Contents: Read and write). Token tidak disimpan; hilang bila tutup halaman.'),
+    h('div',{style:'height:8px'}),tk,A.err?h('div',{class:'err'},A.err):null,h('div',{style:'height:10px'}),h('button',{type:'button',class:'btn p',onclick:go},'Masuk'));
 }
 function csv(){
   const esc=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
-  const rows=[['Rujukan','Masa','Nama','Telefon','Pakej','Tarikh','Hijri','Pax','Jumlah','Status','Catatan']];
-  for(const p of A.pledges) rows.push([ 'IFT-'+String(p.id).slice(0,6).toUpperCase(),p.created_at,p.nama,p.telefon,PAKEJ[p.pakej]?.nama,p.tarikh,p.tarikh?fmtH(hijri(p.tarikh)):'',p.pax,p.jumlah,p.status,p.catatan ]);
+  const rows=[['Tarikh','Hijri','Pakej','Jumlah','Catatan']];
+  for(const l of A.locks) rows.push([l.tarikh,fmtH(hijri(l.tarikh)),l.pakej,l.jumlah??'',l.catatan??'']);
   return rows.map(r=>r.map(esc).join(',')).join('\n');
 }
-function pledgeList(){
-  const list=A.pledges.filter(p=>A.tab==='semua'||p.status===A.tab);
-  if(!list.length) return h('div',{class:'hint',style:'padding:14px 0'},'Tiada rekod.');
-  return h('div',null,...list.map(p=>{
-    const hj=p.tarikh?fmtH(hijri(p.tarikh)):'';
-    const act=async st=>{ try{ await Store.setStatus(p.id,st); await loadAdmin(); setAvail(await Store.avail()); A.msg=''; }catch(e){ A.msg='Ralat: '+e.message; } render(); };
-    return h('div',{class:'pl'},
-      h('div',{class:'top'},h('div',null,h('div',{class:'n'},p.nama),h('div',{class:'m'},`${PAKEJ[p.pakej]?.nama||p.pakej}${p.pax?` · ${p.pax} pax`:''} · ${p.telefon||'tiada telefon'}`)),
-        h('div',{style:'text-align:right'},h('div',{style:'font-weight:700'},rm(p.jumlah)),h('span',{class:'badge '+p.status},{baru:'Baru',sah:'Disahkan',batal:'Batal'}[p.status]))),
-      p.tarikh?h('div',{class:'m',style:'margin-top:4px'},`📅 ${fmtM(p.tarikh)} · ${hj}`):null,
-      p.catatan?h('div',{class:'m'},'“'+p.catatan+'”'):null,
-      h('div',{class:'m'},`Rujukan IFT-${String(p.id).slice(0,6).toUpperCase()} · ${new Date(p.created_at).toLocaleString('ms-MY',{timeZone:MYT})}`),
-      h('div',{class:'acts'},
-        p.status!=='sah'?h('button',{type:'button',class:'btn s',onclick:()=>act('sah')},'✓ Sahkan & kunci tarikh'):null,
-        p.status!=='batal'?h('button',{type:'button',class:'btn s',onclick:()=>act('batal')},'✕ Batal / lepaskan'):null,
-        p.status==='batal'?h('button',{type:'button',class:'btn s',onclick:()=>act('baru')},'↺ Pulihkan'):null,
-        p.telefon?h('a',{class:'btn s',style:'text-decoration:none',target:'_blank',rel:'noopener',href:`https://wa.me/${p.telefon.replace(/\D/g,'').replace(/^0/,'60')}`},'WhatsApp'):null));
-  }));
-}
-function lockPanel(){
+function adminBody(){
+  const total=A.locks.reduce((t,l)=>t+Number(l.jumlah||0),0);
   const d=h('input',{class:'in',type:'date',min:today,value:RAM.start&&RAM.start>=today?RAM.start:today});
-  const pk=h('select',{class:'in',style:'margin-top:8px'},h('option',{value:'SEMUA'},'Semua pakej'),h('option',{value:'A'},'Pakej A (Dewan)'),h('option',{value:'B'},'Pakej B (Kantin)'),h('option',{value:'SAHUR'},'Pakej Sahur (Kantin)'));
-  const nt=h('input',{class:'in',style:'margin-top:8px',placeholder:'Catatan (cth: Ditaja oleh En. Ali)',maxlength:100});
-  const info=h('div',{class:'hint'}); const upd=()=>{ info.textContent=d.value?`${fmtM(d.value)} · ${fmtH(hijri(d.value))||'Hijri tiada data'}`:''; }; d.addEventListener('input',upd); upd();
-  const add=async()=>{ try{ if(!d.value) throw new Error('Pilih tarikh'); await Store.addLock(d.value,pk.value,nt.value.trim()||'Dikunci admin'); await loadAdmin(); setAvail(await Store.avail()); A.msg='Tarikh dikunci.'; }catch(e){ A.msg='Ralat: '+(/duplicate|23505|Sudah/.test(e.message)?'tarikh & pakej itu sudah dikunci':e.message); } render(); };
-  return h('div',null,
-    h('div',{class:'pl'},h('b',null,'Kunci tarikh secara manual'),h('div',{style:'height:6px'}),d,info,pk,nt,h('div',{style:'height:8px'}),h('button',{type:'button',class:'btn p',style:'padding:11px;font-size:15px',onclick:add},'🔒 Kunci tarikh')),
-    h('b',null,'Tarikh dikunci'),
+  const pk=h('select',{class:'in',style:'margin-top:8px'},h('option',{value:'A'},'Pakej A (Dewan)'),h('option',{value:'B'},'Pakej B (Kantin)'),h('option',{value:'SAHUR'},'Pakej Sahur (Kantin)'),h('option',{value:'SEMUA'},'Semua pakej (tutup tarikh)'));
+  const nt=h('input',{class:'in',style:'margin-top:8px',placeholder:'Nama penaja (dipaparkan kepada admin sahaja dalam fail)',maxlength:100});
+  const am=h('input',{class:'in',style:'margin-top:8px',type:'number',inputmode:'decimal',placeholder:'Jumlah dibayar (RM)'});
+  const info=h('div',{class:'hint'}); const upd=()=>{ info.textContent=d.value?`${fmtM(d.value)} · ${fmtH(hijri(d.value))||'tiada data Hijri'}`:''; }; d.addEventListener('input',upd); upd();
+  const add=async()=>{ try{ if(!d.value) throw new Error('Pilih tarikh'); await Store.addLock({tarikh:d.value,pakej:pk.value,catatan:nt.value.trim()||'Dikunci admin',jumlah:Number(am.value)||0}); await loadAdmin(); setAvail(await Store.avail()); A.msg='Tarikh dikunci dan disimpan ke GitHub (laman dikemas kini dalam ~1 minit).'; }catch(e){ A.msg='Ralat: '+e.message; } render(); };
+  return h('div',{class:'card'},
+    h('div',{class:'stats'},h('div',{class:'stat'},h('small',null,'Tarikh dikunci'),h('b',null,A.locks.length)),h('div',{class:'stat'},h('small',null,'Jumlah sumbangan direkod'),h('b',null,rm(total)))),
+    A.msg?h('div',{class:'hint',style:'margin-bottom:8px'},A.msg):null,
+    h('div',{class:'pl'},h('b',null,'Kunci tarikh (selepas resit diterima)'),h('div',{style:'height:6px'}),d,info,pk,nt,am,h('div',{style:'height:8px'}),h('button',{type:'button',class:'btn p',style:'padding:11px;font-size:15px',onclick:add},'🔒 Kunci tarikh')),
+    h('b',null,'Senarai dikunci'),
     ...(A.locks.length?A.locks.map(l=>h('div',{class:'pl'},h('div',{class:'top'},
-        h('div',null,h('div',{class:'n'},fmtM(l.tarikh)),h('div',{class:'m'},`${fmtH(hijri(l.tarikh))} · ${l.pakej==='SEMUA'?'Semua pakej':PAKEJ[l.pakej].nama}${l.catatan?' · '+l.catatan:''}`)),
-        h('button',{type:'button',class:'btn s',onclick:async()=>{ await Store.delLock(l.id); await loadAdmin(); setAvail(await Store.avail()); render(); }},'Lepaskan')))):[h('div',{class:'hint',style:'padding:8px 0'},'Tiada tarikh dikunci.')]));
+      h('div',null,h('div',{class:'n'},fmtM(l.tarikh)),h('div',{class:'m'},`${fmtH(hijri(l.tarikh))} · ${l.pakej==='SEMUA'?'Semua pakej':PAKEJ[l.pakej].nama}${l.catatan?' · '+l.catatan:''}${l.jumlah?' · '+rm(l.jumlah):''}`)),
+      h('button',{type:'button',class:'btn s',onclick:async()=>{ try{ await Store.delLock(l.id); await loadAdmin(); setAvail(await Store.avail()); A.msg='Dilepaskan.'; }catch(e){ A.msg='Ralat: '+e.message; } render(); }},'Lepaskan')))):[h('div',{class:'hint',style:'padding:8px 0'},'Tiada tarikh dikunci.')]),
+    h('div',{style:'display:flex;gap:8px;flex-wrap:wrap;margin-top:10px'},copyBtn(csv(),'Salin CSV'),
+      h('button',{type:'button',class:'btn s',onclick:()=>{ A.ok=false; token=null; render(); }},'Log keluar')));
 }
 
 /* ---------- Mula ---------- */
