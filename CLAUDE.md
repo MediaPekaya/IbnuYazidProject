@@ -17,6 +17,9 @@ Also included: 52 marketing skills from marketingskills (start with `product-mar
 
 Also included: Anthropic cloud skills (`docs`, `docx`, `pdf`, `pptx`, `xlsx`, `google-workspace`, `import-memory`, `morning`, `setup-writing-style`, `skill-creator`, `session-start-hook`).
 
+## Google Antigravity
+Repo ini juga sedia untuk Antigravity: `.agents/skills` (symlink ke `.claude/skills`), `AGENTS.md` (rules), `.agents/mcp_config.json` (Higgsfield). Panduan: `docs/antigravity.md`; baiki/sediakan dengan `.claude/scripts/antigravity-setup.sh`.
+
 ## New repos (important)
 Every NEW repo must get these skills: run `.claude/scripts/sync-skills.sh <new-repo-path>` right after creating/cloning it (it only adds missing skills, never overwrites) and commit the result. For an existing repo with a different skill set, run it again to top up.
 

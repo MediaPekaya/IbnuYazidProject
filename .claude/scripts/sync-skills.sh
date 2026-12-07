@@ -16,6 +16,8 @@ done
 if [ -d "$src/.claude/templates" ]; then mkdir -p "$dst/.claude/templates"; cp -rn "$src/.claude/templates/." "$dst/.claude/templates/"; fi
 if [ -d "$src/templates/video" ]; then mkdir -p "$dst/templates/video"; cp -rn "$src/templates/video/." "$dst/templates/video/"; fi
 cp "$src/.claude/scripts/sync-skills.sh" "$dst/.claude/scripts/"
+cp "$src/.claude/scripts/antigravity-setup.sh" "$dst/.claude/scripts/"
 [ -f "$dst/CLAUDE.md" ] || cp "$src/CLAUDE.md" "$dst/CLAUDE.md"
 [ -f "$dst/.mcp.json" ] || { [ -f "$src/.mcp.json" ] && cp "$src/.mcp.json" "$dst/.mcp.json"; } || true
+bash "$src/.claude/scripts/antigravity-setup.sh" "$dst"
 echo "Skills synced to $dst ($added new skills added)"
