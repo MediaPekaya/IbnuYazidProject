@@ -1,0 +1,510 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { motion } from 'framer-motion';
+import {
+  ShieldCheck,
+  Settings2,
+  Scale,
+  Users,
+  Sparkles,
+  ImagePlus,
+  Trash2,
+  Save,
+  RotateCcw,
+  Plus,
+  X,
+  AlertTriangle,
+  CheckCircle2,
+  ExternalLink,
+  RefreshCw,
+  Search,
+  UserX,
+  UserCheck,
+  Info,
+  FileWarning,
+  GraduationCap,
+  School,
+  Undo2,
+  Calculator,
+  ListChecks
+} from 'lucide-react';
+import GlassCard from '../components/ui/GlassCard.jsx';
+import { TextField, SelectField, TextArea } from '../components/ui/Field.jsx';
+import { SectionTitle, Spinner, Segmented, EmptyState, Avatar, Check } from '../components/ui/Misc.jsx';
+import { ConfirmDialog } from '../components/ui/Modal.jsx';
+import { useToast } from '../components/ui/Toast.jsx';
+import { useAuth } from '../context/AuthContext.jsx';
+import { useData, DEFAULT_APP } from '../context/DataContext.jsx';
+import { saveAppSettings, saveGrading } from '../lib/store.js';
+import { DEFAULT_GRADING, STAGES, LEVELS, validateScheme, gradeFor, isNum } from '../lib/kpm.js';
+import { resizeImageFile } from '../lib/image.js';
+import { navigate, useRoute } from '../lib/router.js';
+import { norm } from '../lib/text.js';
+import { stagger, item } from '../components/ui/motion.js';
+
+const TABS = [
+  { value: 'umum', label: 'Umum', icon: Settings2 },
+  { value: 'skim', label: 'Skim Gred KPM', icon: Scale }
+];
+
+
+const clone = (o) => JSON.parse(JSON.stringify(o));
+
+function tsDate(v) {
+  if (!v) return null;
+  if (typeof v.toDate === 'function') return v.toDate();
+  if (typeof v.seconds === 'number') return new Date(v.seconds * 1000);
+  const d = new Date(v);
+  return Number.isNaN(d.getTime()) ? null : d;
+}
+
+function fmtDateTime(v) {
+  const d = tsDate(v);
+  if (!d) return '–';
+  try {
+    return d.toLocaleString('ms-MY', { timeZone: 'Asia/Kuala_Lumpur', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  } catch {
+    return d.toISOString().slice(0, 16).replace('T', ' ');
+  }
+}
+
+/** Salinan skim yang boleh disunting (tanpa medan seperti updatedAt). */
+function editable(g) {
+  return {
+    version: g.version || '',
+    effectiveDate: g.effectiveDate || '',
+    note: g.note || '',
+    schemes: Object.fromEntries(
+      Object.entries(g.schemes).map(([id, s]) => [
+        id,
+        {
+          id,
+          name: s.name || id,
+          short: s.short || '',
+          appliesTo: s.appliesTo || '',
+          source: s.source || '',
+          hasPass: !!s.hasPass,
+          passMin: isNum(Number(s.passMin)) ? Number(s.passMin) : 40,
+          minimumGrade: s.minimumGrade || '',
+          bands: s.bands.map((b) => ({ grade: b.grade, min: b.min, max: b.max, label: b.label || '', point: b.point }))
+        }
+      ])
+    ),
+    stageScheme: { ...g.stageScheme },
+    tp: { minimum: g.tp.minimum, levels: g.tp.levels.map((l) => ({ ...l })) }
+  };
+}
+
+function sanitize(d) {
+  const out = clone(d);
+  for (const s of Object.values(out.schemes)) {
+    s.bands = s.bands
+      .map((b, i) => ({ grade: String(b.grade || '').trim().toUpperCase(), min: Number(b.min), max: Number(b.max), label: String(b.label || '').trim().slice(0, 60), point: isNum(Number(b.point)) && String(b.point) !== '' ? Number(b.point) : i }))
+      .sort((a, b) => b.min - a.min);
+    s.passMin = Number(s.passMin) || 0;
+  }
+  out.tp.minimum = Number(out.tp.minimum) || 3;
+  return out;
+}
+
+export default function Admin() {
+  const route = useRoute();
+  const tab = TABS.some((t) => t.value === route.params.tab) ? route.params.tab : 'umum';
+  const setTab = (t) => navigate(`/admin?tab=${t}`, { replace: true });
+  const { grading } = useData();
+  const { uid } = useAuth();
+  const toast = useToast();
+
+  // Draf skim yang sedang disunting
+  const [draft, setDraft] = useState(() => editable(grading));
+  const [dirty, setDirty] = useState(false);
+  useEffect(() => {
+    if (!dirty) setDraft(editable(grading));
+  }, [grading, dirty]);
+  const update = (fn) => {
+    setDraft((d) => {
+      const n = clone(d);
+      fn(n);
+      return n;
+    });
+    setDirty(true);
+  };
+
+  const publish = async () => {
+    const data = sanitize(draft);
+    const status = await saveGrading(data, uid);
+    setDirty(false);
+    toast.saved(status, 'Skim KPM disimpan — semua gred dikira semula');
+  };
+
+  const discard = () => {
+    setDirty(false);
+    setDraft(editable(grading));
+  };
+
+  return (
+    <motion.div variants={stagger(0.06)} initial="initial" animate="animate" className="space-y-5">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div className="min-w-0">
+          <h2 className="flex items-center gap-2 text-xl font-bold text-ink sm:text-2xl">
+            <ShieldCheck size={24} className="text-wine-700" /> Panel Admin
+          </h2>
+          <p className="text-sm text-ink-mute">Logo & nama sistem serta skim pemarkahan KPM.</p>
+        </div>
+        <AdminStats />
+      </div>
+      <motion.div variants={item} className="max-w-full">
+        <Segmented value={tab} onChange={setTab} options={TABS} />
+      </motion.div>
+      {tab === 'umum' && <GeneralTab />}
+      {tab === 'skim' && <SchemeTab draft={draft} update={update} dirty={dirty} onPublish={publish} onDiscard={discard} onDefaults={() => {
+        setDraft(editable(DEFAULT_GRADING));
+        setDirty(true);
+      }} />}
+    </motion.div>
+  );
+}
+
+// ------------------------------------------------------------- statistik
+function AdminStats() {
+  const { classes, students } = useData();
+  const items = [
+    { label: 'Kelas', value: classes.length, icon: School },
+    { label: 'Murid', value: students.length, icon: GraduationCap }
+  ];
+  return (
+    <div className="flex flex-wrap gap-2">
+      {items.map((it) => (
+        <span key={it.label} className="inline-flex items-center gap-2 rounded-2xl border border-white/60 bg-white/55 px-3 py-2 text-xs text-ink-soft">
+          <it.icon size={15} className="text-wine-700" />
+          <span className="text-base font-extrabold tabular-nums text-ink">{it.value}</span> {it.label}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+// ------------------------------------------------------------------ umum
+function GeneralTab() {
+  const { app, appRaw } = useData();
+  const { uid } = useAuth();
+  const toast = useToast();
+  const fileRef = useRef(null);
+  const [form, setForm] = useState({ appName: app.appName, tagline: app.tagline });
+  const [busy, setBusy] = useState('');
+  const [removeOpen, setRemoveOpen] = useState(false);
+
+  useEffect(() => {
+    setForm({ appName: app.appName, tagline: app.tagline });
+  }, [app.appName, app.tagline]);
+
+  const save = async (e) => {
+    e.preventDefault();
+    setBusy('save');
+    try {
+      toast.saved(await saveAppSettings({ appName: form.appName.trim() || DEFAULT_APP.appName, tagline: form.tagline.trim() }, uid), 'Identiti sistem disimpan');
+    } catch (err) {
+      toast.error(`Gagal menyimpan: ${err?.message || err}`);
+    } finally {
+      setBusy('');
+    }
+  };
+
+  const onLogo = async (e) => {
+    const f = e.target.files?.[0];
+    e.target.value = '';
+    if (!f) return;
+    setBusy('logo');
+    try {
+      const url = await resizeImageFile(f, 512, 250000);
+      toast.saved(await saveAppSettings({ logo: url }, uid), 'Logo sistem dikemas kini pada peranti ini');
+    } catch (err) {
+      toast.error(err?.message || 'Gagal memuat naik logo.');
+    } finally {
+      setBusy('');
+    }
+  };
+
+  const removeLogo = async () => {
+    setBusy('remove');
+    try {
+      toast.saved(await saveAppSettings({ logo: '' }, uid), 'Logo dibuang — logo lalai digunakan');
+      setRemoveOpen(false);
+    } catch (err) {
+      toast.error(err?.message || 'Gagal membuang logo.');
+    } finally {
+      setBusy('');
+    }
+  };
+
+  return (
+    <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_22rem]">
+      <GlassCard className="p-4 sm:p-5">
+        <SectionTitle title="Identiti sistem" subtitle="Dipaparkan di skrin pembuka, bar sisi, laporan PDF/Word dan cetakan." />
+        <div className="mb-5 flex flex-wrap items-center gap-4">
+          <span className="grid h-24 w-24 place-items-center overflow-hidden rounded-3xl border border-white/70 bg-gradient-to-br from-wine-700 to-wine-900 shadow-wine">
+            {app.logo ? <img src={app.logo} alt="Logo sistem" className="h-full w-full object-contain p-2" /> : <img src="./icons/logo.svg" alt="Logo lalai" className="h-[70%] w-[70%]" />}
+          </span>
+          <div className="flex flex-col gap-2">
+            <button type="button" className="btn btn-wine" onClick={() => fileRef.current?.click()} disabled={busy === 'logo'}>
+              {busy === 'logo' ? <Spinner size={16} /> : <ImagePlus size={16} />} {app.logo ? 'Tukar logo' : 'Muat naik logo'}
+            </button>
+            {app.logo && (
+              <button type="button" className="btn btn-sm btn-outline text-red-700" onClick={() => setRemoveOpen(true)}>
+                <Trash2 size={14} /> Buang logo
+              </button>
+            )}
+            <p className="max-w-xs text-xs text-ink-mute">PNG/JPG/WEBP/SVG. Gambar dikecilkan secara automatik (maks 512 px). Logo lutsinar (PNG) paling cantik.</p>
+          </div>
+          <input ref={fileRef} type="file" accept="image/*" hidden onChange={onLogo} />
+        </div>
+        <form onSubmit={save} className="space-y-3">
+          <TextField label="Nama sistem" value={form.appName} onChange={(e) => setForm({ ...form, appName: e.target.value })} maxLength={80} placeholder={DEFAULT_APP.appName} />
+          <TextField label="Slogan / nama organisasi" value={form.tagline} onChange={(e) => setForm({ ...form, tagline: e.target.value })} maxLength={160} placeholder={DEFAULT_APP.tagline} />
+          <div className="flex justify-end">
+            <button type="submit" className="btn btn-wine" disabled={busy === 'save'}>
+              {busy === 'save' ? <Spinner size={16} /> : <Save size={16} />} Simpan
+            </button>
+          </div>
+        </form>
+        {appRaw?.updatedAt && <p className="mt-3 text-xs text-ink-mute">Dikemas kini terakhir: {fmtDateTime(appRaw.updatedAt)}</p>}
+      </GlassCard>
+      <motion.div variants={item}>
+        <div className="glass-wine rounded-3xl p-5 text-white">
+          <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-white/70">Pratonton</p>
+          <div className="flex items-center gap-3">
+            <span className="grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-2xl border border-white/30 bg-white/15">
+              {app.logo ? <img src={app.logo} alt="" className="h-full w-full object-contain p-1" /> : <img src="./icons/logo.svg" alt="" className="h-[78%] w-[78%]" />}
+            </span>
+            <div className="min-w-0">
+              <p className="truncate text-sm font-bold">{form.appName || DEFAULT_APP.appName}</p>
+              <p className="truncate text-xs text-white/70">{form.tagline || DEFAULT_APP.tagline}</p>
+            </div>
+          </div>
+          <div className="mt-4 space-y-2 text-xs text-white/80">
+            <p className="flex items-start gap-2">
+              <Info size={14} className="mt-0.5 shrink-0" /> Perubahan logo & nama berkuat kuasa serta-merta pada sistem ini.
+            </p>
+          </div>
+        </div>
+      </motion.div>
+      <ConfirmDialog open={removeOpen} onClose={() => setRemoveOpen(false)} onConfirm={removeLogo} busy={busy === 'remove'} danger title="Buang logo sistem?" message="Logo lalai akan dipaparkan semula untuk semua pengguna." confirmText="Buang logo" />
+    </div>
+  );
+}
+
+// ------------------------------------------------------------------ skim
+function SchemeTab({ draft, update, dirty, onPublish, onDiscard, onDefaults }) {
+  const { grading, gradingSource } = useData();
+  const [confirm, setConfirm] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [test, setTest] = useState('81.5');
+  const toast = useToast();
+
+  const errors = useMemo(() => {
+    const out = {};
+    for (const [id, s] of Object.entries(draft.schemes)) {
+      const e = validateScheme(s.bands);
+      s.bands.forEach((b) => {
+        if (String(b.point) !== '' && !isNum(Number(b.point))) e.push(`Gred ${b.grade}: mata gred mesti nombor.`);
+      });
+      if (e.length) out[id] = e;
+    }
+    if (!String(draft.version || '').trim()) out._meta = ['Versi skim diperlukan.'];
+    return out;
+  }, [draft]);
+  const hasErrors = Object.keys(errors).length > 0;
+
+  const testPct = Number(String(test).replace(',', '.'));
+  const preview = useMemo(() => sanitize(draft), [draft]);
+
+  const doPublish = async () => {
+    setBusy(true);
+    try {
+      await onPublish();
+      setConfirm(false);
+    } catch (err) {
+      toast.error(`Gagal menyimpan: ${err?.message || err}`);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="space-y-4">
+      <GlassCard className="p-4 sm:p-5">
+        <SectionTitle
+          title="Skim pemarkahan aktif"
+          subtitle={`Sumber: ${gradingSource === 'tetapan' ? 'tetapan admin' : 'skim lalai KPM dalam aplikasi'} · versi langsung ${grading.version} · disemak ${grading.reviewedAt || '–'}`}
+          right={
+            <div className="flex flex-wrap gap-2">
+              <button type="button" className="btn btn-sm btn-outline" onClick={onDefaults} title="Muatkan skim lalai KPM ke editor">
+                <RotateCcw size={14} /> Lalai KPM
+              </button>
+              {dirty && (
+                <button type="button" className="btn btn-sm btn-outline" onClick={onDiscard}>
+                  <Undo2 size={14} /> Buang perubahan
+                </button>
+              )}
+              <button type="button" className="btn btn-sm btn-wine" disabled={!dirty || hasErrors} onClick={() => setConfirm(true)}>
+                <Save size={14} /> Simpan & terbitkan
+              </button>
+            </div>
+          }
+        />
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <TextField label="Versi skim" value={draft.version} onChange={(e) => update((d) => (d.version = e.target.value.slice(0, 30)))} error={errors._meta?.[0]} placeholder="cth. 2027.01" />
+          <TextField label="Tarikh berkuat kuasa" type="date" value={draft.effectiveDate} onChange={(e) => update((d) => (d.effectiveDate = e.target.value))} />
+          <SelectField label="Tahap Penguasaan minimum" value={draft.tp.minimum} onChange={(e) => update((d) => (d.tp.minimum = Number(e.target.value)))}>
+            {[1, 2, 3, 4, 5, 6].map((n) => (
+              <option key={n} value={n}>
+                TP{n}
+              </option>
+            ))}
+          </SelectField>
+        </div>
+        <TextArea className="mt-3" label="Nota / rujukan pekeliling" value={draft.note} onChange={(e) => update((d) => (d.note = e.target.value.slice(0, 1000)))} placeholder="cth. Surat Siaran KPM bil. …" />
+      </GlassCard>
+
+      <div className="grid grid-cols-1 gap-4 2xl:grid-cols-2">
+        {Object.values(draft.schemes).map((s) => (
+          <BandsEditor key={s.id} scheme={s} errors={errors[s.id]} update={update} />
+        ))}
+      </div>
+
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_22rem]">
+        <GlassCard className="p-4 sm:p-5">
+          <SectionTitle title="Skim mengikut tahun / tingkatan" subtitle="Skim gred yang digunakan untuk setiap tahap. Peperiksaan & TP tetap dikira berasingan." />
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            {Object.entries(STAGES).map(([level, stages]) => (
+              <div key={level}>
+                <p className="mb-2 text-xs font-bold uppercase tracking-wider text-wine-800">{LEVELS[level]}</p>
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                  {stages.map((st) => (
+                    <SelectField key={st.id} label={st.label} value={draft.stageScheme[st.id] || ''} onChange={(e) => update((d) => (d.stageScheme[st.id] = e.target.value))}>
+                      {Object.values(draft.schemes).map((sc) => (
+                        <option key={sc.id} value={sc.id}>
+                          {sc.short || sc.name}
+                        </option>
+                      ))}
+                    </SelectField>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </GlassCard>
+        <GlassCard className="p-4 sm:p-5">
+          <SectionTitle title={<span className="inline-flex items-center gap-2"><Calculator size={17} className="text-wine-700" />Uji skim</span>} subtitle="Markah dibundarkan ke integer terdekat dahulu." />
+          <TextField label="Peratus markah" inputMode="decimal" value={test} onChange={(e) => setTest(e.target.value)} />
+          <ul className="mt-3 space-y-2 text-sm">
+            {Object.values(preview.schemes).map((sc) => {
+              const b = Number.isFinite(testPct) && String(test).trim() !== '' ? gradeFor(testPct, sc) : null;
+              return (
+                <li key={sc.id} className="flex items-center justify-between gap-2 rounded-xl bg-white/55 px-3 py-2">
+                  <span className="text-ink-soft">{sc.short || sc.name}</span>
+                  <span className="font-bold text-ink">{b ? `${b.grade} · ${b.label || ''}` : '–'}</span>
+                </li>
+              );
+            })}
+          </ul>
+          {Number.isFinite(testPct) && String(test).trim() !== '' && <p className="mt-2 text-xs text-ink-mute">{testPct} → dibundar {Math.round(Math.max(0, Math.min(100, testPct)))}</p>}
+        </GlassCard>
+      </div>
+
+      <ConfirmDialog
+        open={confirm}
+        onClose={() => setConfirm(false)}
+        onConfirm={doPublish}
+        busy={busy}
+        title="Terbitkan skim pemarkahan?"
+        confirmText="Terbitkan sekarang"
+        message="Semua gred murid dikira semula mengikut skim ini. Markah asal murid tidak diubah."
+      >
+        <p className="mt-2 text-xs text-ink-mute">Versi {draft.version} · berkuat kuasa {draft.effectiveDate || '–'}</p>
+      </ConfirmDialog>
+    </div>
+  );
+}
+
+function BandsEditor({ scheme, errors, update }) {
+  const id = scheme.id;
+  const set = (i, key, val) => update((d) => (d.schemes[id].bands[i][key] = val));
+  return (
+    <GlassCard className="p-4 sm:p-5">
+      <SectionTitle title={scheme.name} subtitle={scheme.appliesTo} />
+      <div className="mb-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+        <TextField label="Nama skim" value={scheme.name} onChange={(e) => update((d) => (d.schemes[id].name = e.target.value.slice(0, 60)))} />
+        <TextField label="Digunakan untuk" value={scheme.appliesTo} onChange={(e) => update((d) => (d.schemes[id].appliesTo = e.target.value.slice(0, 80)))} />
+        <TextField className="sm:col-span-2" label="Sumber / rujukan" value={scheme.source} onChange={(e) => update((d) => (d.schemes[id].source = e.target.value.slice(0, 240)))} />
+      </div>
+      <div className="mb-3 flex flex-wrap items-center gap-3">
+        <Check checked={scheme.hasPass} onChange={(v) => update((d) => (d.schemes[id].hasPass = !!v))} label="Ada markah lulus" />
+        {scheme.hasPass && (
+          <label className="inline-flex items-center gap-2 text-sm text-ink-soft">
+            Lulus dari
+            <input className="field !w-20 !py-1.5" inputMode="numeric" value={scheme.passMin} onChange={(e) => update((d) => (d.schemes[id].passMin = e.target.value.replace(/[^\d]/g, '').slice(0, 3)))} aria-label="Markah lulus minimum" />
+          </label>
+        )}
+      </div>
+      <div className="scroll-thin overflow-x-auto">
+        <table className="tbl min-w-[34rem]">
+          <thead>
+            <tr>
+              <th>Gred</th>
+              <th>Min</th>
+              <th>Maks</th>
+              <th>Tafsiran</th>
+              <th>{id === 'spm' ? 'GP' : 'Mata'}</th>
+              <th aria-label="Tindakan" />
+            </tr>
+          </thead>
+          <tbody>
+            {scheme.bands.map((b, i) => (
+              <tr key={i}>
+                <td>
+                  <input className="cell-input w-14 font-bold" value={b.grade} onChange={(e) => set(i, 'grade', e.target.value.toUpperCase().slice(0, 3))} aria-label={`Gred baris ${i + 1}`} />
+                </td>
+                <td>
+                  <input className="cell-input w-16 tabular-nums" inputMode="numeric" value={b.min} onChange={(e) => set(i, 'min', e.target.value.replace(/[^\d]/g, '').slice(0, 3))} aria-label={`Minimum ${b.grade}`} />
+                </td>
+                <td>
+                  <input className="cell-input w-16 tabular-nums" inputMode="numeric" value={b.max} onChange={(e) => set(i, 'max', e.target.value.replace(/[^\d]/g, '').slice(0, 3))} aria-label={`Maksimum ${b.grade}`} />
+                </td>
+                <td>
+                  <input className="cell-input w-full min-w-[9rem]" value={b.label} onChange={(e) => set(i, 'label', e.target.value.slice(0, 60))} aria-label={`Tafsiran ${b.grade}`} />
+                </td>
+                <td>
+                  <input className="cell-input w-14 tabular-nums" inputMode="numeric" value={b.point} onChange={(e) => set(i, 'point', e.target.value.replace(/[^\d.]/g, '').slice(0, 4))} aria-label={`Mata ${b.grade}`} />
+                </td>
+                <td>
+                  <button type="button" className="btn-icon text-red-700" onClick={() => update((d) => d.schemes[id].bands.splice(i, 1))} aria-label={`Buang gred ${b.grade}`} disabled={scheme.bands.length <= 2}>
+                    <X size={15} />
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+        <button type="button" className="btn btn-sm btn-outline" onClick={() => update((d) => d.schemes[id].bands.push({ grade: '', min: '', max: '', label: '', point: d.schemes[id].bands.length }))}>
+          <Plus size={14} /> Tambah gred
+        </button>
+        {!errors && (
+          <span className="chip chip-up">
+            <CheckCircle2 size={12} /> 0–100 lengkap & bersambung
+          </span>
+        )}
+      </div>
+      {errors && (
+        <ul className="mt-3 space-y-1 rounded-2xl bg-red-50/90 p-3 text-sm text-red-800">
+          {errors.map((e) => (
+            <li key={e} className="flex items-start gap-2">
+              <AlertTriangle size={14} className="mt-0.5 shrink-0" /> {e}
+            </li>
+          ))}
+        </ul>
+      )}
+    </GlassCard>
+  );
+}
