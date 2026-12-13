@@ -108,7 +108,8 @@
     <p class="small">Dua cara. Sistem letak <b>2 gambar setiap slaid</b> ikut turutan nama dan pilih susun atur ikut saiz gambar.</p>
     <label style="margin-top:4px"><b>Cara 1 · Pilih banyak gambar dari peranti</b></label>
     <div class="row"><button class="gold" id="bulkBtn">＋ Pilih gambar (boleh banyak)</button></div>
-    <input type="file" id="bulkInput" accept="image/*" multiple hidden>
+    <p class="small" id="bulkStatus"></p>
+    <input type="file" id="bulkInput" accept="image/*,.heic,.heif" multiple hidden>
     <label style="margin-top:14px" for="driveLinks"><b>Cara 2 · Link Google Drive</b> (folder atau fail, satu link sebaris)</label>
     <textarea id="driveLinks" rows="3" placeholder="https://drive.google.com/drive/folders/..."></textarea>
     <div class="row" style="margin-top:8px"><button class="primary" id="driveBtn">⤓ Kesan &amp; masukkan semua gambar</button></div>
@@ -176,7 +177,7 @@
   <div class="strip" id="strip"></div>
 </div>
 </main>
-<input type="file" id="oneInput" accept="image/*" hidden>
+<input type="file" id="oneInput" accept="image/*,.heic,.heif" hidden>
 <div class="modal" id="installHelp"><div>
   <h4>Pasang MedSoc Permata Camar</h4>
   <p><b>Android / Chrome / Edge (PC & Mac):</b> tekan ikon ⤓ "Install" di bar alamat, atau menu ⋮ → <i>Install app / Tambah ke skrin utama</i>.</p>
@@ -382,7 +383,40 @@
   }
 
   // ---- file loading ----
+  // ---- HEIC (gambar iPhone) → JPG: penukar dimuat hanya bila perlu ----
+  const isHeic = (f) => /hei[cf]/i.test(f.type || '') || /\.(heic|heif)$/i.test(f.name || '');
+  let heicLib = null;
+  const loadHeicLib = () => heicLib || (heicLib = new Promise((res, rej) => {
+    const sc = document.createElement('script');
+    sc.src = 'https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js';
+    sc.onload = () => window.heic2any ? res(window.heic2any) : rej(new Error('Penukar HEIC gagal dimuat.'));
+    sc.onerror = () => { heicLib = null; rej(new Error('Penukar HEIC gagal dimuat (semak internet).')); };
+    document.head.appendChild(sc);
+  }));
+  async function toJpegIfHeic(file) {
+    if (!isHeic(file)) return file;
+    const conv = await loadHeicLib();
+    let out = await conv({ blob: file, toType: 'image/jpeg', quality: 0.95 });
+    if (Array.isArray(out)) out = out[0];
+    return new File([out], (file.name || 'gambar').replace(/\.(heic|heif)$/i, '') + '.jpg', { type: 'image/jpeg' });
+  }
+  const isImageFile = (f) => (f.type || '').startsWith('image/') || /\.(jpe?g|png|webp|gif|bmp|avif|heic|heif)$/i.test(f.name || '');
+  // Muat banyak fail (2 serentak, ikut turutan). Fail yang gagal diabaikan & dilaporkan.
+  async function loadMany(files, onProgress) {
+    const out = new Array(files.length), failed = []; let i = 0, done = 0;
+    const nHeic = files.filter(isHeic).length;
+    async function worker() {
+      while (i < files.length) {
+        const k = i++;
+        try { out[k] = await fileToImg(files[k]); } catch (e) { failed.push(files[k].name); }
+        done++; onProgress && onProgress(nHeic ? `Menukar HEIC → JPG & memuat ${done}/${files.length}…` : `Memuat ${done}/${files.length}…`);
+      }
+    }
+    await Promise.all([worker(), worker()]);
+    return { imgs: out.filter(Boolean), failed };
+  }
   async function fileToImg(file, id) {
+    file = await toJpegIfHeic(file);
     const url = URL.createObjectURL(file);
     const img = await CC.loadImage(url);
     return { img, file, id: id || (Date.now().toString(36) + Math.random().toString(36).slice(2)), name: file.name, zoom: 1, x: 0, y: 0 };
@@ -414,9 +448,14 @@
   }
   const byName = (a, b) => a.name.localeCompare(b.name, undefined, { numeric: true });
   $('bulkInput').onchange = async (e) => {
-    const files = [...e.target.files].filter(f => f.type.startsWith('image/')).sort(byName);
+    const files = [...e.target.files].filter(isImageFile).sort(byName);
     if (!files.length) return;
-    addImages(await Promise.all(files.map(fileToImg)));
+    const st = $('bulkStatus'); busy++;
+    try {
+      const { imgs, failed } = await loadMany(files, (t) => st.textContent = t);
+      addImages(imgs);
+      st.innerHTML = `<span class="ok">✓ ${imgs.length} gambar dimasukkan.</span>` + (failed.length ? `<br><span class="amb">${failed.length} fail tidak dapat dibuka: ${failed.slice(0, 5).join(', ')}</span>` : '');
+    } finally { busy--; }
   };
 
   // ---- Google Drive ----
@@ -432,13 +471,29 @@
     if (!key) { $('driveKeyBox').open = true; st.innerHTML = '<span class="warn">Masukkan Google API key dahulu (sekali sahaja).</span>'; return; }
     btn.disabled = true; busy++;
     try {
-      const { images, skipped } = await window.CamarDrive.listImages(links, key, (t) => st.textContent = t);
-      if (!images.length) { st.innerHTML = '<span class="warn">Tiada gambar dijumpai dalam link ini.</span>'; return; }
+      const { images, skipped, stats, folders } = await window.CamarDrive.listImages(links, key, (t) => st.textContent = t);
+      const where = folders.length ? `Folder <b>${escH(folders.join(', '))}</b>` : 'Link';
+      if (!images.length) {
+        const parts = [];
+        if (stats.video) parts.push(`${stats.video} video`);
+        if (stats.raw) parts.push(`${stats.raw} gambar RAW/format lain`);
+        if (stats.other) parts.push(`${stats.other} fail lain`);
+        if (stats.folder) parts.push(`${stats.folder} sub-folder`);
+        st.innerHTML = parts.length
+          ? `<span class="warn">${where} dibuka, tetapi tiada gambar JPG/PNG/HEIC. Ditemui: ${parts.join(', ')}.</span>`
+          : `<span class="warn">${where} dibuka, tetapi Google tidak memulangkan sebarang fail. Pastikan gambar betul-betul di dalam folder ini (bukan dalam Google Photos), dan perkongsian fail tidak dihadkan secara berasingan. Cuba juga buka folder dalam tetingkap Incognito: jika gambar tak nampak di situ, ia belum dikongsi.</span>`;
+        return;
+      }
       const files = await window.CamarDrive.downloadAll(images, key, (t) => st.textContent = t);
-      st.textContent = 'Menyusun slaid…';
-      addImages(await Promise.all(files.map(fileToImg)));
-      st.innerHTML = `<span class="ok">✓ ${images.length} gambar dimasukkan ke ${Math.ceil(images.length / 2)} slaid.</span>` +
-        (skipped.length ? `<br><span class="amb">${skipped.length} fail diabaikan (format HEIC/RAW tidak disokong — tukar ke JPG): ${skipped.slice(0, 5).map(f => f.name).join(', ')}${skipped.length > 5 ? '…' : ''}</span>` : '');
+      const { imgs, failed } = await loadMany(files, (t) => st.textContent = t);
+      addImages(imgs);
+      const notes = [];
+      if (stats.heic) notes.push(`${stats.heic} gambar HEIC ditukar ke JPG`);
+      if (stats.video) notes.push(`${stats.video} video diabaikan`);
+      if (skipped.length) notes.push(`${skipped.length} fail RAW diabaikan`);
+      if (failed.length) notes.push(`${failed.length} fail gagal dibuka: ${escH(failed.slice(0, 5).join(', '))}`);
+      st.innerHTML = `<span class="ok">✓ ${imgs.length} gambar dimasukkan ke ${Math.ceil(imgs.length / 2)} slaid.</span>` +
+        (notes.length ? `<br><span class="amb">${notes.join(' · ')}</span>` : '');
     } catch (err) {
       st.innerHTML = `<span class="warn">${err.message}</span>`;
     } finally { btn.disabled = false; busy--; }

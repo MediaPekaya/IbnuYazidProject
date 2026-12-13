@@ -1,7 +1,8 @@
 /* ============================================================
    Import gambar dari Google Drive (pelayar)
    - Tampal link folder / fail Drive (boleh banyak, satu baris satu link)
-   - Kesan SEMUA gambar dalam folder (termasuk sub-folder). Video & fail lain diabaikan.
+   - Kesan SEMUA gambar dalam folder (termasuk sub-folder & shortcut). Video & fail lain diabaikan.
+   - HEIC (iPhone) dimuat turun dan ditukar ke JPG dalam aplikasi (index.html → toJpegIfHeic).
    - Perlu: folder dikongsi "Sesiapa yang ada pautan" + Google API key (Drive API).
      Key disimpan dalam localStorage pelayar ini sahaja — TIDAK dimasukkan ke repo.
    ============================================================ */
@@ -9,8 +10,14 @@
   'use strict';
   const API = 'https://www.googleapis.com/drive/v3/files';
   const FOLDER = 'application/vnd.google-apps.folder';
-  // Format yang pelayar boleh baca. HEIC/RAW tidak boleh dibuka oleh Chrome.
+  const SHORTCUT = 'application/vnd.google-apps.shortcut';
+  // Format yang pelayar boleh baca terus
   const OK_MIME = /^image\/(jpeg|jpg|pjpeg|png|webp|gif|bmp|avif)$/i;
+  const OK_EXT = /\.(jpe?g|png|webp|gif|bmp|avif)$/i;
+  // HEIC/HEIF (gambar iPhone): dimuat turun & ditukar ke JPG dalam aplikasi
+  const HEIC_MIME = /^image\/(heic|heif|heic-sequence|heif-sequence)$/i;
+  const HEIC_EXT = /\.(heic|heif)$/i;
+  const RAW_EXT = /\.(dng|cr2|cr3|nef|arw|raf|orf|rw2)$/i;
 
   function parseLinks(text) {
     const out = [], seen = new Set();
@@ -28,64 +35,90 @@
     return out;
   }
 
-  async function api(path, params, key, rk) {
+  async function api(path, params, key, rk, allDrives = true) {
     const u = new URL(API + path);
     for (const [k, v] of Object.entries(params || {})) u.searchParams.set(k, v);
     u.searchParams.set('key', key);
-    u.searchParams.set('supportsAllDrives', 'true');
+    if (allDrives) u.searchParams.set('supportsAllDrives', 'true');
     const headers = rk ? { 'X-Goog-Drive-Resource-Keys': rk } : undefined;
     const r = await fetch(u, { headers });
     if (!r.ok) {
       let msg = r.status + '';
       try { const j = await r.json(); msg = (j.error && j.error.message) || msg; } catch (e) { /* abaikan */ }
-      if (r.status === 404) msg = 'Folder/fail tidak dijumpai atau belum dikongsi "Sesiapa yang ada pautan".';
-      if (r.status === 403 || r.status === 400) msg = 'Akses ditolak: ' + msg + ' (semak API key & perkongsian folder).';
+      if (r.status === 404) msg = 'Folder/fail tidak dijumpai atau belum dikongsi "Sesiapa yang ada pautan" (semak link disalin penuh).';
+      else if (r.status === 403 || r.status === 400) msg = 'Akses ditolak: ' + msg + ' (semak API key: Drive API dibenarkan & laman mediapekaya.github.io/* ditambah; tunggu ±5 minit selepas buat key).';
       throw new Error(msg);
     }
     return r;
   }
 
+  // Kelaskan satu fail Drive
+  function kind(f) {
+    const mt = f.mimeType || '', nm = f.name || '';
+    if (mt === FOLDER) return 'folder';
+    if (OK_MIME.test(mt)) return 'img';
+    if (HEIC_MIME.test(mt) || HEIC_EXT.test(nm)) return 'heic';
+    if (/^video\//.test(mt)) return 'video';
+    if (OK_EXT.test(nm) && (/^image\//.test(mt) || mt === 'application/octet-stream' || !mt)) return 'img';
+    if (RAW_EXT.test(nm) || /^image\//.test(mt)) return 'raw';
+    return 'other';
+  }
+
   // Senarai semua gambar dalam folder (rekursif). onProgress(teks)
+  // Pulang: { images, skipped, stats, folders } — stats untuk mesej jelas bila tiada gambar.
   async function listImages(links, key, onProgress) {
-    const images = [], skipped = [];
+    const images = [], skipped = [], folders = [];
+    const stats = { img: 0, heic: 0, video: 0, raw: 0, other: 0, folder: 0, shortcut: 0 };
     const visit = new Set();
-    async function walkFolder(id, depth, rk) {
-      if (visit.has(id) || depth > 6) return;
-      visit.add(id);
-      let pageToken = '';
+    const FIELDS = 'nextPageToken, files(id, name, mimeType, resourceKey, shortcutDetails(targetId, targetMimeType, targetResourceKey))';
+    const take = (f) => {
+      const k = kind(f);
+      if (k === 'img' || k === 'heic') { stats[k]++; images.push(f); }
+      else { stats[k]++; if (k === 'raw') skipped.push(f); }
+    };
+    async function listChildren(id, rk, allDrives) {
+      const files = []; let pageToken = '';
       do {
-        const params = {
-          q: `'${id}' in parents and trashed = false and (mimeType contains 'image/' or mimeType = '${FOLDER}')`,
-          fields: 'nextPageToken, files(id, name, mimeType, size, resourceKey, imageMediaMetadata(width,height))',
-          pageSize: '1000', includeItemsFromAllDrives: 'true', orderBy: 'name_natural'
-        };
+        const params = { q: `'${id}' in parents and trashed = false`, fields: FIELDS, pageSize: '1000' };
+        if (allDrives) params.includeItemsFromAllDrives = 'true';
         if (pageToken) params.pageToken = pageToken;
-        const j = await (await api('', params, key, rk ? `${id}/${rk}` : '')).json();
-        for (const f of j.files || []) {
-          if (f.mimeType === FOLDER) await walkFolder(f.id, depth + 1, f.resourceKey);
-          else if (OK_MIME.test(f.mimeType)) images.push(f);
-          else skipped.push(f);
-        }
-        onProgress && onProgress(`Mengesan… ${images.length} gambar dijumpai`);
-        pageToken = j.nextPageToken;
+        const j = await (await api('', params, key, rk ? `${id}/${rk}` : '', allDrives)).json();
+        files.push(...(j.files || [])); pageToken = j.nextPageToken;
       } while (pageToken);
+      return files;
+    }
+    async function walkFolder(id, depth, rk) {
+      if (visit.has(id) || depth > 8) return;
+      visit.add(id);
+      let files = await listChildren(id, rk, true);
+      if (!files.length) files = await listChildren(id, rk, false);   // cuba sekali lagi tanpa mod Shared Drive
+      for (const f of files) {
+        if (f.mimeType === SHORTCUT && f.shortcutDetails) {
+          stats.shortcut++;
+          const t = { id: f.shortcutDetails.targetId, name: f.name, mimeType: f.shortcutDetails.targetMimeType, resourceKey: f.shortcutDetails.targetResourceKey };
+          if (t.mimeType === FOLDER) { stats.folder++; await walkFolder(t.id, depth + 1, t.resourceKey); } else take(t);
+        } else if (f.mimeType === FOLDER) { stats.folder++; await walkFolder(f.id, depth + 1, f.resourceKey); }
+        else take(f);
+      }
+      onProgress && onProgress(`Mengesan… ${images.length} gambar dijumpai`);
     }
     for (const l of links) {
-      if (l.type === 'folder') { await walkFolder(l.id, 0, l.resourceKey); continue; }
-      const f = await (await api('/' + l.id, { fields: 'id, name, mimeType, size, resourceKey' }, key, l.resourceKey ? `${l.id}/${l.resourceKey}` : '')).json();
-      if (f.mimeType === FOLDER) await walkFolder(f.id, 0, l.resourceKey);
-      else if (OK_MIME.test(f.mimeType)) images.push(f);
-      else if (/^image\//.test(f.mimeType)) skipped.push(f);
+      // semak folder/fail boleh dibaca dahulu (beri nama folder dalam mesej)
+      const meta = await (await api('/' + l.id, { fields: 'id, name, mimeType, resourceKey, shortcutDetails(targetId, targetMimeType, targetResourceKey)' }, key, l.resourceKey ? `${l.id}/${l.resourceKey}` : '')).json();
+      let f = meta;
+      if (meta.mimeType === SHORTCUT && meta.shortcutDetails) f = { id: meta.shortcutDetails.targetId, name: meta.name, mimeType: meta.shortcutDetails.targetMimeType, resourceKey: meta.shortcutDetails.targetResourceKey };
+      if (f.mimeType === FOLDER) { folders.push(f.name); await walkFolder(f.id, 0, l.resourceKey || f.resourceKey); }
+      else take(f);
     }
     // susun ikut nama (nombor dikira betul: 2 sebelum 10)
     images.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
-    return { images, skipped };
+    return { images, skipped, stats, folders };
   }
 
   async function download(file, key) {
     const r = await api('/' + file.id, { alt: 'media' }, key, file.resourceKey ? `${file.id}/${file.resourceKey}` : '');
     const blob = await r.blob();
-    return new File([blob], file.name, { type: file.mimeType });
+    return new File([blob], file.name, { type: blob.type && blob.type !== 'application/octet-stream' ? blob.type : (file.mimeType || '') });
   }
 
   // Muat turun selari (4 serentak), kekal ikut turutan
@@ -102,5 +135,5 @@
     return out;
   }
 
-  root.CamarDrive = { parseLinks, listImages, downloadAll };
+  root.CamarDrive = { parseLinks, listImages, downloadAll, kind };
 })(window);
