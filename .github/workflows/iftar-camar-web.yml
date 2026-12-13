@@ -39,7 +39,7 @@ jobs:
           [ -f pages/docs/iftar-camar/data/tarikh-kunci.json ] || echo '[]' > pages/docs/iftar-camar/data/tarikh-kunci.json
           # Aplikasi MedSoc Permata Camar (templat carousel) -> /medsocpermatacamar/
           mkdir -p pages/docs/medsocpermatacamar
-          rsync -a --delete --exclude 'render.mjs' --exclude 'contoh-projek.json' src/templates/carousel-permata-camar/ pages/docs/medsocpermatacamar/
+          rsync -a --delete --exclude 'render.mjs' --exclude 'pratonton.mjs' --exclude 'contoh-projek.json' src/templates/carousel-permata-camar/ pages/docs/medsocpermatacamar/
           # versi untuk kemas kini automatik (aplikasi muat semula sendiri bila nilai ini berubah)
           echo "{\"v\":\"${GITHUB_SHA}\"}" > pages/docs/medsocpermatacamar/version.json
           # link lama -> link baharu

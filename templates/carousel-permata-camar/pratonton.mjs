@@ -1,0 +1,172 @@
+#!/usr/bin/env node
+/* Jana PDF pratonton "MedSoc Permata Camar" (dibuka di panel kanan chat Claude).
+ * Semua link dalam PDF boleh ditekan & disalin: aplikasi, pasang aplikasi (#pasang),
+ * laman web dan media sosial. Slaid contoh dilukis dengan enjin sebenar (engine.js).
+ *
+ *   node pratonton.mjs --menegak a.jpg b.jpg --melintang c.jpg d.jpg [--out pratonton.pdf] [--nota "Apa yang berubah"]
+ *
+ * Gambar contoh tidak disimpan dalam repo; beri gambar user sendiri / gambar contoh.
+ * Tanpa gambar, ruang gambar dilukis sebagai blok warna contoh.
+ */
+import { createServer } from 'node:http';
+import { readFile, writeFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
+import { execSync } from 'node:child_process';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const require = createRequire(import.meta.url);
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const APP = 'https://mediapekaya.github.io/IbnuYazidProject/medsocpermatacamar/';
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp' };
+
+const a = { portrait: [], landscape: [], out: path.resolve('pratonton-medsoc-permata-camar.pdf'), nota: '' };
+const argv = process.argv.slice(2); let mode = 'portrait';
+for (let i = 0; i < argv.length; i++) {
+  const v = argv[i];
+  if (v === '--menegak') mode = 'portrait';
+  else if (v === '--melintang') mode = 'landscape';
+  else if (v === '--out') a.out = path.resolve(argv[++i]);
+  else if (v === '--nota') a.nota = argv[++i];
+  else a[mode].push(path.resolve(v));
+}
+const toData = async (f) => `data:${MIME[path.extname(f).toLowerCase()] || 'image/jpeg'};base64,` + (await readFile(f)).toString('base64');
+const imgs = { portrait: await Promise.all(a.portrait.map(toData)), landscape: await Promise.all(a.landscape.map(toData)) };
+let commit = ''; try { commit = execSync('git log -1 --format="%h · %cd" --date=format:"%d/%m/%Y %H:%M"', { cwd: HERE }).toString().trim(); } catch {}
+
+const server = createServer(async (req, res) => {
+  try {
+    const u = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+    const fp = path.join(HERE, u === '/' ? 'index.html' : u);
+    if (!fp.startsWith(HERE)) throw new Error('x');
+    const body = await readFile(fp);
+    res.writeHead(200, { 'content-type': MIME[path.extname(fp)] || 'application/octet-stream' });
+    res.end(body);
+  } catch { if (!res.headersSent) res.writeHead(404); res.end(); }
+});
+await new Promise(r => server.listen(0, '127.0.0.1', r));
+const base = `http://127.0.0.1:${server.address().port}/`;
+
+const { chromium } = require('playwright');
+const browser = await chromium.launch();
+const page = await browser.newPage();
+await page.goto(base + 'index.html');
+await page.waitForFunction(() => window.CamarCarousel);
+
+// 1) lukis slaid contoh dengan enjin sebenar
+const shots = await page.evaluate(async ({ imgs }) => {
+  const CC = window.CamarCarousel; await CC.ready();
+  const fake = (w, h, hue) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d');
+    const gr = g.createLinearGradient(0, 0, w, h); gr.addColorStop(0, `hsl(${hue},35%,62%)`); gr.addColorStop(1, `hsl(${hue + 30},40%,38%)`);
+    g.fillStyle = gr; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(255,255,255,.85)'; g.font = `600 ${w / 12}px Poppins`; g.textAlign = 'center';
+    g.fillText('Gambar contoh', w / 2, h / 2); g.font = `500 ${w / 18}px Poppins`; g.fillText(`${w}×${h}`, w / 2, h / 2 + w / 9); return c; };
+  const load = async (list, w, h, hues) => { const out = []; for (let i = 0; i < 2; i++) out.push(list[i] ? await CC.loadImage(list[i]) : fake(w, h, hues[i])); return out; };
+  const P = await load(imgs.portrait, 1080, 1920, [20, 200]); const L = await load(imgs.landscape, 1920, 1080, [140, 260]);
+  const pick = (key) => key.startsWith('169') || key === 'atas-bawah' || key === 'atas-besar' ? [L[0], L[1]] : key === '916-landskap' ? [P[0], L[0]] : [P[0], P[1]];
+  const draw = (layout, scale, title = '', subtitle = '') => { const [A, B] = pick(layout); const c = document.createElement('canvas');
+    CC.render(c, { layout, title, subtitle, images: [{ img: A, zoom: 1, x: 0, y: 0 }, { img: B, zoom: 1, x: 0, y: 0 }] }, { format: '1x1', scale, index: 0, total: 1 });
+    return c.toDataURL('image/jpeg', 0.9); };
+  const hero = [draw('916-kiri-kanan', 1.4), draw('916-landskap', 1.4, 'Program Bersama Anak Yatim', 'Kompleks Anak Yatim Permata Camar')];
+  const all = Object.entries(CC.LAYOUTS).map(([k, v]) => ({ key: k, name: v.name, hint: v.hint, src: draw(k, 0.6) }));
+  const icon = await fetch('aset/app/icon-512.png').then(r => r.blob()).then(b => new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(b); }));
+  return { hero, all, icon, cfg: window.CAMAR_CONFIG };
+}, { imgs });
+
+// 2) susun dokumen PDF
+const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const link = (url, text = url) => `<a href="${esc(url)}">${esc(text)}</a>`;
+const socials = shots.cfg.socials.filter(s => s.enabled);
+const html = `<!DOCTYPE html><html lang="ms"><head><meta charset="utf-8"><title>Pratonton MedSoc Permata Camar</title><style>
+@font-face{font-family:Poppins;font-weight:400;src:url(${base}aset/fonts/Poppins-400.woff2)}
+@font-face{font-family:Poppins;font-weight:500;src:url(${base}aset/fonts/Poppins-500.woff2)}
+@font-face{font-family:Poppins;font-weight:600;src:url(${base}aset/fonts/Poppins-600.woff2)}
+@font-face{font-family:Poppins;font-weight:700;src:url(${base}aset/fonts/Poppins-700.woff2)}
+@font-face{font-family:'Playfair Display';font-weight:400 900;src:url(${base}aset/fonts/PlayfairDisplay-var.woff2)}
+@page{size:A4;margin:0}
+*{box-sizing:border-box}body{margin:0;font:11pt/1.5 Poppins,sans-serif;color:#2b1a14;background:#FBF6EC}
+.pg{width:210mm;height:297mm;padding:16mm 15mm;position:relative;overflow:hidden;page-break-after:always;background:#FBF6EC}
+.pg:last-child{page-break-after:auto}
+h1{font:700 30pt/1.05 'Playfair Display',serif;color:#6E0F17;margin:0}
+h2{font:700 19pt/1.1 'Playfair Display',serif;color:#6E0F17;margin:0 0 4mm}
+h3{font:600 11.5pt Poppins;color:#6E0F17;margin:5mm 0 1.5mm}
+p{margin:0 0 2.5mm}a{color:#6E0F17;font-weight:600;text-decoration:underline;text-decoration-color:#B08D24;word-break:break-all}
+.cover{background:linear-gradient(160deg,#7A1018,#4A000A);color:#FBF6EC}
+.cover h1{color:#FBF6EC;font-size:34pt}.cover .card a{color:#6E0F17}
+.top{display:flex;gap:7mm;align-items:center;margin-bottom:8mm}.top img{width:34mm;height:34mm;border-radius:8mm;box-shadow:0 3mm 8mm rgba(0,0,0,.35)}
+.sub{color:#E6C862;font-weight:500;font-size:12pt;margin-top:2mm}
+.card{background:#FFFEFA;color:#2b1a14;border-radius:5mm;padding:5mm 6mm;margin-bottom:4.5mm;border:.4mm solid #E6C862}
+.card .lbl{font-size:8.5pt;color:#8A6D1F;font-weight:600;margin-bottom:1mm}
+.card .url{font-size:12.5pt}
+.btn{display:inline-block;background:#B08D24;color:#FFFEFA!important;text-decoration:none;padding:2.5mm 6mm;border-radius:3mm;font-weight:600;margin:2mm 0;word-break:normal}
+.hero{display:grid;grid-template-columns:1fr 1fr;gap:5mm}.hero img{width:100%;border-radius:3mm;box-shadow:0 1.5mm 5mm rgba(74,0,10,.25)}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:3.5mm 4mm}.grid img{width:100%;border-radius:2mm;box-shadow:0 1mm 3mm rgba(74,0,10,.2)}
+.grid b{display:block;font-size:9pt;color:#6E0F17;margin-top:1.2mm;line-height:1.2}.grid small{font-size:7.5pt;color:#6b5a50;line-height:1.25;display:block}
+.grp{font:600 10pt Poppins;color:#8A6D1F;margin:3mm 0 2mm}
+ol,ul{margin:0 0 2mm;padding-left:6mm}li{margin-bottom:1mm}
+.foot{position:absolute;left:15mm;right:15mm;bottom:9mm;font-size:8pt;color:#8A6D1F;display:flex;justify-content:space-between}
+.cover .foot{color:#E6C862}.note{background:#FFF4D6;border-left:1.2mm solid #B08D24;padding:3mm 4mm;border-radius:2mm;font-size:10pt}
+</style></head><body>
+
+<section class="pg cover">
+  <div class="top"><img src="${shots.icon}" alt=""><div><h1>MedSoc Permata Camar</h1><div class="sub">Templat carousel 2 gambar · saiz 2x2 · eksport 4K</div></div></div>
+  ${a.nota ? `<div class="card"><div class="lbl">KEMAS KINI TERBARU</div>${esc(a.nota)}</div>` : ''}
+  <div class="card"><div class="lbl">BUKA APLIKASI (tekan atau salin link)</div><div class="url">${link(APP)}</div></div>
+  <div class="card"><div class="lbl">MUAT TURUN / PASANG APLIKASI</div>
+    <a class="btn" href="${APP}#pasang">⤓ Pasang aplikasi sekarang</a>
+    <div class="url">${link(APP + '#pasang')}</div>
+    <p style="margin-top:2mm;font-size:9.5pt"><b>Android / Chrome / PC:</b> buka link → tekan <i>Pasang sekarang</i>. <b>iPhone (Safari):</b> buka link → Kongsi ⬆ → <i>Add to Home Screen</i>.
+    Selepas dipasang, aplikasi kemas kini sendiri (tiada butang update).</p></div>
+  <div class="card"><div class="lbl">LINK PADA POSTER & MEDIA SOSIAL</div>
+    <p>Laman web: ${link(shots.cfg.website.url, shots.cfg.website.label)}</p>
+    ${socials.map(s => `<p>${esc(s.label)} (${esc(s.handle)}): ${link(s.url)}</p>`).join('')}</div>
+  <div class="foot"><span>Pratonton automatik · versi ${esc(commit || '-')}</span><span>1</span></div>
+</section>
+
+<section class="pg">
+  <h2>Contoh slaid</h2>
+  <p>Saiz 2x2 (segi empat sama). Setiap gambar ada bingkai moden sendiri. Ruang gambar ikut saiz TikTok 9:16 (1080×1920) atau 16:9, jadi gambar masuk penuh tanpa dipotong.${a.portrait.length || a.landscape.length ? '' : ' Blok warna = tempat gambar.'}</p>
+  <div class="hero">${shots.hero.map(s => `<img src="${s}">`).join('')}</div>
+  <h3>Kandungan tetap setiap slaid</h3>
+  <ul><li>Logo CAMAR + khat Jawi marun sebelah-menyebelah (tiada nombor slaid)</li>
+  <li>Link penuh <b>${esc(shots.cfg.website.label)}</b> di atas garisan emas</li>
+  <li>Footer marun: ${socials.map(s => esc(s.label + ' ' + s.handle)).join(' · ')}</li>
+  <li>Eksport PNG 3840×3840 (4K), pilihan 2560 / 1920</li></ul>
+  <div class="foot"><span>MedSoc Permata Camar</span><span>2</span></div>
+</section>
+
+<section class="pg">
+  <h2>${shots.all.length} susun atur</h2>
+  <div class="grp">Ruang ikut saiz gambar (penuh, tak dipotong)</div>
+  <div class="grid">${shots.all.slice(0, 5).map(s => `<div><img src="${s.src}"><b>${esc(s.name)}</b><small>${esc(s.hint)}</small></div>`).join('')}</div>
+  <div class="grp">Susun atur bebas (gambar dipotong ikut ruang)</div>
+  <div class="grid">${shots.all.slice(5).map(s => `<div><img src="${s.src}"><b>${esc(s.name)}</b><small>${esc(s.hint)}</small></div>`).join('')}</div>
+  <div class="foot"><span>MedSoc Permata Camar</span><span>3</span></div>
+</section>
+
+<section class="pg">
+  <h2>Cara guna</h2>
+  <h3>1. Masukkan gambar (2 cara)</h3>
+  <ol><li><b>Pilih banyak gambar sekaligus</b> dari telefon / komputer.</li>
+  <li><b>Tampal link Google Drive</b> (folder atau fail, boleh banyak link). Semua gambar dikesan automatik, video diabaikan.</li></ol>
+  <h3>2. Sediakan Google Drive (sekali sahaja)</h3>
+  <ol><li>Kongsi folder: <i>Kongsi → Sesiapa yang ada pautan → Pemapar</i>.</li>
+  <li>Buka ${link('https://console.cloud.google.com/apis/library/drive.googleapis.com')} → <i>Enable</i> Google Drive API.</li>
+  <li>Buka ${link('https://console.cloud.google.com/apis/credentials')} → <i>Create credentials → API key</i>.</li>
+  <li>Dalam aplikasi: <i>Tetapan Google API key</i> → tampal → Simpan. Key disimpan dalam pelayar anda sahaja.</li></ol>
+  <p class="note">Fail HEIC (iPhone) tidak disokong. Tukar ke JPG dahulu.</p>
+  <h3>3. Susun & eksport</h3>
+  <ol><li>Sistem pasang 2 gambar setiap slaid dan pilih susun atur sendiri (menegak → 9:16, melintang → 16:9).</li>
+  <li>Seret gambar untuk ubah kedudukan, zum dengan slider / roda tetikus.</li>
+  <li>Tekan <i>Muat turun slaid ini</i> atau <i>Muat turun semua</i> (PNG 4K).</li></ol>
+  <h3>4. Kemas kini automatik</h3>
+  <p>Bila templat dikemas kini, aplikasi simpan kerja anda dahulu dan muat semula sendiri dengan versi terbaru. Tiada butang update.</p>
+  <div class="card" style="margin-top:6mm"><div class="lbl">LINK APLIKASI</div><div class="url">${link(APP)}</div></div>
+  <div class="foot"><span>MedSoc Permata Camar</span><span>4</span></div>
+</section>
+</body></html>`;
+
+await page.setContent(html, { waitUntil: 'networkidle' });
+await page.evaluate(() => document.fonts.ready);
+await writeFile(a.out, await page.pdf({ format: 'A4', printBackground: true, preferCSSPageSize: true }));
+console.log(a.out);
+await browser.close(); server.close();

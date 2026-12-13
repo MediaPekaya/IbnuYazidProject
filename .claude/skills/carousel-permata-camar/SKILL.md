@@ -53,3 +53,11 @@ Gambar dipasang 2 setiap slaid ikut turutan. Output papar nilai `dibesarkan k×`
 - **Aplikasi boleh dipasang (PWA)**: butang *Pasang aplikasi* (Android/Chrome/Edge), iPhone: Kongsi → Tambah ke Skrin Utama. Ikon/logo aplikasi: `aset/app/` (`logo-app.svg` sumber).
 - **Kemas kini automatik tanpa butang**: workflow tulis `version.json` (SHA commit) setiap deploy; aplikasi semak setiap 60s & bila dibuka semula → simpan kerja (IndexedDB) → muat semula sendiri. Service worker `sw.js` = network-first. Kerja user (gambar, susun atur, tajuk) kekal selepas muat semula.
 - Selepas ubah templat: commit → merge `main` → push; Pages deploy ~1–2 minit kemudian semua peranti dapat versi baru sendiri.
+
+## Pratonton PDF (WAJIB setiap kali update — arahan tetap user)
+Selepas apa-apa perubahan pada templat/aplikasi (dan selepas push ke `main`), jana PDF pratonton & **hantar terus** dengan SendUserFile `display: "render"` supaya terbuka di panel kanan chat:
+```bash
+node templates/carousel-permata-camar/pratonton.mjs --menegak a.jpg b.jpg --melintang c.jpg d.jpg \
+  --nota "Ringkasan perubahan" --out <scratchpad>/pratonton-medsoc-permata-camar.pdf
+```
+Isi PDF (4 halaman): kulit (logo aplikasi, link aplikasi, **butang + link pasang aplikasi `#pasang`**, link laman web & media sosial — semua boleh ditekan & disalin), contoh slaid, semua susun atur, cara guna. Gambar contoh tidak disimpan dalam repo (beri gambar user; tanpa gambar = blok warna contoh). Link `…/medsocpermatacamar/#pasang` buka panduan pasang + butang *Pasang sekarang* dalam aplikasi.
