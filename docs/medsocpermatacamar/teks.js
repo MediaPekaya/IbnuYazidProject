@@ -80,27 +80,38 @@
     return pick(H, seed);
   }
 
+  // Isi pendek pengguna (contoh "bersihkan kawasan asrama") → ayat penuh
+  function isiAyat(d) {
+    const t = noDot(d.isi); if (!t) return '';
+    if (/^\p{Lu}/u.test(t) && t.split(' ').length > 6) return t + '.';
+    const x = low1(t);
+    return ({ hebahan: `Program ini akan diisi dengan ${x}.`, derma: `Sumbangan ini akan digunakan untuk ${x}.` }[d.jenis]) || `Sepanjang program, anak-anak bersama-sama ${x}.`;
+  }
   function facebook(d, socials, seed = 0) {
     const T = clean(d.tajuk);
+    const P = /^(kompleks anak yatim )?permata camar$/i.test(noDot(d.pihak)) ? '' : noDot(d.pihak);
+    const HADIS = 'Sabda Rasulullah SAW: "Aku dan orang yang menanggung anak yatim di syurga seperti ini." (HR al-Bukhari)';
     const intro = {
-      hebahan: pick([`Assalamualaikum dan salam sejahtera. ${ORG} dengan sukacitanya menjemput anda ke ${T || 'program kami'}.`,
-                     `${T || 'Program ini'} akan diadakan oleh ${ORG} dan terbuka kepada orang ramai.`], seed),
-      laporan: pick([`${T || 'Program'} anjuran ${ORG} telah berlangsung baru-baru ini.`,
-                     `${ORG} telah mengadakan ${T || 'satu program'} bersama anak-anak di bawah jagaan kompleks.`], seed),
-      derma: pick([`${ORG} sedang menjalankan ${T || 'kempen sumbangan'} untuk kebajikan anak-anak yatim di bawah jagaan kami.`,
-                   `Anak-anak di ${ORG} memerlukan sokongan anda melalui ${T || 'kempen sumbangan ini'}.`], seed),
-      'terima-kasih': pick([`Jutaan terima kasih kepada semua penyumbang, sukarelawan dan rakan yang menjayakan ${T || 'program kami'}.`,
-                            `${ORG} merakamkan setinggi-tinggi penghargaan kepada semua pihak yang menyokong ${T || 'kami'}.`], seed)
+      hebahan: pick([`Dengan nama Allah, kami di Permata Camar ingin berkongsi ${T || 'program yang akan datang'}${P ? ` bersama ${P}` : ''}.`,
+                     `Anak-anak Permata Camar bakal melalui ${T || 'satu program istimewa'}${P ? ` bersama ${P}` : ''}. Kami menjemput sahabat-sahabat Permata Camar untuk sama-sama hadir.`], seed),
+      laporan: pick([`Alhamdulillah, terima kasih kepada ${P || 'semua pihak'} yang meluangkan masa bersama anak-anak Permata Camar dalam ${T || 'program baru-baru ini'}.`,
+                     `${HADIS}\n\nAlhamdulillah, anak-anak Permata Camar telah melalui ${T || 'satu program yang bermanfaat'}${P ? ` bersama ${P}` : ''}.`,
+                     `Syukur ke hadrat Allah SWT atas kelancaran ${T || 'program'} di Permata Camar${P ? `. Terima kasih kepada ${P} atas kunjungan dan sokongan` : ''}.`], seed),
+      derma: pick([`${HADIS}\n\nKami membuka ruang sumbangan untuk ${T || 'keperluan anak-anak Permata Camar'}.`,
+                   `Setiap hari, keperluan anak-anak Permata Camar terus berjalan: makan minum, persekolahan dan kelas agama. Melalui ${T || 'kempen ini'}, kami mengajak sahabat-sahabat untuk sama-sama membantu.`], seed),
+      'terima-kasih': pick([`Alhamdulillah, jutaan terima kasih kepada ${P || 'semua penyumbang, sukarelawan dan rakan'} yang menyokong ${T || 'anak-anak Permata Camar'}.`,
+                            `Penghargaan ikhlas daripada kami di Permata Camar kepada ${P || 'semua pihak'} atas sokongan dalam ${T || 'program kami'}.`], seed)
     }[d.jenis];
+    const doa = pick(['Semoga Allah SWT membalas setiap kebaikan dengan ganjaran yang berlipat ganda.', 'Semoga setiap kebaikan ini menjadi saham akhirat buat semua yang terlibat.', 'Moga Allah memberkati rezeki dan memudahkan urusan semua yang membantu.'], seed);
     const isi = clean(d.isi), pihak = noDot(d.pihak);
     const det = detailLines(d);
     const soc = socialLines(socials);
     return [
       hook(d, seed), '',
-      intro + (pihak ? ` Program ini turut melibatkan ${pihak}.` : ''),
-      isi ? '\n' + cap(isi) + (/[.!?]$/.test(isi) ? '' : '.') : '',
+      intro,
+      isi ? '\n' + isiAyat(d) : '',
       det ? '\n' + det : '',
-      '', ctaText(d),
+      '', ctaText(d) + (d.jenis === 'hebahan' ? '' : ' ' + doa),
       '', `🌐 Maklumat lanjut: ${web()}`,
       soc ? `📲 Ikuti kami: ${soc}` : '',
       '', hashtags(d, 8)
@@ -138,7 +149,7 @@
     const salam = 'Assalamualaikum w.b.t.';
     const body = {
       hebahan: `Dengan hormatnya, ${ORG} menjemput tuan/puan ke _${T}_.`,
-      laporan: `_${T}_ anjuran ${ORG} telah berlangsung baru-baru ini.`,
+      laporan: `Alhamdulillah, _${T}_ di Permata Camar telah berlangsung dengan baik.`,
       derma: `${ORG} memohon sokongan tuan/puan untuk _${T}_ demi kebajikan anak-anak yatim.`,
       'terima-kasih': `${ORG} merakamkan jutaan terima kasih atas sokongan dalam _${T}_.`
     }[d.jenis];
@@ -146,8 +157,8 @@
     const det = detailLines(d, true);
     const soc = socialLines(socials, 'wa');
     return [
-      head, '', salam, '', body + (pihak ? ` Program ini turut melibatkan ${pihak}.` : ''),
-      isi ? '\n' + cap(isi) + (/[.!?]$/.test(isi) ? '' : '.') : '',
+      head, '', salam, '', body + (pihak ? (d.jenis === 'hebahan' ? ` Program ini bersama ${pihak}.` : ` Terima kasih kepada ${pihak} atas kunjungan dan sokongan.`) : ''),
+      isi ? '\n' + isiAyat(d) : '',
       det ? '\n' + det : '',
       '', ctaText(d),
       '', `🌐 *Laman web:* ${web()}`,

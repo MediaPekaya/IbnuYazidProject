@@ -151,7 +151,7 @@
     $('cpTajuk').value = $('nwTajuk').value || w.apa || $('cpTajuk').value;
     const m = w.bila.match(/^(.*?)(?:,\s*)?(?:jam|pukul)\s+(.+)$/i);
     $('cpTarikh').value = m ? m[1] : w.bila; $('cpMasa').value = m ? m[2] : '';
-    $('cpTempat').value = w.dimana; $('cpPihak').value = w.siapa;
+    $('cpTempat').value = w.dimana; $('cpPihak').value = w.siapa.replace(/(?:Kompleks\s+Anak\s+Yatim\s+)?Permata\s+Camar\s*(?:,\s*)?(?:dengan\s+kerjasama|bersama|serta|dan)?\s*/i, '').replace(/^[;,\s]+/, '').trim();
     $('cpIsi').value = [w.mengapa && ('Program ini ' + (/^(untuk|bagi|bertujuan)/i.test(w.mengapa) ? '' : 'bertujuan ') + w.mengapa.replace(/^\w/, c => c.toLowerCase())), w.bagaimana].filter(Boolean).join('. ');
     if ($('nwOut').value.trim()) $('cpJenis').value = 'laporan';
     cpSave(); genCopy();
