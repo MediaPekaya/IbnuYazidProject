@@ -4,7 +4,7 @@
    ============================================================ */
 window.CAMAR_CONFIG = {
   // Laman web (atas garisan, di atas footer)
-  website: { label: 'permatacamar.org', url: 'https://permatacamar.org' },
+  website: { label: 'https://permatacamar.org', url: 'https://permatacamar.org' },
 
   // Media sosial rasmi (diambil dari permatacamar.org). Footer papar yang enabled:true.
   socials: [
@@ -15,6 +15,8 @@ window.CAMAR_CONFIG = {
   ],
 
   logo: 'aset/logo-camar.png',
+  // Khat Jawi "Kompleks Anak Yatim Permata Camar" (versi hitam dari user, ditukar ke marun) — vektor
+  khat: 'aset/khat-camar-maroon.svg',
 
   // Ikon jenama (Simple Icons, CC0) — viewBox 24x24
   icons: {
