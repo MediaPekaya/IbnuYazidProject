@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8A1A22"/><stop offset=".55" stop-color="#5E0A12"/><stop offset="1" stop-color="#3A0007"/></linearGradient>
+    <radialGradient id="glow"><stop offset="0" stop-color="#E6C862" stop-opacity=".35"/><stop offset="1" stop-color="#E6C862" stop-opacity="0"/></radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F3DE8A"/><stop offset=".5" stop-color="#C9A43C"/><stop offset="1" stop-color="#8A6D1F"/></linearGradient>
+    <linearGradient id="photo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F8E7B5"/><stop offset="1" stop-color="#E9C46A"/></linearGradient>
+    <clipPath id="clip"><rect width="512" height="512"/></clipPath>
+    <filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#1a0003" flood-opacity=".45"/></filter>
+  </defs>
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <circle cx="120" cy="96" r="260" fill="url(#glow)" clip-path="url(#clip)"/>
+  <g transform="translate(51.2 51.2) scale(0.8)">
+    <!-- kad belakang (gambar menegak 9:16) -->
+    <g transform="rotate(-11 196 262)">
+      <rect x="120" y="128" width="152" height="270" rx="24" fill="url(#gold)" />
+      <rect x="132" y="140" width="128" height="246" rx="16" fill="#F6EBD3"/>
+      <circle cx="196" cy="214" r="22" fill="#E6C862"/>
+      <path d="M132 360 L176 296 L206 330 L232 300 L260 340 L260 370 Q260 386 244 386 L148 386 Q132 386 132 370 Z" fill="#C9A43C"/>
+    </g>
+    <!-- kad depan -->
+    <g transform="rotate(9 318 268)" filter="url(#sh)">
+      <rect x="230" y="120" width="176" height="300" rx="26" fill="#FFF9EE"/>
+      <rect x="244" y="134" width="148" height="236" rx="16" fill="url(#photo)"/>
+      <circle cx="350" cy="182" r="20" fill="#F3DE8A"/>
+      <path d="M244 330 L292 262 L322 300 L350 268 L392 322 L392 354 Q392 370 376 370 L260 370 Q244 370 244 354 Z" fill="#6E0F17"/>
+      <circle cx="300" cy="396" r="6" fill="#B08D24"/><circle cx="318" cy="396" r="6" fill="#E6C862"/><circle cx="336" cy="396" r="6" fill="#B08D24" opacity=".45"/>
+    </g>
+    <!-- kilauan -->
+    <path d="M410 96 Q414 120 438 124 Q414 128 410 152 Q406 128 382 124 Q406 120 410 96 Z" fill="#F3DE8A"/>
+    <path d="M100 404 Q102 416 114 418 Q102 420 100 432 Q98 420 86 418 Q98 416 100 404 Z" fill="#E6C862" opacity=".85"/>
+  </g>
+</svg>

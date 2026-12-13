@@ -50,6 +50,7 @@
   }
   const RAD = 14;  // bucu gambar sedikit bulat (bukan bingkai)
   const R = (x, y, w, h) => ({ type: 'rect', x, y, w, h });
+  const inset = (z, a) => ({ x: z.x + a, y: z.y + a, w: z.w - 2 * a, h: z.h - 2 * a });
 
   /* ---------------- latar estetik (moden, lembut) ---------------- */
   function grainCanvas() {
@@ -98,18 +99,20 @@
     const safeTop = F.safeTop || 0, safeBottom = F.safeBottom || 0;
     const footerH = tall ? 160 : 132, footerTop = H - safeBottom - footerH;
     const lineY = footerTop - 30, webY = lineY - 16;
-    const zoneBottom = webY - 40;
+    const zoneBottom = webY - 64;          // jarak lega antara gambar & link
     const logoY = (tall ? 34 : 24) + safeTop, logoH = tall ? 116 : 92;
     let y = logoY + logoH, titleY = null, subY = null;
     if (slide.title) { titleY = y + (tall ? 58 : 50); y = titleY; }
     if (slide.subtitle) { subY = y + (slide.title ? 38 : 42); y = subY; }
-    const zoneTop = y + (slide.title || slide.subtitle ? 34 : 24);
+    const zoneTop = y + (slide.title || slide.subtitle ? 46 : 50);   // jarak lega antara header/khat & gambar
     return { W, H, tall, safeBottom, footerH, footerTop, lineY, webY, logoY, logoH, titleY, subY,
       zone: { x: 40, y: zoneTop, w: W - 80, h: zoneBottom - zoneTop } };
   }
 
-  /* ---------------- susun atur 2 gambar (tanpa bingkai) ---------------- */
-  const GAP = 16;
+  /* ---------------- susun atur 2 gambar (bingkai moden setiap gambar) ---------------- */
+  // Bingkai moden setiap gambar (gaya cetakan galeri): mat krim + garis emas halus. Tiada motif Islamik.
+  const MAT = 12;              // lebar mat bingkai
+  const GAP = 16 + 2 * MAT;    // jarak antara gambar (16 antara bingkai)
   const LAYOUTS = {
     /* --- Ruang gambar ikut saiz TikTok 9:16 (1080×1920) & landskap 16:9 (1920×1080): gambar masuk PENUH, tanpa dipotong --- */
     '916-kiri-kanan': {
@@ -204,12 +207,23 @@
   };
 
   /* ---------------- gambar ---------------- */
-  function softShadow(ctx, shape, strong) {
+  const outerOf = (s) => ({ type: 'rect', x: s.x - MAT, y: s.y - MAT, w: s.w + 2 * MAT, h: s.h + 2 * MAT, r: RAD + MAT * 0.6 });
+  // Belakang bingkai: bayang lembut + mat krim + garis emas luar
+  function frameBack(ctx, shape, strong) {
+    const o = outerOf(shape);
     ctx.save();
-    ctx.shadowColor = strong ? 'rgba(45,0,5,0.38)' : 'rgba(45,0,5,0.20)';
-    ctx.shadowBlur = (strong ? 40 : 30) * S; ctx.shadowOffsetY = (strong ? 16 : 12) * S;
-    tracePath(ctx, shape); ctx.fillStyle = '#EDE3D2'; ctx.fill();
+    ctx.shadowColor = strong ? 'rgba(45,0,5,0.36)' : 'rgba(45,0,5,0.22)';
+    ctx.shadowBlur = (strong ? 38 : 28) * S; ctx.shadowOffsetY = (strong ? 16 : 11) * S;
+    tracePath(ctx, o);
+    const g = ctx.createLinearGradient(o.x, o.y, o.x + o.w, o.y + o.h);
+    g.addColorStop(0, '#FFFEFA'); g.addColorStop(1, '#F7EFE0');
+    ctx.fillStyle = g; ctx.fill();
     ctx.restore();
+    tracePath(ctx, o); ctx.lineWidth = 1.6; ctx.strokeStyle = goldGrad(ctx, o.x, o.y, o.w, o.h); ctx.stroke();
+  }
+  // Depan bingkai: garis emas halus di tepi gambar
+  function frameFront(ctx, shape) {
+    tracePath(ctx, shape); ctx.lineWidth = 1.2; ctx.strokeStyle = 'rgba(176,141,36,0.75)'; ctx.stroke();
   }
   function drawCover(ctx, img, bb, st) {
     const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
@@ -348,7 +362,7 @@
   function layoutFor(slide, F) {
     const G = geom(F, slide);
     const L = LAYOUTS[slide.layout] || LAYOUTS['916-kiri-kanan'];
-    return { G, lay: L.build(G.zone) };
+    return { G, lay: L.build(inset(G.zone, MAT)) };   // ruang untuk mat bingkai
   }
 
   // opt: { format, scale }
@@ -363,11 +377,11 @@
     const { G, lay } = layoutFor(slide, F);
     ctx.drawImage(buildBackground(F, S), 0, 0, F.w, F.h);
     drawHeader(ctx, G, slide);
-    if (lay.shadowOnce) softShadow(ctx, lay.shadowOnce, false);
+    if (lay.shadowOnce) frameBack(ctx, lay.shadowOnce, false);
     const info = [];
     for (const slot of lay.slots) {
       const st = (slide.images || [])[slot.img] || {};
-      if (!lay.shadowOnce) softShadow(ctx, slot.shape, slot.lift);
+      if (!lay.shadowOnce) frameBack(ctx, slot.shape, slot.lift);
       ctx.save();
       tracePath(ctx, slot.shape); ctx.clip();
       if (slot.clip) { tracePath(ctx, slot.clip); ctx.clip(); }
@@ -375,6 +389,8 @@
       let r = null;
       if (st.img) r = drawCover(ctx, st.img, bb, st); else drawPlaceholder(ctx, bb, slot.img);
       ctx.restore();
+      if (!lay.shadowOnce) frameFront(ctx, slot.shape);
+      else if (slot.clip) { tracePath(ctx, slot.clip); ctx.save(); tracePath(ctx, slot.shape); ctx.clip(); tracePath(ctx, slot.clip); ctx.lineWidth = 1.2; ctx.strokeStyle = 'rgba(176,141,36,0.75)'; ctx.stroke(); ctx.restore(); }
       info.push(Object.assign({ img: slot.img, shape: slot.shape, clip: slot.clip, bb }, r || {}));
     }
     drawWebsite(ctx, G);

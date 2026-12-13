@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MedSoc Permata Camar – Templat Carousel</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#6E0F17">
+<link rel="icon" type="image/png" href="aset/app/favicon-64.png">
+<link rel="apple-touch-icon" href="aset/app/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MedSoc Camar">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+  @font-face { font-family: 'Playfair Display'; font-style: normal; font-weight: 400 900; src: url(aset/fonts/PlayfairDisplay-var.woff2) format('woff2'); }
+  @font-face { font-family: 'Playfair Display'; font-style: italic; font-weight: 400 900; src: url(aset/fonts/PlayfairDisplay-italic-var.woff2) format('woff2'); }
+  @font-face { font-family: 'Poppins'; font-weight: 400; src: url(aset/fonts/Poppins-400.woff2) format('woff2'); }
+  @font-face { font-family: 'Poppins'; font-weight: 500; src: url(aset/fonts/Poppins-500.woff2) format('woff2'); }
+  @font-face { font-family: 'Poppins'; font-weight: 600; src: url(aset/fonts/Poppins-600.woff2) format('woff2'); }
+  @font-face { font-family: 'Poppins'; font-weight: 700; src: url(aset/fonts/Poppins-700.woff2) format('woff2'); }
+  :root { --maroon:#6E0F17; --deep:#4A000A; --gold:#B08D24; --goldL:#E6C862; --cream:#FBF6EC; --sand:#F1E7D3; --ink:#2D0005; --mut:#6b5a4a; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { font-family: Poppins, system-ui, sans-serif; color: var(--ink); background: #efe6d6; }
+  header.top { display:flex; align-items:center; gap:14px; padding:12px 22px; background:linear-gradient(90deg,var(--deep),var(--maroon)); color:var(--cream); border-bottom:3px solid var(--gold); }
+  header.top img { height:42px; }
+  header.top img.applogo { height:46px; border-radius:11px; box-shadow:0 2px 8px rgba(0,0,0,.35); }
+  #installBtn { padding:7px 14px; }
+  .modal { position:fixed; inset:0; background:rgba(30,0,4,.55); display:none; place-items:center; z-index:50; }
+  .modal.on { display:grid; }
+  .modal > div { background:#fff; border-radius:16px; padding:22px 24px; max-width:420px; font-size:14px; line-height:1.6; }
+  .modal h4 { margin:0 0 8px; font:700 18px 'Playfair Display'; color:var(--maroon); }
+  header.top h1 { font:700 20px 'Playfair Display', serif; margin:0; letter-spacing:.3px; }
+  header.top small { color:var(--goldL); font-size:12px; letter-spacing:1px; }
+  header.top .sp { flex:1; }
+  .lock { font-size:11px; border:1px solid var(--goldL); color:var(--goldL); padding:4px 10px; border-radius:99px; }
+  main { display:grid; grid-template-columns: 360px 1fr; height: calc(100% - 69px); }
+  aside { overflow:auto; padding:16px 18px 40px; background:var(--cream); border-right:1px solid #e0d2b8; }
+  section.card { background:#fff; border:1px solid #eadcc0; border-radius:14px; padding:14px; margin-bottom:14px; box-shadow:0 2px 0 #f0e5cf; }
+  section.card h3 { margin:0 0 10px; font:600 13px Poppins; letter-spacing:1.5px; text-transform:uppercase; color:var(--maroon); display:flex; align-items:center; gap:8px; }
+  section.card h3::before { content:'✦'; color:var(--gold); }
+  label { display:block; font-size:12px; color:var(--mut); margin:8px 0 4px; }
+  textarea { width:100%; padding:9px 11px; border:1px solid #dccaa8; border-radius:9px; font:500 13px Poppins; background:#fffdf8; color:var(--ink); resize:vertical; }
+  details summary { cursor:pointer; color:var(--maroon); font-weight:600; margin-top:8px; }
+  input[type=password], input[type=text], select { width:100%; padding:9px 11px; border:1px solid #dccaa8; border-radius:9px; font:500 14px Poppins; background:#fffdf8; color:var(--ink); }
+  input[type=range] { width:100%; accent-color: var(--maroon); }
+  .row { display:flex; gap:8px; align-items:center; }
+  .row > * { flex:1; }
+  button, .btn { cursor:pointer; border:1px solid #d9c49a; background:#fffaf0; color:var(--maroon); font:600 13px Poppins; padding:9px 12px; border-radius:10px; text-align:center; }
+  button:hover, .btn:hover { background:#fbf0d9; }
+  button.primary { background:linear-gradient(180deg,var(--maroon),var(--deep)); color:var(--cream); border-color:var(--deep); }
+  button.primary:hover { filter:brightness(1.12); }
+  button.gold { background:linear-gradient(180deg,#e9cd6c,#b08d24); color:var(--deep); border-color:#9c7a1c; }
+  .layouts { display:grid; grid-template-columns: repeat(4, 1fr); gap:8px; }
+  .layouts .grp { grid-column:1/-1; font:600 11px Poppins; letter-spacing:1px; color:var(--gold); text-transform:uppercase; margin-top:4px; }
+  .layouts button { padding:4px; background:#fbf5ea; border-radius:10px; }
+  .layouts button canvas { width:100%; max-height:120px; object-fit:contain; display:block; border-radius:6px; }
+  .layouts button span { display:block; font:500 10px Poppins; color:var(--mut); margin-top:3px; line-height:1.2; }
+  .layouts button.on { outline:2.5px solid var(--maroon); background:#f6e7cf; }
+  .img-slot { border:1px dashed #d4bf94; border-radius:12px; padding:10px; margin-top:10px; background:#fffcf5; }
+  .img-slot .hd { display:flex; align-items:center; gap:10px; }
+  .img-slot .hd b { font:700 13px Poppins; color:var(--maroon); letter-spacing:1px; }
+  .img-slot .thumb { width:52px; height:52px; border-radius:8px; object-fit:cover; background:#efe3cc; border:1px solid #e0cfae; }
+  .img-slot button { font-size:11.5px; padding:7px 6px; }
+  .img-slot .meta { font-size:11px; color:var(--mut); flex:1; line-height:1.35; word-break:break-all; }
+  .warn { color:#a3261b; font-weight:600; }
+  .ok { color:#2f6b2f; font-weight:600; }
+  .amb { color:#8a6d1f; font-weight:600; }
+  .stage { display:flex; flex-direction:column; align-items:center; padding:18px; overflow:auto; background:
+      radial-gradient(circle at 50% 0%, #f7efe1, #e7dac2 70%); }
+  .canvas-wrap { position:relative; box-shadow:0 18px 50px rgba(60,0,8,.25); border-radius:6px; overflow:hidden; }
+  #view { display:block; height: calc(100vh - 250px); max-width: 100%; cursor:grab; touch-action:none; }
+  #view.drag { cursor:grabbing; }
+  .canvas-wrap.dropping::after { content:'Lepaskan untuk letak gambar'; position:absolute; inset:0; display:grid; place-items:center; background:rgba(110,15,23,.35); color:#fff; font:600 22px Poppins; }
+  .hint { font-size:12px; color:var(--mut); margin:10px 0 6px; text-align:center; }
+  .strip { display:flex; gap:10px; align-items:flex-end; padding:6px 4px 2px; max-width:100%; overflow-x:auto; }
+  .strip .sl { position:relative; cursor:pointer; border-radius:6px; border:2px solid transparent; background:#fff; padding:2px; }
+  .strip .sl.on { border-color: var(--maroon); }
+  .strip .sl canvas { display:block; height:92px; border-radius:4px; }
+  .strip .sl i { position:absolute; top:4px; left:6px; font:700 11px Poppins; color:#fff; background:var(--maroon); padding:1px 7px; border-radius:99px; font-style:normal; }
+  .strip .add { height:96px; width:72px; font-size:26px; }
+  .small { font-size:11px; color:var(--mut); line-height:1.45; }
+  .chk { display:flex; gap:8px; align-items:center; font-size:13px; margin-top:8px; }
+  .footer-info { font-size:11.5px; color:var(--mut); line-height:1.6; }
+  .footer-info b { color:var(--maroon); }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; height:auto; } #view { height:auto; width:100%; } aside { border-right:0; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <img src="aset/app/icon-192.png" alt="Logo MedSoc Permata Camar" class="applogo">
+  <div><h1>MedSoc Permata Camar</h1><small>TEMPLAT CAROUSEL 2 GAMBAR · 2x2 · 4K</small></div>
+  <div class="sp"></div>
+  <span class="lock" id="liveBadge" title="Sistem dikemas kini secara automatik">● Versi terkini</span>
+  <button class="gold" id="installBtn">⤓ Pasang aplikasi</button>
+</header>
+<main>
+<aside>
+  <section class="card">
+    <h3>Masukkan gambar</h3>
+    <p class="small">Dua cara. Sistem letak <b>2 gambar setiap slaid</b> ikut turutan nama dan pilih susun atur ikut saiz gambar.</p>
+    <label style="margin-top:4px"><b>Cara 1 · Pilih banyak gambar dari peranti</b></label>
+    <div class="row"><button class="gold" id="bulkBtn">＋ Pilih gambar (boleh banyak)</button></div>
+    <input type="file" id="bulkInput" accept="image/*" multiple hidden>
+    <label style="margin-top:14px" for="driveLinks"><b>Cara 2 · Link Google Drive</b> (folder atau fail, satu link sebaris)</label>
+    <textarea id="driveLinks" rows="3" placeholder="https://drive.google.com/drive/folders/..."></textarea>
+    <div class="row" style="margin-top:8px"><button class="primary" id="driveBtn">⤓ Kesan &amp; masukkan semua gambar</button></div>
+    <p class="small" id="driveStatus"></p>
+    <details class="small" id="driveKeyBox">
+      <summary>Tetapan Google API key <span id="keyState"></span></summary>
+      <input type="password" id="driveKey" placeholder="AIza..." autocomplete="off" style="margin-top:6px">
+      <div class="row" style="margin-top:6px"><button id="keySave">Simpan</button><button id="keyClear">Padam</button></div>
+      <p>Key disimpan dalam pelayar ini sahaja (tidak dihantar ke mana-mana selain Google). Folder mesti dikongsi <b>"Sesiapa yang ada pautan"</b>.
+      Cara dapat key: Google Cloud Console → aktifkan <b>Google Drive API</b> → Credentials → Create API key → hadkan ke Drive API &amp; laman <code>mediapekaya.github.io/*</code>.</p>
+    </details>
+  </section>
+
+  <section class="card">
+    <h3>Susun atur slaid <span id="slideNo"></span></h3>
+    <div class="layouts" id="layouts"></div>
+    <label for="title">Tajuk (pilihan)</label>
+    <input type="text" id="title" placeholder="cth: Majlis Berbuka Puasa 1448H">
+    <label for="subtitle">Sub-tajuk (pilihan)</label>
+    <input type="text" id="subtitle" placeholder="cth: Bersama anak-anak Permata Camar">
+    <div id="imgSlots"></div>
+    <div class="row" style="margin-top:10px">
+      <button id="swapBtn">⇄ Tukar A ↔ B</button>
+      <button id="dupBtn">⧉ Gandakan</button>
+      <button id="delBtn">🗑 Buang</button>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <button id="resetAll" title="Kosongkan semua slaid">↺ Mula baru</button>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <button id="leftBtn">◀ Alih kiri</button>
+      <button id="rightBtn">Alih kanan ▶</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h3>Format & eksport</h3>
+    <p class="small" style="margin:0 0 4px">Saiz templat: <b>2x2 segi empat sama</b>. Ruang gambar boleh ikut saiz TikTok 9:16 (1080×1920) atau landskap 16:9.</p>
+    <select id="format" hidden></select>
+    <label for="scale">Kualiti eksport</label>
+    <select id="scale">
+      <option value="3840" selected>4K · 3840×3840 (disyorkan)</option>
+      <option value="2560">2K · 2560×2560</option>
+      <option value="1920">HD · 1920px</option>
+    </select>
+    <div class="row" style="margin-top:12px">
+      <button class="primary" id="expOne">⬇ Slaid ini (PNG)</button>
+      <button class="primary" id="expAll">⬇ Semua slaid</button>
+    </div>
+    <p class="small" id="expInfo"></p>
+  </section>
+
+  <section class="card">
+    <h3>Footer tetap</h3>
+    <div class="footer-info" id="footerInfo"></div>
+  </section>
+</aside>
+
+<div class="stage">
+  <div class="canvas-wrap" id="wrap"><canvas id="view"></canvas></div>
+  <div class="hint">Seret gambar untuk ubah kedudukan · Roda tetikus / slider untuk zum · Seret fail terus ke bingkai untuk ganti gambar</div>
+  <div class="strip" id="strip"></div>
+</div>
+</main>
+<input type="file" id="oneInput" accept="image/*" hidden>
+<div class="modal" id="installHelp"><div>
+  <h4>Pasang MedSoc Permata Camar</h4>
+  <p><b>Android / Chrome / Edge (PC & Mac):</b> tekan ikon ⤓ "Install" di bar alamat, atau menu ⋮ → <i>Install app / Tambah ke skrin utama</i>.</p>
+  <p><b>iPhone / iPad (Safari):</b> tekan butang Kongsi ⬆ → <i>Add to Home Screen</i>.</p>
+  <p class="small">Selepas dipasang, aplikasi sentiasa guna versi terkini secara automatik — tiada butang update.</p>
+  <div class="row"><button class="primary" onclick="this.closest('.modal').classList.remove('on')">Faham</button></div>
+</div></div>
+
+<script src="config.js"></script>
+<script src="engine.js"></script>
+<script src="drive.js"></script>
+<script>
+(async function () {
+  const CC = window.CamarCarousel, CFG = window.CAMAR_CONFIG;
+  const $ = (id) => document.getElementById(id);
+  const view = $('view');
+  const state = {
+    format: '1x1',
+    exportLong: +(localStorage.getItem('camar.long') || 3840),
+    slides: [], cur: 0
+  };
+  const newSlide = (layout) => ({ layout: layout || '916-kiri-kanan', title: '', subtitle: '', images: [{ zoom: 1, x: 0, y: 0 }, { zoom: 1, x: 0, y: 0 }] });
+  state.slides.push(newSlide());
+  let lastInfo = null;
+  let busy = 0;
+
+  // ---- IndexedDB ringkas ----
+  const idb = (() => {
+    let dbp = null;
+    const open = () => dbp || (dbp = new Promise((res, rej) => {
+      const r = indexedDB.open('medsoc-camar', 1);
+      r.onupgradeneeded = () => { r.result.createObjectStore('blobs'); r.result.createObjectStore('meta'); };
+      r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+    }));
+    const run = (store, mode, fn) => open().then(db => new Promise((res, rej) => {
+      const t = db.transaction(store, mode), req = fn(t.objectStore(store));
+      t.oncomplete = () => res(req && req.result); t.onerror = () => rej(t.error);
+    }));
+    return {
+      get: (st, k) => run(st, 'readonly', s => s.get(k)),
+      put: (st, k, v) => run(st, 'readwrite', s => s.put(v, k)),
+      del: (st, k) => run(st, 'readwrite', s => s.delete(k)),
+      keys: (st) => run(st, 'readonly', s => s.getAllKeys())
+    };
+  })();
+  const savedBlobs = new Set();
+  let saveTimer = null;
+  function scheduleSave() { clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, 700); }
+  async function saveNow() {
+    clearTimeout(saveTimer);
+    try {
+      const used = new Set();
+      for (const sl of state.slides) for (const im of sl.images) {
+        if (!im.id || !im.file) continue;
+        used.add(im.id);
+        if (!savedBlobs.has(im.id)) { await idb.put('blobs', im.id, im.file); savedBlobs.add(im.id); }
+      }
+      await idb.put('meta', 'session', {
+        cur: state.cur,
+        slides: state.slides.map(sl => ({ layout: sl.layout, title: sl.title, subtitle: sl.subtitle,
+          images: sl.images.map(im => im.id ? { id: im.id, name: im.name, zoom: im.zoom || 1, x: im.x || 0, y: im.y || 0 } : { zoom: 1, x: 0, y: 0 }) }))
+      });
+      for (const k of await idb.keys('blobs')) if (!used.has(k)) { await idb.del('blobs', k); savedBlobs.delete(k); }
+    } catch (e) { /* storan penuh / disekat: abaikan */ }
+  }
+  async function restoreSession() {
+    try {
+      const meta = await idb.get('meta', 'session');
+      if (!meta || !meta.slides || !meta.slides.length) return;
+      const slides = [];
+      for (const sl of meta.slides) {
+        const images = [];
+        for (const im of sl.images) {
+          if (!im.id) { images.push({ zoom: 1, x: 0, y: 0 }); continue; }
+          const blob = await idb.get('blobs', im.id);
+          if (!blob) { images.push({ zoom: 1, x: 0, y: 0 }); continue; }
+          const f = blob instanceof File ? blob : new File([blob], im.name || 'gambar');
+          const e = await fileToImg(f, im.id); savedBlobs.add(im.id);
+          images.push(Object.assign(e, { zoom: im.zoom, x: im.x, y: im.y }));
+        }
+        slides.push({ layout: CC.LAYOUTS[sl.layout] ? sl.layout : '916-kiri-kanan', title: sl.title || '', subtitle: sl.subtitle || '', images });
+      }
+      state.slides = slides; state.cur = Math.min(meta.cur || 0, slides.length - 1);
+    } catch (e) { /* abaikan */ }
+  }
+
+  await CC.ready();
+
+  // ---- format select ----
+  for (const [k, f] of Object.entries(CC.FORMATS)) $('format').add(new Option(f.label, k, false, k === state.format));
+  $('scale').value = String(state.exportLong);
+  const expScale = () => { const F = CC.FORMATS[state.format]; return state.exportLong / Math.max(F.w, F.h); };
+
+  // ---- footer info ----
+  $('footerInfo').innerHTML =
+    `Laman web: <b>${CFG.website.url}</b><br>` +
+    CFG.socials.filter(s => s.enabled).map(s => `${s.label}: <b>${s.handle}</b>`).join('<br>');
+
+  const S = () => state.slides[state.cur];
+  const opts = (i, scale) => ({ format: state.format, scale, index: i, total: state.slides.length });
+
+  // ---- layout picker (thumbnail dijana enjin sebenar) ----
+  function buildLayoutButtons() {
+    const box = $('layouts'); box.innerHTML = '';
+    const grp = (t) => { const d = document.createElement('div'); d.className = 'grp'; d.textContent = t; box.append(d); };
+    grp('Ruang ikut saiz gambar (penuh, tak dipotong)');
+    for (const [k, L] of Object.entries(CC.LAYOUTS)) {
+      if (k === 'kiri-kanan') grp('Susun atur bebas (gambar dipotong ikut ruang)');
+      const b = document.createElement('button'); b.dataset.k = k; b.title = L.name + ' — ' + L.hint;
+      const c = document.createElement('canvas');
+      CC.render(c, { layout: k, images: [] }, { format: state.format, scale: 0.2, index: 0, total: 1 });
+      b.append(c); const sp = document.createElement('span'); sp.textContent = L.name; b.append(sp);
+      b.onclick = () => { S().layout = k; refresh(); };
+      box.append(b);
+    }
+  }
+
+  // ---- image slot panels ----
+  function slotPanel(idx) {
+    const st = S().images[idx];
+    const d = document.createElement('div'); d.className = 'img-slot';
+    const scaleOut = expScale();
+    let meta = 'Belum ada gambar';
+    if (st.img) {
+      const info = lastInfo && lastInfo.slots.find(s => s.img === idx);
+      const k = info && info.s ? info.s * scaleOut : 0;
+      const q = k > 2.2 ? `<span class="warn">⚠ dibesarkan ${k.toFixed(2)}× — mungkin kabur; guna gambar lebih besar / susun atur lain</span>`
+              : k > 1.05 ? `<span class="amb">dibesarkan ${k.toFixed(2)}× pada eksport ini (kualiti lebih rendah = kurang pembesaran)</span>`
+              : `<span class="ok">✓ Piksel asli, tiada pembesaran</span>`;
+      meta = `${st.name || ''}<br>${st.img.naturalWidth}×${st.img.naturalHeight}px · ${q}`;
+    }
+    d.innerHTML = `<div class="hd"><b>GAMBAR ${'AB'[idx]}</b>${st.img ? `<img class="thumb" src="${st.img.src}">` : '<div class="thumb"></div>'}<div class="meta">${meta}</div></div>
+      <div class="row" style="margin-top:8px"><button data-a="pick">${st.img ? 'Ganti' : 'Pilih'} gambar</button><button data-a="reset">Pusat semula</button><button data-a="clear">Kosongkan</button></div>
+      <label>Zum: <span>${(st.zoom || 1).toFixed(2)}×</span></label><input type="range" min="1" max="3" step="0.01" value="${st.zoom || 1}">`;
+    d.querySelector('[data-a=pick]').onclick = () => pickOne(idx);
+    d.querySelector('[data-a=reset]').onclick = () => { Object.assign(st, { zoom: 1, x: 0, y: 0 }); refresh(); };
+    d.querySelector('[data-a=clear]').onclick = () => { S().images[idx] = { zoom: 1, x: 0, y: 0 }; refresh(); };
+    const r = d.querySelector('input[type=range]');
+    r.oninput = () => { st.zoom = +r.value; d.querySelector('label span').textContent = st.zoom.toFixed(2) + '×'; draw(); };
+    r.onchange = () => refresh();
+    return d;
+  }
+
+  // ---- render ----
+  function draw() { lastInfo = CC.render(view, S(), opts(state.cur, 1)); scheduleSave(); }
+  function refresh() {
+    draw();
+    $('slideNo').textContent = `· ${state.cur + 1}/${state.slides.length}`;
+    $('title').value = S().title; $('subtitle').value = S().subtitle;
+    document.querySelectorAll('#layouts button').forEach(b => b.classList.toggle('on', b.dataset.k === S().layout));
+    const box = $('imgSlots'); box.innerHTML = ''; box.append(slotPanel(0), slotPanel(1));
+    const F = CC.FORMATS[state.format];
+    $('expInfo').textContent = `Eksport: ${Math.round(F.w * expScale())}×${Math.round(F.h * expScale())}px PNG (tanpa mampatan).`;
+    strip();
+  }
+  function strip() {
+    const box = $('strip'); box.innerHTML = '';
+    state.slides.forEach((sl, i) => {
+      const d = document.createElement('div'); d.className = 'sl' + (i === state.cur ? ' on' : '');
+      const c = document.createElement('canvas'); CC.render(c, sl, opts(i, 0.2));
+      d.append(c); const n = document.createElement('i'); n.textContent = i + 1; d.append(n);
+      d.onclick = () => { state.cur = i; refresh(); };
+      box.append(d);
+    });
+    const a = document.createElement('button'); a.className = 'add'; a.textContent = '＋'; a.title = 'Tambah slaid';
+    a.onclick = () => { state.slides.push(newSlide(S().layout)); state.cur = state.slides.length - 1; refresh(); };
+    box.append(a);
+  }
+
+  // ---- file loading ----
+  async function fileToImg(file, id) {
+    const url = URL.createObjectURL(file);
+    const img = await CC.loadImage(url);
+    return { img, file, id: id || (Date.now().toString(36) + Math.random().toString(36).slice(2)), name: file.name, zoom: 1, x: 0, y: 0 };
+  }
+  async function setImage(idx, file) { S().images[idx] = await fileToImg(file); refresh(); }
+  function pickOne(idx) {
+    const inp = $('oneInput'); inp.value = '';
+    inp.onchange = () => inp.files[0] && setImage(idx, inp.files[0]);
+    inp.click();
+  }
+  $('bulkBtn').onclick = () => { $('bulkInput').value = ''; $('bulkInput').click(); };
+  // Masukkan senarai gambar → 2 setiap slaid, susun atur auto
+  function addImages(imgs) {
+    if (!imgs.length) return;
+    const cur = S();
+    const made = [];
+    for (let i = 0; i < imgs.length; i += 2) {
+      const a = imgs[i], b = imgs[i + 1];
+      const sl = newSlide();
+      const al = CC.autoLayout(a.img, b && b.img);
+      sl.layout = al.layout;
+      const blank = { zoom: 1, x: 0, y: 0 };
+      sl.images = al.swap && b ? [b, a] : [a, b || blank];
+      made.push(sl);
+    }
+    if (!cur.images[0].img && !cur.images[1].img) { state.slides.splice(state.cur, 1, ...made); }
+    else { state.slides.splice(state.cur + 1, 0, ...made); state.cur++; }
+    refresh();
+  }
+  const byName = (a, b) => a.name.localeCompare(b.name, undefined, { numeric: true });
+  $('bulkInput').onchange = async (e) => {
+    const files = [...e.target.files].filter(f => f.type.startsWith('image/')).sort(byName);
+    if (!files.length) return;
+    addImages(await Promise.all(files.map(fileToImg)));
+  };
+
+  // ---- Google Drive ----
+  const keyState = () => { $('keyState').textContent = localStorage.getItem('camar.gkey') ? '✓ tersimpan' : '(belum ada)'; };
+  keyState();
+  $('keySave').onclick = () => { const k = $('driveKey').value.trim(); if (k) localStorage.setItem('camar.gkey', k); $('driveKey').value = ''; keyState(); };
+  $('keyClear').onclick = () => { localStorage.removeItem('camar.gkey'); keyState(); };
+  $('driveBtn').onclick = async () => {
+    const st = $('driveStatus'), btn = $('driveBtn');
+    const links = window.CamarDrive.parseLinks($('driveLinks').value);
+    if (!links.length) { st.innerHTML = '<span class="warn">Tampal link Google Drive dahulu.</span>'; return; }
+    const key = localStorage.getItem('camar.gkey');
+    if (!key) { $('driveKeyBox').open = true; st.innerHTML = '<span class="warn">Masukkan Google API key dahulu (sekali sahaja).</span>'; return; }
+    btn.disabled = true; busy++;
+    try {
+      const { images, skipped } = await window.CamarDrive.listImages(links, key, (t) => st.textContent = t);
+      if (!images.length) { st.innerHTML = '<span class="warn">Tiada gambar dijumpai dalam link ini.</span>'; return; }
+      const files = await window.CamarDrive.downloadAll(images, key, (t) => st.textContent = t);
+      st.textContent = 'Menyusun slaid…';
+      addImages(await Promise.all(files.map(fileToImg)));
+      st.innerHTML = `<span class="ok">✓ ${images.length} gambar dimasukkan ke ${Math.ceil(images.length / 2)} slaid.</span>` +
+        (skipped.length ? `<br><span class="amb">${skipped.length} fail diabaikan (format HEIC/RAW tidak disokong — tukar ke JPG): ${skipped.slice(0, 5).map(f => f.name).join(', ')}${skipped.length > 5 ? '…' : ''}</span>` : '');
+    } catch (err) {
+      st.innerHTML = `<span class="warn">${err.message}</span>`;
+    } finally { btn.disabled = false; busy--; }
+  };
+
+  // ---- inputs ----
+  $('title').oninput = (e) => { S().title = e.target.value; draw(); };
+  $('subtitle').oninput = (e) => { S().subtitle = e.target.value; draw(); };
+  $('title').onchange = $('subtitle').onchange = () => strip();
+  $('format').onchange = (e) => { state.format = e.target.value; localStorage.setItem('camar.fmt2', state.format); buildLayoutButtons(); refresh(); };
+  $('scale').onchange = (e) => { state.exportLong = +e.target.value; localStorage.setItem('camar.long', state.exportLong); refresh(); };
+  $('swapBtn').onclick = () => { S().images.reverse(); refresh(); };
+  $('dupBtn').onclick = () => { const s = S(); const c = { ...s, images: s.images.map(i => ({ ...i })) }; state.slides.splice(state.cur + 1, 0, c); state.cur++; refresh(); };
+  $('delBtn').onclick = () => { if (state.slides.length === 1) state.slides[0] = newSlide(); else { state.slides.splice(state.cur, 1); state.cur = Math.max(0, state.cur - 1); } refresh(); };
+  const move = (d) => { const j = state.cur + d; if (j < 0 || j >= state.slides.length) return; const a = state.slides; [a[state.cur], a[j]] = [a[j], a[state.cur]]; state.cur = j; refresh(); };
+  $('leftBtn').onclick = () => move(-1); $('rightBtn').onclick = () => move(1);
+
+  // ---- drag to pan, wheel to zoom, drop to replace ----
+  const toBase = (ev) => { const r = view.getBoundingClientRect(); const F = CC.FORMATS[state.format]; return [(ev.clientX - r.left) * F.w / r.width, (ev.clientY - r.top) * F.h / r.height]; };
+  let drag = null;
+  view.addEventListener('pointerdown', (ev) => {
+    const [x, y] = toBase(ev); const idx = CC.hitTest(S(), state.format, x, y);
+    if (idx < 0) return;
+    if (!S().images[idx].img) { pickOne(idx); return; }
+    drag = { idx, x, y }; view.setPointerCapture(ev.pointerId); view.classList.add('drag');
+  });
+  view.addEventListener('pointermove', (ev) => {
+    if (!drag) return;
+    const [x, y] = toBase(ev); const st = S().images[drag.idx];
+    const info = lastInfo.slots.find(s => s.img === drag.idx);
+    if (info && info.ex > 0.5) st.x = Math.max(-1, Math.min(1, (st.x || 0) - (x - drag.x) / info.ex));
+    if (info && info.ey > 0.5) st.y = Math.max(-1, Math.min(1, (st.y || 0) - (y - drag.y) / info.ey));
+    drag.x = x; drag.y = y; draw();
+  });
+  const endDrag = () => { if (drag) { drag = null; view.classList.remove('drag'); strip(); } };
+  view.addEventListener('pointerup', endDrag); view.addEventListener('pointercancel', endDrag);
+  view.addEventListener('wheel', (ev) => {
+    const [x, y] = toBase(ev); const idx = CC.hitTest(S(), state.format, x, y);
+    if (idx < 0 || !S().images[idx].img) return;
+    ev.preventDefault(); const st = S().images[idx];
+    st.zoom = Math.max(1, Math.min(3, (st.zoom || 1) * (ev.deltaY < 0 ? 1.05 : 0.95))); draw();
+    clearTimeout(view._wt); view._wt = setTimeout(refresh, 250);
+  }, { passive: false });
+  const wrap = $('wrap');
+  wrap.addEventListener('dragover', (ev) => { ev.preventDefault(); wrap.classList.add('dropping'); });
+  wrap.addEventListener('dragleave', () => wrap.classList.remove('dropping'));
+  wrap.addEventListener('drop', async (ev) => {
+    ev.preventDefault(); wrap.classList.remove('dropping');
+    const files = [...ev.dataTransfer.files].filter(f => f.type.startsWith('image/'));
+    if (!files.length) return;
+    if (files.length >= 2) { S().images = [await fileToImg(files[0]), await fileToImg(files[1])]; refresh(); return; }
+    const [x, y] = toBase(ev); let idx = CC.hitTest(S(), state.format, x, y);
+    if (idx < 0) idx = S().images[0].img ? 1 : 0;
+    setImage(idx, files[0]);
+  });
+
+  // ---- export ----
+  function exportSlide(i) {
+    return new Promise((res) => {
+      const c = document.createElement('canvas');
+      CC.render(c, state.slides[i], opts(i, expScale()));
+      c.toBlob((blob) => {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `permata-camar-carousel-${String(i + 1).padStart(2, '0')}.png`;
+        document.body.append(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 4000); res();
+      }, 'image/png');
+    });
+  }
+  $('expOne').onclick = () => exportSlide(state.cur);
+  $('expAll').onclick = async () => { busy++; try { for (let i = 0; i < state.slides.length; i++) { await exportSlide(i); await new Promise(r => setTimeout(r, 450)); } } finally { busy--; } };
+
+  // ---- Simpan kerja automatik (IndexedDB) supaya kemas kini automatik tidak hilangkan kerja ----
+  $('resetAll').onclick = () => { if (!confirm('Kosongkan semua slaid dan mula baru?')) return; state.slides = [newSlide()]; state.cur = 0; refresh(); };
+
+  buildLayoutButtons();
+  await restoreSession();
+  refresh();
+  window.__camarState = state; // untuk skrip automasi
+
+  // ---- Kemas kini automatik: semak versi setiap 60 saat & bila aplikasi dibuka semula ----
+  let BUILD = null;
+  async function checkVersion() {
+    try {
+      const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' });
+      if (!r.ok) return;
+      const v = (await r.json()).v;
+      if (BUILD === null) { BUILD = v; return; }
+      if (v !== BUILD) {
+        if (busy) { setTimeout(checkVersion, 5000); return; }
+        $('liveBadge').textContent = '⟳ Memuat versi baharu…';
+        await saveNow(); location.reload();
+      }
+    } catch (e) { /* luar talian: abaikan */ }
+  }
+  checkVersion(); setInterval(checkVersion, 60000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) checkVersion(); });
+
+  // ---- Pasang aplikasi (PWA) ----
+  let deferredPrompt = null;
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  if (standalone) $('installBtn').hidden = true;
+  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; });
+  window.addEventListener('appinstalled', () => { $('installBtn').hidden = true; });
+  $('installBtn').onclick = async () => {
+    if (deferredPrompt) { deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; }
+    else $('installHelp').classList.add('on');
+  };
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+})();
+</script>
+</body>
+</html>
