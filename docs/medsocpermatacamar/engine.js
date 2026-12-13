@@ -336,7 +336,7 @@
     ctx.fillText(label, sx + iw + gap, ty);
     ctx.restore();
   }
-  function drawFooter(ctx, G) {
+  function drawFooter(ctx, G, socials) {
     const W = G.W, H = G.H, top = G.footerTop;
     ctx.save();
     const g = ctx.createLinearGradient(0, top, W, H);
@@ -347,7 +347,8 @@
     ctx.fillStyle = rg; ctx.fillRect(0, top, W, H - top);
     ctx.fillStyle = goldGrad(ctx, 0, top, W, 0); ctx.fillRect(0, top, W, 3);
     // media sosial — jarak sama rata ikut lebar sebenar
-    const list = CFG.socials.filter(s => s.enabled);
+    // senarai boleh diedit dalam aplikasi (opt.socials); lalai dari config.js
+    const list = (socials || CFG.socials).filter(s => s.enabled && String(s.handle || '').trim());
     const cy = top + G.footerH / 2 + 2, ic = G.tall ? 52 : 46, gapIT = 13;
     let hs = G.tall ? 20 : 19, groups, gap;
     for (;;) {
@@ -365,6 +366,13 @@
     }
     const sumW = groups.reduce((a, q) => a + q.w, 0);
     let x = list.length === 1 ? (W - sumW) / 2 : 40;
+    // nama panjang / 4 platform: kecilkan seluruh baris supaya sentiasa muat (tiada teks bertindih)
+    const GMIN = 30, need = sumW + GMIN * (list.length - 1);
+    if (list.length > 1 && need > W - 80) {
+      const f = (W - 80) / need;
+      ctx.translate(W / 2, cy); ctx.scale(f, f); ctx.translate(-W / 2, -cy);
+      gap = GMIN; x = W / 2 - need / 2;
+    }
     groups.forEach(({ s, w }, k) => {
       const icx = x + ic / 2;
       ctx.beginPath(); ctx.arc(icx, cy, ic / 2, 0, PI * 2);
@@ -426,7 +434,7 @@
       info.push(Object.assign({ img: slot.img, shape: slot.shape, clip: slot.clip, bb }, r || {}));
     }
     drawWebsite(ctx, G);
-    drawFooter(ctx, G);
+    drawFooter(ctx, G, opt.socials);
     return { slots: info, width: canvas.width, height: canvas.height };
   }
 

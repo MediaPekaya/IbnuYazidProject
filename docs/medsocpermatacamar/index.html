@@ -45,6 +45,12 @@
   details summary { cursor:pointer; color:var(--maroon); font-weight:600; margin-top:8px; }
   input[type=password], input[type=text], select { width:100%; padding:9px 11px; border:1px solid #dccaa8; border-radius:9px; font:500 14px Poppins; background:#fffdf8; color:var(--ink); }
   input[type=range] { width:100%; accent-color: var(--maroon); }
+  .soc { display:grid; grid-template-columns:auto 1fr; gap:4px 8px; align-items:center; padding:8px 0; border-bottom:1px dashed #e6d6b8; }
+  .soc:last-child { border-bottom:0; }
+  .soc input[type=checkbox] { width:18px; height:18px; accent-color: var(--maroon); }
+  .soc .two { display:grid; grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr); gap:6px; }
+  .soc .two input { padding:7px 9px; font-size:13px; }
+  .soc.off .two { opacity:.45; }
   .row { display:flex; gap:8px; align-items:center; }
   .row > * { flex:1; }
   button, .btn { cursor:pointer; border:1px solid #d9c49a; background:#fffaf0; color:var(--maroon); font:600 13px Poppins; padding:9px 12px; border-radius:10px; text-align:center; }
@@ -156,8 +162,11 @@
   </section>
 
   <section class="card">
-    <h3>Footer tetap</h3>
-    <div class="footer-info" id="footerInfo"></div>
+    <h3>Media sosial (footer)</h3>
+    <p class="small">Edit nama / handle yang dipapar di footer. Tanda ✓ untuk papar (maks. 4). Berubah serta-merta pada semua slaid dan disimpan dalam peranti ini.</p>
+    <div id="socialEdit"></div>
+    <div class="row" style="margin-top:8px"><button id="socialReset">Set semula asal</button></div>
+    <p class="small" id="footerInfo" style="margin-top:8px"></p>
   </section>
 </aside>
 
@@ -262,12 +271,47 @@
   const expScale = () => { const F = CC.FORMATS[state.format]; return state.exportLong / Math.max(F.w, F.h); };
 
   // ---- footer info ----
-  $('footerInfo').innerHTML =
-    `Laman web: <b>${CFG.website.url}</b><br>` +
-    CFG.socials.filter(s => s.enabled).map(s => `${s.label}: <b>${s.handle}</b>`).join('<br>');
+  // ---- Media sosial footer (boleh edit; disimpan dalam localStorage) ----
+  const SOC_KEY = 'camar.socials';
+  const defaultsSoc = () => CFG.socials.map(x => ({ platform: x.platform, label: x.label, handle: x.handle, enabled: !!x.enabled }));
+  const loadSoc = () => {
+    const base = defaultsSoc();
+    try {
+      const saved = JSON.parse(localStorage.getItem(SOC_KEY) || 'null');
+      if (Array.isArray(saved)) for (const b of base) { const v = saved.find(q => q.platform === b.platform); if (v) Object.assign(b, { label: String(v.label ?? b.label), handle: String(v.handle ?? b.handle), enabled: !!v.enabled }); }
+    } catch (e) {}
+    return base;
+  };
+  state.socials = loadSoc();
+  const saveSoc = () => { try { localStorage.setItem(SOC_KEY, JSON.stringify(state.socials)); } catch (e) {} };
+  const escH = (t) => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  function buildSocialEditor() {
+    const box = $('socialEdit'); box.innerHTML = '';
+    state.socials.forEach((so, i) => {
+      const d = document.createElement('div'); d.className = 'soc' + (so.enabled ? '' : ' off');
+      d.innerHTML = `<input type="checkbox" id="socOn${i}" ${so.enabled ? 'checked' : ''} aria-label="Papar ${escH(so.label)}">
+        <div class="two"><input type="text" id="socLb${i}" value="${escH(so.label)}" aria-label="Label" placeholder="Label">
+        <input type="text" id="socHd${i}" value="${escH(so.handle)}" aria-label="Nama / handle" placeholder="Nama / handle"></div>`;
+      const on = d.querySelector('#socOn' + i);
+      on.onchange = () => {
+        if (on.checked && state.socials.filter(q => q.enabled).length >= 4) { on.checked = false; $('footerInfo').textContent = 'Maksimum 4 media sosial di footer.'; return; }
+        so.enabled = on.checked; d.classList.toggle('off', !so.enabled); saveSoc(); updFooterInfo(); refresh();
+      };
+      d.querySelector('#socLb' + i).oninput = (e) => { so.label = e.target.value; saveSoc(); draw(); renderStripSoon(); };
+      d.querySelector('#socHd' + i).oninput = (e) => { so.handle = e.target.value; saveSoc(); draw(); renderStripSoon(); };
+      box.appendChild(d);
+    });
+    updFooterInfo();
+  }
+  function updFooterInfo() {
+    $('footerInfo').innerHTML = `Laman web (tetap): <b>${escH(CFG.website.url)}</b>`;
+  }
+  let stripT; const renderStripSoon = () => { clearTimeout(stripT); stripT = setTimeout(refresh, 600); };
+  $('socialReset').onclick = () => { state.socials = defaultsSoc(); saveSoc(); buildSocialEditor(); refresh(); };
+  buildSocialEditor();
 
   const S = () => state.slides[state.cur];
-  const opts = (i, scale) => ({ format: state.format, scale, index: i, total: state.slides.length });
+  const opts = (i, scale) => ({ format: state.format, scale, index: i, total: state.slides.length, socials: state.socials });
 
   // ---- layout picker (thumbnail dijana enjin sebenar) ----
   function buildLayoutButtons() {
