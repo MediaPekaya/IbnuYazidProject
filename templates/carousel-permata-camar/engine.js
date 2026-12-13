@@ -1,7 +1,7 @@
 /* ============================================================
    ENJIN TEMPLAT CAROUSEL PERMATA CAMAR (kanvas, resolusi tinggi)
    - Saiz utama: 2x2 = SEGI EMPAT SAMA (1:1). Eksport lalai 3840×3840 (4K).
-   - Gambar TANPA bingkai (tiada border, tiada motif Islamik).
+   - Setiap gambar ada bingkai moden (mat krim + garis emas; tiada motif Islamik). Ruang kosong: tanda pangkah + nisbah + saiz gambar (hilang bila gambar dimasukkan).
    - Unit reka bentuk asas: lebar 1080; eksport didarab `scale`.
    - Reka bentuk DIKUNCI: ubah hanya bila user minta.
    ============================================================ */
@@ -234,16 +234,48 @@
     ctx.drawImage(img, bb.x - ex * (1 + ox), bb.y - ey * (1 + oy), dw, dh);
     return { s, ex, ey, iw, ih };
   }
-  function drawPlaceholder(ctx, bb, idx) {
+  // Nisbah & saiz gambar yang sesuai untuk ruang (dipapar dalam ruang kosong sahaja)
+  const NICE = [[1, 1], [4, 5], [5, 4], [3, 4], [4, 3], [2, 3], [3, 2], [9, 16], [16, 9], [1, 2], [2, 1], [5, 7], [7, 5], [3, 1], [1, 3], [21, 9]];
+  function slotSpec(bb) {
+    const r = bb.w / bb.h;
+    const nice = NICE.find(([a, b]) => Math.abs(r / (a / b) - 1) < 0.015);
+    const ratio = nice ? `${nice[0]} : ${nice[1]}` : r >= 1 ? `${r.toFixed(2)} : 1` : `1 : ${(1 / r).toFixed(2)}`;
+    const ev = (n) => Math.round(n / 2) * 2;
+    const rec = r >= 1 ? [1920, ev(1920 / r)] : [ev(1920 * r), 1920];      // ikut gambar 1920px user
+    const k4 = Math.max(...EXPORT_WIDTHS) / 1080;                                     // 4K: 1 piksel gambar = 1 piksel eksport
+    const full = [Math.round(bb.w * k4), Math.round(bb.h * k4)];
+    return { ratio, rec, full, portrait: r < 1 };
+  }
+  function drawPlaceholder(ctx, bb, idx, shape) {
     const g = ctx.createLinearGradient(bb.x, bb.y, bb.x + bb.w, bb.y + bb.h);
-    g.addColorStop(0, '#E9DCC6'); g.addColorStop(1, '#D9C6A4');
+    g.addColorStop(0, '#EFE4D0'); g.addColorStop(1, '#DCCAA9');
     ctx.fillStyle = g; ctx.fillRect(bb.x, bb.y, bb.w, bb.h);
-    const cx = bb.x + bb.w / 2, cy = bb.y + bb.h / 2;
-    ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillStyle = 'rgba(110,15,23,0.7)'; ctx.font = '700 28px Poppins'; ctx.letterSpacing = '6px';
-    ctx.fillText('GAMBAR ' + 'AB'[idx], cx + 3, cy - 10);
-    ctx.letterSpacing = '0px'; ctx.font = '500 16px Poppins'; ctx.fillStyle = 'rgba(74,0,10,0.55)';
-    ctx.fillText('Seret atau pilih gambar', cx, cy + 24);
+    ctx.save();
+    // tanda pangkah (X) penjuru ke penjuru + garis tengah halus
+    ctx.strokeStyle = 'rgba(110,15,23,0.32)'; ctx.lineWidth = 1.3; ctx.setLineDash([7, 6]);
+    ctx.beginPath();
+    ctx.moveTo(bb.x, bb.y); ctx.lineTo(bb.x + bb.w, bb.y + bb.h);
+    ctx.moveTo(bb.x + bb.w, bb.y); ctx.lineTo(bb.x, bb.y + bb.h);
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(110,15,23,0.14)'; ctx.setLineDash([3, 6]); ctx.beginPath();
+    ctx.moveTo(bb.x + bb.w / 2, bb.y); ctx.lineTo(bb.x + bb.w / 2, bb.y + bb.h);
+    ctx.moveTo(bb.x, bb.y + bb.h / 2); ctx.lineTo(bb.x + bb.w, bb.y + bb.h / 2);
+    ctx.stroke(); ctx.setLineDash([]);
+    // label di tengah (atas plat krim supaya garisan tak ganggu teks)
+    let cx = bb.x + bb.w / 2, cy = bb.y + bb.h / 2;
+    if (shape && shape.type === 'poly') { cx = shape.pts.reduce((s, p) => s + p[0], 0) / shape.pts.length; cy = shape.pts.reduce((s, p) => s + p[1], 0) / shape.pts.length; }
+    const sp = slotSpec(bb);
+    const k = Math.max(0.5, Math.min(1, Math.min(bb.w, bb.h) / 300));
+    const pw = Math.min(bb.w * 0.86, 250 * k), ph = 150 * k;
+    ctx.fillStyle = 'rgba(255,254,250,0.92)'; ctx.strokeStyle = 'rgba(176,141,36,0.8)'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.roundRect(cx - pw / 2, cy - ph / 2, pw, ph, 12 * k); ctx.fill(); ctx.stroke();
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const line = (t, w, size, col, dy, ls = 0) => { ctx.letterSpacing = ls + 'px'; fitFont(ctx, t, w, size, 'Poppins', pw - 16 * k); ctx.fillStyle = col; ctx.fillText(t, cx + ls / 2, cy + dy); };
+    line('GAMBAR ' + 'AB'[idx], 700, 15 * k, COL.goldDark, -ph * 0.34, 4 * k);
+    line(sp.ratio, 700, 38 * k, COL.maroon, -ph * 0.08);
+    line(`${sp.rec[0]} × ${sp.rec[1]} px`, 600, 17 * k, COL.maroonDeep, ph * 0.17);
+    line(`Penuh 4K: ${sp.full[0]} × ${sp.full[1]} px`, 500, 11.5 * k, 'rgba(74,0,10,0.6)', ph * 0.36);
+    ctx.letterSpacing = '0px';
     ctx.restore();
   }
 
@@ -387,7 +419,7 @@
       if (slot.clip) { tracePath(ctx, slot.clip); ctx.clip(); }
       const bb = bboxOf(slot.clip || slot.shape);
       let r = null;
-      if (st.img) r = drawCover(ctx, st.img, bb, st); else drawPlaceholder(ctx, bb, slot.img);
+      if (st.img) r = drawCover(ctx, st.img, bb, st); else drawPlaceholder(ctx, bb, slot.img, slot.clip);
       ctx.restore();
       if (!lay.shadowOnce) frameFront(ctx, slot.shape);
       else if (slot.clip) { tracePath(ctx, slot.clip); ctx.save(); tracePath(ctx, slot.shape); ctx.clip(); tracePath(ctx, slot.clip); ctx.lineWidth = 1.2; ctx.strokeStyle = 'rgba(176,141,36,0.75)'; ctx.stroke(); ctx.restore(); }
@@ -442,5 +474,5 @@
     return readyP;
   }
 
-  root.CamarCarousel = { FORMATS, EXPORT_WIDTHS, LAYOUTS, render, hitTest, autoLayout, ready, loadImage, geom };
+  root.CamarCarousel = { FORMATS, EXPORT_WIDTHS, LAYOUTS, render, hitTest, autoLayout, ready, loadImage, geom, slotSpec };
 })(window);

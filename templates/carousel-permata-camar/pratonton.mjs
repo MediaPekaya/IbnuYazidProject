@@ -67,7 +67,11 @@ const shots = await page.evaluate(async ({ imgs }) => {
     CC.render(c, { layout, title, subtitle, images: [{ img: A, zoom: 1, x: 0, y: 0 }, { img: B, zoom: 1, x: 0, y: 0 }] }, { format: '1x1', scale, index: 0, total: 1 });
     return c.toDataURL('image/jpeg', 0.9); };
   const hero = [draw('916-kiri-kanan', 1.4), draw('916-landskap', 1.4, 'Program Bersama Anak Yatim', 'Kompleks Anak Yatim Permata Camar')];
-  const all = Object.entries(CC.LAYOUTS).map(([k, v]) => ({ key: k, name: v.name, hint: v.hint, src: draw(k, 0.6) }));
+  // susun atur kosong: papar tanda pangkah + nisbah + saiz gambar yang sesuai untuk setiap ruang
+  const all = Object.entries(CC.LAYOUTS).map(([k, v]) => { const c = document.createElement('canvas');
+    const info = CC.render(c, { layout: k, images: [{}, {}] }, { format: '1x1', scale: 0.8, index: 0, total: 1 });
+    const sizes = info.slots.map(sl => { const sp = CC.slotSpec(sl.bb); return `${'AB'[sl.img]}: ${sp.ratio} · ${sp.rec[0]}×${sp.rec[1]} px`; });
+    return { key: k, name: v.name, hint: v.hint, sizes, src: c.toDataURL('image/jpeg', 0.9) }; });
   const icon = await fetch('aset/app/icon-512.png').then(r => r.blob()).then(b => new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(b); }));
   return { hero, all, icon, cfg: window.CAMAR_CONFIG };
 }, { imgs });
@@ -135,11 +139,12 @@ ol,ul{margin:0 0 2mm;padding-left:6mm}li{margin-bottom:1mm}
 </section>
 
 <section class="pg">
-  <h2>${shots.all.length} susun atur</h2>
+  <h2>${shots.all.length} susun atur & saiz gambar</h2>
+  <p style="font-size:9.5pt">Ruang kosong tunjuk tanda pangkah + nisbah + saiz gambar yang sesuai. Edit gambar ikut saiz ini supaya tak dipotong. Bila gambar dimasukkan, semua tanda & ukuran hilang.</p>
   <div class="grp">Ruang ikut saiz gambar (penuh, tak dipotong)</div>
-  <div class="grid">${shots.all.slice(0, 5).map(s => `<div><img src="${s.src}"><b>${esc(s.name)}</b><small>${esc(s.hint)}</small></div>`).join('')}</div>
+  <div class="grid">${shots.all.slice(0, 5).map(s => `<div><img src="${s.src}"><b>${esc(s.name)}</b><small>${s.sizes.map(esc).join('<br>')}</small></div>`).join('')}</div>
   <div class="grp">Susun atur bebas (gambar dipotong ikut ruang)</div>
-  <div class="grid">${shots.all.slice(5).map(s => `<div><img src="${s.src}"><b>${esc(s.name)}</b><small>${esc(s.hint)}</small></div>`).join('')}</div>
+  <div class="grid">${shots.all.slice(5).map(s => `<div><img src="${s.src}"><b>${esc(s.name)}</b><small>${s.sizes.map(esc).join('<br>')}</small></div>`).join('')}</div>
   <div class="foot"><span>MedSoc Permata Camar</span><span>3</span></div>
 </section>
 

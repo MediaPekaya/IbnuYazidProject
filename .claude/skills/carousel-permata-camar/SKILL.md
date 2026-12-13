@@ -13,6 +13,7 @@ kecuali user minta secara jelas. Fail: `templates/carousel-permata-camar/`.
 - **Ruang gambar DI DALAM templat ikut saiz gambar user**: ramai gambar user saiz TikTok **1080×1920 (9:16)**, jadi guna ruang 9:16 supaya gambar masuk **penuh tanpa dipotong**. Gambar melintang 1920×1080 guna ruang 16:9.
 - **Tiada nombor slaid** (dibuang atas arahan user).
 - **Setiap gambar ada bingkai sendiri, gaya galeri moden** (ditambah atas arahan user): mat krim 12px (#FFFEFA→#F7EFE0) + garis emas halus di luar + garis emas nipis di tepi gambar + bayang lembut, bucu bulat (gambar 14px). **Tiada frame/motif Islamik**, tiada bintang/kubah.
+- **Ruang gambar kosong** (arahan user): tanda pangkah X putus-putus + label GAMBAR A/B + **nisbah** (cth 9 : 16) + **saiz cadangan** (cth 1080 × 1920 px, ikut gambar 1920px) + saiz penuh 4K, supaya user tahu saiz untuk edit gambar. **Semua tanda, ukuran & label hilang sebaik gambar dimasukkan.** (`slotSpec` dalam `engine.js`.)
 - Ada **ruang lega** antara gambar dengan kepala (logo/khat) dan dengan teks link di bawah — jangan rapatkan.
 - 2 gambar setiap slaid (A & B), gambar sentiasa tajam (tiada regangan tanpa amaran).
 - Latar estetik moden: krim lembut + aura kabur emas/marun + kilauan serong halus + butiran filem. **Bukan corak Islamik.**
