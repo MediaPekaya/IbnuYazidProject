@@ -18,7 +18,7 @@ Also included: 52 marketing skills from marketingskills (start with `product-mar
 Also included: Anthropic cloud skills (`docs`, `docx`, `pdf`, `pptx`, `xlsx`, `google-workspace`, `import-memory`, `morning`, `setup-writing-style`, `skill-creator`, `session-start-hook`).
 
 ## Templat carousel Permata Camar (dikunci)
-Poster/carousel 2 gambar setiap slaid untuk Permata Camar: skill `carousel-permata-camar`, fail `templates/carousel-permata-camar/` (jana: `node render.mjs --auto a.jpg b.jpg …`). Reka bentuk, footer (FB/IG/TikTok) dan `permatacamar.org` **kekal** sehingga user minta ubah.
+Poster/carousel **saiz 2x2 (segi empat sama, 3840×3840)**, 2 gambar setiap slaid **tanpa bingkai (tiada frame/motif Islamik)** untuk Permata Camar: skill `carousel-permata-camar`, fail `templates/carousel-permata-camar/` (jana: `node render.mjs --auto a.jpg b.jpg …`). Reka bentuk, footer (FB/IG/TikTok) dan `permatacamar.org` **kekal** sehingga user minta ubah.
 
 ## Google Antigravity
 Repo ini juga sedia untuk Antigravity: `.agents/skills` (symlink ke `.claude/skills`), `AGENTS.md` (rules), `.agents/mcp_config.json` (Higgsfield). Panduan: `docs/antigravity.md`; baiki/sediakan dengan `.claude/scripts/antigravity-setup.sh`.

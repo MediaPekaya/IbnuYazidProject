@@ -44,7 +44,7 @@ Templat tambahan: `templates/video/` (dokumen skrip/storyboard/senarai semak dan
 ### Poster / carousel
 | Skill | Guna untuk |
 |---|---|
-| `carousel-permata-camar` | Templat TETAP carousel 2 gambar setiap slaid Permata Camar (logo, bingkai emas Islamik, laman web + 3 media sosial). Templat: `templates/carousel-permata-camar/` |
+| `carousel-permata-camar` | Templat TETAP carousel saiz 2x2 (1:1, 4K), 2 gambar setiap slaid tanpa bingkai, Permata Camar (logo, laman web + 3 media sosial). Templat: `templates/carousel-permata-camar/` |
 
 ## Marketing skills (from marketingskills, see SOURCES.md)
 

@@ -49,6 +49,7 @@
   .img-slot .meta { font-size:11px; color:var(--mut); flex:1; line-height:1.35; word-break:break-all; }
   .warn { color:#a3261b; font-weight:600; }
   .ok { color:#2f6b2f; font-weight:600; }
+  .amb { color:#8a6d1f; font-weight:600; }
   .stage { display:flex; flex-direction:column; align-items:center; padding:18px; overflow:auto; background:
       radial-gradient(circle at 50% 0%, #f7efe1, #e7dac2 70%); }
   .canvas-wrap { position:relative; box-shadow:0 18px 50px rgba(60,0,8,.25); border-radius:6px; overflow:hidden; }
@@ -72,7 +73,7 @@
 <body>
 <header class="top">
   <img src="aset/logo-camar.png" alt="Logo CAMAR">
-  <div><h1>Templat Carousel 2 Gambar</h1><small>KOMPLEKS ANAK YATIM PERMATA CAMAR</small></div>
+  <div><h1>Templat Carousel 2 Gambar · 2x2</h1><small>KOMPLEKS ANAK YATIM PERMATA CAMAR</small></div>
   <div class="sp"></div>
   <span class="lock" title="Reka bentuk ini kekal sehingga diminta ubah">🔒 Templat dikunci</span>
 </header>
@@ -110,9 +111,9 @@
     <select id="format"></select>
     <label for="scale">Kualiti eksport</label>
     <select id="scale">
-      <option value="1">Standard · lebar 1080px</option>
-      <option value="2" selected>Tajam 4K · lebar 2160px (disyorkan)</option>
-      <option value="3">Ultra · lebar 3240px</option>
+      <option value="3840" selected>4K · 3840px (disyorkan)</option>
+      <option value="2160">2K · 2160px</option>
+      <option value="1080">Standard · 1080px</option>
     </select>
     <div class="chk"><input type="checkbox" id="counter" checked><label for="counter" style="margin:0">Papar nombor slaid (01 / 05 →)</label></div>
     <div class="row" style="margin-top:12px">
@@ -144,8 +145,8 @@
   const $ = (id) => document.getElementById(id);
   const view = $('view');
   const state = {
-    format: localStorage.getItem('camar.format') || '4x5',
-    scale: +(localStorage.getItem('camar.scale') || 2),
+    format: localStorage.getItem('camar.fmt2') || '1x1',
+    exportW: +(localStorage.getItem('camar.expw') || 3840),
     showCounter: localStorage.getItem('camar.counter') !== '0',
     slides: [], cur: 0
   };
@@ -157,7 +158,8 @@
 
   // ---- format select ----
   for (const [k, f] of Object.entries(CC.FORMATS)) $('format').add(new Option(f.label, k, false, k === state.format));
-  $('scale').value = String(state.scale);
+  $('scale').value = String(state.exportW);
+  const expScale = () => state.exportW / 1080;
   $('counter').checked = state.showCounter;
 
   // ---- footer info ----
@@ -174,7 +176,7 @@
     for (const [k, L] of Object.entries(CC.LAYOUTS)) {
       const b = document.createElement('button'); b.dataset.k = k; b.title = L.name + ' — ' + L.hint;
       const c = document.createElement('canvas');
-      CC.render(c, { layout: k, images: [] }, { format: state.format, scale: 0.16, index: 0, total: 1 });
+      CC.render(c, { layout: k, images: [] }, { format: state.format, scale: 0.2, index: 0, total: 1 });
       b.append(c); const sp = document.createElement('span'); sp.textContent = L.name; b.append(sp);
       b.onclick = () => { S().layout = k; refresh(); };
       box.append(b);
@@ -185,13 +187,14 @@
   function slotPanel(idx) {
     const st = S().images[idx];
     const d = document.createElement('div'); d.className = 'img-slot';
-    const scaleOut = state.scale;
+    const scaleOut = expScale();
     let meta = 'Belum ada gambar';
     if (st.img) {
       const info = lastInfo && lastInfo.slots.find(s => s.img === idx);
       const k = info && info.s ? info.s * scaleOut : 0;
-      const q = k > 1.25 ? `<span class="warn">⚠ diregang ${k.toFixed(2)}× pada eksport — guna gambar lebih besar / susun atur lain / turunkan kualiti</span>`
-                          : `<span class="ok">✓ Tajam (${k ? (k <= 1 ? 'tiada regangan' : k.toFixed(2) + '×') : ''})</span>`;
+      const q = k > 2.2 ? `<span class="warn">⚠ dibesarkan ${k.toFixed(2)}× — mungkin kabur; guna gambar lebih besar / susun atur lain</span>`
+              : k > 1.05 ? `<span class="amb">dibesarkan ${k.toFixed(2)}× untuk ${state.exportW}px (pilih 2160px untuk piksel asli 100%)</span>`
+              : `<span class="ok">✓ Piksel asli, tiada pembesaran</span>`;
       meta = `${st.name || ''}<br>${st.img.naturalWidth}×${st.img.naturalHeight}px · ${q}`;
     }
     d.innerHTML = `<div class="hd"><b>GAMBAR ${'AB'[idx]}</b>${st.img ? `<img class="thumb" src="${st.img.src}">` : '<div class="thumb"></div>'}<div class="meta">${meta}</div></div>
@@ -215,7 +218,7 @@
     document.querySelectorAll('#layouts button').forEach(b => b.classList.toggle('on', b.dataset.k === S().layout));
     const box = $('imgSlots'); box.innerHTML = ''; box.append(slotPanel(0), slotPanel(1));
     const F = CC.FORMATS[state.format];
-    $('expInfo').textContent = `Eksport: ${F.w * state.scale}×${F.h * state.scale}px PNG (tanpa mampatan).`;
+    $('expInfo').textContent = `Eksport: ${Math.round(F.w * expScale())}×${Math.round(F.h * expScale())}px PNG (tanpa mampatan).`;
     strip();
   }
   function strip() {
@@ -269,8 +272,8 @@
   $('title').oninput = (e) => { S().title = e.target.value; draw(); };
   $('subtitle').oninput = (e) => { S().subtitle = e.target.value; draw(); };
   $('title').onchange = $('subtitle').onchange = () => strip();
-  $('format').onchange = (e) => { state.format = e.target.value; localStorage.setItem('camar.format', state.format); buildLayoutButtons(); refresh(); };
-  $('scale').onchange = (e) => { state.scale = +e.target.value; localStorage.setItem('camar.scale', state.scale); refresh(); };
+  $('format').onchange = (e) => { state.format = e.target.value; localStorage.setItem('camar.fmt2', state.format); buildLayoutButtons(); refresh(); };
+  $('scale').onchange = (e) => { state.exportW = +e.target.value; localStorage.setItem('camar.expw', state.exportW); refresh(); };
   $('counter').onchange = (e) => { state.showCounter = e.target.checked; localStorage.setItem('camar.counter', state.showCounter ? '1' : '0'); refresh(); };
   $('swapBtn').onclick = () => { S().images.reverse(); refresh(); };
   $('dupBtn').onclick = () => { const s = S(); const c = { ...s, images: s.images.map(i => ({ ...i })) }; state.slides.splice(state.cur + 1, 0, c); state.cur++; refresh(); };
@@ -321,7 +324,7 @@
   function exportSlide(i) {
     return new Promise((res) => {
       const c = document.createElement('canvas');
-      CC.render(c, state.slides[i], opts(i, state.scale));
+      CC.render(c, state.slides[i], opts(i, expScale()));
       c.toBlob((blob) => {
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
