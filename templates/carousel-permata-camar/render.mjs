@@ -15,6 +15,9 @@
  * Saiz templat: 2x2 (1080×1080 asas) sahaja.  long: saiz eksport px (lalai 3840 → 3840×3840, 4K)
  * layout: auto | 916-kiri-kanan | 916-berperingkat | 916-bertindih | 916-landskap | 169-atas-bawah | kiri-kanan | atas-bawah | lebar-sempit | atas-besar | berperingkat | bertindih | pepenjuru
  * x / y: -1 (kiri/atas) .. 0 (tengah) .. 1 (kanan/bawah). zoom: 1..3
+ * socials (pilihan, tukar nama media sosial di footer):
+ *   "socials": [ {"platform":"facebook","label":"Facebook","handle":"Permata Camar","enabled":true}, ... ]
+ *   platform: facebook | instagram | tiktok | youtube. Tanpa "socials" = ikut config.js.
  */
 import { createServer } from 'node:http';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
@@ -97,7 +100,7 @@ async function main() {
     const out = [];
     for (let i = 0; i < slides.length; i++) {
       const c = document.createElement('canvas');
-      const info = CC.render(c, slides[i], { format: job.format || '1x1', scale: job.scale, index: i, total: slides.length });
+      const info = CC.render(c, slides[i], { format: job.format || '1x1', scale: job.scale, index: i, total: slides.length, socials: Array.isArray(job.socials) ? job.socials : undefined });
       const stretch = info.slots.filter(s => s.s).map(s => ({ img: 'AB'[s.img], k: +(s.s * job.scale).toFixed(2) }));
       out.push({ layout: slides[i].layout, data: c.toDataURL('image/png'), w: c.width, h: c.height, stretch });
     }

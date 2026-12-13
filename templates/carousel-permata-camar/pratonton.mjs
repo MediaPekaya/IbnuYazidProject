@@ -168,6 +168,8 @@ footer{background:var(--d);color:var(--gl);font-size:13px;padding:16px 18px;text
   <li>Dalam aplikasi: Tetapan Google API key → tampal → Simpan. Key disimpan dalam pelayar anda sahaja.</li></ol>
   <h3>3. Susun & eksport</h3>
   <ol><li>Sistem pasang 2 gambar setiap slaid dan pilih susun atur sendiri (menegak → 9:16, melintang → 16:9).</li><li>Seret gambar untuk ubah kedudukan, zum dengan slider.</li><li>Tekan Muat turun (PNG 4K). Fail HEIC (iPhone) perlu ditukar ke JPG dahulu.</li></ol>
+  <h3>4. Tukar nama media sosial di footer</h3>
+  <ol><li>Kad <b>Media sosial (footer)</b>: edit label & nama / handle setiap platform (Facebook, Instagram, TikTok, YouTube).</li><li>Tanda ✓ untuk papar (maks. 4). Berubah serta-merta pada semua slaid & disimpan dalam peranti. <b>Set semula asal</b> untuk kembali ke nama asal.</li></ol>
 </div></section>
 <footer>Pratonton automatik · versi ${esc(commit || '-')}</footer>
 <div class="toast" id="toast" role="status"></div>

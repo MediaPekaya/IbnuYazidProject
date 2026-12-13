@@ -22,6 +22,7 @@ kecuali user minta secara jelas. Fail: `templates/carousel-permata-camar/`.
 - Kepala: **logo CAMAR + khat Jawi "Kompleks Anak Yatim Permata Camar" sebelah-menyebelah** (satu kumpulan di tengah atas; khat = versi HITAM dari user ditukar ke **marun `#6E0F17`**, vektor `aset/khat-camar-maroon.svg`, bukan versi putih). Tajuk (Playfair Display 700, marun) & sub-tajuk (Poppins 500, emas) pilihan.
 - Atas footer: **`https://permatacamar.org` (tulis penuh)** dengan ikon glob, **di atas** satu garisan grid emas.
 - Footer marun (garis emas di atas): **Facebook (Permata Camar), Instagram (@permatacamar_official), TikTok (@permatacamarofficial)** — sumber permatacamar.org. YouTube ada dalam `config.js` tetapi `enabled:false`.
+  **Nama/handle & label media sosial boleh diedit oleh user** dalam aplikasi (kad *Media sosial (footer)*: edit, hidup/mati, maks. 4 termasuk YouTube, *Set semula asal*; disimpan dalam localStorage `camar.socials`). Footer auto-kecil supaya nama panjang tak bertindih. `render.mjs`: `"socials": [...]` dalam projek JSON. Nilai asal tetap dari `config.js`.
 - Warna: marun `#6E0F17` / `#4A000A`, emas `#B08D24` / `#E6C862`, krim `#FBF6EC`.
 
 ## 12 susun atur (2 gambar)
