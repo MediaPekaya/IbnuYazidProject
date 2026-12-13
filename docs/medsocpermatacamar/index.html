@@ -173,7 +173,7 @@
   <p><b>Android / Chrome / Edge (PC & Mac):</b> tekan ikon ⤓ "Install" di bar alamat, atau menu ⋮ → <i>Install app / Tambah ke skrin utama</i>.</p>
   <p><b>iPhone / iPad (Safari):</b> tekan butang Kongsi ⬆ → <i>Add to Home Screen</i>.</p>
   <p class="small">Selepas dipasang, aplikasi sentiasa guna versi terkini secara automatik — tiada butang update.</p>
-  <div class="row"><button class="primary" onclick="this.closest('.modal').classList.remove('on')">Faham</button></div>
+  <div class="row"><button class="gold" id="installNow" hidden>⤓ Pasang sekarang</button><button class="primary" onclick="this.closest('.modal').classList.remove('on')">Faham</button></div>
 </div></div>
 
 <script src="config.js"></script>
@@ -500,10 +500,17 @@
   if (standalone) $('installBtn').hidden = true;
   window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; });
   window.addEventListener('appinstalled', () => { $('installBtn').hidden = true; });
-  $('installBtn').onclick = async () => {
-    if (deferredPrompt) { deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; }
-    else $('installHelp').classList.add('on');
+  const doInstall = async () => {
+    if (!deferredPrompt) return false;
+    deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null;
+    $('installNow').hidden = true; $('installHelp').classList.remove('on'); return true;
   };
+  $('installBtn').onclick = async () => { if (!(await doInstall())) $('installHelp').classList.add('on'); };
+  $('installNow').onclick = doInstall;
+  window.addEventListener('beforeinstallprompt', () => { $('installNow').hidden = false; });
+  // Link terus "…/medsocpermatacamar/#pasang" (dari PDF pratonton): buka panduan pasang + butang Pasang sekarang
+  const openInstallFromLink = () => { if (location.hash === '#pasang' && !standalone) { $('installNow').hidden = !deferredPrompt; $('installHelp').classList.add('on'); } };
+  openInstallFromLink(); window.addEventListener('hashchange', openInstallFromLink);
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
 </script>
