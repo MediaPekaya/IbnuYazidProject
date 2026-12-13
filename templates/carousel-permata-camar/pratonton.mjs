@@ -132,11 +132,13 @@ footer{background:var(--d);color:var(--gl);font-size:13px;padding:16px 18px;text
 .toast.on{opacity:1}@media(prefers-reduced-motion:reduce){.toast{transition:none}}
 </style></head><body>
 <header><div class="wrap">
-  <div class="top"><img src="${shots.icon}" alt="Logo MedSoc Permata Camar"><div><h1>MedSoc Permata Camar</h1><div class="sub">Templat carousel 2 gambar · saiz 2x2 · eksport 4K</div></div></div>
+  <div class="top"><img src="${shots.icon}" alt="Logo MedSoc Permata Camar"><div><h1>MedSoc Permata Camar</h1><div class="sub">3 bahagian: Templat gambar 2x2 4K · Copywriting · Berita 5W1H</div></div></div>
   ${a.nota ? `<div class="nota"><b>Kemas kini terbaru:</b> ${esc(a.nota)}</div>` : ''}
   <div class="links">
     ${row('Buka aplikasi', APP, APP, 'Buka')}
     ${row('Pasang / muat turun aplikasi', APP + '#pasang', APP + '#pasang', '⤓ Pasang')}
+    ${row('✍️ Bahagian Copywriting', APP + '#copy', APP + '#copy', 'Buka')}
+    ${row('📰 Bahagian Berita 5W1H', APP + '#berita', APP + '#berita', 'Buka')}
   </div>
   <p class="hint">Android / Chrome / PC: tekan <b>Pasang</b> → <i>Pasang sekarang</i>. iPhone: salin link → buka dalam Safari → Kongsi → <i>Add to Home Screen</i>. Aplikasi kemas kini sendiri, tiada butang update.</p>
 </div></header>
@@ -170,6 +172,17 @@ footer{background:var(--d);color:var(--gl);font-size:13px;padding:16px 18px;text
   <ol><li>Sistem pasang 2 gambar setiap slaid dan pilih susun atur sendiri (menegak → 9:16, melintang → 16:9).</li><li>Seret gambar untuk ubah kedudukan, zum dengan slider.</li><li>Tekan Muat turun (PNG 4K).</li></ol>
   <h3>4. Tukar nama media sosial di footer</h3>
   <ol><li>Kad <b>Media sosial (footer)</b>: edit label & nama / handle setiap platform (Facebook, Instagram, TikTok, YouTube).</li><li>Tanda ✓ untuk papar (maks. 4). Berubah serta-merta pada semua slaid & disimpan dalam peranti. <b>Set semula asal</b> untuk kembali ke nama asal.</li></ol>
+  <h3>5. Tajuk & arkib bulan</h3>
+  <ol><li>Tajuk & sub-tajuk dipapar pada <b>semua slaid</b>, jalur bawah dan fail yang dimuat turun (nyahtanda kotak untuk tajuk berbeza setiap slaid).</li>
+  <li>Bila gambar baharu dimasukkan, gambar lama <b>disimpan automatik ke folder bulan</b> di GitHub (repo private). Bahagian <i>Arkib ikut bulan</i>: lihat bilangan gambar setiap bulan, buka bulan, <i>Buka semula</i> sesi.</li>
+  <li>Sekali setiap peranti: buat token di <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com → Fine-grained token</a> → <i>Only select repositories</i> → <b>medsoc-camar-arkib</b> → <i>Contents: Read and write</i> → tampal dalam <i>Tetapan arkib GitHub</i>.</li></ol>
+  <h3>6. Copywriting (Facebook · TikTok · WhatsApp)</h3>
+  <ol><li>Buka tab <b>✍️ Copywriting</b>, pilih jenis (hebahan, laporan, derma, terima kasih) dan isi maklumat (semua pilihan).</li>
+  <li>Tekan <b>Jana copywriting</b> → 3 kapsyen siap, setiap satu sebut <b>https://permatacamar.org</b> & media sosial. <i>Salin</i>, <i>Salin semua</i> atau <i>Hantar ↗</i> terus ke WhatsApp.</li></ol>
+  <h3>7. Berita 5W1H</h3>
+  <ol><li>Tab <b>📰 Berita 5W1H</b>: 6 bar — Apa, Siapa, Bila, Di mana, Mengapa, Bagaimana. Setiap bar ada contoh (<i>guna contoh</i>). Tiada yang wajib.</li>
+  <li>Atau muat naik <b>tentatif PDF / gambar</b> → <i>Baca &amp; isi 5W1H</i> atau terus <i>Jana berita dari tentatif</i>. Teks gambar & PDF imbasan dibaca automatik.</li>
+  <li>Muat turun .txt / Word, atau <i>Jadikan copywriting</i>. Pilihan: key Gemini percuma di <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> untuk tulisan AI.</li></ol>
 </div></section>
 <footer>Pratonton automatik · versi ${esc(commit || '-')}</footer>
 <div class="toast" id="toast" role="status"></div>
@@ -223,7 +236,7 @@ ol,ul{margin:0 0 2mm;padding-left:6mm}li{margin-bottom:1mm}
 </style></head><body>
 
 <section class="pg cover">
-  <div class="top"><img src="${shots.icon}" alt=""><div><h1>MedSoc Permata Camar</h1><div class="sub">Templat carousel 2 gambar · saiz 2x2 · eksport 4K</div></div></div>
+  <div class="top"><img src="${shots.icon}" alt=""><div><h1>MedSoc Permata Camar</h1><div class="sub">3 bahagian: Templat gambar 2x2 4K · Copywriting · Berita 5W1H</div></div></div>
   ${a.nota ? `<div class="card"><div class="lbl">KEMAS KINI TERBARU</div>${esc(a.nota)}</div>` : ''}
   <div class="card"><div class="lbl">BUKA APLIKASI (tekan atau salin link)</div><div class="url">${link(APP)}</div></div>
   <div class="card"><div class="lbl">MUAT TURUN / PASANG APLIKASI</div>
