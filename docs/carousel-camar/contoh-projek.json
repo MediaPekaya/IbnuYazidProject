@@ -1,0 +1,13 @@
+{
+  "format": "4x5",
+  "scale": 2,
+  "showCounter": true,
+  "slides": [
+    { "layout": "kiri-kanan", "title": "Majlis Berbuka Puasa 1448H", "subtitle": "Bersama anak-anak Permata Camar",
+      "images": [ { "src": "gambar/01.jpg" }, { "src": "gambar/02.jpg" } ] },
+    { "layout": "atas-bawah",
+      "images": [ { "src": "gambar/03.jpg", "zoom": 1.1, "x": 0, "y": -0.3 }, { "src": "gambar/04.jpg" } ] },
+    { "layout": "auto", "subtitle": "Terima kasih para penyumbang",
+      "images": [ { "src": "gambar/05.jpg" }, { "src": "gambar/06.jpg" } ] }
+  ]
+}
