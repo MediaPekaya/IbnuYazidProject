@@ -2,7 +2,8 @@
    Import gambar dari Google Drive (pelayar)
    - Tampal link folder / fail Drive (boleh banyak, satu baris satu link)
    - Kesan SEMUA gambar dalam folder (termasuk sub-folder & shortcut). Video & fail lain diabaikan.
-   - HEIC (iPhone) dimuat turun dan ditukar ke JPG dalam aplikasi (index.html → toJpegIfHeic).
+   - SEMUA jenis gambar diterima (JPG, PNG, HEIC, RAW, TIFF, PSD, SVG, JXL…) — ditukar oleh decode.js.
+   - Video (MOV, MP4, …) sentiasa diabaikan.
    - Perlu: folder dikongsi "Sesiapa yang ada pautan" + Google API key (Drive API).
      Key disimpan dalam localStorage pelayar ini sahaja — TIDAK dimasukkan ke repo.
    ============================================================ */
@@ -11,13 +12,8 @@
   const API = 'https://www.googleapis.com/drive/v3/files';
   const FOLDER = 'application/vnd.google-apps.folder';
   const SHORTCUT = 'application/vnd.google-apps.shortcut';
-  // Format yang pelayar boleh baca terus
-  const OK_MIME = /^image\/(jpeg|jpg|pjpeg|png|webp|gif|bmp|avif)$/i;
-  const OK_EXT = /\.(jpe?g|png|webp|gif|bmp|avif)$/i;
-  // HEIC/HEIF (gambar iPhone): dimuat turun & ditukar ke JPG dalam aplikasi
-  const HEIC_MIME = /^image\/(heic|heif|heic-sequence|heif-sequence)$/i;
-  const HEIC_EXT = /\.(heic|heif)$/i;
-  const RAW_EXT = /\.(dng|cr2|cr3|nef|arw|raf|orf|rw2)$/i;
+  // Jenis gambar ditentukan oleh decode.js (SEMUA jenis gambar diterima; video ditolak)
+  const D = () => root.CamarDecode;
 
   function parseLinks(text) {
     const out = [], seen = new Set();
@@ -52,15 +48,13 @@
     return r;
   }
 
-  // Kelaskan satu fail Drive
+  // Kelaskan satu fail Drive: folder | video | img | other
   function kind(f) {
     const mt = f.mimeType || '', nm = f.name || '';
     if (mt === FOLDER) return 'folder';
-    if (OK_MIME.test(mt)) return 'img';
-    if (HEIC_MIME.test(mt) || HEIC_EXT.test(nm)) return 'heic';
-    if (/^video\//.test(mt)) return 'video';
-    if (OK_EXT.test(nm) && (/^image\//.test(mt) || mt === 'application/octet-stream' || !mt)) return 'img';
-    if (RAW_EXT.test(nm) || /^image\//.test(mt)) return 'raw';
+    if (/^application\/vnd\.google-apps\./.test(mt)) return 'other';      // Docs/Sheets dll.
+    if (D().isVideo(nm, mt)) return 'video';                             // MOV, MP4… tidak diterima
+    if (D().isImageName(nm, mt)) return 'img';                          // JPG, PNG, HEIC, RAW, TIFF, PSD, SVG…
     return 'other';
   }
 
@@ -68,13 +62,13 @@
   // Pulang: { images, skipped, stats, folders } — stats untuk mesej jelas bila tiada gambar.
   async function listImages(links, key, onProgress) {
     const images = [], skipped = [], folders = [];
-    const stats = { img: 0, heic: 0, video: 0, raw: 0, other: 0, folder: 0, shortcut: 0 };
+    const stats = { img: 0, video: 0, other: 0, folder: 0, shortcut: 0 };
     const visit = new Set();
     const FIELDS = 'nextPageToken, files(id, name, mimeType, resourceKey, shortcutDetails(targetId, targetMimeType, targetResourceKey))';
     const take = (f) => {
       const k = kind(f);
-      if (k === 'img' || k === 'heic') { stats[k]++; images.push(f); }
-      else { stats[k]++; if (k === 'raw') skipped.push(f); }
+      stats[k] = (stats[k] || 0) + 1;
+      if (k === 'img') images.push(f);
     };
     async function listChildren(id, rk, allDrives) {
       const files = []; let pageToken = '';
