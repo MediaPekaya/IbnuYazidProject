@@ -64,6 +64,60 @@
     g.addColorStop(0, color.replace('A', a)); g.addColorStop(0.55, color.replace('A', a * 0.45)); g.addColorStop(1, color.replace('A', 0));
     ctx.fillStyle = g; ctx.fillRect(x - r, y - r, 2 * r, 2 * r);
   }
+  /* ---------------- ornamen Islamik pudar (latar poster, di luar bingkai) ----------------
+     Corak geometri bintang 8 (khatam) bersambung + roset 16 bucu di penjuru.
+     Dilukis vektor (tajam pada 4K), dipudarkan: lebih lembut di tengah, lebih jelas di tepi. */
+  function starPath(ctx, cx, cy, r) {
+    for (const rot of [0, Math.PI / 4]) {
+      ctx.moveTo(cx + r * Math.cos(rot + Math.PI / 4), cy + r * Math.sin(rot + Math.PI / 4));
+      for (let k = 1; k <= 4; k++) { const a = rot + Math.PI / 4 + k * Math.PI / 2; ctx.lineTo(cx + r * Math.cos(a), cy + r * Math.sin(a)); }
+      ctx.closePath();
+    }
+  }
+  function rosette(ctx, cx, cy, R) {
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, 2 * Math.PI); ctx.moveTo(cx + R * 0.94, cy); ctx.arc(cx, cy, R * 0.94, 0, 2 * Math.PI);
+    for (let k = 0; k < 4; k++) {          // 16 bucu: 4 segi empat diputar 22.5°
+      const rot = k * Math.PI / 8;
+      for (let i = 0; i <= 4; i++) { const a = rot + Math.PI / 4 + i * Math.PI / 2, x = cx + R * 0.86 * Math.cos(a), y = cy + R * 0.86 * Math.sin(a); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+    }
+    starPath(ctx, cx, cy, R * 0.5);
+    ctx.moveTo(cx + R * 0.24, cy); ctx.arc(cx, cy, R * 0.24, 0, 2 * Math.PI);
+    ctx.moveTo(cx + R * 0.12, cy); ctx.arc(cx, cy, R * 0.12, 0, 2 * Math.PI);
+    ctx.stroke();
+  }
+  function drawOrnament(ctx, W, H, scale) {
+    const c = document.createElement('canvas'); c.width = Math.round(W * scale); c.height = Math.round(H * scale);
+    const o = c.getContext('2d'); o.setTransform(scale, 0, 0, scale, 0, 0);
+    o.lineJoin = 'round'; o.lineCap = 'round';
+    const T = 84, rs = T * 0.27, d = T * 0.5 - rs * Math.cos(Math.PI / 8);
+    o.strokeStyle = '#6E0F17'; o.lineWidth = 1.15; o.beginPath();
+    for (let y = -T / 2; y < H + T; y += T) for (let x = -T / 2; x < W + T; x += T) {
+      starPath(o, x, y, rs);
+      o.moveTo(x + rs * 0.42, y); o.arc(x, y, rs * 0.42, 0, 2 * Math.PI);
+      // penyambung ke bintang jiran (paksi & pepenjuru)
+      const e = rs * 0.93;
+      o.moveTo(x + e, y); o.lineTo(x + T - e, y); o.moveTo(x, y + e); o.lineTo(x, y + T - e);
+      const q = rs * 0.72; o.moveTo(x + q, y + q); o.lineTo(x + T / 2 - 4, y + T / 2 - 4); o.moveTo(x - q + T, y + q); o.lineTo(x + T / 2 + 4, y + T / 2 - 4);
+    }
+    o.stroke();
+    // bintang kecil emas di tengah setiap petak
+    o.strokeStyle = '#B08D24'; o.lineWidth = 1; o.beginPath();
+    for (let y = 0; y < H + T; y += T) for (let x = 0; x < W + T; x += T) starPath(o, x, y, T * 0.1);
+    o.stroke();
+    void d;
+    // pudar: tengah lebih lembut (gambar & tajuk), tepi lebih jelas
+    o.globalCompositeOperation = 'destination-in';
+    const m = o.createRadialGradient(W / 2, H * 0.48, W * 0.12, W / 2, H * 0.48, W * 0.78);
+    m.addColorStop(0, 'rgba(0,0,0,0.35)'); m.addColorStop(0.55, 'rgba(0,0,0,0.7)'); m.addColorStop(1, 'rgba(0,0,0,1)');
+    o.fillStyle = m; o.fillRect(0, 0, W, H);
+    ctx.save(); ctx.globalAlpha = 0.075; ctx.drawImage(c, 0, 0, W, H); ctx.restore();
+    // roset besar di penjuru (sangat pudar)
+    ctx.save(); ctx.lineWidth = 1.6;
+    ctx.strokeStyle = 'rgba(176,141,36,0.16)'; rosette(ctx, W * 0.97, H * 0.03, W * 0.30);
+    ctx.strokeStyle = 'rgba(110,15,23,0.08)'; rosette(ctx, W * 0.02, H * 0.86, W * 0.26);
+    ctx.restore();
+  }
+
   function buildBackground(F, scale) {
     const key = F.w + 'x' + F.h + '@' + scale;
     if (bgCache.has(key)) return bgCache.get(key);
@@ -79,6 +133,7 @@
     blob(ctx, W * 0.80, H * 0.78, W * 0.60, 'rgba(230,200,98,A)', 0.20);
     blob(ctx, W * 0.30, H * 0.95, W * 0.50, 'rgba(122,16,24,A)', 0.08);
     blob(ctx, W * 0.50, H * 0.45, W * 0.55, 'rgba(255,255,255,A)', 0.55);
+    drawOrnament(ctx, W, H, scale);
     // garis cahaya serong halus
     ctx.save(); ctx.globalAlpha = 0.35;
     g = ctx.createLinearGradient(0, H * 0.2, W, H * 0.6);

@@ -1,6 +1,6 @@
 # Templat Carousel 2 Gambar – Permata Camar
 
-Templat poster carousel **saiz 2x2 (segi empat sama)** dengan ruang gambar ikut saiz TikTok 9:16 (1080×1920) atau 16:9, 2 gambar setiap slaid dengan **bingkai moden kemas** (mat krim + garis emas, bukan Islamik), untuk Kompleks Anak Yatim Permata Camar.
+Templat poster carousel **saiz 2x2 (segi empat sama)** dengan ruang gambar ikut saiz TikTok 9:16 (1080×1920) atau 16:9, 2 gambar setiap slaid dengan **bingkai moden kemas** (mat krim + garis emas, bukan Islamik) dan latar krim berornamen Islamik pudar, untuk Kompleks Anak Yatim Permata Camar.
 **Reka bentuk dikunci** — lihat skill `.claude/skills/carousel-permata-camar/SKILL.md`.
 
 | Fail | Fungsi |
@@ -40,4 +40,4 @@ Tajuk & sub-tajuk diguna pada semua slaid secara lalai (kanvas, jalur bawah dan 
 - **Berita 5W1H**: 6 bar dengan contoh, tiada medan wajib → *Jana berita*; muat turun .txt / .doc.
 - **Tentatif PDF / gambar** (`ai.js`): pdf.js + OCR Tesseract (BM+EN) → isi 5W1H automatik → *Jana berita dari tentatif*.
 - **Gemini AI (pilihan, percuma)**: key dari aistudio.google.com/apikey, disimpan dalam pelayar sahaja. Tanpa key, penjana terbina tetap berfungsi.
-- Latar aplikasi: ornamen geometri Islamik pudar (poster tidak berubah).
+- Latar aplikasi & latar poster: ornamen geometri Islamik pudar (bingkai gambar kekal moden).
