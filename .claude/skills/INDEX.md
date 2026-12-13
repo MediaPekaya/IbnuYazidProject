@@ -44,7 +44,7 @@ Templat tambahan: `templates/video/` (dokumen skrip/storyboard/senarai semak dan
 ### Poster / carousel
 | Skill | Guna untuk |
 |---|---|
-| `carousel-permata-camar` | Templat TETAP carousel 2 gambar setiap slaid tanpa bingkai (2x2, 4:5, TikTok 9:16; 4K), Permata Camar (logo, laman web + 3 media sosial). Templat: `templates/carousel-permata-camar/` |
+| `carousel-permata-camar` | Templat TETAP carousel 2 gambar setiap slaid tanpa bingkai (saiz 2x2, 4K; ruang gambar 9:16 TikTok / 16:9), Permata Camar (logo, laman web + 3 media sosial). Templat: `templates/carousel-permata-camar/` |
 
 ## Marketing skills (from marketingskills, see SOURCES.md)
 

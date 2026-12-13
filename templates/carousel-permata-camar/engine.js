@@ -10,11 +10,9 @@
   const CFG = root.CAMAR_CONFIG;
   const PI = Math.PI;
 
+  // Templat SAIZ 2x2 SAHAJA (segi empat sama). Ruang gambar di dalam boleh ikut saiz TikTok 9:16.
   const FORMATS = {
-    '1x1': { w: 1080, h: 1080, label: 'Segi empat sama 2x2 (1:1)' },
-    '4x5': { w: 1080, h: 1350, label: 'Potret 4:5' },
-    // TikTok: zon selamat — atas (tab For You) & bawah (kapsyen/butang) dielak untuk kandungan penting
-    '9x16': { w: 1080, h: 1920, label: 'TikTok 9:16 · 1080×1920', safeTop: 110, safeBottom: 300 }
+    '1x1': { w: 1080, h: 1080, label: 'Segi empat sama 2x2 (1:1)' }
   };
   const EXPORT_WIDTHS = [1080, 2160, 3840];   // 3840 = 4K (lalai)
 
@@ -113,6 +111,53 @@
   /* ---------------- susun atur 2 gambar (tanpa bingkai) ---------------- */
   const GAP = 16;
   const LAYOUTS = {
+    /* --- Ruang gambar ikut saiz TikTok 9:16 (1080×1920) & landskap 16:9 (1920×1080): gambar masuk PENUH, tanpa dipotong --- */
+    '916-kiri-kanan': {
+      name: 'TikTok 9:16 × 2', hint: 'Dua ruang menegak 1080×1920 sebelah-menyebelah',
+      build(z) {
+        const h = Math.min(z.h, ((z.w - GAP * 2) / 2) * 16 / 9), w = h * 9 / 16, g = GAP * 2;
+        const x0 = z.x + (z.w - (2 * w + g)) / 2, y0 = z.y + (z.h - h) / 2;
+        return { slots: [{ img: 0, shape: R(x0, y0, w, h) }, { img: 1, shape: R(x0 + w + g, y0, w, h) }] };
+      }
+    },
+    '916-berperingkat': {
+      name: 'TikTok 9:16 Berperingkat', hint: 'Dua ruang menegak, selang tinggi',
+      build(z) {
+        const h = z.h * 0.9, w = h * 9 / 16, g = GAP * 2;
+        const x0 = z.x + (z.w - (2 * w + g)) / 2;
+        return { slots: [{ img: 0, shape: R(x0, z.y, w, h) }, { img: 1, shape: R(x0 + w + g, z.y + z.h - h, w, h) }] };
+      }
+    },
+    '916-bertindih': {
+      name: 'TikTok 9:16 Bertindih', hint: 'Ruang menegak besar + kecil bertindih',
+      build(z) {
+        const hA = z.h, wA = hA * 9 / 16, hB = z.h * 0.74, wB = hB * 9 / 16;
+        const total = wA + wB * 0.72, xA = z.x + (z.w - total) / 2;
+        return { slots: [
+          { img: 0, shape: R(xA, z.y, wA, hA) },
+          { img: 1, shape: R(xA + wA - wB * 0.28, z.y + z.h - hB, wB, hB), lift: true }] };
+      }
+    },
+    '916-landskap': {
+      name: 'TikTok 9:16 + Landskap', hint: 'A menegak 1080×1920, B melintang 1920×1080',
+      build(z) {
+        const hA = z.h, wA = hA * 9 / 16, g = GAP * 2;
+        const wB = Math.min(z.w - wA - g, 640), hB = wB * 9 / 16;
+        const x0 = z.x + (z.w - (wA + g + wB)) / 2;
+        return { slots: [
+          { img: 0, shape: R(x0, z.y, wA, hA) },
+          { img: 1, shape: R(x0 + wA + g, z.y + (z.h - hB) / 2, wB, hB) }] };
+      }
+    },
+    '169-atas-bawah': {
+      name: 'Landskap 16:9 × 2', hint: 'Dua ruang melintang 1920×1080 atas-bawah',
+      build(z) {
+        const h = (z.h - GAP) / 2, w = Math.min(z.w, h * 16 / 9), hh = w * 9 / 16;
+        const x0 = z.x + (z.w - w) / 2, y0 = z.y + (z.h - (2 * hh + GAP)) / 2;
+        return { slots: [{ img: 0, shape: R(x0, y0, w, hh) }, { img: 1, shape: R(x0, y0 + hh + GAP, w, hh) }] };
+      }
+    },
+    /* --- Susun atur bebas (gambar dipotong ikut ruang) --- */
     'kiri-kanan': {
       name: 'Kiri – Kanan', hint: 'Dua lajur sama besar',
       build(z) { const w = (z.w - GAP) / 2; return { slots: [
@@ -255,18 +300,6 @@
     rg.addColorStop(0, 'rgba(230,200,98,0.16)'); rg.addColorStop(1, 'rgba(230,200,98,0)');
     ctx.fillStyle = rg; ctx.fillRect(0, top, W, H - top);
     ctx.fillStyle = goldGrad(ctx, 0, top, W, 0); ctx.fillRect(0, top, W, 3);
-    // TikTok: ruang zon selamat bawah dihias nama organisasi (boleh ditutup kapsyen TikTok)
-    if (G.safeBottom > 0) {
-      const by = top + G.footerH, bh = H - by, mid = by + bh * 0.42;
-      const lg = ctx.createLinearGradient(W * 0.2, 0, W * 0.8, 0);
-      lg.addColorStop(0, 'rgba(230,200,98,0)'); lg.addColorStop(0.5, 'rgba(230,200,98,0.45)'); lg.addColorStop(1, 'rgba(230,200,98,0)');
-      ctx.fillStyle = lg; ctx.fillRect(W * 0.2, by, W * 0.6, 1);
-      ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
-      ctx.font = 'italic 600 30px "Playfair Display"'; ctx.fillStyle = 'rgba(230,200,98,0.75)';
-      ctx.fillText('Kompleks Anak Yatim Permata Camar', W / 2, mid);
-      ctx.font = '500 14px Poppins'; ctx.letterSpacing = '5px'; ctx.fillStyle = 'rgba(251,243,223,0.5)';
-      ctx.fillText('KUANTAN · PAHANG', W / 2, mid + 34); ctx.letterSpacing = '0px';
-    }
     // media sosial — jarak sama rata ikut lebar sebenar
     const list = CFG.socials.filter(s => s.enabled);
     const cy = top + G.footerH / 2 + 2, ic = G.tall ? 52 : 46, gapIT = 13;
@@ -314,7 +347,7 @@
   /* ---------------- API ---------------- */
   function layoutFor(slide, F) {
     const G = geom(F, slide);
-    const L = LAYOUTS[slide.layout] || LAYOUTS['kiri-kanan'];
+    const L = LAYOUTS[slide.layout] || LAYOUTS['916-kiri-kanan'];
     return { G, lay: L.build(G.zone) };
   }
 
@@ -362,14 +395,13 @@
   }
 
   // Pilih susun atur ikut orientasi gambar. Pulangkan {layout, swap}
-  function autoLayout(a, b, format) {
-    const r = (im) => im ? (im.naturalWidth || im.width) / (im.naturalHeight || im.height) : 1;
+  function autoLayout(a, b) {
+    const r = (im) => im ? (im.naturalWidth || im.width) / (im.naturalHeight || im.height) : 0.5625;
     const ra = r(a), rb = r(b), L = (x) => x > 1.15, P = (x) => x < 0.9;
-    if (L(ra) && L(rb)) return { layout: 'atas-bawah', swap: false };
-    if (P(ra) && P(rb)) return { layout: 'kiri-kanan', swap: false };
-    const tiktok = format === '9x16';
-    if (L(ra) && P(rb)) return tiktok ? { layout: 'atas-besar', swap: true } : { layout: 'lebar-sempit', swap: false };
-    if (P(ra) && L(rb)) return tiktok ? { layout: 'atas-besar', swap: false } : { layout: 'lebar-sempit', swap: true };
+    if (P(ra) && P(rb)) return { layout: '916-kiri-kanan', swap: false };   // 2 gambar TikTok menegak
+    if (L(ra) && L(rb)) return { layout: '169-atas-bawah', swap: false };   // 2 gambar melintang
+    if (P(ra) && L(rb)) return { layout: '916-landskap', swap: false };
+    if (L(ra) && P(rb)) return { layout: '916-landskap', swap: true };
     return { layout: 'kiri-kanan', swap: false };
   }
 

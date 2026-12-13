@@ -1,6 +1,6 @@
 ---
 name: carousel-permata-camar
-description: Templat TETAP poster/carousel 2 gambar setiap slaid TANPA bingkai — saiz 2x2 (1:1), 4:5 dan TikTok 9:16 (1080×1920), eksport 4K — untuk Kompleks Anak Yatim Permata Camar (logo CAMAR, laman web + 3 media sosial di footer). Guna bila user beri gambar untuk carousel/poster Permata Camar atau minta slaid 2 gambar.
+description: Templat TETAP poster/carousel SAIZ 2x2 (segi empat sama, 4K 3840×3840), 2 gambar setiap slaid TANPA bingkai, ruang gambar boleh ikut saiz TikTok 9:16 (1080×1920) atau 16:9 — untuk Kompleks Anak Yatim Permata Camar (logo CAMAR, laman web + 3 media sosial di footer). Guna bila user beri gambar untuk carousel/poster Permata Camar atau minta slaid 2 gambar.
 ---
 
 # Carousel 2 Gambar — Permata Camar (TEMPLAT DIKUNCI)
@@ -9,8 +9,8 @@ Templat ini **kekal**. Jangan ubah reka bentuk, saiz, susun atur, footer atau la
 kecuali user minta secara jelas. Fail: `templates/carousel-permata-camar/`.
 
 ## Arahan user (wajib ikut)
-- **3 saiz:** 2x2 = segi empat sama 1:1 (lalai), potret 4:5, **TikTok 9:16 (1080×1920)**. Kualiti ikut sisi panjang: 4K = 3840 (1:1 → 3840×3840, 4:5 → 3072×3840, 9:16 → 2160×3840); HD 1920 (9:16 → 1080×1920 asli TikTok).
-- TikTok 9:16 elak zon UI: atas 110px kosong; bawah 300px jalur marun berhias nama "Kompleks Anak Yatim Permata Camar · Kuantan · Pahang" (boleh ditutup kapsyen TikTok).
+- **Templat SAIZ 2x2 SAHAJA (segi empat sama 1:1)**, eksport lalai 3840×3840 (4K). Bukan templat saiz TikTok.
+- **Ruang gambar DI DALAM templat ikut saiz gambar user**: ramai gambar user saiz TikTok **1080×1920 (9:16)**, jadi guna ruang 9:16 supaya gambar masuk **penuh tanpa dipotong**. Gambar melintang 1920×1080 guna ruang 16:9.
 - **Tiada nombor slaid** (dibuang atas arahan user).
 - **Gambar TANPA bingkai.** Tiada border, tiada frame Islamik, tiada hiasan bintang/kubah. Hanya gambar bersih, bucu sedikit bulat (14px) + bayang lembut.
 - 2 gambar setiap slaid (A & B), gambar sentiasa tajam (tiada regangan tanpa amaran).
@@ -22,29 +22,28 @@ kecuali user minta secara jelas. Fail: `templates/carousel-permata-camar/`.
 - Footer marun (garis emas di atas): **Facebook (Permata Camar), Instagram (@permatacamar_official), TikTok (@permatacamarofficial)** — sumber permatacamar.org. YouTube ada dalam `config.js` tetapi `enabled:false`.
 - Warna: marun `#6E0F17` / `#4A000A`, emas `#B08D24` / `#E6C862`, krim `#FBF6EC`.
 
-## 7 susun atur (2 gambar)
+## 12 susun atur (2 gambar)
+**Ruang ikut saiz gambar (penuh, tak dipotong) — utamakan ini:**
 | Kunci | Gaya |
 |---|---|
-| `kiri-kanan` | Dua lajur sama besar |
-| `atas-bawah` | Dua baris sama besar (sesuai landskap 1920×1080) |
-| `lebar-sempit` | A lebar 62% + B sempit |
-| `atas-besar` | A besar atas 62% + B bawah |
-| `berperingkat` | Dua lajur selang tinggi |
-| `bertindih` | B kecil bertindih atas A |
-| `pepenjuru` | Satu ruang dibelah serong |
+| `916-kiri-kanan` | Dua ruang TikTok 9:16 sebelah-menyebelah (lalai) |
+| `916-berperingkat` | Dua ruang 9:16 selang tinggi |
+| `916-bertindih` | Ruang 9:16 besar + 9:16 kecil bertindih |
+| `916-landskap` | A 9:16 menegak + B 16:9 melintang |
+| `169-atas-bawah` | Dua ruang 16:9 (1920×1080) atas-bawah |
 
-`auto`: 2 landskap → `atas-bawah`; 2 potret → `kiri-kanan`; campur → `lebar-sempit` (TikTok 9:16: `atas-besar`, potret jadi A).
+**Susun atur bebas (gambar dipotong ikut ruang):** `kiri-kanan`, `atas-bawah`, `lebar-sempit`, `atas-besar`, `berperingkat`, `bertindih`, `pepenjuru`.
 
-Jumlah templat: 3 saiz × 7 susun atur = 21.
+`auto`: 2 menegak → `916-kiri-kanan`; 2 melintang → `169-atas-bawah`; campur → `916-landskap` (menegak jadi A).
+Pada 4K, gambar 1080×1920 dalam ruang 9:16 dibesarkan ~1.2–1.35× sahaja.
 
 ## Cara guna
 **Bila user beri gambar dalam chat** (Claude jana terus):
 ```bash
 cd templates/carousel-permata-camar
-node render.mjs --auto gambar1.jpg gambar2.jpg gambar3.jpg gambar4.jpg --out /laluan/output            # 2x2
-node render.mjs --auto --format 9x16 gambar1.jpg gambar2.jpg --out /laluan/output                        # TikTok
+node render.mjs --auto gambar1.jpg gambar2.jpg gambar3.jpg gambar4.jpg --out /laluan/output
 node render.mjs contoh-projek.json /laluan/output   # kawalan penuh: layout, tajuk, zoom, x/y
 ```
-Gambar dipasang 2 setiap slaid ikut turutan. Output papar nilai `dibesarkan k×`: gambar 1920 dalam 3840 biasanya 1.6–1.9× (beritahu user; 2160px = piksel asli). `⚠` (>2.2×) = cadangkan susun atur lain atau gambar lebih besar. Lihat hasil sebelum hantar.
+Gambar dipasang 2 setiap slaid ikut turutan. Output papar nilai `dibesarkan k×` (beritahu user jika ketara). `⚠` (>2.2×) = cadangkan susun atur lain atau gambar lebih besar. Lihat hasil sebelum hantar.
 
 **User guna sendiri**: https://mediapekaya.github.io/IbnuYazidProject/carousel-camar/ → *Tambah gambar (pukal)* → pilih susun atur → seret / zum → *Muat turun*.
