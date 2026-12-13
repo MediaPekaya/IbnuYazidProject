@@ -12,6 +12,7 @@
  *       "images": [ {"src": "a.jpg", "zoom": 1, "x": 0, "y": 0}, {"src": "b.jpg"} ] }
  *   ]
  * }
+ * Gambar: SEMUA jenis (JPG, PNG, WebP, HEIC, RAW kamera, TIFF, PSD, SVG, JXL…); video ditolak.
  * Saiz templat: 2x2 (1080×1080 asas) sahaja.  long: saiz eksport px (lalai 3840 → 3840×3840, 4K)
  * layout: auto | 916-kiri-kanan | 916-berperingkat | 916-bertindih | 916-landskap | 169-atas-bawah | kiri-kanan | atas-bawah | lebar-sempit | atas-besar | berperingkat | bertindih | pepenjuru
  * x / y: -1 (kiri/atas) .. 0 (tengah) .. 1 (kanan/bawah). zoom: 1..3
@@ -27,7 +28,7 @@ import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png', '.woff2': 'font/woff2', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp' };
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp' };
 
 function parseArgs(argv) {
   const a = { files: [] };
@@ -48,6 +49,7 @@ async function main() {
   if (args.auto) {
     base = process.cwd();
     const slides = [];
+    args.files = args.files.filter(f => !/\.(mov|qt|mp4|m4v|avi|mkv|webm|3gp|mts|m2ts|wmv|flv|mpg|mpeg)$/i.test(f));   // video ditolak
     for (let i = 0; i < args.files.length; i += 2) slides.push({ layout: 'auto', title: i === 0 && args.title ? args.title : '', images: [{ src: args.files[i] }, args.files[i + 1] ? { src: args.files[i + 1] } : {}] });
     job = { format: '1x1', long: args.long || 3840, slides };
   } else {
@@ -65,7 +67,8 @@ async function main() {
   for (const s of job.slides) for (const im of s.images || []) {
     if (!im.src) continue;
     const fp = path.resolve(base, im.src); const ext = path.extname(fp).toLowerCase();
-    im.data = `data:${MIME[ext] || 'image/jpeg'};base64,` + (await readFile(fp)).toString('base64');
+    im.data = `data:${MIME[ext] || 'application/octet-stream'};base64,` + (await readFile(fp)).toString('base64');
+    im.name = path.basename(fp);
   }
 
   const server = createServer(async (req, res) => {
@@ -73,9 +76,10 @@ async function main() {
       const u = decodeURIComponent(new URL(req.url, 'http://x').pathname);
       const fp = path.join(HERE, u === '/' ? 'index.html' : u);
       if (!fp.startsWith(HERE)) throw new Error('x');
+      const body = await readFile(fp);
       res.writeHead(200, { 'content-type': MIME[path.extname(fp)] || 'application/octet-stream' });
-      res.end(await readFile(fp));
-    } catch { res.writeHead(404); res.end(); }
+      res.end(body);
+    } catch { if (!res.headersSent) res.writeHead(404); res.end(); }
   });
   await new Promise(r => server.listen(0, '127.0.0.1', r));
   const port = server.address().port;
@@ -91,7 +95,13 @@ async function main() {
     const slides = [];
     for (const s of job.slides) {
       const images = [];
-      for (const im of (s.images || [])) images.push(im.data ? { img: await CC.loadImage(im.data), zoom: im.zoom || 1, x: im.x || 0, y: im.y || 0 } : {});
+      for (const im of (s.images || [])) {
+        if (!im.data) { images.push({}); continue; }
+        // semua jenis gambar (HEIC, RAW, TIFF, PSD, SVG, JXL…) ditukar dahulu oleh decode.js
+        const blob = await (await fetch(im.data)).blob();
+        const f = await window.CamarDecode.normalize(new File([blob], im.name || 'gambar', { type: blob.type === 'application/octet-stream' ? '' : blob.type }));
+        images.push({ img: await CC.loadImage(URL.createObjectURL(f)), zoom: im.zoom || 1, x: im.x || 0, y: im.y || 0 });
+      }
       while (images.length < 2) images.push({});
       let layout = s.layout || 'auto';
       if (layout === 'auto') { const al = CC.autoLayout(images[0].img, images[1].img); layout = al.layout; if (al.swap) images.reverse(); }

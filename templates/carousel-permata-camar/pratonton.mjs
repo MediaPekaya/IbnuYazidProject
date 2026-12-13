@@ -160,14 +160,14 @@ footer{background:var(--d);color:var(--gl);font-size:13px;padding:16px 18px;text
 <section><div class="wrap">
   <h2>Cara guna</h2>
   <h3>1. Masukkan gambar (2 cara)</h3>
-  <ol><li><b>Pilih banyak gambar sekaligus</b> dari telefon / komputer.</li><li><b>Tampal link Google Drive</b> (folder atau fail, boleh banyak link). Semua gambar dikesan automatik (termasuk sub-folder & shortcut), video diabaikan. Folder dari akaun mana-mana pun boleh, tiada log masuk.</li></ol>
+  <ol><li><b>Pilih banyak gambar sekaligus</b> dari telefon / komputer (semua jenis gambar; video ditolak).</li><li><b>Tampal link Google Drive</b> (folder atau fail, boleh banyak link). Semua jenis gambar dikesan automatik (termasuk sub-folder & shortcut); video seperti MOV/MP4 diabaikan walaupun bercampur dalam folder. Folder dari akaun mana-mana pun boleh, tiada log masuk.</li></ol>
   <h3>2. Sediakan Google Drive (sekali sahaja)</h3>
   <ol><li>Kongsi folder: Kongsi → Sesiapa yang ada pautan → Pemapar.</li>
   <li>Buka <a href="https://console.cloud.google.com/apis/library/drive.googleapis.com" target="_blank" rel="noopener">Google Drive API</a> → Enable.</li>
   <li>Buka <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">Credentials</a> → Create credentials → API key.</li>
   <li>Dalam aplikasi: Tetapan Google API key → tampal → Simpan. Key disimpan dalam pelayar anda sahaja.</li></ol>
   <h3>3. Susun & eksport</h3>
-  <ol><li>Sistem pasang 2 gambar setiap slaid dan pilih susun atur sendiri (menegak → 9:16, melintang → 16:9).</li><li>Seret gambar untuk ubah kedudukan, zum dengan slider.</li><li>Tekan Muat turun (PNG 4K). Gambar HEIC (iPhone) ditukar ke JPG secara automatik.</li></ol>
+  <ol><li>Sistem pasang 2 gambar setiap slaid dan pilih susun atur sendiri (menegak → 9:16, melintang → 16:9).</li><li>Seret gambar untuk ubah kedudukan, zum dengan slider.</li><li>Tekan Muat turun (PNG 4K).</li></ol>
   <h3>4. Tukar nama media sosial di footer</h3>
   <ol><li>Kad <b>Media sosial (footer)</b>: edit label & nama / handle setiap platform (Facebook, Instagram, TikTok, YouTube).</li><li>Tanda ✓ untuk papar (maks. 4). Berubah serta-merta pada semua slaid & disimpan dalam peranti. <b>Set semula asal</b> untuk kembali ke nama asal.</li></ol>
 </div></section>
@@ -263,13 +263,13 @@ ol,ul{margin:0 0 2mm;padding-left:6mm}li{margin-bottom:1mm}
   <h2>Cara guna</h2>
   <h3>1. Masukkan gambar (2 cara)</h3>
   <ol><li><b>Pilih banyak gambar sekaligus</b> dari telefon / komputer.</li>
-  <li><b>Tampal link Google Drive</b> (folder atau fail, boleh banyak link). Semua gambar dikesan automatik (termasuk sub-folder & shortcut), video diabaikan. Folder dari akaun mana-mana pun boleh, tiada log masuk.</li></ol>
+  <li><b>Tampal link Google Drive</b> (folder atau fail, boleh banyak link). Semua jenis gambar dikesan automatik (termasuk sub-folder & shortcut); video seperti MOV/MP4 diabaikan walaupun bercampur dalam folder. Folder dari akaun mana-mana pun boleh, tiada log masuk.</li></ol>
   <h3>2. Sediakan Google Drive (sekali sahaja)</h3>
   <ol><li>Kongsi folder: <i>Kongsi → Sesiapa yang ada pautan → Pemapar</i>.</li>
   <li>Buka ${link('https://console.cloud.google.com/apis/library/drive.googleapis.com')} → <i>Enable</i> Google Drive API.</li>
   <li>Buka ${link('https://console.cloud.google.com/apis/credentials')} → <i>Create credentials → API key</i>.</li>
   <li>Dalam aplikasi: <i>Tetapan Google API key</i> → tampal → Simpan. Key disimpan dalam pelayar anda sahaja.</li></ol>
-  <p class="note">Gambar HEIC (iPhone) ditukar ke JPG secara automatik. Mana-mana akaun Google boleh digunakan; tiada log masuk atau email diperlukan, cuma folder dikongsi "Sesiapa yang ada pautan".</p>
+  <p class="note">Semua jenis gambar diterima: JPG, PNG, WebP, GIF, BMP, AVIF, HEIC (iPhone), RAW kamera (DNG, CR2, CR3, NEF, ARW, RAF, ORF, RW2…), TIFF, PSD, SVG, JPEG XL — ditukar automatik. Video (MOV, MP4) sentiasa diabaikan. Mana-mana akaun Google boleh digunakan; tiada log masuk atau email diperlukan, cuma folder dikongsi "Sesiapa yang ada pautan".</p>
   <h3>3. Susun & eksport</h3>
   <ol><li>Sistem pasang 2 gambar setiap slaid dan pilih susun atur sendiri (menegak → 9:16, melintang → 16:9).</li>
   <li>Seret gambar untuk ubah kedudukan, zum dengan slider / roda tetikus.</li>

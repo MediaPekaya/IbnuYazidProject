@@ -109,7 +109,7 @@
     <label style="margin-top:4px"><b>Cara 1 · Pilih banyak gambar dari peranti</b></label>
     <div class="row"><button class="gold" id="bulkBtn">＋ Pilih gambar (boleh banyak)</button></div>
     <p class="small" id="bulkStatus"></p>
-    <input type="file" id="bulkInput" accept="image/*,.heic,.heif" multiple hidden>
+    <input type="file" id="bulkInput" accept="image/*,.heic,.heif,.hif,.tif,.tiff,.psd,.jxl,.svg,.dng,.cr2,.cr3,.crw,.nef,.nrw,.arw,.srf,.sr2,.raf,.orf,.rw2,.rwl,.pef,.srw,.x3f,.3fr,.erf,.kdc,.dcr,.mef,.mos,.mrw,.iiq,.gpr" multiple hidden>
     <label style="margin-top:14px" for="driveLinks"><b>Cara 2 · Link Google Drive</b> (folder atau fail, satu link sebaris)</label>
     <textarea id="driveLinks" rows="3" placeholder="https://drive.google.com/drive/folders/..."></textarea>
     <div class="row" style="margin-top:8px"><button class="primary" id="driveBtn">⤓ Kesan &amp; masukkan semua gambar</button></div>
@@ -177,7 +177,7 @@
   <div class="strip" id="strip"></div>
 </div>
 </main>
-<input type="file" id="oneInput" accept="image/*,.heic,.heif" hidden>
+<input type="file" id="oneInput" accept="image/*,.heic,.heif,.hif,.tif,.tiff,.psd,.jxl,.svg,.dng,.cr2,.cr3,.crw,.nef,.nrw,.arw,.srf,.sr2,.raf,.orf,.rw2,.rwl,.pef,.srw,.x3f,.3fr,.erf,.kdc,.dcr,.mef,.mos,.mrw,.iiq,.gpr" hidden>
 <div class="modal" id="installHelp"><div>
   <h4>Pasang MedSoc Permata Camar</h4>
   <p><b>Android / Chrome / Edge (PC & Mac):</b> tekan ikon ⤓ "Install" di bar alamat, atau menu ⋮ → <i>Install app / Tambah ke skrin utama</i>.</p>
@@ -188,6 +188,7 @@
 
 <script src="config.js"></script>
 <script src="engine.js"></script>
+<script src="decode.js"></script>
 <script src="drive.js"></script>
 <script>
 (async function () {
@@ -383,40 +384,25 @@
   }
 
   // ---- file loading ----
-  // ---- HEIC (gambar iPhone) → JPG: penukar dimuat hanya bila perlu ----
-  const isHeic = (f) => /hei[cf]/i.test(f.type || '') || /\.(heic|heif)$/i.test(f.name || '');
-  let heicLib = null;
-  const loadHeicLib = () => heicLib || (heicLib = new Promise((res, rej) => {
-    const sc = document.createElement('script');
-    sc.src = 'https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js';
-    sc.onload = () => window.heic2any ? res(window.heic2any) : rej(new Error('Penukar HEIC gagal dimuat.'));
-    sc.onerror = () => { heicLib = null; rej(new Error('Penukar HEIC gagal dimuat (semak internet).')); };
-    document.head.appendChild(sc);
-  }));
-  async function toJpegIfHeic(file) {
-    if (!isHeic(file)) return file;
-    const conv = await loadHeicLib();
-    let out = await conv({ blob: file, toType: 'image/jpeg', quality: 0.95 });
-    if (Array.isArray(out)) out = out[0];
-    return new File([out], (file.name || 'gambar').replace(/\.(heic|heif)$/i, '') + '.jpg', { type: 'image/jpeg' });
-  }
-  const isImageFile = (f) => (f.type || '').startsWith('image/') || /\.(jpe?g|png|webp|gif|bmp|avif|heic|heif)$/i.test(f.name || '');
+  // ---- Semua jenis gambar (HEIC, RAW, TIFF, PSD, SVG, JXL…) → format yang pelayar boleh buka (decode.js) ----
+  const needsConvert = (f) => !/^image\/(jpeg|png|webp|gif|bmp|avif)$/i.test(f.type || '');
+  const isImageFile = (f) => window.CamarDecode.isImageName(f.name, f.type);   // video (MOV, MP4…) ditolak
   // Muat banyak fail (2 serentak, ikut turutan). Fail yang gagal diabaikan & dilaporkan.
   async function loadMany(files, onProgress) {
     const out = new Array(files.length), failed = []; let i = 0, done = 0;
-    const nHeic = files.filter(isHeic).length;
+    const nConv = files.filter(needsConvert).length;
     async function worker() {
       while (i < files.length) {
         const k = i++;
-        try { out[k] = await fileToImg(files[k]); } catch (e) { failed.push(files[k].name); }
-        done++; onProgress && onProgress(nHeic ? `Menukar HEIC → JPG & memuat ${done}/${files.length}…` : `Memuat ${done}/${files.length}…`);
+        try { out[k] = await fileToImg(files[k]); } catch (e) { failed.push(files[k].name + ' (' + e.message + ')'); }
+        done++; onProgress && onProgress(nConv ? `Menukar & memuat gambar ${done}/${files.length}…` : `Memuat ${done}/${files.length}…`);
       }
     }
     await Promise.all([worker(), worker()]);
     return { imgs: out.filter(Boolean), failed };
   }
   async function fileToImg(file, id) {
-    file = await toJpegIfHeic(file);
+    file = await window.CamarDecode.normalize(file);
     const url = URL.createObjectURL(file);
     const img = await CC.loadImage(url);
     return { img, file, id: id || (Date.now().toString(36) + Math.random().toString(36).slice(2)), name: file.name, zoom: 1, x: 0, y: 0 };
@@ -476,11 +462,10 @@
       if (!images.length) {
         const parts = [];
         if (stats.video) parts.push(`${stats.video} video`);
-        if (stats.raw) parts.push(`${stats.raw} gambar RAW/format lain`);
         if (stats.other) parts.push(`${stats.other} fail lain`);
         if (stats.folder) parts.push(`${stats.folder} sub-folder`);
         st.innerHTML = parts.length
-          ? `<span class="warn">${where} dibuka, tetapi tiada gambar JPG/PNG/HEIC. Ditemui: ${parts.join(', ')}.</span>`
+          ? `<span class="warn">${where} dibuka, tetapi tiada gambar. Ditemui: ${parts.join(', ')} (video tidak digunakan dalam templat gambar).</span>`
           : `<span class="warn">${where} dibuka, tetapi Google tidak memulangkan sebarang fail. Pastikan gambar betul-betul di dalam folder ini (bukan dalam Google Photos), dan perkongsian fail tidak dihadkan secara berasingan. Cuba juga buka folder dalam tetingkap Incognito: jika gambar tak nampak di situ, ia belum dikongsi.</span>`;
         return;
       }
@@ -488,9 +473,7 @@
       const { imgs, failed } = await loadMany(files, (t) => st.textContent = t);
       addImages(imgs);
       const notes = [];
-      if (stats.heic) notes.push(`${stats.heic} gambar HEIC ditukar ke JPG`);
-      if (stats.video) notes.push(`${stats.video} video diabaikan`);
-      if (skipped.length) notes.push(`${skipped.length} fail RAW diabaikan`);
+      if (stats.video) notes.push(`${stats.video} video (MOV/MP4) diabaikan`);
       if (failed.length) notes.push(`${failed.length} fail gagal dibuka: ${escH(failed.slice(0, 5).join(', '))}`);
       st.innerHTML = `<span class="ok">✓ ${imgs.length} gambar dimasukkan ke ${Math.ceil(imgs.length / 2)} slaid.</span>` +
         (notes.length ? `<br><span class="amb">${notes.join(' · ')}</span>` : '');

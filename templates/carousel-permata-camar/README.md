@@ -6,6 +6,7 @@ Templat poster carousel **saiz 2x2 (segi empat sama)** dengan ruang gambar ikut 
 | Fail | Fungsi |
 |---|---|
 | `index.html` | Aplikasi "MedSoc Permata Camar": pilih banyak gambar / link Google Drive, 12 susun atur, seret/zum, eksport PNG 3840px (4K), simpan kerja automatik |
+| `decode.js` | Terima SEMUA jenis gambar (HEIC, RAW kamera, TIFF, PSD, SVG, JXL… ditukar automatik); video ditolak |
 | `drive.js` | Kesan semua gambar dalam folder Google Drive (perlu API key, disimpan dalam pelayar sahaja) |
 | `manifest.webmanifest`, `sw.js` | Aplikasi boleh dipasang (PWA) + kemas kini automatik (`version.json` dijana semasa deploy) |
 | `engine.js` | Enjin lukisan kanvas (reka bentuk tetap, bingkai moden setiap gambar) |
