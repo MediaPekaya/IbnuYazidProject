@@ -35,8 +35,8 @@
   header.top small { color:var(--goldL); font-size:12px; letter-spacing:1px; }
   header.top .sp { flex:1; }
   .lock { font-size:11px; border:1px solid var(--goldL); color:var(--goldL); padding:4px 10px; border-radius:99px; }
-  main { display:grid; grid-template-columns: 360px 1fr; height: calc(100% - 69px); }
-  aside { overflow:auto; padding:16px 18px 40px; background:var(--cream); border-right:1px solid #e0d2b8; }
+  main { display:grid; grid-template-columns: 372px 1fr; height: calc(100% - 69px); }
+  aside { overflow:auto; scrollbar-gutter:stable; padding:16px 16px 40px 18px; background:var(--cream); border-right:1px solid #e0d2b8; }
   section.card { background:#fff; border:1px solid #eadcc0; border-radius:14px; padding:14px; margin-bottom:14px; box-shadow:0 2px 0 #f0e5cf; }
   section.card h3 { margin:0 0 10px; font:600 13px Poppins; letter-spacing:1.5px; text-transform:uppercase; color:var(--maroon); display:flex; align-items:center; gap:8px; }
   section.card h3::before { content:'✦'; color:var(--gold); }
@@ -58,12 +58,13 @@
   button.primary { background:linear-gradient(180deg,var(--maroon),var(--deep)); color:var(--cream); border-color:var(--deep); }
   button.primary:hover { filter:brightness(1.12); }
   button.gold { background:linear-gradient(180deg,#e9cd6c,#b08d24); color:var(--deep); border-color:#9c7a1c; }
-  .layouts { display:grid; grid-template-columns: repeat(4, 1fr); gap:8px; }
-  .layouts .grp { grid-column:1/-1; font:600 11px Poppins; letter-spacing:1px; color:var(--gold); text-transform:uppercase; margin-top:4px; }
-  .layouts button { padding:4px; background:#fbf5ea; border-radius:10px; }
-  .layouts button canvas { width:100%; max-height:120px; object-fit:contain; display:block; border-radius:6px; }
-  .layouts button span { display:block; font:500 10px Poppins; color:var(--mut); margin-top:3px; line-height:1.2; }
-  .layouts button.on { outline:2.5px solid var(--maroon); background:#f6e7cf; }
+  .layouts { display:grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap:10px; padding:3px; }
+  .layouts .grp { grid-column:1/-1; font:600 11px Poppins; letter-spacing:1px; color:var(--gold); text-transform:uppercase; margin-top:4px; line-height:1.4; }
+  .layouts button { min-width:0; padding:5px 5px 7px; background:#fbf5ea; border-radius:10px; display:flex; flex-direction:column; align-items:stretch; overflow:hidden; }
+  .layouts button canvas { width:100%; height:auto; aspect-ratio:1; display:block; border-radius:6px; }
+  .layouts button span { display:block; font:500 10.5px Poppins; color:var(--mut); margin-top:5px; line-height:1.25; overflow-wrap:anywhere; hyphens:auto; text-align:center; }
+  .layouts button.on { box-shadow:0 0 0 2.5px var(--maroon) inset; background:#f6e7cf; }
+  .layouts button.on span { color:var(--maroon); font-weight:600; }
   .img-slot { border:1px dashed #d4bf94; border-radius:12px; padding:10px; margin-top:10px; background:#fffcf5; }
   .img-slot .hd { display:flex; align-items:center; gap:10px; }
   .img-slot .hd b { font:700 13px Poppins; color:var(--maroon); letter-spacing:1px; }
@@ -75,8 +76,15 @@
   .amb { color:#8a6d1f; font-weight:600; }
   .stage { display:flex; flex-direction:column; align-items:center; padding:18px; overflow:auto; background:
       radial-gradient(circle at 50% 0%, #f7efe1, #e7dac2 70%); }
+  .stage-row { display:flex; gap:24px; align-items:center; justify-content:center; flex-wrap:wrap; width:100%; }
+  .dl { width:260px; flex:none; margin:0; box-shadow:0 10px 30px rgba(60,0,8,.12); }
+  .dl button.big { width:100%; padding:13px 12px; font-size:14px; margin-top:10px; border-radius:12px; }
+  .dl .size { font:700 22px 'Playfair Display', serif; color:var(--maroon); margin:2px 0 0; }
+  .toast { position:fixed; left:50%; bottom:22px; transform:translateX(-50%); background:var(--deep); color:var(--cream); padding:10px 12px 10px 16px; border-radius:12px; font-size:13px; display:none; align-items:center; gap:12px; z-index:60; box-shadow:0 8px 24px rgba(0,0,0,.3); }
+  .toast.on { display:flex; }
+  .toast button { padding:6px 12px; font-size:12.5px; }
   .canvas-wrap { position:relative; box-shadow:0 18px 50px rgba(60,0,8,.25); border-radius:6px; overflow:hidden; }
-  #view { display:block; height: calc(100vh - 250px); max-width: 100%; cursor:grab; touch-action:none; }
+  #view { display:block; height: min(calc(100vh - 250px), calc(100vw - 372px - 340px)); min-height:360px; max-width: 100%; cursor:grab; touch-action:none; }
   #view.drag { cursor:grabbing; }
   .canvas-wrap.dropping::after { content:'Lepaskan untuk letak gambar'; position:absolute; inset:0; display:grid; place-items:center; background:rgba(110,15,23,.35); color:#fff; font:600 22px Poppins; }
   .hint { font-size:12px; color:var(--mut); margin:10px 0 6px; text-align:center; }
@@ -84,13 +92,17 @@
   .strip .sl { position:relative; cursor:pointer; border-radius:6px; border:2px solid transparent; background:#fff; padding:2px; }
   .strip .sl.on { border-color: var(--maroon); }
   .strip .sl canvas { display:block; height:92px; border-radius:4px; }
+  .strip { padding-top:8px; }
+  .strip .sl .x { position:absolute; top:4px; right:4px; width:24px; height:24px; padding:0; border-radius:50%; background:rgba(74,0,10,.88); color:#fff; border:1.5px solid #fff; font:700 13px/1 Poppins; display:grid; place-items:center; box-shadow:0 2px 6px rgba(0,0,0,.3); }
+  .strip .sl .x:hover { background:#a3261b; }
   .strip .sl i { position:absolute; top:4px; left:6px; font:700 11px Poppins; color:#fff; background:var(--maroon); padding:1px 7px; border-radius:99px; font-style:normal; }
   .strip .add { height:96px; width:72px; font-size:26px; }
   .small { font-size:11px; color:var(--mut); line-height:1.45; }
   .chk { display:flex; gap:8px; align-items:center; font-size:13px; margin-top:8px; }
   .footer-info { font-size:11.5px; color:var(--mut); line-height:1.6; }
   .footer-info b { color:var(--maroon); }
-  @media (max-width: 900px) { main { grid-template-columns: 1fr; height:auto; } #view { height:auto; width:100%; } aside { border-right:0; } }
+  @media (max-width: 1100px) { #view { height: calc(100vh - 250px); } }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; height:auto; } #view { height:auto; width:100%; min-height:0; } aside { border-right:0; } .stage-row { flex-direction:column; } .canvas-wrap { width:100%; } .dl { width:100%; } }
 </style>
 </head>
 <body>
@@ -146,23 +158,6 @@
   </section>
 
   <section class="card">
-    <h3>Format & eksport</h3>
-    <p class="small" style="margin:0 0 4px">Saiz templat: <b>2x2 segi empat sama</b>. Ruang gambar boleh ikut saiz TikTok 9:16 (1080×1920) atau landskap 16:9.</p>
-    <select id="format" hidden></select>
-    <label for="scale">Kualiti eksport</label>
-    <select id="scale">
-      <option value="3840" selected>4K · 3840×3840 (disyorkan)</option>
-      <option value="2560">2K · 2560×2560</option>
-      <option value="1920">HD · 1920px</option>
-    </select>
-    <div class="row" style="margin-top:12px">
-      <button class="primary" id="expOne">⬇ Slaid ini (PNG)</button>
-      <button class="primary" id="expAll">⬇ Semua slaid</button>
-    </div>
-    <p class="small" id="expInfo"></p>
-  </section>
-
-  <section class="card">
     <h3>Media sosial (footer)</h3>
     <p class="small">Edit nama / handle yang dipapar di footer. Tanda ✓ untuk papar (maks. 4). Berubah serta-merta pada semua slaid dan disimpan dalam peranti ini.</p>
     <div id="socialEdit"></div>
@@ -172,12 +167,31 @@
 </aside>
 
 <div class="stage">
-  <div class="canvas-wrap" id="wrap"><canvas id="view"></canvas></div>
+  <div class="stage-row">
+    <div class="canvas-wrap" id="wrap"><canvas id="view"></canvas></div>
+    <section class="card dl" id="dlPanel">
+      <h3>Muat turun</h3>
+      <select id="format" hidden></select>
+      <p class="small" style="margin:0">Saiz templat 2x2 (segi empat sama)</p>
+      <p class="size" id="expSize">3840 × 3840</p>
+      <label for="scale">Kualiti</label>
+      <select id="scale">
+        <option value="3840" selected>4K · 3840 px (terbaik)</option>
+        <option value="2560">2K · 2560 px</option>
+        <option value="1920">HD · 1920 px</option>
+      </select>
+      <button class="primary big" id="expOne">⬇ Muat turun slaid ini</button>
+      <button class="gold big" id="expAll">⬇ Semua slaid (<span id="nSlides">1</span>) · ZIP</button>
+      <p class="small" id="expInfo" style="margin-top:10px"></p>
+      <p class="small" id="expStatus"></p>
+    </section>
+  </div>
   <div class="hint">Seret gambar untuk ubah kedudukan · Roda tetikus / slider untuk zum · Seret fail terus ke bingkai untuk ganti gambar</div>
   <div class="strip" id="strip"></div>
 </div>
 </main>
 <input type="file" id="oneInput" accept="image/*,.heic,.heif,.hif,.tif,.tiff,.psd,.jxl,.svg,.dng,.cr2,.cr3,.crw,.nef,.nrw,.arw,.srf,.sr2,.raf,.orf,.rw2,.rwl,.pef,.srw,.x3f,.3fr,.erf,.kdc,.dcr,.mef,.mos,.mrw,.iiq,.gpr" hidden>
+<div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastUndo" class="gold">Batal</button></div>
 <div class="modal" id="installHelp"><div>
   <h4>Pasang MedSoc Permata Camar</h4>
   <p><b>Android / Chrome / Edge (PC & Mac):</b> tekan ikon ⤓ "Install" di bar alamat, atau menu ⋮ → <i>Install app / Tambah ke skrin utama</i>.</p>
@@ -366,7 +380,9 @@
     document.querySelectorAll('#layouts button').forEach(b => b.classList.toggle('on', b.dataset.k === S().layout));
     const box = $('imgSlots'); box.innerHTML = ''; box.append(slotPanel(0), slotPanel(1));
     const F = CC.FORMATS[state.format];
-    $('expInfo').textContent = `Eksport: ${Math.round(F.w * expScale())}×${Math.round(F.h * expScale())}px PNG (tanpa mampatan).`;
+    $('expInfo').textContent = 'PNG kualiti penuh. "Semua slaid" dimuat turun sebagai satu fail ZIP.';
+    $('expSize').textContent = `${Math.round(F.w * expScale())} × ${Math.round(F.h * expScale())}`;
+    $('nSlides').textContent = state.slides.length;
     strip();
   }
   function strip() {
@@ -375,9 +391,14 @@
       const d = document.createElement('div'); d.className = 'sl' + (i === state.cur ? ' on' : '');
       const c = document.createElement('canvas'); CC.render(c, sl, opts(i, 0.2));
       d.append(c); const n = document.createElement('i'); n.textContent = i + 1; d.append(n);
+      const x = document.createElement('button'); x.className = 'x'; x.type = 'button'; x.textContent = '✕';
+      x.title = `Padam slaid ${i + 1}`; x.setAttribute('aria-label', `Padam slaid ${i + 1}`);
+      x.onclick = (e) => { e.stopPropagation(); deleteSlide(i); };
+      d.append(x);
       d.onclick = () => { state.cur = i; refresh(); };
       box.append(d);
     });
+    const on = box.querySelector('.sl.on'); if (on) on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     const a = document.createElement('button'); a.className = 'add'; a.textContent = '＋'; a.title = 'Tambah slaid';
     a.onclick = () => { state.slides.push(newSlide(S().layout)); state.cur = state.slides.length - 1; refresh(); };
     box.append(a);
@@ -472,6 +493,7 @@
       const files = await window.CamarDrive.downloadAll(images, key, (t) => st.textContent = t);
       const { imgs, failed } = await loadMany(files, (t) => st.textContent = t);
       addImages(imgs);
+      if (imgs.length) $('driveLinks').value = '';   // link dikosongkan; gambar kekal & disimpan
       const notes = [];
       if (stats.video) notes.push(`${stats.video} video (MOV/MP4) diabaikan`);
       if (failed.length) notes.push(`${failed.length} fail gagal dibuka: ${escH(failed.slice(0, 5).join(', '))}`);
@@ -490,7 +512,52 @@
   $('scale').onchange = (e) => { state.exportLong = +e.target.value; localStorage.setItem('camar.long', state.exportLong); refresh(); };
   $('swapBtn').onclick = () => { S().images.reverse(); refresh(); };
   $('dupBtn').onclick = () => { const s = S(); const c = { ...s, images: s.images.map(i => ({ ...i })) }; state.slides.splice(state.cur + 1, 0, c); state.cur++; refresh(); };
-  $('delBtn').onclick = () => { if (state.slides.length === 1) state.slides[0] = newSlide(); else { state.slides.splice(state.cur, 1); state.cur = Math.max(0, state.cur - 1); } refresh(); };
+  // Bunyi tong sampah (dijana dengan Web Audio — tiada fail bunyi): kertas dibuang + dentingan penutup tong
+  let actx = null;
+  function trashSound() {
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === 'suspended') actx.resume();
+      const t = actx.currentTime, sr = actx.sampleRate;
+      // 1) "srett" kertas renyuk: hingar ditapis, beberapa denyut
+      const len = Math.floor(sr * 0.32), buf = actx.createBuffer(1, len, sr), d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) { const k = i / len; d[i] = (Math.random() * 2 - 1) * Math.pow(1 - k, 1.6) * (0.55 + 0.45 * Math.abs(Math.sin(k * 38))); }
+      const n = actx.createBufferSource(); n.buffer = buf;
+      const bp = actx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.setValueAtTime(2600, t); bp.frequency.exponentialRampToValueAtTime(900, t + 0.3); bp.Q.value = 0.9;
+      const gn = actx.createGain(); gn.gain.value = 0.5;
+      n.connect(bp).connect(gn).connect(actx.destination); n.start(t);
+      // 2) "dung" jatuh ke dalam tong + "ting" penutup logam
+      const thud = actx.createOscillator(), gt = actx.createGain();
+      thud.type = 'sine'; thud.frequency.setValueAtTime(170, t + 0.24); thud.frequency.exponentialRampToValueAtTime(70, t + 0.46);
+      gt.gain.setValueAtTime(0.0001, t + 0.24); gt.gain.exponentialRampToValueAtTime(0.7, t + 0.255); gt.gain.exponentialRampToValueAtTime(0.0001, t + 0.5);
+      thud.connect(gt).connect(actx.destination); thud.start(t + 0.24); thud.stop(t + 0.52);
+      [[523, 0.12], [1311, 0.07], [2093, 0.04]].forEach(([f, v]) => {
+        const o = actx.createOscillator(), g = actx.createGain(); o.type = 'triangle'; o.frequency.value = f;
+        g.gain.setValueAtTime(0.0001, t + 0.3); g.gain.exponentialRampToValueAtTime(v, t + 0.31); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.75);
+        o.connect(g).connect(actx.destination); o.start(t + 0.3); o.stop(t + 0.78);
+      });
+    } catch (e) { /* tiada audio: abaikan */ }
+  }
+  // Padam slaid (gambarnya tidak lagi disimpan). Boleh "Batal" dalam 7 saat.
+  let toastT;
+  function toast(msg, undo) {
+    $('toastMsg').textContent = msg; $('toastUndo').hidden = !undo;
+    $('toastUndo').onclick = () => { $('toast').classList.remove('on'); undo && undo(); };
+    $('toast').classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => $('toast').classList.remove('on'), 7000);
+  }
+  const isEmptySlide = (sl) => !sl.images.some(im => im.img) && !sl.title && !sl.subtitle;
+  function deleteSlide(i) {
+    trashSound();
+    const removed = state.slides.splice(i, 1)[0];
+    if (!state.slides.length) state.slides.push(newSlide());
+    state.cur = Math.min(state.cur > i ? state.cur - 1 : state.cur, state.slides.length - 1);
+    refresh(); saveNow();
+    toast(`🗑 Slaid ${i + 1} dibuang`, () => {
+      if (state.slides.length === 1 && isEmptySlide(state.slides[0])) state.slides = [];
+      state.slides.splice(Math.min(i, state.slides.length), 0, removed); state.cur = state.slides.indexOf(removed); refresh();
+    });
+  }
+  $('delBtn').onclick = () => deleteSlide(state.cur);
   const move = (d) => { const j = state.cur + d; if (j < 0 || j >= state.slides.length) return; const a = state.slides; [a[state.cur], a[j]] = [a[j], a[state.cur]]; state.cur = j; refresh(); };
   $('leftBtn').onclick = () => move(-1); $('rightBtn').onclick = () => move(1);
 
@@ -534,21 +601,63 @@
   });
 
   // ---- export ----
-  function exportSlide(i) {
-    return new Promise((res) => {
-      const c = document.createElement('canvas');
-      CC.render(c, state.slides[i], opts(i, expScale()));
-      c.toBlob((blob) => {
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = `permata-camar-carousel-${String(i + 1).padStart(2, '0')}.png`;
-        document.body.append(a); a.click(); a.remove();
-        setTimeout(() => URL.revokeObjectURL(a.href), 4000); res();
-      }, 'image/png');
-    });
+  const slideName = (i) => `permata-camar-carousel-${String(i + 1).padStart(2, '0')}.png`;
+  const renderPng = (i) => new Promise((res, rej) => {
+    const c = document.createElement('canvas');
+    CC.render(c, state.slides[i], opts(i, expScale()));
+    c.toBlob((b) => b ? res(b) : rej(new Error('Gagal menjana PNG')), 'image/png');
+  });
+  function saveBlob(blob, name) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 8000);
   }
-  $('expOne').onclick = () => exportSlide(state.cur);
-  $('expAll').onclick = async () => { busy++; try { for (let i = 0; i < state.slides.length; i++) { await exportSlide(i); await new Promise(r => setTimeout(r, 450)); } } finally { busy--; } };
+  // ZIP ringkas (simpan tanpa mampatan; PNG memang sudah dimampat)
+  const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  const crc32 = (u8) => { let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = CRC[(c ^ u8[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+  const put = (dv, list) => list.forEach(([o, v, z]) => z === 4 ? dv.setUint32(o, v, true) : dv.setUint16(o, v, true));
+  function makeZip(files) {
+    const parts = [], central = []; let off = 0;
+    const d = new Date(), dt = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1), dd = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+    for (const f of files) {
+      const name = new TextEncoder().encode(f.name), crc = crc32(f.data), n = f.data.length;
+      const h = new DataView(new ArrayBuffer(30));
+      put(h, [[0, 0x04034b50, 4], [4, 20, 2], [6, 0x0800, 2], [8, 0, 2], [10, dt, 2], [12, dd, 2], [14, crc, 4], [18, n, 4], [22, n, 4], [26, name.length, 2], [28, 0, 2]]);
+      parts.push(h, name, f.data);
+      const c = new DataView(new ArrayBuffer(46));
+      put(c, [[0, 0x02014b50, 4], [4, 20, 2], [6, 20, 2], [8, 0x0800, 2], [10, 0, 2], [12, dt, 2], [14, dd, 2], [16, crc, 4], [20, n, 4], [24, n, 4], [28, name.length, 2], [30, 0, 2], [32, 0, 2], [34, 0, 2], [36, 0, 2], [38, 0, 4], [42, off, 4]]);
+      central.push(c, name);
+      off += 30 + name.length + n;
+    }
+    const cdSize = central.reduce((a, x) => a + x.byteLength, 0);
+    const e = new DataView(new ArrayBuffer(22));
+    put(e, [[0, 0x06054b50, 4], [4, 0, 2], [6, 0, 2], [8, files.length, 2], [10, files.length, 2], [12, cdSize, 4], [16, off, 4], [20, 0, 2]]);
+    return new Blob([...parts, ...central, e], { type: 'application/zip' });
+  }
+  async function exportSlide(i) { saveBlob(await renderPng(i), slideName(i)); }
+  $('expOne').onclick = async () => {
+    busy++;
+    try { await exportSlide(state.cur); $('expStatus').innerHTML = `<span class="ok">✓ Slaid ${state.cur + 1} dimuat turun.</span>`; }
+    catch (e) { $('expStatus').innerHTML = `<span class="warn">Gagal: ${escH(e.message)}</span>`; }
+    finally { busy--; }
+  };
+  $('expAll').onclick = async () => {
+    const st = $('expStatus'), btn = $('expAll'); busy++; btn.disabled = true;
+    try {
+      if (state.slides.length === 1) { await exportSlide(0); st.innerHTML = '<span class="ok">✓ Dimuat turun.</span>'; return; }
+      const files = [];
+      for (let i = 0; i < state.slides.length; i++) {
+        st.textContent = `Menjana slaid ${i + 1}/${state.slides.length}…`;
+        files.push({ name: slideName(i), data: new Uint8Array(await (await renderPng(i)).arrayBuffer()) });
+        await new Promise(r => setTimeout(r, 0));
+      }
+      const d = new Date(), stamp = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+      saveBlob(makeZip(files), `permata-camar-carousel-${stamp}.zip`);
+      st.innerHTML = `<span class="ok">✓ ${files.length} slaid dimuat turun (ZIP).</span>`;
+    } catch (e) { st.innerHTML = `<span class="warn">Gagal: ${escH(e.message)}</span>`; }
+    finally { busy--; btn.disabled = false; }
+  };
 
   // ---- Simpan kerja automatik (IndexedDB) supaya kemas kini automatik tidak hilangkan kerja ----
   $('resetAll').onclick = () => { if (!confirm('Kosongkan semua slaid dan mula baru?')) return; state.slides = [newSlide()]; state.cur = 0; refresh(); };
