@@ -134,19 +134,123 @@
   let sdkP = null;
   const getSdk = () => sdkP || (sdkP = import(SDK).then(m => m.default || m.Anthropic).catch(e => { sdkP = null; throw new Error('Gagal memuat Claude (semak internet).'); }));
 
-  // Gaya penulisan: Bahasa Melayu baku + prinsip "humanizer" (buang tanda tulisan AI)
-  const GAYA = `Anda penulis media Kompleks Anak Yatim Permata Camar (rumah anak yatim & miskin). Tulis dalam Bahasa Melayu baku yang tepat: ejaan dan tatabahasa mengikut Dewan Bahasa dan Pustaka, imbuhan betul, tanda baca kemas, istilah Inggeris dielakkan jika ada padanan Melayu yang lazim.
+  // Gaya penulisan (arahan user): ayat penyata & keterangan, tenang, umum, tidak beria-ria;
+  // sebut nama kelab / pihak terlibat; AI mengarang keseluruhan ayat (pengguna beri perkara utama sahaja).
+  const GAYA = `Anda penulis media yang berpengalaman untuk Kompleks Anak Yatim Permata Camar (rumah kebajikan anak yatim dan asnaf). Tulis dalam Bahasa Melayu baku yang tepat dan sedap dibaca: ejaan dan tatabahasa mengikut Dewan Bahasa dan Pustaka, imbuhan betul, tanda baca kemas.
 
-Tulis seperti manusia, bukan seperti AI:
-- Nyatakan maklumat terus. Elakkan kontras kosong seperti "bukan sahaja ... malah ..." atau "ini bukan sekadar ..., tetapi ..." kecuali kedua-dua bahagian membawa fakta.
-- Tiada ayat penutup dramatik satu baris yang mengulang maksud ("Itulah yang penting.", "Alhamdulillah, semuanya bermakna.") dan tiada deretan frasa pendek.
-- Tiada pembuka berlakon seperti "Jom kita lihat", "Tahukah anda?", "Inilah yang anda perlu tahu".
-- Jangan paksa senarai tiga perkara; sebut sebanyak yang benar-benar ada.
-- Jangan guna em dash (—) atau en dash (–) sebagai penyambung ayat; guna koma, titik atau titik bertindih. Sempang dalam perkataan (anak-anak, gotong-royong) dan julat masa (8.00–10.00 pagi) dibenarkan.
-- Elakkan kata besar dan klise: amat signifikan, memartabatkan, sinergi, holistik, landskap, impak yang luar biasa, tidak dapat dinafikan, sesungguhnya (berulang), di samping itu (berulang), seterusnya (berulang).
-- Variasikan panjang ayat. Setiap ayat mesti menambah maklumat baharu.
-- JANGAN reka fakta, nama, jawatan, angka, tarikh atau petikan kata-kata. Jika butiran tiada, tulis ayat umum yang jujur tanpa butiran itu. Konteks am yang benar tentang kebajikan anak yatim boleh digunakan.
-- Jangan sekadar menyusun semula input baris demi baris. Fahami maklumat, kemudian karang tulisan yang lengkap, mengalir dan menarik.`;
+Nada dan gaya:
+- Gunakan ayat penyata dan ayat keterangan. Nada tenang, sopan, bermaklumat dan umum, sesuai dibaca oleh semua lapisan masyarakat.
+- Jangan beria-ria atau terlalu teruja. Elakkan ungkapan seperti "Alhamdulillah, program berjaya dengan jayanya!", "gilang-gemilang", "penuh makna", "sangat meriah", "Jom!", "Jangan lepaskan peluang!", tanda seru bertalu-talu dan emoji berlebihan.
+- Pengguna hanya memberi perkara utama. Anda yang mengarang keseluruhan ayat: kembangkan maklumat itu menjadi tulisan yang lengkap, mengalir dan enak dibaca, seperti tulisan penulis manusia yang mahir. Jangan menyalin input baris demi baris.
+- Jika ada nama kelab, persatuan, sekolah, universiti, syarikat, agensi, penaja atau tetamu, sebut nama itu dengan tepat dan penuh dalam ayat yang sesuai (contoh: "Program ini dijalankan dengan kerjasama Kelab ..."). Jangan tinggalkan mana-mana pihak yang disebut.
+- Konteks umum yang munasabah boleh ditambah (contohnya tujuan am menyantuni anak-anak yatim), tetapi JANGAN reka fakta khusus: nama, jawatan, angka, tarikh, masa, tempat atau petikan kata-kata yang tiada dalam maklumat.
+- Elakkan klise tulisan AI (contohnya "bukan sahaja ... malah ...", "tidak dapat dinafikan", "memartabatkan", "sinergi") dan jangan guna em dash (—) sebagai penyambung ayat.`;
+
+  // Variasi rawak setiap penjanaan supaya hasil tidak sama
+  const rnd = (a) => a[Math.floor(Math.random() * a.length)];
+  const variasi = (list) => `\n\nVariasi untuk penjanaan ini (kod ${Math.random().toString(36).slice(2, 7)}): ${rnd(list)}. Pilih susunan ayat dan perkataan yang segar; jangan guna pembuka yang sama seperti biasa.`;
+  const SUDUT_COPY = ['mulakan dengan latar atau suasana program', 'mulakan dengan pihak yang terlibat', 'mulakan dengan tujuan program', 'mulakan dengan aktiviti utama yang dijalankan', 'mulakan dengan peranan Permata Camar terhadap anak-anak secara umum', 'mulakan terus dengan nama program dan penganjurnya'];
+  const SUDUT_BERITA = ['pendahuluan ringkasan yang menjawab siapa, apa, bila dan di mana', 'pendahuluan yang bermula dengan pihak penganjur dan rakan kerjasama', 'pendahuluan yang bermula dengan aktiviti utama program', 'pendahuluan yang bermula dengan tujuan program', 'pendahuluan yang bermula dengan peserta atau golongan yang mendapat manfaat'];
+
+  const taskBerita = ({ w, text, web }, chat) => `Tugas: tulis BERITA yang lengkap bergaya akhbar Malaysia tentang program Kompleks Anak Yatim Permata Camar. Pengguna hanya memberi perkara utama; anda yang menulis keseluruhan berita.
+
+Langkah:
+1. Kenal pasti 5W1H daripada medan pengguna, teks tambahan dan lampiran (tentatif, poster atau gambar). Utamakan medan pengguna jika bercanggah. Isi setiap medan 5W1H dengan ayat ringkas (kosongkan jika tiada maklumat).
+2. Tulis "tajuk": padat dan informatif, 6 hingga 12 patah perkataan, huruf besar di awal perkataan utama, tanpa titik dan tanpa tanda seru.
+3. Tulis "berita": 5 hingga 8 perenggan, kira-kira 250 hingga 450 patah perkataan, dipisah dengan baris kosong:
+   - Pendahuluan yang menjawab Siapa, Apa, Bila dan Di mana.
+   - Latar dan tujuan program (Mengapa).
+   - Perjalanan program dan aturcara mengikut urutan (Bagaimana), termasuk aktiviti, penceramah, tetamu atau penyumbang yang DISEBUT dalam maklumat.
+   - Semua kelab, persatuan, agensi atau rakan kerjasama yang disebut, dengan nama penuh.
+   - Golongan yang terlibat atau mendapat manfaat, jika ada dalam maklumat.
+   - Penutup yang menyebut laman web rasmi ${web} untuk maklumat lanjut atau sumbangan.
+   - Nada laporan berita: ayat penyata, berfakta, tenang. Tiada petikan kata-kata melainkan ada dalam maklumat. Tiada subtajuk, tanda bintang atau emoji.
+
+Medan pengguna: ${JSON.stringify(w || {})}
+Teks tambahan / tentatif: ${text ? text.slice(0, 20000) : '(tiada)'}${variasi(SUDUT_BERITA)}${chat ? '\n\nBalas dengan TAJUK di baris pertama, kemudian teks berita sahaja (tanpa senarai 5W1H, tanpa ulasan).' : ''}`;
+  const claudeBerita = (a, onP) => claude({ system: GAYA, files: a.files, schema: SCHEMA_BERITA, effort: 'medium', text: taskBerita(a) }, onP);
+
+  const taskCopy = ({ d, socials, web, berita }, chat) => {
+    const soc = (socials || []).filter(s => s.enabled !== false && s.handle).map(s => `${s.label}: ${s.handle}`).join('; ');
+    const jenis = { hebahan: 'hebahan / jemputan sebelum program', laporan: 'laporan atau liputan selepas program', derma: 'kempen derma / sumbangan', 'terima-kasih': 'ucapan terima kasih kepada penyumbang dan sukarelawan' }[d.jenis] || d.jenis;
+    return `Tugas: tulis copywriting media sosial yang lengkap, kemas dan siap disiarkan, tetapi tidak terlalu panjang. Pengguna hanya memberi perkara utama; anda yang mengarang keseluruhan ayat.
+Jenis hantaran: ${jenis}.
+Maklumat daripada pengguna: ${JSON.stringify(d)}
+${berita ? 'Berita rujukan (untuk butiran tambahan):\n' + berita.slice(0, 6000) + '\n' : ''}Laman web rasmi (WAJIB ada dalam ketiga-tiga): ${web}
+Media sosial rasmi: ${soc || '-'}
+
+Kehendak setiap platform:
+- "facebook": 80 hingga 150 patah perkataan. Ayat pertama terus menyatakan program dan penganjur dengan nada tenang. Kemudian satu atau dua perenggan pendek yang menerangkan program, pihak terlibat (sebut nama kelab/persatuan) dan tujuannya. Butiran tarikh, masa dan tempat (jika ada) boleh disenaraikan dengan emoji ringkas seperti 📅 ⏰ 📍. Akhiri dengan ayat maklumat lanjut, baris "🌐 ${web}", baris media sosial, dan 4 hingga 6 hashtag relevan (#PermataCamar wajib).
+- "tiktok": kapsyen pendek, maksimum 200 aksara sebelum hashtag, satu atau dua ayat penyata yang jelas, "🔗 ${web}", kemudian 4 hingga 6 hashtag (#PermataCamar wajib).
+- "whatsapp": 60 hingga 120 patah perkataan, format WhatsApp: tajuk *tebal* di baris pertama, salam "Assalamualaikum w.b.t.", isi ringkas dalam ayat penyata (sebut pihak terlibat), butiran berbaris dengan label *tebal*, "🌐 *Laman web:* ${web}" dan senarai media sosial. Tiada hashtag.
+Ketiga-tiga ditulis berbeza mengikut gaya platform; jangan ulang ayat yang sama.${variasi(SUDUT_COPY)}${chat ? '\n\nBalas dengan tiga bahagian berlabel FACEBOOK, TIKTOK dan WHATSAPP sahaja, tanpa ulasan.' : ''}`;
+  };
+  const claudeCopy = (a, onP) => claude({ system: GAYA, schema: SCHEMA_COPY, effort: 'medium', text: taskCopy(a) }, onP);
+  // Arahan penuh untuk ditampal di claude.ai (tanpa API key)
+  const chatPrompt = (kind, a) => GAYA + '\n\n' + (kind === 'berita' ? taskBerita(a, true) : taskCopy(a, true));
+
+  /* ---------------- Claude PERCUMA melalui Puter.js (tanpa API key) ----------------
+     Pengguna log masuk akaun Puter percuma sekali (tetingkap timbul); penggunaan ditanggung
+     oleh akaun Puter pengguna sendiri (ada peruntukan percuma bulanan). */
+  const PUTER_SRC = 'https://js.puter.com/v2/';
+  const PUTER_MODELS = ['claude-sonnet-5-5', 'claude-sonnet-4-6'];
+  const PKEY = 'camar.puter';
+  const puterOn = () => { try { return localStorage.getItem(PKEY) !== 'off'; } catch (e) { return true; } };
+  const setPuterOn = (v) => { try { localStorage.setItem(PKEY, v ? 'on' : 'off'); } catch (e) { /* abaikan */ } };
+  let puterP = null;
+  const loadPuter = () => puterP || (puterP = new Promise((res, rej) => {
+    if (root.puter && root.puter.ai) return res(root.puter);
+    const sc = document.createElement('script'); sc.src = PUTER_SRC; sc.async = true;
+    sc.onload = () => root.puter ? res(root.puter) : rej(new Error('Puter tidak dimuat'));
+    sc.onerror = () => { puterP = null; sc.remove(); rej(new Error('Gagal memuat Claude percuma (semak internet).')); };
+    document.head.append(sc);
+  }));
+  const puterSigned = () => !!(root.puter && root.puter.auth && root.puter.auth.isSignedIn());
+  // Panggil terus dari klik butang (tetingkap log masuk perlukan klik pengguna)
+  let signP = null;
+  function puterSignIn() {
+    if (puterSigned()) return Promise.resolve(true);
+    if (signP) return signP;
+    const go = () => puterSigned() ? true : root.puter.auth.signIn();
+    signP = (root.puter && root.puter.auth ? Promise.resolve(go()) : loadPuter().then(go)).finally(() => { signP = null; });
+    return signP;
+  }
+  const parseJSON = (t) => {
+    t = String(t || '').trim().replace(/^```(?:json)?\s*|\s*```$/g, '');
+    try { return JSON.parse(t); } catch (e) { /* cari blok { ... } */ }
+    const a = t.indexOf('{'), b = t.lastIndexOf('}');
+    if (a >= 0 && b > a) { try { return JSON.parse(t.slice(a, b + 1)); } catch (e) { /* jatuh ke bawah */ } }
+    throw new Error('Jawapan Claude tidak lengkap. Cuba sekali lagi.');
+  };
+  async function puterClaude(text, keys, onP) {
+    onP && onP('Menyambung ke Claude…');
+    const P = await loadPuter();
+    if (!puterSigned()) { onP && onP('Sila log masuk akaun Puter (percuma) dalam tetingkap timbul…'); await puterSignIn(); }
+    const messages = [{ role: 'system', content: GAYA }, { role: 'user', content: text + `\n\nPulangkan HANYA JSON yang sah (tanpa teks lain), dengan kunci: ${keys.map(k => '"' + k + '"').join(', ')}. Semua nilai ialah teks; gunakan \\n untuk baris baharu.` }];
+    let last;
+    for (const model of PUTER_MODELS) {
+      try {
+        onP && onP('Claude sedang menulis…');
+        const r = await P.ai.chat(messages, { model, max_tokens: 6000, normalize: true });
+        const c = r && r.message && r.message.content;
+        const txt = typeof c === 'string' ? c : Array.isArray(c) ? c.filter(x => x && x.type === 'text').map(x => x.text).join('') : String(r || '');
+        return parseJSON(txt);
+      } catch (e) {
+        const m = (e && (e.message || e.msg || (e.error && (e.error.message || e.error)))) || String(e);
+        if (/insufficient_funds|402|usage_limited|funds/i.test(JSON.stringify(e) + m)) throw new Error('Peruntukan percuma akaun Puter bulan ini sudah habis. Cuba bulan depan, atau masukkan Claude API key.');
+        if (/popup|sign.?in|auth/i.test(m) && !puterSigned()) throw new Error('Log masuk Puter dibatalkan atau disekat. Tekan butang sekali lagi dan benarkan tetingkap timbul.');
+        last = new Error(String(m).slice(0, 160));
+        if (/JSON|tidak lengkap/.test(m)) throw last;
+      }
+    }
+    throw last || new Error('Claude tidak tersedia buat masa ini.');
+  }
+  async function puterBerita(a, onP) {
+    let text = a.text || '';
+    for (const f of a.files || []) text += '\n\n' + await readText(f, onP);   // fail dibaca dalam pelayar dahulu
+    return puterClaude(taskBerita(Object.assign({}, a, { text: text.trim() })), ['apa', 'siapa', 'bila', 'dimana', 'mengapa', 'bagaimana', 'tajuk', 'berita'], onP);
+  }
+  const puterCopy = (a, onP) => puterClaude(taskCopy(a), ['facebook', 'tiktok', 'whatsapp'], onP);
 
   async function claude({ system, text, files, schema, effort = 'medium' }, onP) {
     const key = claudeKey(); if (!key) throw new Error('Claude API key belum dimasukkan.');
@@ -191,42 +295,6 @@ Tulis seperti manusia, bukan seperti AI:
   const SCHEMA_BERITA = obj(['apa', 'siapa', 'bila', 'dimana', 'mengapa', 'bagaimana', 'tajuk', 'berita']);
   const SCHEMA_COPY = obj(['facebook', 'tiktok', 'whatsapp']);
 
-  const taskBerita = ({ w, text, web }, chat) => `Tugas: tulis BERITA lengkap bergaya akhbar Malaysia tentang program Kompleks Anak Yatim Permata Camar.
-
-Langkah:
-1. Kenal pasti 5W1H daripada medan pengguna, teks tambahan dan lampiran (tentatif, poster atau gambar). Utamakan medan pengguna jika bercanggah. Isi setiap medan 5W1H dengan ayat ringkas (kosongkan jika benar-benar tiada maklumat).
-2. Tulis "tajuk": padat dan informatif, 6–12 patah perkataan, huruf besar di awal perkataan utama, tanpa titik.
-3. Tulis "berita": 5–8 perenggan, kira-kira 250–450 patah perkataan, dipisah dengan baris kosong (\\n\\n):
-   - Perenggan pendahuluan: Siapa, Apa, Bila dan Di mana dalam satu atau dua ayat.
-   - Latar dan tujuan program (Mengapa).
-   - Perjalanan program dan aturcara mengikut urutan masa (Bagaimana), termasuk aktiviti, penceramah, tetamu atau penyumbang yang DISEBUT dalam maklumat sahaja.
-   - Siapa yang terlibat atau mendapat manfaat (anak-anak, peserta, rakan kerjasama) jika ada dalam maklumat.
-   - Penutup yang menyebut laman web rasmi ${web} untuk maklumat lanjut atau sumbangan.
-   - Tiada petikan kata-kata (quote) melainkan ada dalam maklumat. Tiada subtajuk atau tanda bintang.
-
-Medan pengguna: ${JSON.stringify(w || {})}
-Teks tambahan / tentatif: ${text ? text.slice(0, 20000) : '(tiada)'}${chat ? '\n\nBalas dengan TAJUK di baris pertama, kemudian teks berita sahaja (tanpa senarai 5W1H, tanpa ulasan).' : ''}`;
-  const claudeBerita = (a, onP) => claude({ system: GAYA, files: a.files, schema: SCHEMA_BERITA, effort: 'medium', text: taskBerita(a) }, onP);
-
-  const taskCopy = ({ d, socials, web, berita }, chat) => {
-    const soc = (socials || []).filter(s => s.enabled !== false && s.handle).map(s => `${s.label}: ${s.handle}`).join('; ');
-    const jenis = { hebahan: 'hebahan / jemputan sebelum program', laporan: 'laporan atau liputan selepas program', derma: 'kempen derma / sumbangan', 'terima-kasih': 'ucapan terima kasih kepada penyumbang & sukarelawan' }[d.jenis] || d.jenis;
-    return `Tugas: tulis copywriting media sosial yang lengkap, cantik dan siap disiarkan, TETAPI tidak terlalu panjang.
-Jenis hantaran: ${jenis}.
-Maklumat daripada pengguna: ${JSON.stringify(d)}
-${berita ? 'Berita rujukan (untuk butiran tambahan):\n' + berita.slice(0, 6000) + '\n' : ''}Laman web rasmi (WAJIB ada dalam ketiga-tiga): ${web}
-Media sosial rasmi: ${soc || '-'}
-
-Kehendak setiap platform:
-- "facebook": 90–160 patah perkataan. Baris pertama ialah pembuka yang menarik dan khusus kepada program ini (bukan klise). Kemudian 2–3 perenggan pendek yang bercerita, butiran tarikh/masa/tempat (berbaris dengan emoji yang sesuai seperti 📅 ⏰ 📍) jika ada, seruan tindakan yang jelas, baris "🌐 ${web}", baris media sosial, dan 5–7 hashtag relevan (#PermataCamar wajib).
-- "tiktok": kapsyen pendek, maksimum 220 aksara sebelum hashtag. Baris pertama pembuka yang memancing tontonan, satu ayat isi, seruan tindakan, "🔗 ${web}", kemudian 5–7 hashtag (#PermataCamar wajib, #fyp dibenarkan).
-- "whatsapp": 70–130 patah perkataan, format WhatsApp: tajuk *tebal* di baris pertama, salam "Assalamualaikum w.b.t.", isi ringkas, butiran berbaris dengan emoji dan label *tebal*, seruan tindakan, "🌐 *Laman web:* ${web}", senarai media sosial, dan ajakan untuk menyebarkan mesej. Tiada hashtag.
-Emoji secukupnya, jangan berlebihan. Jangan ulang ayat yang sama di ketiga-tiga platform; setiap satu ditulis untuk gaya platformnya.${chat ? '\n\nBalas dengan tiga bahagian berlabel FACEBOOK, TIKTOK dan WHATSAPP sahaja, tanpa ulasan.' : ''}`;
-  };
-  const claudeCopy = (a, onP) => claude({ system: GAYA, schema: SCHEMA_COPY, effort: 'medium', text: taskCopy(a) }, onP);
-  // Arahan penuh untuk ditampal di claude.ai (tanpa API key)
-  const chatPrompt = (kind, a) => GAYA + '\n\n' + (kind === 'berita' ? taskBerita(a, true) : taskCopy(a, true));
-
   // Gemini (alternatif): arahan gaya yang sama, jawapan JSON
   async function aiBerita(a, onP) {
     const parts = [{ text: GAYA + '\n\n' + taskBerita(a) + '\n\nPulangkan JSON: {"apa":"","siapa":"","bila":"","dimana":"","mengapa":"","bagaimana":"","tajuk":"","berita":""}' }];
@@ -235,9 +303,9 @@ Emoji secukupnya, jangan berlebihan. Jangan ulang ayat yang sama di ketiga-tiga 
   }
   const aiCopy = (a, onP) => gemini([{ text: GAYA + '\n\n' + taskCopy(a) + '\n\nPulangkan JSON: {"facebook":"","tiktok":"","whatsapp":""}' }], onP);
 
-  // Pilih penulis: Claude (jika key ada) → Gemini → tiada (penjana terbina)
-  const provider = () => claudeKey() ? 'claude' : aiKey() ? 'gemini' : '';
-  const writeBerita = (a, onP) => provider() === 'claude' ? claudeBerita(a, onP) : aiBerita(a, onP);
-  const writeCopy = (a, onP) => provider() === 'claude' ? claudeCopy(a, onP) : aiCopy(a, onP);
-  root.CamarAI = { readText, aiKey, setAiKey, claudeKey, setClaudeKey, provider, writeBerita, writeCopy, chatPrompt, aiBerita, aiCopy, isPdf };
+  // Pilih penulis: Claude API key → Claude percuma (Puter) → Gemini key → penjana terbina
+  const provider = () => claudeKey() ? 'claude' : puterOn() ? 'puter' : aiKey() ? 'gemini' : '';
+  const writeBerita = (a, onP) => ({ claude: claudeBerita, gemini: aiBerita, puter: puterBerita })[provider()](a, onP);
+  const writeCopy = (a, onP) => ({ claude: claudeCopy, gemini: aiCopy, puter: puterCopy })[provider()](a, onP);
+  root.CamarAI = { readText, aiKey, setAiKey, claudeKey, setClaudeKey, provider, puterOn, setPuterOn, loadPuter, puterSigned, puterSignIn, writeBerita, writeCopy, chatPrompt, aiBerita, aiCopy, isPdf };
 })(window);

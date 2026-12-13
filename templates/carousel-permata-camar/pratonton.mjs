@@ -182,7 +182,7 @@ footer{background:var(--d);color:var(--gl);font-size:13px;padding:16px 18px;text
   <h3>7. Berita 5W1H</h3>
   <ol><li>Tab <b>📰 Berita 5W1H</b>: 6 bar — Apa, Siapa, Bila, Di mana, Mengapa, Bagaimana. Setiap bar ada contoh (<i>guna contoh</i>). Tiada yang wajib.</li>
   <li>Atau muat naik <b>tentatif PDF / gambar</b> → <i>Baca &amp; isi 5W1H</i> atau terus <i>Jana berita dari tentatif</i>. Teks gambar & PDF imbasan dibaca automatik.</li>
-  <li>Muat turun .txt / Word, atau <i>Jadikan copywriting</i>. Copywriting &amp; berita dikarang oleh <b>Claude AI</b> (BM baku, gaya manusia): masukkan Claude API key dari <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a> di kad <i>Penulis AI</i>, atau tekan <i>Salin arahan untuk Claude.ai</i>.</li></ol>
+  <li>Muat turun .txt / Word, atau <i>Jadikan copywriting</i>. Copywriting &amp; berita dikarang oleh <b>Claude AI</b>: anda beri perkara utama, Claude menulis ayat penyata yang tenang, sebut nama kelab / pihak terlibat, berbeza setiap kali. <b>Percuma tanpa API key</b>: kali pertama, log masuk akaun Puter percuma dalam tetingkap timbul.</li></ol>
 </div></section>
 <footer>Pratonton automatik · versi ${esc(commit || '-')}</footer>
 <div class="toast" id="toast" role="status"></div>
