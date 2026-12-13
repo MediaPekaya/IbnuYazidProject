@@ -37,6 +37,7 @@
   button.primary:hover { filter:brightness(1.12); }
   button.gold { background:linear-gradient(180deg,#e9cd6c,#b08d24); color:var(--deep); border-color:#9c7a1c; }
   .layouts { display:grid; grid-template-columns: repeat(4, 1fr); gap:8px; }
+  .layouts .grp { grid-column:1/-1; font:600 11px Poppins; letter-spacing:1px; color:var(--gold); text-transform:uppercase; margin-top:4px; }
   .layouts button { padding:4px; background:#fbf5ea; border-radius:10px; }
   .layouts button canvas { width:100%; max-height:120px; object-fit:contain; display:block; border-radius:6px; }
   .layouts button span { display:block; font:500 10px Poppins; color:var(--mut); margin-top:3px; line-height:1.2; }
@@ -107,13 +108,13 @@
 
   <section class="card">
     <h3>Format & eksport</h3>
-    <label for="format">Saiz</label>
-    <select id="format"></select>
+    <p class="small" style="margin:0 0 4px">Saiz templat: <b>2x2 segi empat sama</b>. Ruang gambar boleh ikut saiz TikTok 9:16 (1080×1920) atau landskap 16:9.</p>
+    <select id="format" hidden></select>
     <label for="scale">Kualiti eksport</label>
     <select id="scale">
-      <option value="3840" selected>4K · sisi panjang 3840px (disyorkan)</option>
-      <option value="2560">2K · sisi panjang 2560px</option>
-      <option value="1920">HD · sisi panjang 1920px (TikTok asli 1080×1920)</option>
+      <option value="3840" selected>4K · 3840×3840 (disyorkan)</option>
+      <option value="2560">2K · 2560×2560</option>
+      <option value="1920">HD · 1920px</option>
     </select>
     <div class="row" style="margin-top:12px">
       <button class="primary" id="expOne">⬇ Slaid ini (PNG)</button>
@@ -144,11 +145,11 @@
   const $ = (id) => document.getElementById(id);
   const view = $('view');
   const state = {
-    format: localStorage.getItem('camar.fmt2') || '1x1',
+    format: '1x1',
     exportLong: +(localStorage.getItem('camar.long') || 3840),
     slides: [], cur: 0
   };
-  const newSlide = (layout) => ({ layout: layout || 'kiri-kanan', title: '', subtitle: '', images: [{ zoom: 1, x: 0, y: 0 }, { zoom: 1, x: 0, y: 0 }] });
+  const newSlide = (layout) => ({ layout: layout || '916-kiri-kanan', title: '', subtitle: '', images: [{ zoom: 1, x: 0, y: 0 }, { zoom: 1, x: 0, y: 0 }] });
   state.slides.push(newSlide());
   let lastInfo = null;
 
@@ -170,7 +171,10 @@
   // ---- layout picker (thumbnail dijana enjin sebenar) ----
   function buildLayoutButtons() {
     const box = $('layouts'); box.innerHTML = '';
+    const grp = (t) => { const d = document.createElement('div'); d.className = 'grp'; d.textContent = t; box.append(d); };
+    grp('Ruang ikut saiz gambar (penuh, tak dipotong)');
     for (const [k, L] of Object.entries(CC.LAYOUTS)) {
+      if (k === 'kiri-kanan') grp('Susun atur bebas (gambar dipotong ikut ruang)');
       const b = document.createElement('button'); b.dataset.k = k; b.title = L.name + ' — ' + L.hint;
       const c = document.createElement('canvas');
       CC.render(c, { layout: k, images: [] }, { format: state.format, scale: 0.2, index: 0, total: 1 });
@@ -255,7 +259,7 @@
     for (let i = 0; i < imgs.length; i += 2) pairs.push([imgs[i], imgs[i + 1]]);
     const made = pairs.map(([a, b]) => {
       const sl = newSlide();
-      const al = CC.autoLayout(a.img, b && b.img, state.format);
+      const al = CC.autoLayout(a.img, b && b.img);
       sl.layout = al.layout;
       sl.images = al.swap ? [b, a] : [a, b || { zoom: 1, x: 0, y: 0 }];
       return sl;
