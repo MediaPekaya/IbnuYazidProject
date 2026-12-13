@@ -34,3 +34,10 @@ Live: https://mediapekaya.github.io/IbnuYazidProject/medsocpermatacamar/
 
 ## Tajuk
 Tajuk & sub-tajuk diguna pada semua slaid secara lalai (kanvas, jalur bawah dan fail eksport). Nyahtanda *semua slaid* untuk tajuk berasingan.
+
+## 3 bahagian: Templat · Copywriting · Berita 5W1H
+- **Copywriting** (`teks.js`, `alat.js`): Facebook, TikTok, WhatsApp — semua sebut https://permatacamar.org + media sosial footer.
+- **Berita 5W1H**: 6 bar dengan contoh, tiada medan wajib → *Jana berita*; muat turun .txt / .doc.
+- **Tentatif PDF / gambar** (`ai.js`): pdf.js + OCR Tesseract (BM+EN) → isi 5W1H automatik → *Jana berita dari tentatif*.
+- **Gemini AI (pilihan, percuma)**: key dari aistudio.google.com/apikey, disimpan dalam pelayar sahaja. Tanpa key, penjana terbina tetap berfungsi.
+- Latar aplikasi: ornamen geometri Islamik pudar (poster tidak berubah).
