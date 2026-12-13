@@ -55,10 +55,12 @@ Gambar dipasang 2 setiap slaid ikut turutan. Output papar nilai `dibesarkan k×`
 - **Kemas kini automatik tanpa butang**: workflow tulis `version.json` (SHA commit) setiap deploy; aplikasi semak setiap 60s & bila dibuka semula → simpan kerja (IndexedDB) → muat semula sendiri. Service worker `sw.js` = network-first. Kerja user (gambar, susun atur, tajuk) kekal selepas muat semula.
 - Selepas ubah templat: commit → merge `main` → push; Pages deploy ~1–2 minit kemudian semua peranti dapat versi baru sendiri.
 
-## Pratonton PDF (WAJIB setiap kali update — arahan tetap user)
-Selepas apa-apa perubahan pada templat/aplikasi (dan selepas push ke `main`), jana PDF pratonton & **hantar terus** dengan SendUserFile `display: "render"` supaya terbuka di panel kanan chat:
+## Pratonton (WAJIB setiap kali update — arahan tetap user)
+Selepas apa-apa perubahan pada templat/aplikasi (dan selepas push ke `main`), jana halaman pratonton dan terbit semula ke **artifact Claude yang sama** supaya user buka di panel kanan chat dengan link yang **boleh ditekan** (+ butang Salin):
 ```bash
 node templates/carousel-permata-camar/pratonton.mjs --menegak a.jpg b.jpg --melintang c.jpg d.jpg \
-  --nota "Ringkasan perubahan" --out <scratchpad>/pratonton-medsoc-permata-camar.pdf
+  --nota "Ringkasan perubahan" --html <scratchpad>/artifact/index.html
 ```
-Isi PDF (4 halaman): kulit (logo aplikasi, link aplikasi, **butang + link pasang aplikasi `#pasang`**, link laman web & media sosial — semua boleh ditekan & disalin), contoh slaid, semua susun atur, cara guna. Gambar contoh tidak disimpan dalam repo (beri gambar user; tanpa gambar = blok warna contoh). Link `…/medsocpermatacamar/#pasang` buka panduan pasang + butang *Pasang sekarang* dalam aplikasi.
+- Artifact: slug `a49b9bc5-a1db-4209-b904-d970ede20393` (https://claude.ai/artifact/MKwGt6s2P2kzPooJBx8LgA). Republish: `get_artifact` (ambil version & read) → `publish_files` slug + `base_version` (+ `shared_live` jika read bukan owner), `as: index.html`.
+- **Jangan hantar PDF sebagai pratonton panel**: panel Claude papar PDF sebagai imej, link tak boleh ditekan (user dah alami). `--out fail.pdf` hanya bila user minta PDF.
+- Kandungan: link aplikasi + **Pasang** (`#pasang`), laman web & media sosial (semua ada butang Salin), contoh slaid, 12 susun atur kosong dengan nisbah + saiz gambar, cara guna. Gambar contoh tidak disimpan dalam repo. Link `…/medsocpermatacamar/#pasang` buka panduan pasang + butang *Pasang sekarang* dalam aplikasi.
