@@ -2,17 +2,18 @@
 /* Jana slaid carousel Permata Camar terus dari fail gambar (tanpa buka pelayar).
  *
  *   node render.mjs projek.json [folder-output]
- *   node render.mjs --auto gambar1.jpg gambar2.jpg ... [--out folder] [--format 4x5|1x1] [--scale 2]
+ *   node render.mjs --auto gambar1.jpg gambar2.jpg ... [--out folder] [--format 1x1|4x5] [--width 3840]
  *
  * projek.json:
  * {
- *   "format": "4x5", "scale": 2, "showCounter": true,
+ *   "format": "1x1", "width": 3840, "showCounter": true,
  *   "slides": [
  *     { "layout": "auto", "title": "", "subtitle": "",
  *       "images": [ {"src": "a.jpg", "zoom": 1, "x": 0, "y": 0}, {"src": "b.jpg"} ] }
  *   ]
  * }
- * layout: auto | kiri-kanan | kiri-kanan-takuk | atas-bawah | panorama | kubah-medalion | bertindih | dua-medalion | pepenjuru
+ * format: 1x1 (2x2, lalai) | 4x5.  width: lebar eksport px (lalai 3840 = 4K)
+ * layout: auto | kiri-kanan | atas-bawah | lebar-sempit | atas-besar | berperingkat | bertindih | pepenjuru
  * x / y: -1 (kiri/atas) .. 0 (tengah) .. 1 (kanan/bawah). zoom: 1..3
  */
 import { createServer } from 'node:http';
@@ -32,7 +33,7 @@ function parseArgs(argv) {
     if (v === '--auto') a.auto = true;
     else if (v === '--out') a.out = argv[++i];
     else if (v === '--format') a.format = argv[++i];
-    else if (v === '--scale') a.scale = +argv[++i];
+    else if (v === '--width') a.width = +argv[++i];
     else if (v === '--title') a.title = argv[++i];
     else a.files.push(v);
   }
@@ -46,13 +47,14 @@ async function main() {
     base = process.cwd();
     const slides = [];
     for (let i = 0; i < args.files.length; i += 2) slides.push({ layout: 'auto', title: i === 0 && args.title ? args.title : '', images: [{ src: args.files[i] }, args.files[i + 1] ? { src: args.files[i + 1] } : {}] });
-    job = { format: args.format || '4x5', scale: args.scale || 2, showCounter: true, slides };
+    job = { format: args.format || '1x1', width: args.width || 3840, showCounter: true, slides };
   } else {
     if (!args.files[0]) { console.error('Guna: node render.mjs projek.json [folder-output]  atau  --auto a.jpg b.jpg ...'); process.exit(1); }
     const p = path.resolve(args.files[0]); base = path.dirname(p);
     job = JSON.parse(await readFile(p, 'utf8'));
     if (args.files[1]) args.out = args.files[1];
   }
+  job.scale = (job.width || 3840) / 1080;
   const outDir = path.resolve(args.out || job.out || path.join(base, 'output-carousel'));
   await mkdir(outDir, { recursive: true });
 
@@ -95,8 +97,8 @@ async function main() {
     const out = [];
     for (let i = 0; i < slides.length; i++) {
       const c = document.createElement('canvas');
-      const info = CC.render(c, slides[i], { format: job.format || '4x5', scale: job.scale || 2, index: i, total: slides.length, showCounter: job.showCounter !== false });
-      const stretch = info.slots.filter(s => s.s).map(s => ({ img: 'AB'[s.img], k: +(s.s * (job.scale || 2)).toFixed(2) }));
+      const info = CC.render(c, slides[i], { format: job.format || '1x1', scale: job.scale, index: i, total: slides.length, showCounter: job.showCounter !== false });
+      const stretch = info.slots.filter(s => s.s).map(s => ({ img: 'AB'[s.img], k: +(s.s * job.scale).toFixed(2) }));
       out.push({ layout: slides[i].layout, data: c.toDataURL('image/png'), w: c.width, h: c.height, stretch });
     }
     return out;
@@ -106,7 +108,7 @@ async function main() {
     const r = results[i];
     const f = path.join(outDir, `permata-camar-carousel-${String(i + 1).padStart(2, '0')}.png`);
     await writeFile(f, Buffer.from(r.data.split(',')[1], 'base64'));
-    const warn = r.stretch.filter(s => s.k > 1.25).map(s => `⚠ ${s.img} diregang ${s.k}×`).join(' ');
+    const warn = r.stretch.filter(s => s.k > 1.05).map(s => `${s.k > 2.2 ? '⚠ ' : ''}${s.img} dibesarkan ${s.k}×`).join(' ');
     console.log(`${f}  ${r.w}x${r.h}  [${r.layout}] ${warn}`);
   }
   await browser.close(); server.close();
