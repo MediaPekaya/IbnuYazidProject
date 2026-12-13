@@ -38,7 +38,7 @@
   button.gold { background:linear-gradient(180deg,#e9cd6c,#b08d24); color:var(--deep); border-color:#9c7a1c; }
   .layouts { display:grid; grid-template-columns: repeat(4, 1fr); gap:8px; }
   .layouts button { padding:4px; background:#fbf5ea; border-radius:10px; }
-  .layouts button canvas { width:100%; display:block; border-radius:6px; }
+  .layouts button canvas { width:100%; max-height:120px; object-fit:contain; display:block; border-radius:6px; }
   .layouts button span { display:block; font:500 10px Poppins; color:var(--mut); margin-top:3px; line-height:1.2; }
   .layouts button.on { outline:2.5px solid var(--maroon); background:#f6e7cf; }
   .img-slot { border:1px dashed #d4bf94; border-radius:12px; padding:10px; margin-top:10px; background:#fffcf5; }
@@ -111,11 +111,10 @@
     <select id="format"></select>
     <label for="scale">Kualiti eksport</label>
     <select id="scale">
-      <option value="3840" selected>4K · 3840px (disyorkan)</option>
-      <option value="2160">2K · 2160px</option>
-      <option value="1080">Standard · 1080px</option>
+      <option value="3840" selected>4K · sisi panjang 3840px (disyorkan)</option>
+      <option value="2560">2K · sisi panjang 2560px</option>
+      <option value="1920">HD · sisi panjang 1920px (TikTok asli 1080×1920)</option>
     </select>
-    <div class="chk"><input type="checkbox" id="counter" checked><label for="counter" style="margin:0">Papar nombor slaid (01 / 05 →)</label></div>
     <div class="row" style="margin-top:12px">
       <button class="primary" id="expOne">⬇ Slaid ini (PNG)</button>
       <button class="primary" id="expAll">⬇ Semua slaid</button>
@@ -146,8 +145,7 @@
   const view = $('view');
   const state = {
     format: localStorage.getItem('camar.fmt2') || '1x1',
-    exportW: +(localStorage.getItem('camar.expw') || 3840),
-    showCounter: localStorage.getItem('camar.counter') !== '0',
+    exportLong: +(localStorage.getItem('camar.long') || 3840),
     slides: [], cur: 0
   };
   const newSlide = (layout) => ({ layout: layout || 'kiri-kanan', title: '', subtitle: '', images: [{ zoom: 1, x: 0, y: 0 }, { zoom: 1, x: 0, y: 0 }] });
@@ -158,9 +156,8 @@
 
   // ---- format select ----
   for (const [k, f] of Object.entries(CC.FORMATS)) $('format').add(new Option(f.label, k, false, k === state.format));
-  $('scale').value = String(state.exportW);
-  const expScale = () => state.exportW / 1080;
-  $('counter').checked = state.showCounter;
+  $('scale').value = String(state.exportLong);
+  const expScale = () => { const F = CC.FORMATS[state.format]; return state.exportLong / Math.max(F.w, F.h); };
 
   // ---- footer info ----
   $('footerInfo').innerHTML =
@@ -168,7 +165,7 @@
     CFG.socials.filter(s => s.enabled).map(s => `${s.label}: <b>${s.handle}</b>`).join('<br>');
 
   const S = () => state.slides[state.cur];
-  const opts = (i, scale) => ({ format: state.format, scale, index: i, total: state.slides.length, showCounter: state.showCounter });
+  const opts = (i, scale) => ({ format: state.format, scale, index: i, total: state.slides.length });
 
   // ---- layout picker (thumbnail dijana enjin sebenar) ----
   function buildLayoutButtons() {
@@ -193,7 +190,7 @@
       const info = lastInfo && lastInfo.slots.find(s => s.img === idx);
       const k = info && info.s ? info.s * scaleOut : 0;
       const q = k > 2.2 ? `<span class="warn">⚠ dibesarkan ${k.toFixed(2)}× — mungkin kabur; guna gambar lebih besar / susun atur lain</span>`
-              : k > 1.05 ? `<span class="amb">dibesarkan ${k.toFixed(2)}× untuk ${state.exportW}px (pilih 2160px untuk piksel asli 100%)</span>`
+              : k > 1.05 ? `<span class="amb">dibesarkan ${k.toFixed(2)}× pada eksport ini (kualiti lebih rendah = kurang pembesaran)</span>`
               : `<span class="ok">✓ Piksel asli, tiada pembesaran</span>`;
       meta = `${st.name || ''}<br>${st.img.naturalWidth}×${st.img.naturalHeight}px · ${q}`;
     }
@@ -258,7 +255,7 @@
     for (let i = 0; i < imgs.length; i += 2) pairs.push([imgs[i], imgs[i + 1]]);
     const made = pairs.map(([a, b]) => {
       const sl = newSlide();
-      const al = CC.autoLayout(a.img, b && b.img);
+      const al = CC.autoLayout(a.img, b && b.img, state.format);
       sl.layout = al.layout;
       sl.images = al.swap ? [b, a] : [a, b || { zoom: 1, x: 0, y: 0 }];
       return sl;
@@ -273,8 +270,7 @@
   $('subtitle').oninput = (e) => { S().subtitle = e.target.value; draw(); };
   $('title').onchange = $('subtitle').onchange = () => strip();
   $('format').onchange = (e) => { state.format = e.target.value; localStorage.setItem('camar.fmt2', state.format); buildLayoutButtons(); refresh(); };
-  $('scale').onchange = (e) => { state.exportW = +e.target.value; localStorage.setItem('camar.expw', state.exportW); refresh(); };
-  $('counter').onchange = (e) => { state.showCounter = e.target.checked; localStorage.setItem('camar.counter', state.showCounter ? '1' : '0'); refresh(); };
+  $('scale').onchange = (e) => { state.exportLong = +e.target.value; localStorage.setItem('camar.long', state.exportLong); refresh(); };
   $('swapBtn').onclick = () => { S().images.reverse(); refresh(); };
   $('dupBtn').onclick = () => { const s = S(); const c = { ...s, images: s.images.map(i => ({ ...i })) }; state.slides.splice(state.cur + 1, 0, c); state.cur++; refresh(); };
   $('delBtn').onclick = () => { if (state.slides.length === 1) state.slides[0] = newSlide(); else { state.slides.splice(state.cur, 1); state.cur = Math.max(0, state.cur - 1); } refresh(); };

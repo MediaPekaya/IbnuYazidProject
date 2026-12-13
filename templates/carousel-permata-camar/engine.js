@@ -12,7 +12,9 @@
 
   const FORMATS = {
     '1x1': { w: 1080, h: 1080, label: 'Segi empat sama 2x2 (1:1)' },
-    '4x5': { w: 1080, h: 1350, label: 'Potret 4:5' }
+    '4x5': { w: 1080, h: 1350, label: 'Potret 4:5' },
+    // TikTok: zon selamat — atas (tab For You) & bawah (kapsyen/butang) dielak untuk kandungan penting
+    '9x16': { w: 1080, h: 1920, label: 'TikTok 9:16 · 1080×1920', safeTop: 110, safeBottom: 300 }
   };
   const EXPORT_WIDTHS = [1080, 2160, 3840];   // 3840 = 4K (lalai)
 
@@ -23,6 +25,7 @@
 
   let S = 1;
   let LOGO = null;
+  let KHAT = null;   // { paths:[Path2D], x, y, w, h }
   const ICONS = {};
   const bgCache = new Map();
 
@@ -94,15 +97,16 @@
   /* ---------------- geometri halaman ---------------- */
   function geom(F, slide) {
     const W = F.w, H = F.h, tall = H >= 1300;
-    const footerH = tall ? 160 : 132, footerTop = H - footerH;
+    const safeTop = F.safeTop || 0, safeBottom = F.safeBottom || 0;
+    const footerH = tall ? 160 : 132, footerTop = H - safeBottom - footerH;
     const lineY = footerTop - 30, webY = lineY - 16;
     const zoneBottom = webY - 40;
-    const logoY = tall ? 34 : 24, logoH = tall ? 116 : 92;
+    const logoY = (tall ? 34 : 24) + safeTop, logoH = tall ? 116 : 92;
     let y = logoY + logoH, titleY = null, subY = null;
     if (slide.title) { titleY = y + (tall ? 58 : 50); y = titleY; }
     if (slide.subtitle) { subY = y + (slide.title ? 38 : 42); y = subY; }
     const zoneTop = y + (slide.title || slide.subtitle ? 34 : 24);
-    return { W, H, tall, footerH, footerTop, lineY, webY, logoY, logoH, titleY, subY,
+    return { W, H, tall, safeBottom, footerH, footerTop, lineY, webY, logoY, logoH, titleY, subY,
       zone: { x: 40, y: zoneTop, w: W - 80, h: zoneBottom - zoneTop } };
   }
 
@@ -190,12 +194,21 @@
     while (ctx.measureText(text).width > maxW && s > 14) { s -= 1; ctx.font = `${weight} ${s}px ${family}`; }
     return s;
   }
-  function drawHeader(ctx, G, slide, opt) {
+  function drawHeader(ctx, G, slide) {
     const W = G.W;
+    // Logo + khat Jawi sebelah-menyebelah, dipusatkan sebagai satu kumpulan
+    const lh = G.logoH, lw = LOGO ? lh * LOGO.width / LOGO.height : 0;
+    const kh = KHAT ? lh * 0.62 : 0, kw = KHAT ? kh * KHAT.w / KHAT.h : 0, gap = KHAT ? 26 : 0;
+    const x0 = W / 2 - (lw + gap + kw) / 2;
     if (LOGO) {
-      const lh = G.logoH, lw = lh * LOGO.width / LOGO.height;
       ctx.save(); ctx.shadowColor = 'rgba(60,0,8,0.16)'; ctx.shadowBlur = 16 * S; ctx.shadowOffsetY = 5 * S;
-      ctx.drawImage(LOGO, W / 2 - lw / 2, G.logoY, lw, lh); ctx.restore();
+      ctx.drawImage(LOGO, x0, G.logoY, lw, lh); ctx.restore();
+    }
+    if (KHAT) {
+      const kx = x0 + lw + gap, ky = G.logoY + (lh - kh) / 2;
+      ctx.save(); ctx.translate(kx, ky); ctx.scale(kh / KHAT.h, kh / KHAT.h); ctx.translate(-KHAT.x, -KHAT.y);
+      ctx.fillStyle = COL.maroon; for (const p of KHAT.paths) ctx.fill(p, 'nonzero');
+      ctx.restore();
     }
     ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
     if (slide.title) {
@@ -209,22 +222,6 @@
       ctx.letterSpacing = '0px';
     }
     ctx.restore();
-    if (opt.showCounter && opt.total > 1) {
-      const txt = String(opt.index + 1).padStart(2, '0') + ' / ' + String(opt.total).padStart(2, '0');
-      ctx.save(); ctx.font = '600 18px Poppins'; ctx.letterSpacing = '1px';
-      const tw = ctx.measureText(txt).width, more = opt.index < opt.total - 1;
-      const pw = tw + (more ? 64 : 40), ph = 40, px = W - 40 - pw, py = G.logoY + 8;
-      ctx.beginPath(); ctx.roundRect(px, py, pw, ph, ph / 2);
-      ctx.fillStyle = COL.maroon; ctx.fill();
-      ctx.fillStyle = COL.cream; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
-      ctx.fillText(txt, px + 20, py + ph / 2 + 1);
-      if (more) {
-        const ax = px + pw - 26, ay = py + ph / 2;
-        ctx.strokeStyle = COL.goldLight; ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-        ctx.beginPath(); ctx.moveTo(ax - 7, ay); ctx.lineTo(ax + 6, ay); ctx.moveTo(ax + 1, ay - 5); ctx.lineTo(ax + 6, ay); ctx.lineTo(ax + 1, ay + 5); ctx.stroke();
-      }
-      ctx.restore();
-    }
   }
   function drawWebsite(ctx, G) {
     const W = G.W, y = G.lineY;
@@ -236,7 +233,7 @@
     ctx.fillStyle = g; ctx.fillRect(40, y - 1, W - 80, 2);
     // teks laman web (atas garisan)
     const label = CFG.website.label;
-    ctx.font = '600 24px Poppins'; ctx.letterSpacing = '2px';
+    ctx.font = '600 23px Poppins'; ctx.letterSpacing = '1.5px';
     const tw = ctx.measureText(label).width, iw = 24, gap = 12, sx = W / 2 - (tw + iw + gap) / 2;
     const ty = G.webY, icx = sx + iw / 2, icy = ty - 8.5, r = 10.5;
     ctx.strokeStyle = COL.goldDark; ctx.lineWidth = 1.7;
@@ -258,9 +255,21 @@
     rg.addColorStop(0, 'rgba(230,200,98,0.16)'); rg.addColorStop(1, 'rgba(230,200,98,0)');
     ctx.fillStyle = rg; ctx.fillRect(0, top, W, H - top);
     ctx.fillStyle = goldGrad(ctx, 0, top, W, 0); ctx.fillRect(0, top, W, 3);
+    // TikTok: ruang zon selamat bawah dihias nama organisasi (boleh ditutup kapsyen TikTok)
+    if (G.safeBottom > 0) {
+      const by = top + G.footerH, bh = H - by, mid = by + bh * 0.42;
+      const lg = ctx.createLinearGradient(W * 0.2, 0, W * 0.8, 0);
+      lg.addColorStop(0, 'rgba(230,200,98,0)'); lg.addColorStop(0.5, 'rgba(230,200,98,0.45)'); lg.addColorStop(1, 'rgba(230,200,98,0)');
+      ctx.fillStyle = lg; ctx.fillRect(W * 0.2, by, W * 0.6, 1);
+      ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+      ctx.font = 'italic 600 30px "Playfair Display"'; ctx.fillStyle = 'rgba(230,200,98,0.75)';
+      ctx.fillText('Kompleks Anak Yatim Permata Camar', W / 2, mid);
+      ctx.font = '500 14px Poppins'; ctx.letterSpacing = '5px'; ctx.fillStyle = 'rgba(251,243,223,0.5)';
+      ctx.fillText('KUANTAN · PAHANG', W / 2, mid + 34); ctx.letterSpacing = '0px';
+    }
     // media sosial — jarak sama rata ikut lebar sebenar
     const list = CFG.socials.filter(s => s.enabled);
-    const cy = top + (H - top) / 2 + 2, ic = G.tall ? 52 : 46, gapIT = 13;
+    const cy = top + G.footerH / 2 + 2, ic = G.tall ? 52 : 46, gapIT = 13;
     let hs = G.tall ? 20 : 19, groups, gap;
     for (;;) {
       groups = list.map(s => {
@@ -309,7 +318,7 @@
     return { G, lay: L.build(G.zone) };
   }
 
-  // opt: { format, scale, index, total, showCounter }
+  // opt: { format, scale }
   // slide: { layout, title, subtitle, images: [ {img, zoom, x, y}, {…} ] }
   function render(canvas, slide, opt) {
     const F = FORMATS[opt.format] || FORMATS['1x1'];
@@ -320,7 +329,7 @@
     ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
     const { G, lay } = layoutFor(slide, F);
     ctx.drawImage(buildBackground(F, S), 0, 0, F.w, F.h);
-    drawHeader(ctx, G, slide, opt);
+    drawHeader(ctx, G, slide);
     if (lay.shadowOnce) softShadow(ctx, lay.shadowOnce, false);
     const info = [];
     for (const slot of lay.slots) {
@@ -353,13 +362,14 @@
   }
 
   // Pilih susun atur ikut orientasi gambar. Pulangkan {layout, swap}
-  function autoLayout(a, b) {
+  function autoLayout(a, b, format) {
     const r = (im) => im ? (im.naturalWidth || im.width) / (im.naturalHeight || im.height) : 1;
     const ra = r(a), rb = r(b), L = (x) => x > 1.15, P = (x) => x < 0.9;
     if (L(ra) && L(rb)) return { layout: 'atas-bawah', swap: false };
     if (P(ra) && P(rb)) return { layout: 'kiri-kanan', swap: false };
-    if (L(ra) && P(rb)) return { layout: 'lebar-sempit', swap: false };
-    if (P(ra) && L(rb)) return { layout: 'lebar-sempit', swap: true };
+    const tiktok = format === '9x16';
+    if (L(ra) && P(rb)) return tiktok ? { layout: 'atas-besar', swap: true } : { layout: 'lebar-sempit', swap: false };
+    if (P(ra) && L(rb)) return tiktok ? { layout: 'atas-besar', swap: false } : { layout: 'lebar-sempit', swap: true };
     return { layout: 'kiri-kanan', swap: false };
   }
 
@@ -373,6 +383,11 @@
     for (const k in CFG.icons) ICONS[k] = new Path2D(CFG.icons[k]);
     readyP = Promise.all([
       loadImage(base + CFG.logo).then(im => { LOGO = im; }),
+      CFG.khat ? fetch(base + CFG.khat).then(r => r.text()).then(t => {
+        const vb = (t.match(/viewBox="([^"]+)"/) || [])[1].split(/[\s,]+/).map(Number);
+        const paths = [...t.matchAll(/ d="([^"]+)"/g)].map(m => new Path2D(m[1]));
+        KHAT = { paths, x: vb[0], y: vb[1], w: vb[2], h: vb[3] };
+      }).catch(() => { KHAT = null; }) : null,
       document.fonts.load('700 50px "Playfair Display"'),
       document.fonts.load('500 20px Poppins'), document.fonts.load('600 20px Poppins'), document.fonts.load('700 20px Poppins')
     ]).then(() => document.fonts.ready);

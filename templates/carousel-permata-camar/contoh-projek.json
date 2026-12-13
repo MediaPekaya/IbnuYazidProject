@@ -1,7 +1,6 @@
 {
   "format": "1x1",
-  "width": 3840,
-  "showCounter": true,
+  "long": 3840,
   "slides": [
     { "layout": "kiri-kanan", "title": "Majlis Berbuka Puasa 1448H", "subtitle": "Bersama anak-anak Permata Camar",
       "images": [ { "src": "gambar/01.jpg" }, { "src": "gambar/02.jpg" } ] },
