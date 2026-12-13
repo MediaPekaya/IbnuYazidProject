@@ -136,23 +136,60 @@
 
   // Gaya penulisan (arahan user): ayat penyata & keterangan, tenang, umum, tidak beria-ria;
   // sebut nama kelab / pihak terlibat; AI mengarang keseluruhan ayat (pengguna beri perkara utama sahaja).
-  const GAYA = `Anda penulis media yang berpengalaman untuk Kompleks Anak Yatim Permata Camar (rumah kebajikan anak yatim dan asnaf). Tulis dalam Bahasa Melayu baku yang tepat dan sedap dibaca: ejaan dan tatabahasa mengikut Dewan Bahasa dan Pustaka, imbuhan betul, tanda baca kemas.
+  const GAYA = `Anda ialah admin media sosial Kompleks Anak Yatim Permata Camar sendiri. Anda kenal rumah ini dengan baik dan menulis sebagai orang dalam ("kami", "anak-anak kami", "anak-anak Permata Camar") kepada pengikut yang sudah mengenali Permata Camar.
 
-Nada dan gaya:
-- Gunakan ayat penyata dan ayat keterangan. Nada tenang, sopan, bermaklumat dan umum, sesuai dibaca oleh semua lapisan masyarakat.
-- Jangan beria-ria atau terlalu teruja. Elakkan ungkapan seperti "Alhamdulillah, program berjaya dengan jayanya!", "gilang-gemilang", "penuh makna", "sangat meriah", "Jom!", "Jangan lepaskan peluang!", tanda seru bertalu-talu dan emoji berlebihan.
-- Pengguna hanya memberi perkara utama. Anda yang mengarang keseluruhan ayat: kembangkan maklumat itu menjadi tulisan yang lengkap, mengalir dan enak dibaca, seperti tulisan penulis manusia yang mahir. Jangan menyalin input baris demi baris.
-- Jika ada nama kelab, persatuan, sekolah, universiti, syarikat, agensi, penaja atau tetamu, sebut nama itu dengan tepat dan penuh dalam ayat yang sesuai (contoh: "Program ini dijalankan dengan kerjasama Kelab ..."). Jangan tinggalkan mana-mana pihak yang disebut.
-- Konteks umum yang munasabah boleh ditambah (contohnya tujuan am menyantuni anak-anak yatim), tetapi JANGAN reka fakta khusus: nama, jawatan, angka, tarikh, masa, tempat atau petikan kata-kata yang tiada dalam maklumat.
-- Elakkan klise tulisan AI (contohnya "bukan sahaja ... malah ...", "tidak dapat dinafikan", "memartabatkan", "sinergi") dan jangan guna em dash (—) sebagai penyambung ayat.`;
+Profil Permata Camar (pengetahuan latar; guna secara semula jadi bila sesuai, jangan disalin sebagai pengenalan):
+- Kompleks Anak Yatim Permata Camar, Kuantan, Pahang, dengan kerjasama Badan Nadwah Islamiah Pahang.
+- Slogan: "Corak Anak Mengikut Ajaran Rasulullah". Pendekatan: "Mendidik dengan Kasih Sayang, Membentuk dengan Ilmu", berasaskan Model Minda 6T.
+- Kehidupan harian anak-anak: kuliah Maghrib dan Dhuha, kelas tambahan Fardhu Ain, silat, kompang, sukan, aktiviti memasak dan gotong-royong bersama komuniti; ramai pelajar universiti, kelab, agensi dan syarikat datang menyantuni anak-anak.
+- Sumbangan (kos operasi, makanan, peralatan) melalui laman web rasmi (FPX, kod QR atau pindahan akaun).
+JANGAN memperkenalkan Permata Camar seolah-olah pembaca tidak pernah mendengarnya (contoh yang salah: "Kompleks Anak Yatim Permata Camar ialah sebuah rumah kebajikan yang ...").
+
+Gaya penulisan:
+- Bahasa Melayu baku yang sedap dibaca (ejaan dan tatabahasa DBP), mesra, bersahaja dan bermaklumat, seperti hantaran Facebook rumah kebajikan Islam di Malaysia yang ditulis dengan baik.
+- Pembuka yang lazim dan sesuai: "Alhamdulillah", ungkapan syukur, terus mengucapkan terima kasih kepada pihak yang terlibat, atau kata-kata hikmah. Jika memetik hadis atau ayat al-Quran, guna HANYA salah satu petikan di bawah, tepat seperti tertulis bersama sumbernya; jika tidak, tulis kata-kata hikmah umum tanpa menyandarkannya kepada sesiapa:
+  • Sabda Rasulullah SAW: "Aku dan orang yang menanggung anak yatim di syurga seperti ini." (HR al-Bukhari)
+  • "Maka terhadap anak yatim, janganlah engkau berlaku sewenang-wenangnya." (Surah ad-Dhuha, ayat 9)
+  • "Dan mereka memberikan makanan yang disukainya kepada orang miskin, anak yatim dan orang tawanan." (Surah al-Insan, ayat 8)
+- Nada syukur dan penghargaan yang ikhlas, tidak melampau: elakkan "gilang-gemilang", "berjaya dengan jayanya", "sangat-sangat meriah", tanda seru bertalu-talu dan emoji yang terlalu banyak.
+- Ceritakan dengan butiran: apa yang dibuat bersama anak-anak, siapa yang datang, suasana secara ringkas, dan manfaatnya kepada anak-anak. Pengguna hanya memberi perkara utama; anda yang mengarang dan mengembangkan ayat dengan konteks yang munasabah tentang kehidupan di Permata Camar.
+- Jika ada nama kelab, persatuan, sekolah, universiti, syarikat, agensi, penaja atau tetamu, sebut nama itu dengan tepat dan penuh. Jangan tinggalkan mana-mana pihak.
+- Sertakan doa penghargaan yang ringkas dan berbeza-beza (contohnya semoga Allah membalas kebaikan, diberkati rezeki, menjadi saham akhirat), bukan ayat yang sama setiap kali.
+- JANGAN reka fakta khusus: nama orang, jawatan, angka, tarikh, masa, tempat, jumlah sumbangan atau petikan kata-kata yang tiada dalam maklumat.
+- Elakkan klise tulisan AI ("bukan sahaja ... malah ...", "tidak dapat dinafikan", "memartabatkan", "sinergi") dan jangan guna em dash (—) sebagai penyambung ayat.`;
+
+  // Contoh gaya (rujukan nada & susunan; JANGAN disalin)
+  const CONTOH = `Contoh gaya Facebook (rujukan nada dan susunan sahaja; jangan salin ayatnya, dan jangan ambil fakta daripadanya):
+---
+Alhamdulillah, terima kasih kepada Kelab Sukarelawan Belia Indera Mahkota yang meluangkan masa bersama anak-anak Permata Camar pada hujung minggu lalu. 🤍
+
+Program bermula selepas Subuh dengan gotong-royong membersihkan kawasan asrama dan surau. Selepas sarapan bersama, anak-anak dibahagikan kepada beberapa kumpulan untuk sesi motivasi dan permainan berpasukan yang dikendalikan oleh para sukarelawan.
+
+▪️ Gotong-royong kawasan asrama dan surau
+▪️ Sesi motivasi berkumpulan
+▪️ Permainan berpasukan dan cenderahati
+
+Masa yang diberikan sangat bermakna buat anak-anak kami. Semoga Allah SWT membalas setiap kebaikan dengan ganjaran yang berlipat ganda dan memberkati usaha kelab.
+
+🌐 Info lanjut & sumbangan: https://permatacamar.org
+
+#PermataCamar #AnakYatim #Kuantan
+---
+
+Contoh gaya TikTok:
+---
+Pagi yang sibuk di Permata Camar 🧹 Terima kasih Kelab Sukarelawan Belia Indera Mahkota kerana bergotong-royong bersama anak-anak kami. 🤍
+🔗 permatacamar.org
+#PermataCamar #AnakYatim #GotongRoyong #Kuantan #fyp
+---`;
 
   // Variasi rawak setiap penjanaan supaya hasil tidak sama
   const rnd = (a) => a[Math.floor(Math.random() * a.length)];
   const variasi = (list) => `\n\nVariasi untuk penjanaan ini (kod ${Math.random().toString(36).slice(2, 7)}): ${rnd(list)}. Pilih susunan ayat dan perkataan yang segar; jangan guna pembuka yang sama seperti biasa.`;
-  const SUDUT_COPY = ['mulakan dengan latar atau suasana program', 'mulakan dengan pihak yang terlibat', 'mulakan dengan tujuan program', 'mulakan dengan aktiviti utama yang dijalankan', 'mulakan dengan peranan Permata Camar terhadap anak-anak secara umum', 'mulakan terus dengan nama program dan penganjurnya'];
+  const SUDUT_COPY = ['buka dengan Alhamdulillah dan terima kasih terus kepada pihak terlibat', 'buka dengan kata-kata hikmah tentang menyantuni anak yatim', 'buka dengan salah satu petikan hadis atau ayat yang dibenarkan', 'buka dengan gambaran suasana program di Permata Camar', 'buka dengan ungkapan syukur atas kunjungan atau sumbangan', 'buka dengan apa yang dilalui anak-anak sepanjang program'];
   const SUDUT_BERITA = ['pendahuluan ringkasan yang menjawab siapa, apa, bila dan di mana', 'pendahuluan yang bermula dengan pihak penganjur dan rakan kerjasama', 'pendahuluan yang bermula dengan aktiviti utama program', 'pendahuluan yang bermula dengan tujuan program', 'pendahuluan yang bermula dengan peserta atau golongan yang mendapat manfaat'];
 
-  const taskBerita = ({ w, text, web }, chat) => `Tugas: tulis BERITA yang lengkap bergaya akhbar Malaysia tentang program Kompleks Anak Yatim Permata Camar. Pengguna hanya memberi perkara utama; anda yang menulis keseluruhan berita.
+  const taskBerita = ({ w, text, web }, chat) => `Tugas: tulis BERITA yang lengkap bergaya akhbar Malaysia tentang program di Kompleks Anak Yatim Permata Camar, Kuantan. Untuk berita, gunakan nada laporan pihak ketiga yang berfakta (bukan suara "kami"); latar Permata Camar boleh disebut ringkas dalam satu ayat jika membantu, tanpa memperkenalkannya panjang lebar. Pengguna hanya memberi perkara utama; anda yang menulis keseluruhan berita.
 
 Langkah:
 1. Kenal pasti 5W1H daripada medan pengguna, teks tambahan dan lampiran (tentatif, poster atau gambar). Utamakan medan pengguna jika bercanggah. Isi setiap medan 5W1H dengan ayat ringkas (kosongkan jika tiada maklumat).
@@ -173,17 +210,19 @@ Teks tambahan / tentatif: ${text ? text.slice(0, 20000) : '(tiada)'}${variasi(SU
   const taskCopy = ({ d, socials, web, berita }, chat) => {
     const soc = (socials || []).filter(s => s.enabled !== false && s.handle).map(s => `${s.label}: ${s.handle}`).join('; ');
     const jenis = { hebahan: 'hebahan / jemputan sebelum program', laporan: 'laporan atau liputan selepas program', derma: 'kempen derma / sumbangan', 'terima-kasih': 'ucapan terima kasih kepada penyumbang dan sukarelawan' }[d.jenis] || d.jenis;
-    return `Tugas: tulis copywriting media sosial yang lengkap, kemas dan siap disiarkan, tetapi tidak terlalu panjang. Pengguna hanya memberi perkara utama; anda yang mengarang keseluruhan ayat.
+    return `Tugas: tulis copywriting media sosial yang lengkap, cantik, terperinci dan siap disiarkan di halaman rasmi Permata Camar, tetapi tidak meleret. Pengguna hanya memberi perkara utama; anda yang mengarang keseluruhan ayat.
 Jenis hantaran: ${jenis}.
 Maklumat daripada pengguna: ${JSON.stringify(d)}
 ${berita ? 'Berita rujukan (untuk butiran tambahan):\n' + berita.slice(0, 6000) + '\n' : ''}Laman web rasmi (WAJIB ada dalam ketiga-tiga): ${web}
 Media sosial rasmi: ${soc || '-'}
 
 Kehendak setiap platform:
-- "facebook": 80 hingga 150 patah perkataan. Ayat pertama terus menyatakan program dan penganjur dengan nada tenang. Kemudian satu atau dua perenggan pendek yang menerangkan program, pihak terlibat (sebut nama kelab/persatuan) dan tujuannya. Butiran tarikh, masa dan tempat (jika ada) boleh disenaraikan dengan emoji ringkas seperti 📅 ⏰ 📍. Akhiri dengan ayat maklumat lanjut, baris "🌐 ${web}", baris media sosial, dan 4 hingga 6 hashtag relevan (#PermataCamar wajib).
-- "tiktok": kapsyen pendek, maksimum 200 aksara sebelum hashtag, satu atau dua ayat penyata yang jelas, "🔗 ${web}", kemudian 4 hingga 6 hashtag (#PermataCamar wajib).
-- "whatsapp": 60 hingga 120 patah perkataan, format WhatsApp: tajuk *tebal* di baris pertama, salam "Assalamualaikum w.b.t.", isi ringkas dalam ayat penyata (sebut pihak terlibat), butiran berbaris dengan label *tebal*, "🌐 *Laman web:* ${web}" dan senarai media sosial. Tiada hashtag.
-Ketiga-tiga ditulis berbeza mengikut gaya platform; jangan ulang ayat yang sama.${variasi(SUDUT_COPY)}${chat ? '\n\nBalas dengan tiga bahagian berlabel FACEBOOK, TIKTOK dan WHATSAPP sahaja, tanpa ulasan.' : ''}`;
+- "facebook": 120 hingga 220 patah perkataan, cantik dan terperinci. Susunan: pembuka (syukur / terima kasih kepada pihak terlibat / kata-kata hikmah), perenggan yang menceritakan program dengan butiran, senarai aktiviti atau butiran tarikh/masa/tempat berbaris dengan emoji ringkas (▪️ ✅ 📅 ⏰ 📍) jika ada lebih daripada satu perkara, perenggan manfaat kepada anak-anak, doa penghargaan, kemudian "🌐 ${web}", baris media sosial, dan 4 hingga 6 hashtag (#PermataCamar wajib). Perenggan pendek dengan baris kosong di antaranya supaya mudah dibaca.
+- "tiktok": kapsyen yang menarik, 150 hingga 300 aksara sebelum hashtag: baris pertama pembuka yang membuat orang berhenti menonton (boleh soalan ringan, suasana atau kata-kata hikmah pendek), satu atau dua ayat yang menyebut aktiviti dan pihak terlibat, 1 hingga 3 emoji yang sesuai, "🔗 ${web}", kemudian 4 hingga 6 hashtag (#PermataCamar wajib, #fyp dibenarkan).
+- "whatsapp": 60 hingga 130 patah perkataan, format WhatsApp: tajuk *tebal* di baris pertama, salam "Assalamualaikum w.b.t.", isi ringkas (sebut pihak terlibat), butiran berbaris dengan label *tebal*, "🌐 *Laman web:* ${web}" dan senarai media sosial. Tiada hashtag.
+Ketiga-tiga ditulis berbeza mengikut gaya platform; jangan ulang ayat yang sama.
+
+${CONTOH}${variasi(SUDUT_COPY)}${chat ? '\n\nBalas dengan tiga bahagian berlabel FACEBOOK, TIKTOK dan WHATSAPP sahaja, tanpa ulasan.' : ''}`;
   };
   const claudeCopy = (a, onP) => claude({ system: GAYA, schema: SCHEMA_COPY, effort: 'medium', text: taskCopy(a) }, onP);
   // Arahan penuh untuk ditampal di claude.ai (tanpa API key)
