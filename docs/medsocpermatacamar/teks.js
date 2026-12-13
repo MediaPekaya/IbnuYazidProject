@@ -34,7 +34,7 @@
 
   /* ============================================================
      COPYWRITING
-     d = { jenis, tajuk, tarikh, masa, tempat, isi, sasaran, cta, hashtag }
+     d = { jenis, tajuk, pihak, tarikh, masa, tempat, isi, sasaran, cta, hashtag }
      jenis: 'hebahan' | 'laporan' | 'derma' | 'terima-kasih'
      ============================================================ */
   const JENIS = {
@@ -56,26 +56,26 @@
     const c = clean(d.cta);
     if (c) return c;
     return {
-      hebahan: short ? 'Jom sertai & sebarkan!' : 'Jom sertai dan bantu sebarkan hebahan ini kepada keluarga serta rakan-rakan.',
-      laporan: short ? 'Terima kasih semua yang menyokong 🤍' : 'Terima kasih kepada semua yang hadir dan menyokong. Semoga Allah membalas setiap kebaikan.',
-      derma: short ? 'Hulurkan sumbangan anda hari ini 🤲' : 'Hulurkan sumbangan anda hari ini. Setiap ringgit memberi senyuman dan harapan kepada anak-anak yatim.',
-      'terima-kasih': short ? 'Jazakumullahu khairan 🤍' : 'Jazakumullahu khairan kathira. Semoga setiap sumbangan menjadi pahala yang berterusan.'
+      hebahan: short ? 'Orang ramai dialu-alukan hadir.' : 'Orang ramai dialu-alukan hadir. Hebahan ini boleh dikongsi kepada keluarga dan rakan-rakan.',
+      laporan: short ? 'Terima kasih kepada semua yang terlibat.' : 'Terima kasih kepada semua pihak yang hadir dan memberi sokongan.',
+      derma: short ? 'Sumbangan boleh disalurkan melalui laman web.' : 'Sumbangan boleh disalurkan melalui laman web kami. Setiap sumbangan digunakan untuk keperluan harian anak-anak di bawah jagaan kompleks.',
+      'terima-kasih': short ? 'Jazakumullahu khairan.' : 'Jazakumullahu khairan kepada semua yang menyumbang.'
     }[d.jenis] || 'Ikuti perkembangan kami.';
   }
   function hashtags(d, n) {
     const own = clean(d.hashtag).split(/[\s,]+/).filter(Boolean).map(h => h.startsWith('#') ? h : '#' + h);
     const base = ['#PermataCamar', '#AnakYatim', '#KompleksAnakYatimPermataCamar'];
-    const by = { hebahan: ['#ProgramAmal', '#JomSertai'], laporan: ['#LiputanProgram', '#Alhamdulillah'], derma: ['#Sedekah', '#InfaqAnakYatim', '#Derma'], 'terima-kasih': ['#TerimaKasih', '#JazakumullahuKhairan'] }[d.jenis] || [];
+    const by = { hebahan: ['#ProgramAmal', '#Hebahan'], laporan: ['#LiputanProgram', '#AktivitiPermataCamar'], derma: ['#Sedekah', '#InfaqAnakYatim', '#Derma'], 'terima-kasih': ['#TerimaKasih', '#JazakumullahuKhairan'] }[d.jenis] || [];
     const t = tagify(d.tajuk); const extra = t ? ['#' + t] : [];
     return [...new Set([...own, ...base, ...extra, ...by, '#fyp'])].slice(0, n || 8).join(' ');
   }
   function hook(d, seed) {
     const T = clean(d.tajuk) || 'program istimewa kami';
     const H = {
-      hebahan: [`📢 HEBAHAN: ${T}!`, `✨ Jangan lepaskan — ${T}!`, `🌙 Anda dijemput ke ${T}`],
-      laporan: [`🤍 Alhamdulillah, ${T} telah berjaya dilaksanakan!`, `📸 Imbasan ${T}`, `✨ Terima kasih atas sokongan dalam ${T}`],
-      derma: [`🤲 Bantu kami: ${T}`, `💛 Setiap sumbangan bermakna — ${T}`, `🌱 Jadilah sebahagian daripada ${T}`],
-      'terima-kasih': [`🤍 Terima kasih atas sokongan anda!`, `🙏 Jutaan terima kasih — ${T}`, `✨ Jazakumullahu khairan kepada semua penyumbang`]
+      hebahan: [`📢 Hebahan: ${T}`, `🗓️ ${T}`, `Jemputan ke ${T}`],
+      laporan: [`📸 Imbasan ${T}`, `${T}`, `Catatan program: ${T}`],
+      derma: [`${T}`, `🤲 ${T}`, `Kempen sumbangan: ${T}`],
+      'terima-kasih': [`Penghargaan: ${T}`, `🙏 Terima kasih, ${T}`, `Ucapan terima kasih: ${T}`]
     }[d.jenis] || [`✨ ${T}`];
     return pick(H, seed);
   }
@@ -84,20 +84,20 @@
     const T = clean(d.tajuk);
     const intro = {
       hebahan: pick([`Assalamualaikum dan salam sejahtera. ${ORG} dengan sukacitanya menjemput anda ke ${T || 'program kami'}.`,
-                     `Assalamualaikum semua! Kami di ${ORG} ingin menjemput anda untuk bersama-sama memeriahkan ${T || 'program kami'}.`], seed),
-      laporan: pick([`Alhamdulillah, ${T || 'program'} anjuran ${ORG} telah berlangsung dengan jayanya.`,
-                     `Syukur ke hadrat Ilahi, ${T || 'program'} di ${ORG} telah selesai dengan lancar dan penuh makna.`], seed),
+                     `${T || 'Program ini'} akan diadakan oleh ${ORG} dan terbuka kepada orang ramai.`], seed),
+      laporan: pick([`${T || 'Program'} anjuran ${ORG} telah berlangsung baru-baru ini.`,
+                     `${ORG} telah mengadakan ${T || 'satu program'} bersama anak-anak di bawah jagaan kompleks.`], seed),
       derma: pick([`${ORG} sedang menjalankan ${T || 'kempen sumbangan'} untuk kebajikan anak-anak yatim di bawah jagaan kami.`,
                    `Anak-anak di ${ORG} memerlukan sokongan anda melalui ${T || 'kempen sumbangan ini'}.`], seed),
       'terima-kasih': pick([`Jutaan terima kasih kepada semua penyumbang, sukarelawan dan rakan yang menjayakan ${T || 'program kami'}.`,
                             `${ORG} merakamkan setinggi-tinggi penghargaan kepada semua pihak yang menyokong ${T || 'kami'}.`], seed)
     }[d.jenis];
-    const isi = clean(d.isi);
+    const isi = clean(d.isi), pihak = noDot(d.pihak);
     const det = detailLines(d);
     const soc = socialLines(socials);
     return [
       hook(d, seed), '',
-      intro,
+      intro + (pihak ? ` Program ini turut melibatkan ${pihak}.` : ''),
       isi ? '\n' + cap(isi) + (/[.!?]$/.test(isi) ? '' : '.') : '',
       det ? '\n' + det : '',
       '', ctaText(d),
@@ -112,9 +112,9 @@
     const isi = clean(d.isi);
     const line2 = {
       hebahan: [clean(d.tarikh) && `📅 ${clean(d.tarikh)}`, clean(d.tempat) && `📍 ${clean(d.tempat)}`].filter(Boolean).join(' · '),
-      laporan: pick(['Momen penuh makna bersama anak-anak yatim 🤍', 'Saksikan detik-detik indah ini 🥹'], seed),
-      derma: 'Sumbangan anda = senyuman mereka 🤍',
-      'terima-kasih': 'Kebaikan anda sampai kepada mereka 🤍'
+      laporan: pick(['Antara aktiviti yang diadakan bersama anak-anak.', 'Sedikit imbasan program.'], seed),
+      derma: 'Untuk keperluan anak-anak di bawah jagaan kompleks.',
+      'terima-kasih': 'Sumbangan anda telah disalurkan kepada anak-anak.'
     }[d.jenis];
     const short = isi ? cap(isi.split(/(?<=[.!?])\s/)[0]).slice(0, 150) : '';
     return [
@@ -131,28 +131,28 @@
     const T = clean(d.tajuk) || 'Program Permata Camar';
     const head = {
       hebahan: `*📢 JEMPUTAN: ${T.toUpperCase()}*`,
-      laporan: `*🤍 ALHAMDULILLAH — ${T.toUpperCase()}*`,
+      laporan: `*${T.toUpperCase()}*`,
       derma: `*🤲 ${T.toUpperCase()}*`,
-      'terima-kasih': `*🙏 TERIMA KASIH — ${T.toUpperCase()}*`
+      'terima-kasih': `*TERIMA KASIH: ${T.toUpperCase()}*`
     }[d.jenis] || `*${T}*`;
     const salam = 'Assalamualaikum w.b.t.';
     const body = {
       hebahan: `Dengan hormatnya, ${ORG} menjemput tuan/puan ke _${T}_.`,
-      laporan: `Alhamdulillah, _${T}_ anjuran ${ORG} telah selesai dengan jayanya.`,
+      laporan: `_${T}_ anjuran ${ORG} telah berlangsung baru-baru ini.`,
       derma: `${ORG} memohon sokongan tuan/puan untuk _${T}_ demi kebajikan anak-anak yatim.`,
       'terima-kasih': `${ORG} merakamkan jutaan terima kasih atas sokongan dalam _${T}_.`
     }[d.jenis];
-    const isi = clean(d.isi);
+    const isi = clean(d.isi), pihak = noDot(d.pihak);
     const det = detailLines(d, true);
     const soc = socialLines(socials, 'wa');
     return [
-      head, '', salam, '', body,
+      head, '', salam, '', body + (pihak ? ` Program ini turut melibatkan ${pihak}.` : ''),
       isi ? '\n' + cap(isi) + (/[.!?]$/.test(isi) ? '' : '.') : '',
       det ? '\n' + det : '',
       '', ctaText(d),
       '', `🌐 *Laman web:* ${web()}`,
       soc ? '\n*Media sosial:*\n' + soc : '',
-      '', '_Sila sebarkan. Jazakumullahu khairan._ 🤍'
+      '', '_Sila kongsikan. Terima kasih._'
     ].join('\n').replace(/\n{3,}/g, '\n\n').trim();
   }
 

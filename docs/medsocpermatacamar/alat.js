@@ -29,6 +29,7 @@
     try { localStorage.setItem('camar.tab', tab); } catch (e) { /* abaikan */ }
     if (location.hash !== '#pasang') history.replaceState(null, '', tab === 'gambar' ? location.pathname + location.search : '#' + tab);
     if (tab === 'copy' && !$('cpTajuk').value) fromTemplate(true);
+    if (tab !== 'gambar' && AI.provider() === 'puter') AI.loadPuter().then(aiCards, () => {});   // sedia lebih awal: log masuk tanpa disekat
   }
   tabs.addEventListener('click', (e) => { const b = e.target.closest('button[data-tab]'); if (b) show(b.dataset.tab); });
   window.addEventListener('resize', () => placeInk(false));
@@ -50,16 +51,22 @@
   function saveFile(name, blob) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 8000); }
 
   /* ---------------- Kad AI: Claude (utama) · Gemini (alternatif) ---------------- */
-  const aiName = () => ({ claude: 'Claude AI', gemini: 'Gemini AI' })[AI.provider()] || '';
+  const aiName = () => ({ claude: 'Claude AI', gemini: 'Gemini AI', puter: 'Claude AI' })[AI.provider()] || '';
+  // Mesti dipanggil terus dalam klik (sebelum sebarang await) supaya tetingkap log masuk Puter tidak disekat
+  const preSign = () => { if (AI.provider() === 'puter' && !AI.puterSigned()) AI.puterSignIn().then(aiCards, () => {}); };
   function aiCards() {
     const p = AI.provider(), c1 = !!AI.claudeKey(), g1 = !!AI.aiKey();
     document.querySelectorAll('.aicard').forEach(c => {
       const kind = c.dataset.kind || 'copy';
-      c.innerHTML = `<h3>Penulis AI: Claude <span class="aibadge ${p ? '' : 'off'}">${p === 'claude' ? '● CLAUDE AKTIF' : p === 'gemini' ? '● GEMINI AKTIF' : 'BELUM AKTIF'}</span></h3>
-        <p class="small">${p === 'claude' ? 'Ayat dikarang oleh <b>Claude</b> dalam Bahasa Melayu baku, gaya manusia (tanpa ayat klise AI), lengkap tetapi padat. PDF/gambar tentatif dibaca terus oleh Claude. Fakta tidak direka.'
-          : p === 'gemini' ? 'Penjanaan guna <b>Gemini AI</b> (arahan gaya yang sama). Masukkan key Claude untuk guna Claude.'
-          : 'Masukkan <b>Claude API key</b> supaya Claude mengarang ayat penuh. Tanpa key, penjana terbina (luar talian) digunakan, atau tekan <i>Salin arahan untuk Claude.ai</i> di bawah.'}</p>
-        <details class="small"${c1 || p ? '' : ' open'}><summary>Claude API key ${c1 ? '✓ tersimpan' : '(belum ada)'}</summary>
+      const signed = AI.puterSigned();
+      c.innerHTML = `<h3>Penulis AI: Claude <span class="aibadge ${p ? '' : 'off'}">${p === 'claude' ? '● CLAUDE (API KEY)' : p === 'gemini' ? '● GEMINI AKTIF' : p === 'puter' ? (signed ? '● CLAUDE PERCUMA' : 'CLAUDE PERCUMA') : 'TANPA AI'}</span></h3>
+        <p class="small">${p === 'gemini' ? 'Penjanaan guna <b>Gemini AI</b> (arahan gaya yang sama). Hidupkan Claude percuma untuk guna Claude.'
+          : p ? 'Anda beri perkara utama sahaja; <b>Claude</b> mengarang keseluruhan ayat dalam Bahasa Melayu baku: ayat penyata yang tenang dan bermaklumat, sebut nama kelab / pihak terlibat, dan berbeza setiap kali dijana. Fakta tidak direka.'
+          : 'Penjana terbina (luar talian) digunakan. Hidupkan Claude percuma di bawah supaya ayat dikarang oleh AI.'}</p>
+        ${p === 'puter' ? `<p class="small">${signed ? '✓ Log masuk Puter: Claude percuma sedia digunakan.' : 'Kali pertama: tekan butang jana, kemudian log masuk / daftar akaun <b>Puter</b> percuma dalam tetingkap timbul (sekali sahaja setiap peranti). Tiada API key diperlukan.'}</p>
+          <div class="row">${signed ? '' : '<button class="ptIn">Log masuk Claude percuma</button>'}<button class="ptOff">Matikan</button></div>`
+          : !c1 ? '<div class="row"><button class="primary ptOn">Hidupkan Claude percuma</button></div>' : ''}
+        <details class="small"><summary>Claude API key (pilihan, lebih laju) ${c1 ? '✓ tersimpan' : ''}</summary>
           <input type="password" class="clKeyIn" placeholder="sk-ant-..." autocomplete="off" style="margin-top:6px">
           <div class="row" style="margin-top:6px"><button class="clSave">Simpan</button><button class="clClear">Padam</button></div>
           <p>Cara: buka <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a> → <i>API Keys</i> → <i>Create Key</i> → salin &amp; tampal. Akaun perlu ada kredit (Billing); setiap penjanaan biasanya beberapa sen. Key disimpan dalam pelayar ini sahaja, tidak dihantar ke mana-mana selain Anthropic.</p>
@@ -71,8 +78,12 @@
         <details class="small"><summary>Alternatif: Gemini API key ${g1 ? '✓ tersimpan' : ''}</summary>
           <input type="password" class="aiKeyIn" placeholder="AIza..." autocomplete="off" style="margin-top:6px">
           <div class="row" style="margin-top:6px"><button class="aiSave">Simpan</button><button class="aiClear">Padam</button></div>
-          <p>Percuma: <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>. Digunakan hanya jika tiada key Claude.</p>
+          <p>Percuma: <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>. Digunakan hanya jika Claude percuma dimatikan dan tiada key Claude.</p>
         </details>`;
+      const pi = c.querySelector('.ptIn'), po = c.querySelector('.ptOff'), pn = c.querySelector('.ptOn');
+      if (pi) pi.onclick = () => { AI.puterSignIn().then(() => { aiCards(); note('✓ Claude percuma sedia'); }, () => note('Log masuk dibatalkan')); };
+      if (po) po.onclick = () => { AI.setPuterOn(false); aiCards(); };
+      if (pn) pn.onclick = () => { AI.setPuterOn(true); aiCards(); AI.loadPuter().then(aiCards, () => {}); };
       c.querySelector('.clSave').onclick = () => { const v = c.querySelector('.clKeyIn').value.trim(); if (!v) return; if (!/^sk-ant-/.test(v)) note('Semak key: biasanya bermula "sk-ant-"'); AI.setClaudeKey(v); aiCards(); note('✓ Key Claude disimpan'); };
       c.querySelector('.clClear').onclick = () => { AI.setClaudeKey(''); aiCards(); note('Key Claude dipadam'); };
       c.querySelector('.aiSave').onclick = () => { const v = c.querySelector('.aiKeyIn').value.trim(); if (v) { AI.setAiKey(v); aiCards(); note('✓ Key Gemini disimpan'); } };
@@ -87,10 +98,10 @@
   aiCards();
 
   /* ================= COPYWRITING ================= */
-  const CP = ['cpJenis', 'cpTajuk', 'cpTarikh', 'cpMasa', 'cpTempat', 'cpIsi', 'cpSasaran', 'cpCta', 'cpTag'];
+  const CP = ['cpJenis', 'cpTajuk', 'cpPihak', 'cpTarikh', 'cpMasa', 'cpTempat', 'cpIsi', 'cpSasaran', 'cpCta', 'cpTag'];
   const CPO = ['cpFb', 'cpTt', 'cpWa'];
   for (const [k, v] of Object.entries(T.JENIS)) $('cpJenis').add(new Option(v.label, k));
-  const cpData = () => ({ jenis: $('cpJenis').value, tajuk: $('cpTajuk').value, tarikh: $('cpTarikh').value, masa: $('cpMasa').value, tempat: $('cpTempat').value, isi: $('cpIsi').value, sasaran: $('cpSasaran').value, cta: $('cpCta').value, hashtag: $('cpTag').value });
+  const cpData = () => ({ jenis: $('cpJenis').value, tajuk: $('cpTajuk').value, pihak: $('cpPihak').value, tarikh: $('cpTarikh').value, masa: $('cpMasa').value, tempat: $('cpTempat').value, isi: $('cpIsi').value, sasaran: $('cpSasaran').value, cta: $('cpCta').value, hashtag: $('cpTag').value });
   let cpT; const cpSave = () => { clearTimeout(cpT); cpT = setTimeout(() => { const o = {}; [...CP, ...CPO].forEach(k => o[k] = $(k).value); store.set('camar.copy', o); }, 300); };
   (() => { const o = store.get('camar.copy', {}); [...CP, ...CPO].forEach(k => { if (o[k] != null) $(k).value = o[k]; }); })();
   const counts = () => { [['cpFb', 'cpnFb'], ['cpTt', 'cpnTt'], ['cpWa', 'cpnWa']].forEach(([a, b]) => { const n = $(a).value.length; $(b).textContent = n ? n + ' aksara' : ''; }); };
@@ -107,6 +118,7 @@
   function putCopy(r) { $('cpFb').value = r.facebook || ''; $('cpTt').value = r.tiktok || ''; $('cpWa').value = r.whatsapp || ''; counts(); cpSave(); CPO.forEach(k => flash($(k))); }
   async function genCopy() {
     const d = cpData(), st = $('cpStatus');
+    preSign();
     if (!Object.entries(d).some(([k, v]) => k !== 'jenis' && String(v).trim())) { st.innerHTML = '<span class="amb">Isi sekurang-kurangnya tajuk atau isi utama (atau tekan "Isi contoh").</span>'; return; }
     if (AI.provider()) {
       const nm = aiName();
@@ -126,7 +138,7 @@
   $('cpAgain').onclick = () => { cpSeed++; genCopy(); };
   $('cpEx').onclick = () => {
     Object.assign($('cpJenis'), { value: 'hebahan' });
-    $('cpTajuk').value = 'Majlis Berbuka Puasa 1448H'; $('cpTarikh').value = 'Sabtu, 14 Mac 2026'; $('cpMasa').value = '6.30 petang';
+    $('cpTajuk').value = 'Majlis Berbuka Puasa 1448H'; $('cpPihak').value = 'Kelab Sukarelawan Belia Shah Alam'; $('cpTarikh').value = 'Sabtu, 14 Mac 2026'; $('cpMasa').value = '6.30 petang';
     $('cpTempat').value = 'Dewan Serbaguna Kompleks Anak Yatim Permata Camar';
     $('cpIsi').value = 'Program santai bersama 120 anak yatim dengan tazkirah, berbuka puasa bersama dan penyampaian duit raya.';
     $('cpSasaran').value = 'Terbuka kepada orang awam'; $('cpCta').value = ''; $('cpTag').value = '#Ramadan1448';
@@ -139,7 +151,7 @@
     $('cpTajuk').value = $('nwTajuk').value || w.apa || $('cpTajuk').value;
     const m = w.bila.match(/^(.*?)(?:,\s*)?(?:jam|pukul)\s+(.+)$/i);
     $('cpTarikh').value = m ? m[1] : w.bila; $('cpMasa').value = m ? m[2] : '';
-    $('cpTempat').value = w.dimana;
+    $('cpTempat').value = w.dimana; $('cpPihak').value = w.siapa;
     $('cpIsi').value = [w.mengapa && ('Program ini ' + (/^(untuk|bagi|bertujuan)/i.test(w.mengapa) ? '' : 'bertujuan ') + w.mengapa.replace(/^\w/, c => c.toLowerCase())), w.bagaimana].filter(Boolean).join('. ');
     if ($('nwOut').value.trim()) $('cpJenis').value = 'laporan';
     cpSave(); genCopy();
@@ -171,7 +183,8 @@
   function putNews(tajuk, isi) { $('nwOut').value = `${String(tajuk || '').toUpperCase()}\n\n${String(isi || '').trim()}`.trim(); nwSave(); nwCount(); flash($('nwOut')); if (innerWidth < 1100) $('nwOut').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
 
   async function genNews(opts = {}) {
-    const st = opts.status || $('nwStatus'); const w = beritaFields(); w.tajuk = $('nwTajuk').value; w.aturcara = aturcara;
+    const st = opts.status || $('nwStatus');
+    preSign(); const w = beritaFields(); w.tajuk = $('nwTajuk').value; w.aturcara = aturcara;
     const text = $('nwText').value.trim();
     if (!T.FIELDS.some(f => w[f.k].trim()) && !text && !(opts.files || []).length) { st.innerHTML = '<span class="amb">Isi sekurang-kurangnya satu bahagian (contoh: Apa), atau muat naik tentatif.</span>'; return; }
     if (AI.provider()) {
@@ -222,6 +235,7 @@
   }
   async function readAndFill(thenGenerate) {
     const st = $('nwStatus');
+    preSign();
     if (!files.length && !$('nwText').value.trim()) { st.innerHTML = '<span class="amb">Pilih fail PDF / gambar tentatif dahulu (atau tampal teks tentatif dalam kotak teks).</span>'; return; }
     busy(1); $('nwRead').disabled = $('nwFromFile').disabled = true;
     try {
