@@ -11,7 +11,7 @@ Templat poster carousel **saiz 2x2 (segi empat sama)** dengan ruang gambar ikut 
 | `engine.js` | Enjin lukisan kanvas (reka bentuk tetap, bingkai moden setiap gambar) |
 | `config.js` | Laman web + media sosial (FB, IG, TikTok; YouTube sedia tapi dimatikan) |
 | `render.mjs` | Jana PNG terus dari fail gambar (Node + Playwright) |
-| `pratonton.mjs` | Jana PDF pratonton (link boleh tekan/salin, link pasang aplikasi `#pasang`) |
+| `pratonton.mjs` | Jana pratonton: halaman web untuk artifact Claude (`--html`, link boleh tekan + butang Salin) atau PDF (`--out`) |
 | `contoh-projek.json` | Contoh projek untuk `render.mjs` |
 | `aset/` | Logo aplikasi & ikon (`aset/app/`), logo CAMAR, khat Jawi marun (vektor), fon Poppins & Playfair Display (OFL) |
 
