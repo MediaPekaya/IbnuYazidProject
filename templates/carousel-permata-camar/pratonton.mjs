@@ -178,11 +178,11 @@ footer{background:var(--d);color:var(--gl);font-size:13px;padding:16px 18px;text
   <li>Sekali setiap peranti: buat token di <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com → Fine-grained token</a> → <i>Only select repositories</i> → <b>medsoc-camar-arkib</b> → <i>Contents: Read and write</i> → tampal dalam <i>Tetapan arkib GitHub</i>.</li></ol>
   <h3>6. Copywriting (Facebook · TikTok · WhatsApp)</h3>
   <ol><li>Buka tab <b>✍️ Copywriting</b>, pilih jenis (hebahan, laporan, derma, terima kasih) dan isi maklumat (semua pilihan).</li>
-  <li>Tekan <b>Jana copywriting</b> → 3 kapsyen siap, setiap satu sebut <b>https://permatacamar.org</b> & media sosial. <i>Salin</i>, <i>Salin semua</i> atau <i>Hantar ↗</i> terus ke WhatsApp.</li></ol>
+  <li>Tekan <b>Jana copywriting</b> → <b>Claude AI</b> mengarang 3 kapsyen lengkap tetapi padat, setiap satu sebut <b>https://permatacamar.org</b> & media sosial. <i>Salin</i>, <i>Salin semua</i> atau <i>Hantar ↗</i> terus ke WhatsApp.</li></ol>
   <h3>7. Berita 5W1H</h3>
   <ol><li>Tab <b>📰 Berita 5W1H</b>: 6 bar — Apa, Siapa, Bila, Di mana, Mengapa, Bagaimana. Setiap bar ada contoh (<i>guna contoh</i>). Tiada yang wajib.</li>
   <li>Atau muat naik <b>tentatif PDF / gambar</b> → <i>Baca &amp; isi 5W1H</i> atau terus <i>Jana berita dari tentatif</i>. Teks gambar & PDF imbasan dibaca automatik.</li>
-  <li>Muat turun .txt / Word, atau <i>Jadikan copywriting</i>. Pilihan: key Gemini percuma di <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> untuk tulisan AI.</li></ol>
+  <li>Muat turun .txt / Word, atau <i>Jadikan copywriting</i>. Copywriting &amp; berita dikarang oleh <b>Claude AI</b> (BM baku, gaya manusia): masukkan Claude API key dari <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a> di kad <i>Penulis AI</i>, atau tekan <i>Salin arahan untuk Claude.ai</i>.</li></ol>
 </div></section>
 <footer>Pratonton automatik · versi ${esc(commit || '-')}</footer>
 <div class="toast" id="toast" role="status"></div>

@@ -49,19 +49,39 @@
   const flash = (el) => { el = el.closest('.out') || el; el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); };
   function saveFile(name, blob) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 8000); }
 
-  /* ---------------- Kad AI Gemini (pilihan) ---------------- */
+  /* ---------------- Kad AI: Claude (utama) · Gemini (alternatif) ---------------- */
+  const aiName = () => ({ claude: 'Claude AI', gemini: 'Gemini AI' })[AI.provider()] || '';
   function aiCards() {
-    const on = !!AI.aiKey();
+    const p = AI.provider(), c1 = !!AI.claudeKey(), g1 = !!AI.aiKey();
     document.querySelectorAll('.aicard').forEach(c => {
-      c.innerHTML = `<h3>AI Gemini <span class="aibadge ${on ? '' : 'off'}">${on ? '● AKTIF' : 'PILIHAN'}</span></h3>
-        <p class="small">${on ? 'Penjanaan guna <b>Gemini AI</b> — lebih semula jadi, dan PDF/gambar dibaca terus oleh AI. Jika AI gagal, penjana biasa digunakan secara automatik.' : 'Tanpa key pun aplikasi tetap menjana (penjana terbina, luar talian). Masukkan key Gemini <b>percuma</b> untuk tulisan lebih semula jadi.'}</p>
-        <details class="small"><summary>Tetapan Gemini API key ${on ? '✓ tersimpan' : '(belum ada)'}</summary>
+      const kind = c.dataset.kind || 'copy';
+      c.innerHTML = `<h3>Penulis AI: Claude <span class="aibadge ${p ? '' : 'off'}">${p === 'claude' ? '● CLAUDE AKTIF' : p === 'gemini' ? '● GEMINI AKTIF' : 'BELUM AKTIF'}</span></h3>
+        <p class="small">${p === 'claude' ? 'Ayat dikarang oleh <b>Claude</b> dalam Bahasa Melayu baku, gaya manusia (tanpa ayat klise AI), lengkap tetapi padat. PDF/gambar tentatif dibaca terus oleh Claude. Fakta tidak direka.'
+          : p === 'gemini' ? 'Penjanaan guna <b>Gemini AI</b> (arahan gaya yang sama). Masukkan key Claude untuk guna Claude.'
+          : 'Masukkan <b>Claude API key</b> supaya Claude mengarang ayat penuh. Tanpa key, penjana terbina (luar talian) digunakan, atau tekan <i>Salin arahan untuk Claude.ai</i> di bawah.'}</p>
+        <details class="small"${c1 || p ? '' : ' open'}><summary>Claude API key ${c1 ? '✓ tersimpan' : '(belum ada)'}</summary>
+          <input type="password" class="clKeyIn" placeholder="sk-ant-..." autocomplete="off" style="margin-top:6px">
+          <div class="row" style="margin-top:6px"><button class="clSave">Simpan</button><button class="clClear">Padam</button></div>
+          <p>Cara: buka <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a> → <i>API Keys</i> → <i>Create Key</i> → salin &amp; tampal. Akaun perlu ada kredit (Billing); setiap penjanaan biasanya beberapa sen. Key disimpan dalam pelayar ini sahaja, tidak dihantar ke mana-mana selain Anthropic.</p>
+        </details>
+        <details class="small"><summary>Tiada API key? Guna Claude.ai</summary>
+          <p>Tekan butang ini: arahan lengkap (gaya bahasa + maklumat anda) disalin, kemudian tampal di Claude.ai dan salin jawapannya ke kotak hasil.</p>
+          <div class="row"><button class="clChat">📋 Salin arahan untuk Claude.ai</button></div>
+        </details>
+        <details class="small"><summary>Alternatif: Gemini API key ${g1 ? '✓ tersimpan' : ''}</summary>
           <input type="password" class="aiKeyIn" placeholder="AIza..." autocomplete="off" style="margin-top:6px">
           <div class="row" style="margin-top:6px"><button class="aiSave">Simpan</button><button class="aiClear">Padam</button></div>
-          <p>Cara (percuma): buka <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> → <i>Create API key</i> → salin &amp; tampal di atas. Key disimpan dalam pelayar ini sahaja.</p>
+          <p>Percuma: <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>. Digunakan hanya jika tiada key Claude.</p>
         </details>`;
+      c.querySelector('.clSave').onclick = () => { const v = c.querySelector('.clKeyIn').value.trim(); if (!v) return; if (!/^sk-ant-/.test(v)) note('Semak key: biasanya bermula "sk-ant-"'); AI.setClaudeKey(v); aiCards(); note('✓ Key Claude disimpan'); };
+      c.querySelector('.clClear').onclick = () => { AI.setClaudeKey(''); aiCards(); note('Key Claude dipadam'); };
       c.querySelector('.aiSave').onclick = () => { const v = c.querySelector('.aiKeyIn').value.trim(); if (v) { AI.setAiKey(v); aiCards(); note('✓ Key Gemini disimpan'); } };
       c.querySelector('.aiClear').onclick = () => { AI.setAiKey(''); aiCards(); note('Key Gemini dipadam'); };
+      c.querySelector('.clChat').onclick = () => {
+        const txt = kind === 'berita' ? AI.chatPrompt('berita', { w: Object.assign(beritaFields(), { tajuk: $('nwTajuk').value, aturcara }), text: $('nwText').value.trim(), web: T.web() })
+          : AI.chatPrompt('copy', { d: cpData(), socials: socials(), web: T.web(), berita: $('nwOut').value });
+        copyText(txt); window.open('https://claude.ai/new', '_blank', 'noopener');
+      };
     });
   }
   aiCards();
@@ -88,14 +108,15 @@
   async function genCopy() {
     const d = cpData(), st = $('cpStatus');
     if (!Object.entries(d).some(([k, v]) => k !== 'jenis' && String(v).trim())) { st.innerHTML = '<span class="amb">Isi sekurang-kurangnya tajuk atau isi utama (atau tekan "Isi contoh").</span>'; return; }
-    if (AI.aiKey()) {
-      st.innerHTML = spin('AI sedang menulis copywriting…'); busy(1); $('cpGen').disabled = true;
+    if (AI.provider()) {
+      const nm = aiName();
+      st.innerHTML = spin(nm + ' sedang mengarang copywriting…'); busy(1); $('cpGen').disabled = $('cpAgain').disabled = true;
       try {
-        const r = await AI.aiCopy({ d, socials: socials(), web: T.web(), berita: $('nwOut').value }, (t) => st.innerHTML = spin(t));
+        const r = await AI.writeCopy({ d, socials: socials(), web: T.web(), berita: $('nwOut').value }, (t) => st.innerHTML = spin(t));
         if (!r.facebook) throw new Error('Jawapan AI kosong');
-        putCopy(r); st.innerHTML = '<span class="ok">✓ Dijana dengan Gemini AI.</span>'; return;
-      } catch (e) { st.innerHTML = `<span class="amb">AI: ${esc(e.message)} — guna penjana biasa.</span>`; }
-      finally { busy(-1); $('cpGen').disabled = false; }
+        putCopy(r); st.innerHTML = `<span class="ok">✓ Dikarang oleh ${nm}.</span> Semak fakta, kemudian tekan Salin. Tekan "Jana versi lain" untuk ayat berbeza.`; return;
+      } catch (e) { st.innerHTML = `<span class="amb">${aiName()}: ${esc(e.message)} — guna penjana biasa.</span>`; }
+      finally { busy(-1); $('cpGen').disabled = $('cpAgain').disabled = false; }
       putCopy(T.copywriting(d, socials(), cpSeed)); return;
     }
     putCopy(T.copywriting(d, socials(), cpSeed));
@@ -153,19 +174,20 @@
     const st = opts.status || $('nwStatus'); const w = beritaFields(); w.tajuk = $('nwTajuk').value; w.aturcara = aturcara;
     const text = $('nwText').value.trim();
     if (!T.FIELDS.some(f => w[f.k].trim()) && !text && !(opts.files || []).length) { st.innerHTML = '<span class="amb">Isi sekurang-kurangnya satu bahagian (contoh: Apa), atau muat naik tentatif.</span>'; return; }
-    if (AI.aiKey()) {
-      st.innerHTML = spin('AI sedang menulis berita…'); busy(1);
+    if (AI.provider()) {
+      const nm = aiName();
+      st.innerHTML = spin(nm + ' sedang menulis berita…'); busy(1); $('nwGen').disabled = $('nwAgain').disabled = true;
       try {
-        const r = await AI.aiBerita({ w, text, files: opts.files || [], web: T.web() }, (t) => st.innerHTML = spin(t));
+        const r = await AI.writeBerita({ w, text, files: opts.files || [], web: T.web() }, (t) => st.innerHTML = spin(t));
         if (!r.berita) throw new Error('Jawapan AI kosong');
-        if (opts.files && opts.files.length) fillFields(r);
-        putNews(w.tajuk || r.tajuk, r.berita); st.innerHTML = '<span class="ok">✓ Berita dijana dengan Gemini AI.</span>'; return;
-      } catch (e) { st.innerHTML = `<span class="amb">AI: ${esc(e.message)} — guna penjana biasa.</span>`; }
-      finally { busy(-1); }
+        fillFields(r);
+        putNews(w.tajuk || r.tajuk, r.berita); st.innerHTML = `<span class="ok">✓ Berita ditulis oleh ${nm}.</span> Semak nama, tarikh &amp; fakta sebelum disiarkan.`; return;
+      } catch (e) { st.innerHTML = `<span class="amb">${aiName()}: ${esc(e.message)} — guna penjana biasa.</span>`; }
+      finally { busy(-1); $('nwGen').disabled = $('nwAgain').disabled = false; }
     }
     if (!T.FIELDS.some(f => w[f.k].trim()) && text) { const p = T.parseTentatif(text); aturcara = p.aturcara; fillFields(p); Object.assign(w, beritaFields()); w.aturcara = aturcara; }
     const r = T.berita(w, nwSeed); putNews(r.tajuk, r.isi);
-    if (!AI.aiKey()) st.innerHTML = '<span class="ok">✓ Berita dijana.</span> Semak fakta &amp; edit jika perlu.';
+    if (!AI.provider()) st.innerHTML = '<span class="ok">✓ Berita dijana (penjana terbina).</span> Untuk ayat dikarang Claude, masukkan Claude API key di kad AI.';
   }
   $('nwGen').onclick = () => genNews();
   $('nwAgain').onclick = () => { nwSeed++; genNews(); };
@@ -203,13 +225,15 @@
     if (!files.length && !$('nwText').value.trim()) { st.innerHTML = '<span class="amb">Pilih fail PDF / gambar tentatif dahulu (atau tampal teks tentatif dalam kotak teks).</span>'; return; }
     busy(1); $('nwRead').disabled = $('nwFromFile').disabled = true;
     try {
-      if (AI.aiKey() && files.length) {
+      if (AI.provider() && files.length) {
         if (thenGenerate) { await genNews({ files, status: st }); return; }
-        st.innerHTML = spin('AI sedang membaca fail…');
+        st.innerHTML = spin(aiName() + ' sedang membaca fail…');
         try {
-          const r = await AI.aiBerita({ w: {}, text: '', files, web: T.web() }, (t) => st.innerHTML = spin(t));
-          const n = fillFields(r); st.innerHTML = `<span class="ok">✓ AI membaca fail: ${n}/6 bahagian 5W1H diisi.</span> Semak, kemudian tekan Jana berita.`; return;
-        } catch (e) { st.innerHTML = `<span class="amb">AI: ${esc(e.message)} — guna pembaca biasa…</span>`; }
+          const r = await AI.writeBerita({ w: beritaFields(), text: $('nwText').value.trim(), files, web: T.web() }, (t) => st.innerHTML = spin(t));
+          const n = fillFields(r);
+          if (r.berita && !$('nwOut').value.trim()) putNews($('nwTajuk').value || r.tajuk, r.berita);
+          st.innerHTML = `<span class="ok">✓ ${aiName()} membaca fail: ${n}/6 bahagian 5W1H diisi.</span> Semak, kemudian tekan Jana berita.`; return;
+        } catch (e) { st.innerHTML = `<span class="amb">${aiName()}: ${esc(e.message)} — guna pembaca biasa…</span>`; }
       }
       if (files.length) { const text = await readFiles(st); $('nwText').value = text; nwSave(); }
       const text = $('nwText').value;
