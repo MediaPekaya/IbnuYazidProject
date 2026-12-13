@@ -8,6 +8,7 @@ on:
     branches: [main]
     paths:
       - 'sistem-sumbangan-iftar/**'
+      - 'templates/carousel-permata-camar/**'
       - '.github/workflows/iftar-camar-web.yml'
 
 permissions:
@@ -36,11 +37,14 @@ jobs:
           mkdir -p pages/docs/iftar-camar/data
           rsync -a --delete --exclude 'data/tarikh-kunci.json' src/sistem-sumbangan-iftar/ pages/docs/iftar-camar/
           [ -f pages/docs/iftar-camar/data/tarikh-kunci.json ] || echo '[]' > pages/docs/iftar-camar/data/tarikh-kunci.json
+          # Templat carousel Permata Camar
+          mkdir -p pages/docs/carousel-camar
+          rsync -a --delete src/templates/carousel-permata-camar/ pages/docs/carousel-camar/
       - name: Komit dan tolak ke cawangan Pages
         working-directory: pages
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898333+github-actions[bot]@users.noreply.github.com"
-          git add docs/iftar-camar
+          git add docs/iftar-camar docs/carousel-camar
           git commit -m "Kemas kini laman Iftar Camar (${GITHUB_SHA::7})" || { echo "Tiada perubahan"; exit 0; }
           git push origin HEAD:${PAGES_BRANCH}

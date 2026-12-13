@@ -41,6 +41,11 @@ Video templates live in `.claude/templates/video/` (storyboard, shot-list, short
 
 Templat tambahan: `templates/video/` (dokumen skrip/storyboard/senarai semak dan komponen Remotion).
 
+### Poster / carousel
+| Skill | Guna untuk |
+|---|---|
+| `carousel-permata-camar` | Templat TETAP carousel 2 gambar setiap slaid Permata Camar (logo, bingkai emas Islamik, laman web + 3 media sosial). Templat: `templates/carousel-permata-camar/` |
+
 ## Marketing skills (from marketingskills, see SOURCES.md)
 
 | Skill | Use for |
