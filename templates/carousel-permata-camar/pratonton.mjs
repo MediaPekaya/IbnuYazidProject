@@ -103,11 +103,11 @@ p{margin:0 0 2.5mm}a{color:#6E0F17;font-weight:600;text-decoration:underline;tex
 .card .url{font-size:12.5pt}
 .btn{display:inline-block;background:#B08D24;color:#FFFEFA!important;text-decoration:none;padding:2.5mm 6mm;border-radius:3mm;font-weight:600;margin:2mm 0;word-break:normal}
 .hero{display:grid;grid-template-columns:1fr 1fr;gap:5mm}.hero img{width:100%;border-radius:3mm;box-shadow:0 1.5mm 5mm rgba(74,0,10,.25)}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:3.5mm 4mm}.grid img{width:100%;border-radius:2mm;box-shadow:0 1mm 3mm rgba(74,0,10,.2)}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:2.5mm 5mm;padding:0 3mm}.grid img{width:100%;border-radius:2mm;box-shadow:0 1mm 3mm rgba(74,0,10,.2)}
 .grid b{display:block;font-size:9pt;color:#6E0F17;margin-top:1.2mm;line-height:1.2}.grid small{font-size:7.5pt;color:#6b5a50;line-height:1.25;display:block}
-.grp{font:600 10pt Poppins;color:#8A6D1F;margin:3mm 0 2mm}
+.grp{font:600 10pt Poppins;color:#8A6D1F;margin:2mm 0 1.5mm}
 ol,ul{margin:0 0 2mm;padding-left:6mm}li{margin-bottom:1mm}
-.foot{position:absolute;left:15mm;right:15mm;bottom:9mm;font-size:8pt;color:#8A6D1F;display:flex;justify-content:space-between}
+.foot{position:absolute;left:15mm;right:15mm;bottom:6mm;font-size:8pt;color:#8A6D1F;display:flex;justify-content:space-between}
 .cover .foot{color:#E6C862}.note{background:#FFF4D6;border-left:1.2mm solid #B08D24;padding:3mm 4mm;border-radius:2mm;font-size:10pt}
 </style></head><body>
 
