@@ -189,7 +189,7 @@ Pagi yang sibuk di Permata Camar 🧹 Terima kasih Kelab Sukarelawan Belia Inder
   const SUDUT_COPY = ['buka dengan Alhamdulillah dan terima kasih terus kepada pihak terlibat', 'buka dengan kata-kata hikmah tentang menyantuni anak yatim', 'buka dengan salah satu petikan hadis atau ayat yang dibenarkan', 'buka dengan gambaran suasana program di Permata Camar', 'buka dengan ungkapan syukur atas kunjungan atau sumbangan', 'buka dengan apa yang dilalui anak-anak sepanjang program'];
   const SUDUT_BERITA = ['pendahuluan ringkasan yang menjawab siapa, apa, bila dan di mana', 'pendahuluan yang bermula dengan pihak penganjur dan rakan kerjasama', 'pendahuluan yang bermula dengan aktiviti utama program', 'pendahuluan yang bermula dengan tujuan program', 'pendahuluan yang bermula dengan peserta atau golongan yang mendapat manfaat'];
 
-  const taskBerita = ({ w, text, web }, chat) => `Tugas: tulis BERITA yang lengkap bergaya akhbar Malaysia tentang program di Kompleks Anak Yatim Permata Camar, Kuantan. Untuk berita, gunakan nada laporan pihak ketiga yang berfakta (bukan suara "kami"); latar Permata Camar boleh disebut ringkas dalam satu ayat jika membantu, tanpa memperkenalkannya panjang lebar. Pengguna hanya memberi perkara utama; anda yang menulis keseluruhan berita.
+  const taskBerita = ({ w, text, web, copy }, chat) => `Tugas: tulis BERITA yang lengkap bergaya akhbar Malaysia tentang program di Kompleks Anak Yatim Permata Camar, Kuantan. Untuk berita, gunakan nada laporan pihak ketiga yang berfakta (bukan suara "kami"); latar Permata Camar boleh disebut ringkas dalam satu ayat jika membantu, tanpa memperkenalkannya panjang lebar. Pengguna hanya memberi perkara utama; anda yang menulis keseluruhan berita.
 
 Langkah:
 1. Kenal pasti 5W1H daripada medan pengguna, teks tambahan dan lampiran (tentatif, poster atau gambar). Utamakan medan pengguna jika bercanggah. Isi setiap medan 5W1H dengan ayat ringkas (kosongkan jika tiada maklumat).
@@ -204,7 +204,7 @@ Langkah:
    - Nada laporan berita: ayat penyata, berfakta, tenang. Tiada petikan kata-kata melainkan ada dalam maklumat. Tiada subtajuk, tanda bintang atau emoji.
 
 Medan pengguna: ${JSON.stringify(w || {})}
-Teks tambahan / tentatif: ${text ? text.slice(0, 20000) : '(tiada)'}${variasi(SUDUT_BERITA)}${chat ? '\n\nBalas dengan TAJUK di baris pertama, kemudian teks berita sahaja (tanpa senarai 5W1H, tanpa ulasan).' : ''}`;
+Teks tambahan / tentatif: ${text ? text.slice(0, 20000) : '(tiada)'}${copy ? '\nCopywriting media sosial program yang sama (rujukan butiran sahaja seperti aktiviti, pihak terlibat dan suasana; tulis semula dalam nada berita pihak ketiga, buang emoji, hashtag dan ayat seruan): ' + copy.slice(0, 6000) : ''}${variasi(SUDUT_BERITA)}${chat ? '\n\nBalas dengan TAJUK di baris pertama, kemudian teks berita sahaja (tanpa senarai 5W1H, tanpa ulasan).' : ''}`;
   const claudeBerita = (a, onP) => claude({ system: GAYA, files: a.files, schema: SCHEMA_BERITA, effort: 'medium', text: taskBerita(a) }, onP);
 
   const taskCopy = ({ d, socials, web, berita }, chat) => {

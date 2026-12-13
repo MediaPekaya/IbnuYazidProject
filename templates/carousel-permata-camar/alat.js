@@ -89,7 +89,7 @@
       c.querySelector('.aiSave').onclick = () => { const v = c.querySelector('.aiKeyIn').value.trim(); if (v) { AI.setAiKey(v); aiCards(); note('✓ Key Gemini disimpan'); } };
       c.querySelector('.aiClear').onclick = () => { AI.setAiKey(''); aiCards(); note('Key Gemini dipadam'); };
       c.querySelector('.clChat').onclick = () => {
-        const txt = kind === 'berita' ? AI.chatPrompt('berita', { w: Object.assign(beritaFields(), { tajuk: $('nwTajuk').value, aturcara }), text: $('nwText').value.trim(), web: T.web() })
+        const txt = kind === 'berita' ? AI.chatPrompt('berita', { w: Object.assign(beritaFields(), { tajuk: $('nwTajuk').value, aturcara }), text: $('nwText').value.trim(), copy: nwRef, web: T.web() })
           : AI.chatPrompt('copy', { d: cpData(), socials: socials(), web: T.web(), berita: $('nwOut').value });
         copyText(txt); window.open('https://claude.ai/new', '_blank', 'noopener');
       };
@@ -178,8 +178,8 @@
   NW.forEach(k => $(k).addEventListener('input', () => { nwSave(); if (k === 'nwOut') nwCount(); }));
   nwCount();
 
-  let nwSeed = 0, aturcara = [];
-  const fillFields = (w) => { let n = 0; T.FIELDS.forEach(f => { const v = String(w[f.k] || '').trim(); if (v) { $('w_' + f.k).value = v; n++; } }); if (w.tajuk && !$('nwTajuk').value) $('nwTajuk').value = w.tajuk; nwSave(); return n; };
+  let nwSeed = 0, aturcara = [], nwRef = (() => { try { return localStorage.getItem('camar.nwref') || ''; } catch (e) { return ''; } })();
+  const fillFields = (w, onlyEmpty) => { let n = 0; T.FIELDS.forEach(f => { const v = String(w[f.k] || '').trim(); if (v && !(onlyEmpty && $('w_' + f.k).value.trim())) { $('w_' + f.k).value = v; n++; } }); if (w.tajuk && !$('nwTajuk').value) $('nwTajuk').value = w.tajuk; nwSave(); return n; };
   function putNews(tajuk, isi) { $('nwOut').value = `${String(tajuk || '').toUpperCase()}\n\n${String(isi || '').trim()}`.trim(); nwSave(); nwCount(); flash($('nwOut')); if (innerWidth < 1100) $('nwOut').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
 
   async function genNews(opts = {}) {
@@ -191,9 +191,9 @@
       const nm = aiName();
       st.innerHTML = spin(nm + ' sedang menulis berita…'); busy(1); $('nwGen').disabled = $('nwAgain').disabled = true;
       try {
-        const r = await AI.writeBerita({ w, text, files: opts.files || [], web: T.web() }, (t) => st.innerHTML = spin(t));
+        const r = await AI.writeBerita({ w, text, copy: nwRef, files: opts.files || [], web: T.web() }, (t) => st.innerHTML = spin(t));
         if (!r.berita) throw new Error('Jawapan AI kosong');
-        fillFields(r);
+        fillFields(r, true);
         putNews(w.tajuk || r.tajuk, r.berita); st.innerHTML = `<span class="ok">✓ Berita ditulis oleh ${nm}.</span> Semak nama, tarikh &amp; fakta sebelum disiarkan.`; return;
       } catch (e) { st.innerHTML = `<span class="amb">${aiName()}: ${esc(e.message)} — guna penjana biasa.</span>`; }
       finally { busy(-1); $('nwGen').disabled = $('nwAgain').disabled = false; }
@@ -205,7 +205,7 @@
   $('nwGen').onclick = () => genNews();
   $('nwAgain').onclick = () => { nwSeed++; genNews(); };
   $('nwEx').onclick = () => { T.FIELDS.forEach(f => $('w_' + f.k).value = f.ex); nwSave(); };
-  $('nwClear').onclick = () => { NW.forEach(k => $(k).value = ''); aturcara = []; files = []; listFiles(); nwSave(); nwCount(); $('nwStatus').textContent = ''; };
+  $('nwClear').onclick = () => { NW.forEach(k => $(k).value = ''); setRef(''); aturcara = []; files = []; listFiles(); nwSave(); nwCount(); $('nwStatus').textContent = ''; };
 
   // ---- Fail tentatif ----
   let files = [];
@@ -275,6 +275,45 @@
     saveFile(`berita-permata-camar-${stamp()}.doc`, new Blob(['﻿', html], { type: 'application/msword' }));
   };
   $('nwToCopy').onclick = () => { show('copy'); $('cpFromNews').click(); };
+
+  /* ================= RANTAIAN: Templat → Copywriting → Berita ================= */
+  // Kapsyen copywriting dihantar kepada AI sebagai rujukan butiran berita
+  function setRef(v) {
+    nwRef = String(v || '').trim();
+    try { nwRef ? localStorage.setItem('camar.nwref', nwRef) : localStorage.removeItem('camar.nwref'); } catch (e) { /* abaikan */ }
+    const el = $('nwRefInfo'); el.hidden = !nwRef;
+    el.innerHTML = nwRef ? '📎 Kapsyen copywriting digunakan sebagai rujukan berita. <a id="nwRefDel">Buang rujukan</a>' : '';
+  }
+  $('nwRefInfo').addEventListener('click', (e) => { if (e.target.id === 'nwRefDel') { setRef(''); note('Rujukan copywriting dibuang'); } });
+  setRef(nwRef);
+  const setW = (o) => { T.FIELDS.forEach(f => $('w_' + f.k).value = String(o[f.k] || '').trim()); aturcara = []; nwSave(); };
+  $('nwFromCopy').onclick = () => {
+    let d = cpData();
+    if (!d.tajuk.trim() && !d.isi.trim()) { fromTemplate(true); d = cpData(); }   // copywriting kosong → ambil dari templat
+    const cap = $('cpFb').value.trim() || $('cpWa').value.trim() || $('cpTt').value.trim();
+    if (!d.tajuk.trim() && !d.isi.trim() && !cap) { note('Copywriting masih kosong. Isi atau jana copywriting dahulu.'); return; }
+    const pihak = d.pihak.trim();
+    setW({
+      apa: d.tajuk,
+      siapa: 'Kompleks Anak Yatim Permata Camar' + (pihak ? ' dengan kerjasama ' + pihak : ''),
+      bila: [d.tarikh.trim(), d.masa.trim() && 'jam ' + d.masa.trim()].filter(Boolean).join(', '),
+      dimana: d.tempat,
+      mengapa: '',
+      bagaimana: [d.isi.trim(), d.sasaran.trim()].filter(Boolean).join('. ')
+    });
+    $('nwTajuk').value = ''; setRef(cap); nwSave();
+    note('✓ Butiran copywriting dimasukkan ke 5W1H'); genNews();
+  };
+  $('nwFromTpl').onclick = () => {
+    const st = window.__camarState; const sl = st && st.slides && st.slides[st.cur];
+    if (!sl || !sl.title) { note('Templat gambar belum ada tajuk'); return; }
+    setW({ apa: sl.title, siapa: 'Kompleks Anak Yatim Permata Camar', bagaimana: sl.subtitle || '' });
+    $('nwTajuk').value = ''; setRef(''); nwSave(); note('✓ Tajuk templat dimasukkan. Lengkapkan 5W1H, kemudian Jana berita.');
+  };
+  $('cpToNews').onclick = () => {
+    if (!$('cpFb').value.trim() && !$('cpTajuk').value.trim() && !$('cpIsi').value.trim()) { note('Isi atau jana copywriting dahulu'); return; }
+    show('berita'); $('nwFromCopy').click(); window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   // ---- Mula ----
   const initial = (location.hash || '').replace('#', '');
