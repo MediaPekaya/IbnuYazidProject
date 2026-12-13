@@ -25,3 +25,12 @@ Kualiti: eksport lalai 3840×3840 (4K); pilihan 2560 / 1920. Dalam ruang 9:16 / 
 Ikon jenama: Simple Icons (CC0). Fon: Google Fonts (SIL OFL).
 
 Live: https://mediapekaya.github.io/IbnuYazidProject/medsocpermatacamar/
+
+## Arkib ikut bulan (GitHub private)
+- Bila gambar baharu dimasukkan, sesi lama disimpan automatik ke repo private `GeniusDigitalDeveloper/medsoc-camar-arkib` (`config.js` → `archive`), dan jalur slaid hanya tunjuk gambar baharu.
+- Folder: `YYYY-MM/index.json`, `YYYY-MM/<sesi>/slaid.json`, `gambar/`, `kecil/`. Satu commit setiap sesi (Git Data API). Kod: `arkib.js`.
+- Bahagian **Arkib ikut bulan** dalam aplikasi: lihat folder bulan + bilangan gambar, buka bulan, **Buka semula** sesi.
+- Token GitHub fine-grained (repo arkib sahaja, *Contents: Read and write*) dimasukkan sekali setiap peranti; disimpan dalam pelayar sahaja — jangan commit.
+
+## Tajuk
+Tajuk & sub-tajuk diguna pada semua slaid secara lalai (kanvas, jalur bawah dan fail eksport). Nyahtanda *semua slaid* untuk tajuk berasingan.

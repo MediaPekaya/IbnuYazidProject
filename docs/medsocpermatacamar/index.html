@@ -101,6 +101,22 @@
   .chk { display:flex; gap:8px; align-items:center; font-size:13px; margin-top:8px; }
   .footer-info { font-size:11.5px; color:var(--mut); line-height:1.6; }
   .footer-info b { color:var(--maroon); }
+  .ark-st { margin:0 0 8px; }
+  .months { display:flex; flex-direction:column; gap:6px; margin-top:8px; }
+  .months button { display:flex; justify-content:space-between; align-items:center; text-align:left; padding:10px 12px; }
+  .months button b { font:700 14px 'Playfair Display', serif; color:var(--maroon); }
+  .months button span { font:600 11.5px Poppins; color:var(--deep); background:#f6e7cf; padding:3px 9px; border-radius:99px; white-space:nowrap; }
+  .modal > div.wide { max-width:min(1100px, 94vw); width:94vw; max-height:90vh; overflow:auto; }
+  .ark-hd { display:flex; align-items:center; gap:12px; position:sticky; top:-22px; background:#fff; padding:6px 0 10px; z-index:2; border-bottom:1px solid #eadcc0; }
+  .ark-hd h4 { margin:0; flex:1; }
+  .batch { border:1px solid #eadcc0; border-radius:12px; padding:12px; margin-top:14px; background:#fffcf5; }
+  .batch .bh { display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; }
+  .batch .bh b { color:var(--maroon); font-size:14px; }
+  .batch .bh .sp { flex:1; }
+  .thumbs { display:grid; grid-template-columns:repeat(auto-fill, minmax(92px, 1fr)); gap:8px; margin-top:10px; }
+  .thumbs div { aspect-ratio:1; border-radius:8px; background:#efe3cc center/cover no-repeat; border:1px solid #e0cfae; position:relative; }
+  .thumbs div i { position:absolute; left:4px; bottom:4px; font:600 9.5px Poppins; font-style:normal; color:#fff; background:rgba(74,0,10,.75); padding:1px 6px; border-radius:99px; max-width:90%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .tok ol { padding-left:18px; margin:6px 0; }
   @media (max-width: 1100px) { #view { height: calc(100vh - 250px); } }
   @media (max-width: 900px) { main { grid-template-columns: 1fr; height:auto; } #view { height:auto; width:100%; min-height:0; } aside { border-right:0; } .stage-row { flex-direction:column; } .canvas-wrap { width:100%; } .dl { width:100%; } }
 </style>
@@ -135,6 +151,27 @@
     </details>
   </section>
 
+  <section class="card" id="arkCard">
+    <h3>Arkib ikut bulan</h3>
+    <p class="small ark-st" id="arkState"></p>
+    <p class="small">Bila anda masukkan gambar baharu, gambar lama <b>disimpan automatik</b> ke folder bulan di GitHub (repo private), dan senarai di bawah hanya tunjuk gambar baharu.</p>
+    <div class="row"><button id="arkRefresh">📂 Lihat arkib</button><button id="arkSaveNow">💾 Simpan sesi</button></div>
+    <div class="months" id="arkMonths"></div>
+    <p class="small" id="arkStatus"></p>
+    <details class="small tok" id="arkTokBox">
+      <summary>Tetapan arkib GitHub <span id="arkTokState"></span></summary>
+      <input type="password" id="arkTok" placeholder="github_pat_..." autocomplete="off" style="margin-top:6px">
+      <div class="row" style="margin-top:6px"><button id="arkTokSave">Simpan</button><button id="arkTokClear">Padam</button></div>
+      <p>Token disimpan dalam pelayar ini sahaja (tidak dimasukkan ke repo). Buat sekali bagi setiap peranti:</p>
+      <ol>
+        <li>Buka <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com → Fine-grained token baharu</a></li>
+        <li><b>Repository access</b> → <i>Only select repositories</i> → <b id="arkRepoName">medsoc-camar-arkib</b></li>
+        <li><b>Permissions</b> → <i>Contents</i> → <b>Read and write</b></li>
+        <li>Tekan <i>Generate token</i>, salin dan tampal di atas.</li>
+      </ol>
+    </details>
+  </section>
+
   <section class="card">
     <h3>Susun atur slaid <span id="slideNo"></span></h3>
     <div class="layouts" id="layouts"></div>
@@ -142,6 +179,7 @@
     <input type="text" id="title" placeholder="cth: Majlis Berbuka Puasa 1448H">
     <label for="subtitle">Sub-tajuk (pilihan)</label>
     <input type="text" id="subtitle" placeholder="cth: Bersama anak-anak Permata Camar">
+    <label class="chk"><input type="checkbox" id="titleAll" checked> Guna tajuk &amp; sub-tajuk ini pada <b>semua slaid</b></label>
     <div id="imgSlots"></div>
     <div class="row" style="margin-top:10px">
       <button id="swapBtn">⇄ Tukar A ↔ B</button>
@@ -192,6 +230,11 @@
 </main>
 <input type="file" id="oneInput" accept="image/*,.heic,.heif,.hif,.tif,.tiff,.psd,.jxl,.svg,.dng,.cr2,.cr3,.crw,.nef,.nrw,.arw,.srf,.sr2,.raf,.orf,.rw2,.rwl,.pef,.srw,.x3f,.3fr,.erf,.kdc,.dcr,.mef,.mos,.mrw,.iiq,.gpr" hidden>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastUndo" class="gold">Batal</button></div>
+<div class="modal" id="arkModal"><div class="wide">
+  <div class="ark-hd"><h4 id="arkMTitle">Arkib</h4><button class="primary" id="arkClose">Tutup</button></div>
+  <p class="small" id="arkMInfo"></p>
+  <div id="arkBatches"></div>
+</div></div>
 <div class="modal" id="installHelp"><div>
   <h4>Pasang MedSoc Permata Camar</h4>
   <p><b>Android / Chrome / Edge (PC & Mac):</b> tekan ikon ⤓ "Install" di bar alamat, atau menu ⋮ → <i>Install app / Tambah ke skrin utama</i>.</p>
@@ -204,6 +247,7 @@
 <script src="engine.js"></script>
 <script src="decode.js"></script>
 <script src="drive.js"></script>
+<script src="arkib.js"></script>
 <script>
 (async function () {
   const CC = window.CamarCarousel, CFG = window.CAMAR_CONFIG;
@@ -212,9 +256,21 @@
   const state = {
     format: '1x1',
     exportLong: +(localStorage.getItem('camar.long') || 3840),
-    slides: [], cur: 0
+    slides: [], cur: 0,
+    titleAll: localStorage.getItem('camar.titleAll') !== '0',
+    session: null          // { id, month, created, sig } — sesi semasa untuk arkib bulan
   };
-  const newSlide = (layout) => ({ layout: layout || '916-kiri-kanan', title: '', subtitle: '', images: [{ zoom: 1, x: 0, y: 0 }, { zoom: 1, x: 0, y: 0 }] });
+  // Slaid baharu ikut tajuk & sub-tajuk semasa bila "semua slaid" ditanda
+  const newSlide = (layout) => {
+    const cur = state.titleAll && state.slides[state.cur];
+    return { layout: layout || '916-kiri-kanan', title: cur ? cur.title || '' : '', subtitle: cur ? cur.subtitle || '' : '', images: [{ zoom: 1, x: 0, y: 0 }, { zoom: 1, x: 0, y: 0 }] };
+  };
+  const pad2 = (n) => String(n).padStart(2, '0');
+  const newSession = () => {
+    const d = new Date();
+    return { id: `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}_${pad2(d.getHours())}${pad2(d.getMinutes())}${pad2(d.getSeconds())}-${Math.random().toString(36).slice(2, 6)}`,
+      month: `${d.getFullYear()}-${pad2(d.getMonth() + 1)}`, created: d.toISOString(), sig: null };
+  };
   state.slides.push(newSlide());
   let lastInfo = null;
   let busy = 0;
@@ -253,7 +309,8 @@
       await idb.put('meta', 'session', {
         cur: state.cur,
         slides: state.slides.map(sl => ({ layout: sl.layout, title: sl.title, subtitle: sl.subtitle,
-          images: sl.images.map(im => im.id ? { id: im.id, name: im.name, zoom: im.zoom || 1, x: im.x || 0, y: im.y || 0 } : { zoom: 1, x: 0, y: 0 }) }))
+          images: sl.images.map(im => im.id ? { id: im.id, name: im.name, zoom: im.zoom || 1, x: im.x || 0, y: im.y || 0, ark: im.ark || null } : { zoom: 1, x: 0, y: 0 }) })),
+        session: state.session
       });
       for (const k of await idb.keys('blobs')) if (!used.has(k)) { await idb.del('blobs', k); savedBlobs.delete(k); }
     } catch (e) { /* storan penuh / disekat: abaikan */ }
@@ -271,11 +328,12 @@
           if (!blob) { images.push({ zoom: 1, x: 0, y: 0 }); continue; }
           const f = blob instanceof File ? blob : new File([blob], im.name || 'gambar');
           const e = await fileToImg(f, im.id); savedBlobs.add(im.id);
-          images.push(Object.assign(e, { zoom: im.zoom, x: im.x, y: im.y }));
+          images.push(Object.assign(e, { zoom: im.zoom, x: im.x, y: im.y, ark: im.ark || null }));
         }
         slides.push({ layout: CC.LAYOUTS[sl.layout] ? sl.layout : '916-kiri-kanan', title: sl.title || '', subtitle: sl.subtitle || '', images });
       }
       state.slides = slides; state.cur = Math.min(meta.cur || 0, slides.length - 1);
+      if (meta.session && meta.session.id) state.session = meta.session;
     } catch (e) { /* abaikan */ }
   }
 
@@ -374,34 +432,43 @@
   // ---- render ----
   function draw() { lastInfo = CC.render(view, S(), opts(state.cur, 1)); scheduleSave(); }
   function refresh() {
+    if (!state.session && hasImages()) state.session = newSession();
     draw();
     $('slideNo').textContent = `· ${state.cur + 1}/${state.slides.length}`;
-    $('title').value = S().title; $('subtitle').value = S().subtitle;
+    if (document.activeElement !== $('title')) $('title').value = S().title || '';
+    if (document.activeElement !== $('subtitle')) $('subtitle').value = S().subtitle || '';
     document.querySelectorAll('#layouts button').forEach(b => b.classList.toggle('on', b.dataset.k === S().layout));
     const box = $('imgSlots'); box.innerHTML = ''; box.append(slotPanel(0), slotPanel(1));
     const F = CC.FORMATS[state.format];
     $('expInfo').textContent = 'PNG kualiti penuh. "Semua slaid" dimuat turun sebagai satu fail ZIP.';
     $('expSize').textContent = `${Math.round(F.w * expScale())} × ${Math.round(F.h * expScale())}`;
     $('nSlides').textContent = state.slides.length;
-    strip();
+    strip(); arkInfo();
   }
   function strip() {
-    const box = $('strip'); box.innerHTML = '';
-    state.slides.forEach((sl, i) => {
-      const d = document.createElement('div'); d.className = 'sl' + (i === state.cur ? ' on' : '');
-      const c = document.createElement('canvas'); CC.render(c, sl, opts(i, 0.2));
-      d.append(c); const n = document.createElement('i'); n.textContent = i + 1; d.append(n);
-      const x = document.createElement('button'); x.className = 'x'; x.type = 'button'; x.textContent = '✕';
-      x.title = `Padam slaid ${i + 1}`; x.setAttribute('aria-label', `Padam slaid ${i + 1}`);
-      x.onclick = (e) => { e.stopPropagation(); deleteSlide(i); };
-      d.append(x);
-      d.onclick = () => { state.cur = i; refresh(); };
-      box.append(d);
-    });
+    const box = $('strip');
+    const els = [...box.querySelectorAll('.sl')];
+    if (els.length === state.slides.length) {
+      // jumlah slaid sama: kemas kini lakaran di tempat yang sama (klik tidak hilang semasa dilukis semula)
+      state.slides.forEach((sl, i) => { els[i].classList.toggle('on', i === state.cur); CC.render(els[i].querySelector('canvas'), sl, opts(i, 0.2)); });
+    } else {
+      box.innerHTML = '';
+      state.slides.forEach((sl, i) => {
+        const d = document.createElement('div'); d.className = 'sl' + (i === state.cur ? ' on' : '');
+        const c = document.createElement('canvas'); CC.render(c, sl, opts(i, 0.2));
+        d.append(c); const n = document.createElement('i'); n.textContent = i + 1; d.append(n);
+        const x = document.createElement('button'); x.className = 'x'; x.type = 'button'; x.textContent = '✕';
+        x.title = `Padam slaid ${i + 1}`; x.setAttribute('aria-label', `Padam slaid ${i + 1}`);
+        x.onclick = (e) => { e.stopPropagation(); deleteSlide(i); };
+        d.append(x);
+        d.onclick = () => { state.cur = i; refresh(); };
+        box.append(d);
+      });
+      const a = document.createElement('button'); a.className = 'add'; a.textContent = '＋'; a.title = 'Tambah slaid';
+      a.onclick = () => { state.slides.push(newSlide(S().layout)); state.cur = state.slides.length - 1; refresh(); };
+      box.append(a);
+    }
     const on = box.querySelector('.sl.on'); if (on) on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-    const a = document.createElement('button'); a.className = 'add'; a.textContent = '＋'; a.title = 'Tambah slaid';
-    a.onclick = () => { state.slides.push(newSlide(S().layout)); state.cur = state.slides.length - 1; refresh(); };
-    box.append(a);
   }
 
   // ---- file loading ----
@@ -438,7 +505,6 @@
   // Masukkan senarai gambar → 2 setiap slaid, susun atur auto
   function addImages(imgs) {
     if (!imgs.length) return;
-    const cur = S();
     const made = [];
     for (let i = 0; i < imgs.length; i += 2) {
       const a = imgs[i], b = imgs[i + 1];
@@ -449,9 +515,9 @@
       sl.images = al.swap && b ? [b, a] : [a, b || blank];
       made.push(sl);
     }
-    if (!cur.images[0].img && !cur.images[1].img) { state.slides.splice(state.cur, 1, ...made); }
-    else { state.slides.splice(state.cur + 1, 0, ...made); state.cur++; }
-    refresh();
+    // Sesi baharu: hanya gambar baharu dipapar (gambar lama sudah disimpan ke arkib bulan)
+    state.slides = made; state.cur = 0; state.session = newSession();
+    refresh(); saveNow();
   }
   const byName = (a, b) => a.name.localeCompare(b.name, undefined, { numeric: true });
   $('bulkInput').onchange = async (e) => {
@@ -460,8 +526,11 @@
     const st = $('bulkStatus'); busy++;
     try {
       const { imgs, failed } = await loadMany(files, (t) => st.textContent = t);
+      if (!imgs.length) { st.innerHTML = `<span class="warn">Tiada gambar dapat dibuka.</span>` + (failed.length ? `<br>${escH(failed.slice(0, 5).join(', '))}` : ''); return; }
+      const ark = await archiveBeforeReplace(st);
+      if (!ark) return;
       addImages(imgs);
-      st.innerHTML = `<span class="ok">✓ ${imgs.length} gambar dimasukkan.</span>` + (failed.length ? `<br><span class="amb">${failed.length} fail tidak dapat dibuka: ${failed.slice(0, 5).join(', ')}</span>` : '');
+      st.innerHTML = `<span class="ok">✓ ${imgs.length} gambar dimasukkan.</span>` + arkNote(ark) + (failed.length ? `<br><span class="amb">${failed.length} fail tidak dapat dibuka: ${escH(failed.slice(0, 5).join(', '))}</span>` : '');
     } finally { busy--; }
   };
 
@@ -492,12 +561,15 @@
       }
       const files = await window.CamarDrive.downloadAll(images, key, (t) => st.textContent = t);
       const { imgs, failed } = await loadMany(files, (t) => st.textContent = t);
+      if (!imgs.length) { st.innerHTML = `<span class="warn">Gambar dimuat turun tetapi tiada yang dapat dibuka.</span>` + (failed.length ? `<br>${escH(failed.slice(0, 5).join(', '))}` : ''); return; }
+      const ark = await archiveBeforeReplace(st);
+      if (!ark) return;
       addImages(imgs);
-      if (imgs.length) $('driveLinks').value = '';   // link dikosongkan; gambar kekal & disimpan
+      $('driveLinks').value = '';   // link dikosongkan; gambar kekal & disimpan
       const notes = [];
       if (stats.video) notes.push(`${stats.video} video (MOV/MP4) diabaikan`);
       if (failed.length) notes.push(`${failed.length} fail gagal dibuka: ${escH(failed.slice(0, 5).join(', '))}`);
-      st.innerHTML = `<span class="ok">✓ ${imgs.length} gambar dimasukkan ke ${Math.ceil(imgs.length / 2)} slaid.</span>` +
+      st.innerHTML = `<span class="ok">✓ ${imgs.length} gambar dimasukkan ke ${Math.ceil(imgs.length / 2)} slaid.</span>` + arkNote(ark) +
         (notes.length ? `<br><span class="amb">${notes.join(' · ')}</span>` : '');
     } catch (err) {
       st.innerHTML = `<span class="warn">${err.message}</span>`;
@@ -505,9 +577,17 @@
   };
 
   // ---- inputs ----
-  $('title').oninput = (e) => { S().title = e.target.value; draw(); };
-  $('subtitle').oninput = (e) => { S().subtitle = e.target.value; draw(); };
+  // Tajuk & sub-tajuk: terus dipapar pada kanvas, jalur slaid di bawah dan fail yang dimuat turun
+  const setText = (key, v) => { (state.titleAll ? state.slides : [S()]).forEach(sl => { sl[key] = v; }); draw(); renderStripSoon(); };
+  $('title').oninput = (e) => setText('title', e.target.value);
+  $('subtitle').oninput = (e) => setText('subtitle', e.target.value);
   $('title').onchange = $('subtitle').onchange = () => strip();
+  $('titleAll').checked = state.titleAll;
+  $('titleAll').onchange = (e) => {
+    state.titleAll = e.target.checked; localStorage.setItem('camar.titleAll', state.titleAll ? '1' : '0');
+    if (state.titleAll) { const t = S().title, st = S().subtitle; state.slides.forEach(sl => { sl.title = t; sl.subtitle = st; }); }
+    refresh();
+  };
   $('format').onchange = (e) => { state.format = e.target.value; localStorage.setItem('camar.fmt2', state.format); buildLayoutButtons(); refresh(); };
   $('scale').onchange = (e) => { state.exportLong = +e.target.value; localStorage.setItem('camar.long', state.exportLong); refresh(); };
   $('swapBtn').onclick = () => { S().images.reverse(); refresh(); };
@@ -600,6 +680,160 @@
     setImage(idx, files[0]);
   });
 
+  // ---- Arkib ikut bulan (repo GitHub private) ----
+  const A = window.CamarArkib;
+  const BULAN = ['Januari', 'Februari', 'Mac', 'April', 'Mei', 'Jun', 'Julai', 'Ogos', 'September', 'Oktober', 'November', 'Disember'];
+  const monthName = (m) => { const [y, mo] = String(m).split('-'); return `${BULAN[+mo - 1] || mo} ${y}`; };
+  const fmtDate = (iso) => { try { return new Date(iso).toLocaleString('ms-MY', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }); } catch (e) { return iso; } };
+  function hasImages() { return state.slides.some(sl => sl.images.some(im => im.img)); }
+  const sig = () => JSON.stringify(state.slides.map(sl => [sl.layout, sl.title || '', sl.subtitle || '', sl.images.map(im => im.img ? [im.id, +(im.zoom || 1).toFixed(3), +(im.x || 0).toFixed(3), +(im.y || 0).toFixed(3)] : 0)]));
+  const canvasBlob = (c, type, q) => new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error('Gagal menyediakan gambar')), type, q));
+  function scaled(img, max) {
+    const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+    const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height); return c;
+  }
+  // Gambar asal disimpan apa adanya (JPG/PNG/WebP ≤ 20 MB); selain itu ditukar ke JPG kualiti tinggi
+  async function origBlob(im) {
+    const f = im.file;
+    if (f && f.size <= 20e6 && /^image\/(jpeg|png|webp)$/i.test(f.type)) return f;
+    return canvasBlob(scaled(im.img, 6000), 'image/jpeg', 0.92);
+  }
+  const thumbBlob = (im) => canvasBlob(scaled(im.img, 360), 'image/jpeg', 0.8);
+
+  async function archiveSession(onProgress) {
+    if (!hasImages()) return { skipped: true, empty: true };
+    if (!state.session) state.session = newSession();
+    const s = sig();
+    if (state.session.sig === s) return { skipped: true, month: state.session.month };
+    const batch = { id: state.session.id, month: state.session.month, created: state.session.created,
+      slides: state.slides.map(sl => ({ layout: sl.layout, title: sl.title, subtitle: sl.subtitle,
+        images: sl.images.map(im => im.img ? { ref: im, name: im.name, zoom: im.zoom, x: im.x, y: im.y, ark: im.ark, blob: () => origBlob(im), thumbBlob: () => thumbBlob(im) } : null) })) };
+    const r = await A.saveBatch(batch, onProgress);
+    batch.slides.forEach(bs => bs.images.forEach(bi => { if (bi) bi.ref.ark = bi.ark; }));
+    state.session.sig = s; saveNow(); arkInfo();
+    return r;
+  }
+  const arkNote = (r) => r && r.month && !r.empty ? `<br><span class="ok">🗂 Gambar lama ${r.skipped ? 'sudah ada' : 'disimpan'} dalam arkib <b>${monthName(r.month)}</b>.</span>` : '';
+  // Sebelum gambar lama diganti: simpan ke arkib dahulu. Pulang objek (teruskan) atau false (batal).
+  async function archiveBeforeReplace(st, quietNoToken) {
+    if (!hasImages()) return { empty: true };
+    if (!A.token()) {
+      const ok = confirm('Arkib GitHub belum disambung, jadi gambar lama TIDAK akan disimpan.\n\nOK = buang gambar lama & teruskan\nBatal = sambung arkib dahulu (Tetapan arkib GitHub)');
+      if (!ok) { $('arkTokBox').open = true; $('arkCard').scrollIntoView({ behavior: 'smooth', block: 'start' }); st.innerHTML = '<span class="amb">Dibatalkan — gambar lama kekal. Masukkan token arkib (sekali sahaja), kemudian cuba lagi.</span>'; }
+      return ok ? { empty: true } : false;
+    }
+    try { return await archiveSession((t) => st.textContent = t); }
+    catch (e) {
+      const ok = confirm(`Gagal simpan gambar lama ke arkib:\n${e.message}\n\nOK = teruskan juga (gambar lama dibuang tanpa disimpan)\nBatal = kekalkan gambar lama`);
+      if (!ok) st.innerHTML = `<span class="warn">Arkib gagal: ${escH(e.message)} Gambar lama kekal.</span>`;
+      return ok ? { empty: true } : false;
+    }
+  }
+  function arkInfo() {
+    const c = A.cfg(); $('arkRepoName').textContent = c.repo;
+    $('arkTokState').textContent = A.token() ? '✓ tersimpan' : '(belum ada)';
+    $('arkState').innerHTML = (A.token() ? `<span class="ok">● Disambung</span>` : `<span class="amb">● Belum disambung</span>`) +
+      ` · repo <b>${escH(c.owner + '/' + c.repo)}</b>` + (state.session && hasImages() ? ` · sesi ini: <b>${monthName(state.session.month)}</b>${state.session.sig === sig() ? ' (tersimpan)' : ''}` : '');
+  }
+  async function loadMonths() {
+    const st = $('arkStatus'), box = $('arkMonths'); arkInfo();
+    if (!A.token()) { box.innerHTML = ''; st.innerHTML = '<span class="amb">Sambung arkib dahulu: buka "Tetapan arkib GitHub" di bawah.</span>'; $('arkTokBox').open = true; return; }
+    st.textContent = 'Memuat folder bulan…';
+    try {
+      const ms = await A.listMonths(); box.innerHTML = '';
+      if (!ms.length) { st.textContent = 'Arkib masih kosong. Gambar lama akan disimpan di sini secara automatik bila anda masukkan gambar baharu.'; return; }
+      for (const m of ms) {
+        const b = document.createElement('button');
+        b.innerHTML = `<b>📁 ${monthName(m.month)}</b><span>${m.images} gambar · ${m.batches.length} sesi</span>`;
+        b.onclick = () => openMonth(m.month);
+        box.append(b);
+      }
+      st.textContent = `${ms.length} folder bulan · ${ms.reduce((a, m) => a + m.images, 0)} gambar semuanya. Tekan bulan untuk lihat gambar.`;
+    } catch (e) { st.innerHTML = `<span class="warn">${escH(e.message)}</span>`; }
+  }
+  let arkUrls = [];
+  const closeArk = () => { $('arkModal').classList.remove('on'); arkUrls.forEach(u => URL.revokeObjectURL(u)); arkUrls = []; $('arkBatches').innerHTML = ''; };
+  $('arkClose').onclick = closeArk;
+  async function openMonth(month) {
+    $('arkMTitle').textContent = `📁 Arkib ${monthName(month)}`; $('arkMInfo').textContent = 'Memuat…'; $('arkBatches').innerHTML = '';
+    $('arkModal').classList.add('on');
+    try {
+      const idx = await A.readIndex(month) || { batches: [] };
+      const total = idx.batches.reduce((a, b) => a + (b.images || 0), 0);
+      $('arkMInfo').innerHTML = `<b>${total} gambar</b> dalam ${idx.batches.length} sesi (disimpan ikut tarikh, terbaru di atas). "Buka semula" memasukkan sesi itu kembali ke editor — sesi semasa disimpan dahulu.`;
+      const q = [];
+      for (const b of idx.batches) {
+        const d = document.createElement('div'); d.className = 'batch';
+        d.innerHTML = `<div class="bh"><b>${escH(fmtDate(b.created))}</b><span class="small">${b.slides} slaid · ${b.images} gambar${(b.titles || []).length ? ' · ' + escH(b.titles.join(' / ')) : ''}</span><span class="sp"></span><button class="gold">↺ Buka semula</button></div><div class="thumbs"></div>`;
+        d.querySelector('button').onclick = () => openBatch(month, b.id);
+        const th = d.querySelector('.thumbs');
+        for (const f of b.files || []) { const t = document.createElement('div'); t.title = f.name; t.innerHTML = `<i>${escH(f.name)}</i>`; th.append(t); q.push([t, f.thumb || f.path]); }
+        $('arkBatches').append(d);
+      }
+      let qi = 0;
+      await Promise.all([0, 1, 2, 3].map(async () => {
+        while (qi < q.length && $('arkModal').classList.contains('on')) {
+          const [t, path] = q[qi++];
+          try { const u = URL.createObjectURL(await A.getFile(path)); arkUrls.push(u); t.style.backgroundImage = `url("${u}")`; } catch (e) { t.style.background = '#f3d9d4'; }
+        }
+      }));
+    } catch (e) { $('arkMInfo').innerHTML = `<span class="warn">${escH(e.message)}</span>`; }
+  }
+  async function openBatch(month, id) {
+    const st = $('arkMInfo'); busy++;
+    try {
+      const b = await A.readBatch(month, id);
+      if (!b) throw new Error('Sesi ini tidak dijumpai dalam arkib.');
+      const all = b.slides.reduce((a, s) => a + s.images.filter(im => im.path).length, 0); let n = 0;
+      const slides = [];
+      for (const sl of b.slides) {
+        const images = [];
+        for (const im of sl.images) {
+          if (!im.path) { images.push({ zoom: 1, x: 0, y: 0 }); continue; }
+          st.textContent = `Memuat turun gambar ${++n}/${all}…`;
+          const blob = await A.getFile(im.path);
+          const name = im.name || im.path.split('/').pop();
+          const e = await fileToImg(new File([blob], name, { type: blob.type && blob.type !== 'application/octet-stream' ? blob.type : '' }));
+          images.push(Object.assign(e, { zoom: im.zoom || 1, x: im.x || 0, y: im.y || 0, ark: { path: im.path, sha: im.sha, thumb: im.thumb || null, thumbSha: im.thumbSha || null } }));
+        }
+        while (images.length < 2) images.push({ zoom: 1, x: 0, y: 0 });
+        slides.push({ layout: CC.LAYOUTS[sl.layout] ? sl.layout : '916-kiri-kanan', title: sl.title || '', subtitle: sl.subtitle || '', images });
+      }
+      if (state.session && state.session.id !== id) {
+        const ark = await archiveBeforeReplace(st);
+        if (!ark) return;
+      }
+      state.slides = slides.length ? slides : [newSlide()]; state.cur = 0;
+      state.session = { id: b.id, month: b.month || month, created: b.created, sig: null };
+      state.session.sig = sig();
+      closeArk(); refresh(); saveNow();
+      $('arkStatus').innerHTML = `<span class="ok">✓ Sesi ${escH(fmtDate(b.created))} (${monthName(month)}) dibuka semula: ${n} gambar.</span>`;
+    } catch (e) { st.innerHTML = `<span class="warn">${escH(e.message)}</span>`; }
+    finally { busy--; }
+  }
+  $('arkRefresh').onclick = loadMonths;
+  $('arkSaveNow').onclick = async () => {
+    const st = $('arkStatus');
+    if (!A.token()) { $('arkTokBox').open = true; st.innerHTML = '<span class="amb">Masukkan token arkib GitHub dahulu.</span>'; return; }
+    if (!hasImages()) { st.textContent = 'Tiada gambar untuk disimpan.'; return; }
+    busy++; $('arkSaveNow').disabled = true;
+    try { const r = await archiveSession((t) => st.textContent = t); st.innerHTML = `<span class="ok">✓ ${r.skipped ? 'Sudah tersimpan' : 'Disimpan'} dalam arkib <b>${monthName(r.month)}</b>.</span>`; loadMonths().then(() => st.innerHTML = `<span class="ok">✓ ${r.skipped ? 'Sudah tersimpan' : 'Disimpan'} dalam arkib <b>${monthName(r.month)}</b>.</span>`); }
+    catch (e) { st.innerHTML = `<span class="warn">${escH(e.message)}</span>`; }
+    finally { busy--; $('arkSaveNow').disabled = false; }
+  };
+  $('arkTokSave').onclick = async () => {
+    const t = $('arkTok').value.trim(); if (!t) return;
+    A.setToken(t); $('arkTok').value = ''; arkInfo();
+    const st = $('arkStatus'); st.textContent = 'Menyemak sambungan…';
+    try {
+      const r = await A.check();
+      if (!r.canWrite) throw new Error('Token boleh baca tetapi tidak boleh tulis. Tetapkan "Contents: Read and write".');
+      st.innerHTML = `<span class="ok">✓ Disambung ke ${escH(r.full)}${r.private ? ' (private)' : ''}.</span>`; $('arkTokBox').open = false; loadMonths();
+    } catch (e) { st.innerHTML = `<span class="warn">${escH(e.message)}</span>`; }
+  };
+  $('arkTokClear').onclick = () => { A.setToken(''); arkInfo(); $('arkMonths').innerHTML = ''; $('arkStatus').textContent = 'Token dipadam dari peranti ini.'; };
+
   // ---- export ----
   const slideName = (i) => `permata-camar-carousel-${String(i + 1).padStart(2, '0')}.png`;
   const renderPng = (i) => new Promise((res, rej) => {
@@ -660,11 +894,21 @@
   };
 
   // ---- Simpan kerja automatik (IndexedDB) supaya kemas kini automatik tidak hilangkan kerja ----
-  $('resetAll').onclick = () => { if (!confirm('Kosongkan semua slaid dan mula baru?')) return; state.slides = [newSlide()]; state.cur = 0; refresh(); };
+  $('resetAll').onclick = async () => {
+    if (!confirm('Kosongkan semua slaid dan mula baru?' + (hasImages() && A.token() ? '\n(Gambar sekarang disimpan ke arkib bulan dahulu.)' : ''))) return;
+    const st = $('arkStatus'); busy++;
+    try {
+      const ark = await archiveBeforeReplace(st, true);
+      if (!ark) return;
+      state.slides = [newSlide()]; state.cur = 0; state.session = null; refresh(); saveNow();
+      st.innerHTML = '<span class="ok">✓ Mula baru.</span>' + arkNote(ark);
+    } finally { busy--; }
+  };
 
   buildLayoutButtons();
   await restoreSession();
   refresh();
+  arkInfo(); if (A.token()) loadMonths();
   window.__camarState = state; // untuk skrip automasi
 
   // ---- Kemas kini automatik: semak versi setiap 60 saat & bila aplikasi dibuka semula ----
