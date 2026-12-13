@@ -3,7 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Templat Carousel 2 Gambar – Permata Camar</title>
+<title>MedSoc Permata Camar – Templat Carousel</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#6E0F17">
+<link rel="icon" type="image/png" href="aset/app/favicon-64.png">
+<link rel="apple-touch-icon" href="aset/app/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MedSoc Camar">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
   @font-face { font-family: 'Playfair Display'; font-style: normal; font-weight: 400 900; src: url(aset/fonts/PlayfairDisplay-var.woff2) format('woff2'); }
   @font-face { font-family: 'Playfair Display'; font-style: italic; font-weight: 400 900; src: url(aset/fonts/PlayfairDisplay-italic-var.woff2) format('woff2'); }
@@ -17,6 +25,12 @@
   body { font-family: Poppins, system-ui, sans-serif; color: var(--ink); background: #efe6d6; }
   header.top { display:flex; align-items:center; gap:14px; padding:12px 22px; background:linear-gradient(90deg,var(--deep),var(--maroon)); color:var(--cream); border-bottom:3px solid var(--gold); }
   header.top img { height:42px; }
+  header.top img.applogo { height:46px; border-radius:11px; box-shadow:0 2px 8px rgba(0,0,0,.35); }
+  #installBtn { padding:7px 14px; }
+  .modal { position:fixed; inset:0; background:rgba(30,0,4,.55); display:none; place-items:center; z-index:50; }
+  .modal.on { display:grid; }
+  .modal > div { background:#fff; border-radius:16px; padding:22px 24px; max-width:420px; font-size:14px; line-height:1.6; }
+  .modal h4 { margin:0 0 8px; font:700 18px 'Playfair Display'; color:var(--maroon); }
   header.top h1 { font:700 20px 'Playfair Display', serif; margin:0; letter-spacing:.3px; }
   header.top small { color:var(--goldL); font-size:12px; letter-spacing:1px; }
   header.top .sp { flex:1; }
@@ -27,7 +41,9 @@
   section.card h3 { margin:0 0 10px; font:600 13px Poppins; letter-spacing:1.5px; text-transform:uppercase; color:var(--maroon); display:flex; align-items:center; gap:8px; }
   section.card h3::before { content:'✦'; color:var(--gold); }
   label { display:block; font-size:12px; color:var(--mut); margin:8px 0 4px; }
-  input[type=text], select { width:100%; padding:9px 11px; border:1px solid #dccaa8; border-radius:9px; font:500 14px Poppins; background:#fffdf8; color:var(--ink); }
+  textarea { width:100%; padding:9px 11px; border:1px solid #dccaa8; border-radius:9px; font:500 13px Poppins; background:#fffdf8; color:var(--ink); resize:vertical; }
+  details summary { cursor:pointer; color:var(--maroon); font-weight:600; margin-top:8px; }
+  input[type=password], input[type=text], select { width:100%; padding:9px 11px; border:1px solid #dccaa8; border-radius:9px; font:500 14px Poppins; background:#fffdf8; color:var(--ink); }
   input[type=range] { width:100%; accent-color: var(--maroon); }
   .row { display:flex; gap:8px; align-items:center; }
   .row > * { flex:1; }
@@ -73,18 +89,31 @@
 </head>
 <body>
 <header class="top">
-  <img src="aset/logo-camar.png" alt="Logo CAMAR">
-  <div><h1>Templat Carousel 2 Gambar · 2x2</h1><small>KOMPLEKS ANAK YATIM PERMATA CAMAR</small></div>
+  <img src="aset/app/icon-192.png" alt="Logo MedSoc Permata Camar" class="applogo">
+  <div><h1>MedSoc Permata Camar</h1><small>TEMPLAT CAROUSEL 2 GAMBAR · 2x2 · 4K</small></div>
   <div class="sp"></div>
-  <span class="lock" title="Reka bentuk ini kekal sehingga diminta ubah">🔒 Templat dikunci</span>
+  <span class="lock" id="liveBadge" title="Sistem dikemas kini secara automatik">● Versi terkini</span>
+  <button class="gold" id="installBtn">⤓ Pasang aplikasi</button>
 </header>
 <main>
 <aside>
   <section class="card">
-    <h3>Gambar pukal</h3>
-    <p class="small">Pilih banyak gambar sekaligus. Sistem akan letak <b>2 gambar setiap slaid</b> dan pilih susun atur terbaik ikut orientasi gambar (landskap / potret).</p>
-    <div class="row"><button class="gold" id="bulkBtn">＋ Tambah gambar (pukal)</button></div>
+    <h3>Masukkan gambar</h3>
+    <p class="small">Dua cara. Sistem letak <b>2 gambar setiap slaid</b> ikut turutan nama dan pilih susun atur ikut saiz gambar.</p>
+    <label style="margin-top:4px"><b>Cara 1 · Pilih banyak gambar dari peranti</b></label>
+    <div class="row"><button class="gold" id="bulkBtn">＋ Pilih gambar (boleh banyak)</button></div>
     <input type="file" id="bulkInput" accept="image/*" multiple hidden>
+    <label style="margin-top:14px" for="driveLinks"><b>Cara 2 · Link Google Drive</b> (folder atau fail, satu link sebaris)</label>
+    <textarea id="driveLinks" rows="3" placeholder="https://drive.google.com/drive/folders/..."></textarea>
+    <div class="row" style="margin-top:8px"><button class="primary" id="driveBtn">⤓ Kesan &amp; masukkan semua gambar</button></div>
+    <p class="small" id="driveStatus"></p>
+    <details class="small" id="driveKeyBox">
+      <summary>Tetapan Google API key <span id="keyState"></span></summary>
+      <input type="password" id="driveKey" placeholder="AIza..." autocomplete="off" style="margin-top:6px">
+      <div class="row" style="margin-top:6px"><button id="keySave">Simpan</button><button id="keyClear">Padam</button></div>
+      <p>Key disimpan dalam pelayar ini sahaja (tidak dihantar ke mana-mana selain Google). Folder mesti dikongsi <b>"Sesiapa yang ada pautan"</b>.
+      Cara dapat key: Google Cloud Console → aktifkan <b>Google Drive API</b> → Credentials → Create API key → hadkan ke Drive API &amp; laman <code>mediapekaya.github.io/*</code>.</p>
+    </details>
   </section>
 
   <section class="card">
@@ -99,6 +128,9 @@
       <button id="swapBtn">⇄ Tukar A ↔ B</button>
       <button id="dupBtn">⧉ Gandakan</button>
       <button id="delBtn">🗑 Buang</button>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <button id="resetAll" title="Kosongkan semua slaid">↺ Mula baru</button>
     </div>
     <div class="row" style="margin-top:8px">
       <button id="leftBtn">◀ Alih kiri</button>
@@ -136,9 +168,17 @@
 </div>
 </main>
 <input type="file" id="oneInput" accept="image/*" hidden>
+<div class="modal" id="installHelp"><div>
+  <h4>Pasang MedSoc Permata Camar</h4>
+  <p><b>Android / Chrome / Edge (PC & Mac):</b> tekan ikon ⤓ "Install" di bar alamat, atau menu ⋮ → <i>Install app / Tambah ke skrin utama</i>.</p>
+  <p><b>iPhone / iPad (Safari):</b> tekan butang Kongsi ⬆ → <i>Add to Home Screen</i>.</p>
+  <p class="small">Selepas dipasang, aplikasi sentiasa guna versi terkini secara automatik — tiada butang update.</p>
+  <div class="row"><button class="primary" onclick="this.closest('.modal').classList.remove('on')">Faham</button></div>
+</div></div>
 
 <script src="config.js"></script>
 <script src="engine.js"></script>
+<script src="drive.js"></script>
 <script>
 (async function () {
   const CC = window.CamarCarousel, CFG = window.CAMAR_CONFIG;
@@ -152,6 +192,67 @@
   const newSlide = (layout) => ({ layout: layout || '916-kiri-kanan', title: '', subtitle: '', images: [{ zoom: 1, x: 0, y: 0 }, { zoom: 1, x: 0, y: 0 }] });
   state.slides.push(newSlide());
   let lastInfo = null;
+  let busy = 0;
+
+  // ---- IndexedDB ringkas ----
+  const idb = (() => {
+    let dbp = null;
+    const open = () => dbp || (dbp = new Promise((res, rej) => {
+      const r = indexedDB.open('medsoc-camar', 1);
+      r.onupgradeneeded = () => { r.result.createObjectStore('blobs'); r.result.createObjectStore('meta'); };
+      r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+    }));
+    const run = (store, mode, fn) => open().then(db => new Promise((res, rej) => {
+      const t = db.transaction(store, mode), req = fn(t.objectStore(store));
+      t.oncomplete = () => res(req && req.result); t.onerror = () => rej(t.error);
+    }));
+    return {
+      get: (st, k) => run(st, 'readonly', s => s.get(k)),
+      put: (st, k, v) => run(st, 'readwrite', s => s.put(v, k)),
+      del: (st, k) => run(st, 'readwrite', s => s.delete(k)),
+      keys: (st) => run(st, 'readonly', s => s.getAllKeys())
+    };
+  })();
+  const savedBlobs = new Set();
+  let saveTimer = null;
+  function scheduleSave() { clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, 700); }
+  async function saveNow() {
+    clearTimeout(saveTimer);
+    try {
+      const used = new Set();
+      for (const sl of state.slides) for (const im of sl.images) {
+        if (!im.id || !im.file) continue;
+        used.add(im.id);
+        if (!savedBlobs.has(im.id)) { await idb.put('blobs', im.id, im.file); savedBlobs.add(im.id); }
+      }
+      await idb.put('meta', 'session', {
+        cur: state.cur,
+        slides: state.slides.map(sl => ({ layout: sl.layout, title: sl.title, subtitle: sl.subtitle,
+          images: sl.images.map(im => im.id ? { id: im.id, name: im.name, zoom: im.zoom || 1, x: im.x || 0, y: im.y || 0 } : { zoom: 1, x: 0, y: 0 }) }))
+      });
+      for (const k of await idb.keys('blobs')) if (!used.has(k)) { await idb.del('blobs', k); savedBlobs.delete(k); }
+    } catch (e) { /* storan penuh / disekat: abaikan */ }
+  }
+  async function restoreSession() {
+    try {
+      const meta = await idb.get('meta', 'session');
+      if (!meta || !meta.slides || !meta.slides.length) return;
+      const slides = [];
+      for (const sl of meta.slides) {
+        const images = [];
+        for (const im of sl.images) {
+          if (!im.id) { images.push({ zoom: 1, x: 0, y: 0 }); continue; }
+          const blob = await idb.get('blobs', im.id);
+          if (!blob) { images.push({ zoom: 1, x: 0, y: 0 }); continue; }
+          const f = blob instanceof File ? blob : new File([blob], im.name || 'gambar');
+          const e = await fileToImg(f, im.id); savedBlobs.add(im.id);
+          images.push(Object.assign(e, { zoom: im.zoom, x: im.x, y: im.y }));
+        }
+        slides.push({ layout: CC.LAYOUTS[sl.layout] ? sl.layout : '916-kiri-kanan', title: sl.title || '', subtitle: sl.subtitle || '', images });
+      }
+      state.slides = slides; state.cur = Math.min(meta.cur || 0, slides.length - 1);
+    } catch (e) { /* abaikan */ }
+  }
 
   await CC.ready();
 
@@ -211,7 +312,7 @@
   }
 
   // ---- render ----
-  function draw() { lastInfo = CC.render(view, S(), opts(state.cur, 1)); }
+  function draw() { lastInfo = CC.render(view, S(), opts(state.cur, 1)); scheduleSave(); }
   function refresh() {
     draw();
     $('slideNo').textContent = `· ${state.cur + 1}/${state.slides.length}`;
@@ -237,10 +338,10 @@
   }
 
   // ---- file loading ----
-  async function fileToImg(file) {
+  async function fileToImg(file, id) {
     const url = URL.createObjectURL(file);
     const img = await CC.loadImage(url);
-    return { img, name: file.name, zoom: 1, x: 0, y: 0 };
+    return { img, file, id: id || (Date.now().toString(36) + Math.random().toString(36).slice(2)), name: file.name, zoom: 1, x: 0, y: 0 };
   }
   async function setImage(idx, file) { S().images[idx] = await fileToImg(file); refresh(); }
   function pickOne(idx) {
@@ -249,24 +350,54 @@
     inp.click();
   }
   $('bulkBtn').onclick = () => { $('bulkInput').value = ''; $('bulkInput').click(); };
-  $('bulkInput').onchange = async (e) => {
-    const files = [...e.target.files].sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
-    if (!files.length) return;
-    const imgs = await Promise.all(files.map(fileToImg));
-    // isi slot kosong slaid semasa dahulu jika slaid itu kosong sepenuhnya
-    const cur = S(); let start = 0;
-    const pairs = [];
-    for (let i = 0; i < imgs.length; i += 2) pairs.push([imgs[i], imgs[i + 1]]);
-    const made = pairs.map(([a, b]) => {
+  // Masukkan senarai gambar → 2 setiap slaid, susun atur auto
+  function addImages(imgs) {
+    if (!imgs.length) return;
+    const cur = S();
+    const made = [];
+    for (let i = 0; i < imgs.length; i += 2) {
+      const a = imgs[i], b = imgs[i + 1];
       const sl = newSlide();
       const al = CC.autoLayout(a.img, b && b.img);
       sl.layout = al.layout;
-      sl.images = al.swap ? [b, a] : [a, b || { zoom: 1, x: 0, y: 0 }];
-      return sl;
-    });
+      const blank = { zoom: 1, x: 0, y: 0 };
+      sl.images = al.swap && b ? [b, a] : [a, b || blank];
+      made.push(sl);
+    }
     if (!cur.images[0].img && !cur.images[1].img) { state.slides.splice(state.cur, 1, ...made); }
     else { state.slides.splice(state.cur + 1, 0, ...made); state.cur++; }
     refresh();
+  }
+  const byName = (a, b) => a.name.localeCompare(b.name, undefined, { numeric: true });
+  $('bulkInput').onchange = async (e) => {
+    const files = [...e.target.files].filter(f => f.type.startsWith('image/')).sort(byName);
+    if (!files.length) return;
+    addImages(await Promise.all(files.map(fileToImg)));
+  };
+
+  // ---- Google Drive ----
+  const keyState = () => { $('keyState').textContent = localStorage.getItem('camar.gkey') ? '✓ tersimpan' : '(belum ada)'; };
+  keyState();
+  $('keySave').onclick = () => { const k = $('driveKey').value.trim(); if (k) localStorage.setItem('camar.gkey', k); $('driveKey').value = ''; keyState(); };
+  $('keyClear').onclick = () => { localStorage.removeItem('camar.gkey'); keyState(); };
+  $('driveBtn').onclick = async () => {
+    const st = $('driveStatus'), btn = $('driveBtn');
+    const links = window.CamarDrive.parseLinks($('driveLinks').value);
+    if (!links.length) { st.innerHTML = '<span class="warn">Tampal link Google Drive dahulu.</span>'; return; }
+    const key = localStorage.getItem('camar.gkey');
+    if (!key) { $('driveKeyBox').open = true; st.innerHTML = '<span class="warn">Masukkan Google API key dahulu (sekali sahaja).</span>'; return; }
+    btn.disabled = true; busy++;
+    try {
+      const { images, skipped } = await window.CamarDrive.listImages(links, key, (t) => st.textContent = t);
+      if (!images.length) { st.innerHTML = '<span class="warn">Tiada gambar dijumpai dalam link ini.</span>'; return; }
+      const files = await window.CamarDrive.downloadAll(images, key, (t) => st.textContent = t);
+      st.textContent = 'Menyusun slaid…';
+      addImages(await Promise.all(files.map(fileToImg)));
+      st.innerHTML = `<span class="ok">✓ ${images.length} gambar dimasukkan ke ${Math.ceil(images.length / 2)} slaid.</span>` +
+        (skipped.length ? `<br><span class="amb">${skipped.length} fail diabaikan (format HEIC/RAW tidak disokong — tukar ke JPG): ${skipped.slice(0, 5).map(f => f.name).join(', ')}${skipped.length > 5 ? '…' : ''}</span>` : '');
+    } catch (err) {
+      st.innerHTML = `<span class="warn">${err.message}</span>`;
+    } finally { btn.disabled = false; busy--; }
   };
 
   // ---- inputs ----
@@ -335,11 +466,45 @@
     });
   }
   $('expOne').onclick = () => exportSlide(state.cur);
-  $('expAll').onclick = async () => { for (let i = 0; i < state.slides.length; i++) { await exportSlide(i); await new Promise(r => setTimeout(r, 450)); } };
+  $('expAll').onclick = async () => { busy++; try { for (let i = 0; i < state.slides.length; i++) { await exportSlide(i); await new Promise(r => setTimeout(r, 450)); } } finally { busy--; } };
+
+  // ---- Simpan kerja automatik (IndexedDB) supaya kemas kini automatik tidak hilangkan kerja ----
+  $('resetAll').onclick = () => { if (!confirm('Kosongkan semua slaid dan mula baru?')) return; state.slides = [newSlide()]; state.cur = 0; refresh(); };
 
   buildLayoutButtons();
+  await restoreSession();
   refresh();
   window.__camarState = state; // untuk skrip automasi
+
+  // ---- Kemas kini automatik: semak versi setiap 60 saat & bila aplikasi dibuka semula ----
+  let BUILD = null;
+  async function checkVersion() {
+    try {
+      const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' });
+      if (!r.ok) return;
+      const v = (await r.json()).v;
+      if (BUILD === null) { BUILD = v; return; }
+      if (v !== BUILD) {
+        if (busy) { setTimeout(checkVersion, 5000); return; }
+        $('liveBadge').textContent = '⟳ Memuat versi baharu…';
+        await saveNow(); location.reload();
+      }
+    } catch (e) { /* luar talian: abaikan */ }
+  }
+  checkVersion(); setInterval(checkVersion, 60000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) checkVersion(); });
+
+  // ---- Pasang aplikasi (PWA) ----
+  let deferredPrompt = null;
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  if (standalone) $('installBtn').hidden = true;
+  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; });
+  window.addEventListener('appinstalled', () => { $('installBtn').hidden = true; });
+  $('installBtn').onclick = async () => {
+    if (deferredPrompt) { deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; }
+    else $('installHelp').classList.add('on');
+  };
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
 </script>
 </body>

@@ -37,14 +37,19 @@ jobs:
           mkdir -p pages/docs/iftar-camar/data
           rsync -a --delete --exclude 'data/tarikh-kunci.json' src/sistem-sumbangan-iftar/ pages/docs/iftar-camar/
           [ -f pages/docs/iftar-camar/data/tarikh-kunci.json ] || echo '[]' > pages/docs/iftar-camar/data/tarikh-kunci.json
-          # Templat carousel Permata Camar
-          mkdir -p pages/docs/carousel-camar
-          rsync -a --delete src/templates/carousel-permata-camar/ pages/docs/carousel-camar/
+          # Aplikasi MedSoc Permata Camar (templat carousel) -> /medsocpermatacamar/
+          mkdir -p pages/docs/medsocpermatacamar
+          rsync -a --delete --exclude 'render.mjs' --exclude 'contoh-projek.json' src/templates/carousel-permata-camar/ pages/docs/medsocpermatacamar/
+          # versi untuk kemas kini automatik (aplikasi muat semula sendiri bila nilai ini berubah)
+          echo "{\"v\":\"${GITHUB_SHA}\"}" > pages/docs/medsocpermatacamar/version.json
+          # link lama -> link baharu
+          rm -rf pages/docs/carousel-camar && mkdir -p pages/docs/carousel-camar
+          printf '<!DOCTYPE html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=../medsocpermatacamar/"><link rel="canonical" href="../medsocpermatacamar/"><script>location.replace("../medsocpermatacamar/")</script><a href="../medsocpermatacamar/">MedSoc Permata Camar</a>' > pages/docs/carousel-camar/index.html
       - name: Komit dan tolak ke cawangan Pages
         working-directory: pages
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898333+github-actions[bot]@users.noreply.github.com"
-          git add docs/iftar-camar docs/carousel-camar
+          git add -A docs/iftar-camar docs/carousel-camar docs/medsocpermatacamar
           git commit -m "Kemas kini laman Iftar Camar (${GITHUB_SHA::7})" || { echo "Tiada perubahan"; exit 0; }
           git push origin HEAD:${PAGES_BRANCH}

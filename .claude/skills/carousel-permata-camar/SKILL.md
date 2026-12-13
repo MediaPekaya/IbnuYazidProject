@@ -1,6 +1,6 @@
 ---
 name: carousel-permata-camar
-description: Templat TETAP poster/carousel SAIZ 2x2 (segi empat sama, 4K 3840×3840), 2 gambar setiap slaid TANPA bingkai, ruang gambar boleh ikut saiz TikTok 9:16 (1080×1920) atau 16:9 — untuk Kompleks Anak Yatim Permata Camar (logo CAMAR, laman web + 3 media sosial di footer). Guna bila user beri gambar untuk carousel/poster Permata Camar atau minta slaid 2 gambar.
+description: Templat TETAP poster/carousel SAIZ 2x2 (segi empat sama, 4K 3840×3840), 2 gambar setiap slaid dengan bingkai moden kemas (bukan Islamik), ruang gambar boleh ikut saiz TikTok 9:16 (1080×1920) atau 16:9 — untuk Kompleks Anak Yatim Permata Camar (logo CAMAR, laman web + 3 media sosial di footer). Guna bila user beri gambar untuk carousel/poster Permata Camar atau minta slaid 2 gambar.
 ---
 
 # Carousel 2 Gambar — Permata Camar (TEMPLAT DIKUNCI)
@@ -12,7 +12,8 @@ kecuali user minta secara jelas. Fail: `templates/carousel-permata-camar/`.
 - **Templat SAIZ 2x2 SAHAJA (segi empat sama 1:1)**, eksport lalai 3840×3840 (4K). Bukan templat saiz TikTok.
 - **Ruang gambar DI DALAM templat ikut saiz gambar user**: ramai gambar user saiz TikTok **1080×1920 (9:16)**, jadi guna ruang 9:16 supaya gambar masuk **penuh tanpa dipotong**. Gambar melintang 1920×1080 guna ruang 16:9.
 - **Tiada nombor slaid** (dibuang atas arahan user).
-- **Gambar TANPA bingkai.** Tiada border, tiada frame Islamik, tiada hiasan bintang/kubah. Hanya gambar bersih, bucu sedikit bulat (14px) + bayang lembut.
+- **Setiap gambar ada bingkai sendiri, gaya galeri moden** (ditambah atas arahan user): mat krim 12px (#FFFEFA→#F7EFE0) + garis emas halus di luar + garis emas nipis di tepi gambar + bayang lembut, bucu bulat (gambar 14px). **Tiada frame/motif Islamik**, tiada bintang/kubah.
+- Ada **ruang lega** antara gambar dengan kepala (logo/khat) dan dengan teks link di bawah — jangan rapatkan.
 - 2 gambar setiap slaid (A & B), gambar sentiasa tajam (tiada regangan tanpa amaran).
 - Latar estetik moden: krim lembut + aura kabur emas/marun + kilauan serong halus + butiran filem. **Bukan corak Islamik.**
 
@@ -46,4 +47,9 @@ node render.mjs contoh-projek.json /laluan/output   # kawalan penuh: layout, taj
 ```
 Gambar dipasang 2 setiap slaid ikut turutan. Output papar nilai `dibesarkan k×` (beritahu user jika ketara). `⚠` (>2.2×) = cadangkan susun atur lain atau gambar lebih besar. Lihat hasil sebelum hantar.
 
-**User guna sendiri**: https://mediapekaya.github.io/IbnuYazidProject/carousel-camar/ → *Tambah gambar (pukal)* → pilih susun atur → seret / zum → *Muat turun*.
+**User guna sendiri — aplikasi "MedSoc Permata Camar"**: https://mediapekaya.github.io/IbnuYazidProject/medsocpermatacamar/
+(link lama `/carousel-camar/` auto-alih ke sini).
+- Masukkan gambar 2 cara: **(1) pilih banyak fail sekaligus**, atau **(2) tampal link Google Drive** (folder/fail; boleh banyak link) → semua **gambar** dikesan automatik (video & fail lain diabaikan; sub-folder ikut; HEIC/RAW tak disokong). Drive perlu folder dikongsi "Sesiapa yang ada pautan" + **Google API key** (Drive API) dimasukkan sekali dalam aplikasi — disimpan dalam pelayar sahaja. **JANGAN sekali-kali commit API key ke repo (repo public).** Fail: `drive.js`.
+- **Aplikasi boleh dipasang (PWA)**: butang *Pasang aplikasi* (Android/Chrome/Edge), iPhone: Kongsi → Tambah ke Skrin Utama. Ikon/logo aplikasi: `aset/app/` (`logo-app.svg` sumber).
+- **Kemas kini automatik tanpa butang**: workflow tulis `version.json` (SHA commit) setiap deploy; aplikasi semak setiap 60s & bila dibuka semula → simpan kerja (IndexedDB) → muat semula sendiri. Service worker `sw.js` = network-first. Kerja user (gambar, susun atur, tajuk) kekal selepas muat semula.
+- Selepas ubah templat: commit → merge `main` → push; Pages deploy ~1–2 minit kemudian semua peranti dapat versi baru sendiri.
