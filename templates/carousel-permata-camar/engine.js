@@ -537,5 +537,5 @@
     return readyP;
   }
 
-  root.CamarCarousel = { FORMATS, EXPORT_WIDTHS, LAYOUTS, render, hitTest, autoLayout, ready, loadImage, geom, slotSpec };
+  root.CamarCarousel = { FORMATS, EXPORT_WIDTHS, LAYOUTS, render, hitTest, autoLayout, ready, loadImage, geom, slotSpec, drawOrnament };
 })(window);

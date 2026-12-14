@@ -80,6 +80,19 @@ const shots = await page.evaluate(async ({ imgs }) => {
   return { hero, all, icon, cfg: window.CAMAR_CONFIG };
 }, { imgs });
 
+// 1b) contoh name tag dilukis dengan nametag.js sebenar
+await page.waitForFunction(() => window.__camarNametag && window.__camarNametag.preview, null, { timeout: 15000 }).catch(() => {});
+const tags = await page.evaluate(async ({ imgs }) => {
+  const NT = window.__camarNametag; if (!NT || !NT.preview) return [];
+  const src = imgs.landscape[0] || imgs.portrait[0], im = src ? await window.CamarCarousel.loadImage(src) : null;
+  const base = { size: 'l', orient: 'h', logo: 'both', prog: 'MINGGU ORIENTASI', jawiCol: 'auto', frame: true };
+  return [
+    { src: await NT.preview({ nama: 'Muhammad Aiman bin Abdullah' }, 1000, { set: base, photo: null }), cap: '¾ duit kertas · 100 × 50 mm · tanpa gambar (khat hitam)' },
+    { src: await NT.preview({ nama: 'Nur Aisyah binti Ahmad', grp: 'Kumpulan Ibnu Sina' }, 1000, { set: Object.assign({}, base, { peachA: 88 }), photo: im }), cap: '¾ duit kertas · dengan gambar + overlay peach + baris kumpulan' },
+    { src: await NT.preview({ nama: 'Ahmad Danish Haikal' }, 560, { set: Object.assign({}, base, { size: 'm', orient: 'v', fName: 'Montserrat' }), photo: im }), cap: 'Sederhana · 45 × 88 mm menegak · fon Montserrat' }
+  ];
+}, { imgs }).catch(() => []);
+
 // 2) susun dokumen PDF
 const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const link = (url, text = url) => `<a href="${esc(url)}">${esc(text)}</a>`;
@@ -132,13 +145,14 @@ footer{background:var(--d);color:var(--gl);font-size:13px;padding:16px 18px;text
 .toast.on{opacity:1}@media(prefers-reduced-motion:reduce){.toast{transition:none}}
 </style></head><body>
 <header><div class="wrap">
-  <div class="top"><img src="${shots.icon}" alt="Logo MedSoc Permata Camar"><div><h1>MedSoc Permata Camar</h1><div class="sub">3 bahagian: Templat gambar 2x2 4K · Copywriting · Berita 5W1H</div></div></div>
+  <div class="top"><img src="${shots.icon}" alt="Logo MedSoc Permata Camar"><div><h1>MedSoc Permata Camar</h1><div class="sub">4 bahagian: Templat gambar 2x2 4K · Copywriting · Berita 5W1H · Name Tag — dengan Sejarah projek</div></div></div>
   ${a.nota ? `<div class="nota"><b>Kemas kini terbaru:</b> ${esc(a.nota)}</div>` : ''}
   <div class="links">
     ${row('Buka aplikasi', APP, APP, 'Buka')}
     ${row('Pasang / muat turun aplikasi', APP + '#pasang', APP + '#pasang', '⤓ Pasang')}
     ${row('✍️ Bahagian Copywriting', APP + '#copy', APP + '#copy', 'Buka')}
     ${row('📰 Bahagian Berita 5W1H', APP + '#berita', APP + '#berita', 'Buka')}
+    ${row('🏷️ Bahagian Name Tag', APP + '#nametag', APP + '#nametag', 'Buka')}
   </div>
   <p class="hint">Android / Chrome / PC: tekan <b>Pasang</b> → <i>Pasang sekarang</i>. iPhone: salin link → buka dalam Safari → Kongsi → <i>Add to Home Screen</i>. Aplikasi kemas kini sendiri, tiada butang update.</p>
 </div></header>
@@ -159,7 +173,12 @@ footer{background:var(--d);color:var(--gl);font-size:13px;padding:16px 18px;text
   <div class="grp">Susun atur bebas (gambar dipotong ikut ruang)</div>
   <div class="grid">${shots.all.slice(5).map(card).join('')}</div>
 </div></section>
-<section><div class="wrap">
+${tags.length ? `<section><div class="wrap">
+  <h2>🏷️ Contoh name tag</h2>
+  <p>Name tag kecil untuk program (3 saiz: Kecil 75×38 mm, Sederhana 88×45 mm, ¾ duit kertas 100×50 mm; melintang atau menegak). Gambar di atas latar, overlay peach pekat di bawah dan makin pudar ke atas. Logo PNG berstrok putih, khat Jawi <b>hitam bila latar cerah, putih bila latar gelap</b>. Pilih tag tertentu atau semua, kemudian cetak terus ke <b>PDF</b>.</p>
+  <div class="hero">${tags.map(t => `<figure><img src="${t.src}" alt="Contoh name tag"><figcaption><span>${esc(t.cap)}</span></figcaption></figure>`).join('')}</div>
+</div></section>` : ''}
+<section class="alt"><div class="wrap">
   <h2>Cara guna</h2>
   <h3>1. Masukkan gambar (2 cara)</h3>
   <ol><li><b>Pilih banyak gambar sekaligus</b> dari telefon / komputer (semua jenis gambar; video ditolak).</li><li><b>Tampal link Google Drive</b> (folder atau fail, boleh banyak link). Semua jenis gambar dikesan automatik (termasuk sub-folder & shortcut); video seperti MOV/MP4 diabaikan walaupun bercampur dalam folder. Folder dari akaun mana-mana pun boleh, tiada log masuk.</li></ol>
@@ -184,6 +203,15 @@ footer{background:var(--d);color:var(--gl);font-size:13px;padding:16px 18px;text
   <li>Atau muat naik <b>tentatif PDF / gambar</b> → <i>Baca &amp; isi 5W1H</i> atau terus <i>Jana berita dari tentatif</i>. Teks gambar & PDF imbasan dibaca automatik.</li>
   <li><b>Berkait:</b> tekan <i>↙ Ambil dari copywriting</i> (atau <i>📰 Jadikan berita</i> di tab Copywriting) supaya butiran copywriting terus jadi berita.</li>
   <li>Muat turun .txt / Word, atau <i>Jadikan copywriting</i>. Copywriting &amp; berita dikarang oleh <b>Claude AI</b>: anda beri perkara utama, Claude menulis ayat penyata yang tenang, sebut nama kelab / pihak terlibat, berbeza setiap kali. <b>Percuma tanpa API key</b>: kali pertama, log masuk akaun Puter percuma dalam tetingkap timbul.</li></ol>
+  <h3>8. 🕘 Sejarah projek (macam senarai sembang Claude)</h3>
+  <ol><li>Tekan <b>☰</b> di kiri atas (atau nama projek di bawah tajuk aplikasi). Setiap projek ada <b>nama</b> (contoh: RMC Club Motor) dan menyimpan <b>gambar templat, copywriting &amp; berita</b> secara automatik, tidak hilang.</li>
+  <li>Tekan projek untuk buka semula semuanya. ✎ tukar nama, 🗑 padam, <b>＋ Projek baharu</b> untuk program seterusnya. Cari projek ikut nama.</li>
+  <li>Bila gambar baharu dimasukkan ke projek yang sudah ada gambar, aplikasi tanya: projek baharu atau ganti gambar. Jika arkib GitHub disambung, nama projek, copywriting.txt &amp; berita.txt turut disimpan dalam folder bulan.</li></ol>
+  <h3>9. 🏷️ Name Tag</h3>
+  <ol><li>Tab <b>🏷️ Name Tag</b>: tulis / tampal senarai nama (satu nama sebaris; tambah <b>| Kumpulan</b> jika perlu) dan teks program (contoh MINGGU ORIENTASI).</li>
+  <li>Pilih saiz (3 saiz kecil) &amp; orientasi, masukkan gambar latar, warna &amp; kekuatan overlay peach, logo PNG (logo + khat Jawi, logo tunggal, atau Jawi sahaja), fon &amp; warna teks.</li>
+  <li>Tanda nama yang mahu dicetak (atau <i>Pilih semua</i>) → <b>PDF dipilih</b> / <b>PDF semua</b> / <b>Cetak</b>. A4 disusun rapat dengan garis potong, atau satu tag satu muka saiz sebenar.</li>
+  <li>Setiap PDF direkod dalam <i>Sejarah → Name Tag</i> ikut <b>tarikh</b> bersama nama yang dijana; tekan rekod untuk guna semula.</li></ol>
 </div></section>
 <footer>Pratonton automatik · versi ${esc(commit || '-')}</footer>
 <div class="toast" id="toast" role="status"></div>
@@ -237,7 +265,7 @@ ol,ul{margin:0 0 2mm;padding-left:6mm}li{margin-bottom:1mm}
 </style></head><body>
 
 <section class="pg cover">
-  <div class="top"><img src="${shots.icon}" alt=""><div><h1>MedSoc Permata Camar</h1><div class="sub">3 bahagian: Templat gambar 2x2 4K · Copywriting · Berita 5W1H</div></div></div>
+  <div class="top"><img src="${shots.icon}" alt=""><div><h1>MedSoc Permata Camar</h1><div class="sub">4 bahagian: Templat gambar 2x2 4K · Copywriting · Berita 5W1H · Name Tag — dengan Sejarah projek</div></div></div>
   ${a.nota ? `<div class="card"><div class="lbl">KEMAS KINI TERBARU</div>${esc(a.nota)}</div>` : ''}
   <div class="card"><div class="lbl">BUKA APLIKASI (tekan atau salin link)</div><div class="url">${link(APP)}</div></div>
   <div class="card"><div class="lbl">MUAT TURUN / PASANG APLIKASI</div>

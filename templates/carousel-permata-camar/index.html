@@ -182,17 +182,87 @@
   @media (max-width: 900px) { main { grid-template-columns: 1fr; height:auto; } #view { height:auto; width:100%; min-height:0; } aside { border-right:0; } .stage-row { flex-direction:column; } .canvas-wrap { width:100%; } .dl { width:100%; } }
 .chain{margin:2px 0 2px;color:var(--maroon,#7a1020)}
 #nwRefInfo a{cursor:pointer;text-decoration:underline}
+/* ---- Sejarah (laci sisi, macam Claude) ---- */
+.sjbtn { background:rgba(0,0,0,.22); border:1px solid rgba(230,200,98,.45); color:var(--cream); font-size:18px; line-height:1; padding:9px 11px; border-radius:11px; }
+.sjbtn:hover { background:rgba(255,255,255,.1); }
+.sjnow { display:flex; align-items:center; gap:4px; max-width:280px; background:transparent; border:0; padding:0; margin-top:2px; color:var(--goldL); font:500 12px Poppins; letter-spacing:.3px; text-align:left; }
+.sjnow:hover { background:transparent; text-decoration:underline; }
+.sjnow span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+#sjDim { position:fixed; inset:0; background:rgba(30,0,4,.38); opacity:0; pointer-events:none; transition:opacity .25s; z-index:44; }
+#sjDim.on { opacity:1; pointer-events:auto; }
+.sj { position:fixed; top:0; left:0; bottom:0; width:min(340px, 90vw); background:var(--cream); border-right:3px solid var(--gold); box-shadow:12px 0 40px rgba(40,0,6,.25); z-index:45; display:flex; flex-direction:column; transform:translate3d(-105%,0,0); transition:transform .3s cubic-bezier(.2,.8,.2,1); }
+.sj.on { transform:none; }
+.sj-hd { display:flex; align-items:center; gap:8px; padding:14px 14px 10px; background:linear-gradient(90deg,var(--deep),var(--maroon)); color:var(--cream); }
+.sj-hd b { font:700 17px 'Playfair Display', serif; letter-spacing:.3px; }
+.sj-hd .sp { flex:1; }
+.sj-hd button { background:transparent; border:1px solid rgba(230,200,98,.5); color:var(--cream); padding:4px 10px; }
+.sj-tabs { display:flex; gap:6px; padding:10px 12px 4px; }
+.sj-tabs button { flex:1; padding:8px 6px; font-size:12.5px; }
+.sj-tabs button.on { background:linear-gradient(180deg,#f0d77e,#c9a336); color:var(--deep); border-color:#9c7a1c; }
+.sj-body { flex:1; overflow:auto; padding:8px 12px 12px; }
+.sj-new { width:100%; margin-bottom:8px; }
+#sjCari { margin-bottom:6px; padding:8px 10px; font-size:13px; }
+.sj-grp { font:600 10.5px Poppins; letter-spacing:1.2px; text-transform:uppercase; color:var(--gold); margin:12px 4px 4px; }
+.sj-it { display:flex; align-items:center; gap:9px; padding:7px 8px; border-radius:11px; cursor:pointer; border:1px solid transparent; position:relative; }
+.sj-it:hover, .sj-it:focus-visible { background:#f6ead3; outline:none; }
+.sj-it.on { background:#fff; border-color:#e2cfa6; box-shadow:0 2px 0 #f0e5cf; }
+.sj-it.on::before { content:''; position:absolute; left:-1px; top:9px; bottom:9px; width:3px; border-radius:3px; background:var(--maroon); }
+.sj-it .th { width:40px; height:40px; border-radius:8px; object-fit:cover; flex:none; background:#efe3cc; display:grid; place-items:center; font-size:18px; border:1px solid #e0cfae; }
+.sj-it .tx { flex:1; min-width:0; display:flex; flex-direction:column; }
+.sj-it .tx b { font:600 13px Poppins; color:var(--ink); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.sj-it .tx span { font-size:11px; color:var(--mut); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.sj-it .tx i { font-size:11.5px; font-style:normal; color:var(--deep); line-height:1.4; margin-top:2px; }
+.sj-it .ic { padding:4px 7px; font-size:12px; border-radius:8px; opacity:0; background:#fffaf0; }
+.sj-it:hover .ic, .sj-it.on .ic, .sj-it:focus-within .ic { opacity:1; }
+@media (hover:none) { .sj-it .ic { opacity:.85; } }
+.sj-it.draft { cursor:default; border-style:dashed; border-color:#d9c49a; }
+.sj-it.nt { align-items:flex-start; }
+.sj-it.nt .tx span { white-space:normal; }
+.sj-foot { margin:14px 4px 0; }
+#sjStatus { margin:0; padding:0 14px 12px; }
+/* ---- Name Tag ---- */
+.seg { display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:6px; }
+.seg button { display:flex; flex-direction:column; align-items:center; gap:1px; padding:8px 6px; background:#fbf5ea; line-height:1.25; }
+.seg button span { font:500 10.5px Poppins; color:var(--mut); }
+.seg button.on { box-shadow:0 0 0 2.5px var(--maroon) inset; background:#f6e7cf; }
+input[type=color] { width:100%; height:38px; padding:3px; border:1px solid #dccaa8; border-radius:9px; background:#fffdf8; cursor:pointer; }
+.tool .img-slot .hd { flex-wrap:wrap; }
+.img-slot .thumb.ph { display:grid; place-items:center; font-size:20px; color:var(--gold); }
+.img-slot .acts { display:flex; gap:6px; }
+.nt-stage { position:relative; display:grid; place-items:center; padding:12px; min-height:180px; border-radius:12px; background:repeating-conic-gradient(#efe4cf 0 25%, #f7efe0 0 50%) 0 0/18px 18px; }
+.nt-stage canvas { display:block; border-radius:3px; box-shadow:0 10px 30px rgba(60,0,8,.28); max-width:100%; }
+.nt-stage.dropping::after { content:'Lepaskan untuk jadikan gambar latar'; position:absolute; inset:0; display:grid; place-items:center; background:rgba(110,15,23,.4); color:#fff; font:600 15px Poppins; border-radius:12px; }
+.nt-nav { display:flex; align-items:center; justify-content:center; gap:12px; margin-top:10px; }
+.nt-nav button { padding:5px 14px; font-size:16px; }
+.nt-nav span { font:600 12.5px Poppins; color:var(--maroon); min-width:70px; text-align:center; }
+.nt-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:10px; }
+.nt-it { background:#fff; border:1px solid #eadcc0; border-radius:12px; padding:6px; cursor:pointer; opacity:.5; transition:opacity .2s, box-shadow .2s; }
+.nt-it.on { opacity:1; }
+.nt-it.cur { box-shadow:0 0 0 2.5px var(--maroon); }
+.nt-it canvas { display:block; width:100%; height:auto; border-radius:4px; background:#f3ead8; }
+.nt-it label { display:flex; align-items:center; gap:6px; margin:6px 2px 0; font:500 11.5px Poppins; color:var(--ink); cursor:pointer; }
+.nt-it label span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.nt-it input { width:16px; height:16px; accent-color:var(--maroon); flex:none; }
+.nt-empty { grid-column:1/-1; text-align:center; padding:20px; background:#fffcf5; border:1px dashed #d4bf94; border-radius:12px; }
+.rng { display:grid; grid-template-columns:1fr 1fr; gap:0 12px; }
+.rng label span { color:var(--maroon); font-weight:600; }
+#pane-nametag .img-slot .meta { word-break:normal; overflow-wrap:anywhere; }
+@media (max-width: 1100px) { #pane-nametag .wrapx { gap:0; } #pane-nametag .wrapx > div { display:contents; } #ntPrevCard { order:-1; } #ntGrid { margin-bottom:14px; } }
+@media (max-width: 900px) { .sjnow { max-width:170px; } .tabs .lgm { display:none; } }
+@media (min-width: 901px) and (max-width: 1240px) { header.top { gap:10px; padding:12px 14px; } .tabs button { padding:9px 11px; } .tabs .lg, #liveBadge { display:none; } .sjnow { max-width:180px; } }
 </style>
 </head>
 <body>
 <header class="top">
+  <button class="sjbtn" id="sjBtn" title="Sejarah projek &amp; name tag" aria-label="Sejarah">☰</button>
   <img src="aset/app/icon-192.png" alt="Logo MedSoc Permata Camar" class="applogo">
-  <div><h1>MedSoc Permata Camar</h1><small>TEMPLAT · COPYWRITING · BERITA</small></div>
+  <div><h1>MedSoc Permata Camar</h1><button class="sjnow" id="sjNow" type="button">📁 <span>Projek baharu</span> ▾</button></div>
   <div class="sp"></div>
   <nav class="tabs" id="tabs" role="tablist">
     <button role="tab" data-tab="gambar" class="on">🖼 Templat<span class="lg"> Gambar</span></button>
     <button role="tab" data-tab="copy">✍️ Copywriting</button>
-    <button role="tab" data-tab="berita">📰 Berita 5W1H</button>
+    <button role="tab" data-tab="berita">📰 Berita<span class="lgm"> 5W1H</span></button>
+    <button role="tab" data-tab="nametag">🏷️ Name Tag</button>
     <span class="ink" aria-hidden="true"></span>
   </nav>
   <div class="sp"></div>
@@ -257,7 +327,7 @@
       <button id="delBtn">🗑 Buang</button>
     </div>
     <div class="row" style="margin-top:8px">
-      <button id="resetAll" title="Kosongkan semua slaid">↺ Mula baru</button>
+      <button id="resetAll" title="Mula projek baharu (projek semasa kekal dalam Sejarah)">↺ Projek baharu</button>
     </div>
     <div class="row" style="margin-top:8px">
       <button id="leftBtn">◀ Alih kiri</button>
@@ -395,6 +465,88 @@
     </div>
   </div>
 </section>
+<section class="pane tool orn" id="pane-nametag" role="tabpanel">
+  <div class="wrapx">
+    <div>
+      <section class="card">
+        <h2>Jana Name Tag</h2>
+        <p class="lead">Name tag <b>kecil</b> untuk program (bukan saiz besar pengajar). Tulis senarai nama, pilih saiz, masukkan gambar &amp; logo, kemudian cetak terus ke <b>PDF</b>.</p>
+        <label for="ntNames">Senarai nama pelajar (satu nama setiap baris)</label>
+        <textarea id="ntNames" rows="8" placeholder="Contoh:&#10;Muhammad Aiman bin Abdullah&#10;Nur Aisyah binti Ahmad | Kumpulan Ibnu Sina"></textarea>
+        <p class="small">Boleh tampal terus dari Excel / Google Sheets. Untuk baris kecil (kumpulan / kelas), tulis <b>|</b> selepas nama. <b id="ntCount"></b></p>
+        <label for="ntProg">Teks program</label>
+        <input type="text" id="ntProg" placeholder="Contoh: MINGGU ORIENTASI 2027">
+        <label>Saiz name tag</label>
+        <div class="seg" id="ntSize"></div>
+        <label>Orientasi</label>
+        <div class="seg" id="ntOrient"><button type="button" data-v="h"><b>▭ Melintang</b></button><button type="button" data-v="v"><b>▯ Menegak</b></button></div>
+        <label class="chk"><input type="checkbox" id="ntUpper"> Nama dalam HURUF BESAR</label>
+        <div class="btns"><button id="ntEx">Isi contoh</button><button id="ntClear">Kosongkan nama</button><button id="ntHist">🕘 Sejarah name tag</button></div>
+      </section>
+      <section class="card">
+        <h3>Gambar latar &amp; overlay peach</h3>
+        <div class="img-slot"><div class="hd"><span id="ntPhotoTh"></span><div class="meta"><b>GAMBAR LATAR</b><br><span id="ntPhotoMeta"></span></div><div class="acts"><button id="ntPhotoBtn">🖼 Pilih gambar</button><button id="ntPhotoDel">Buang</button></div></div></div>
+        <div id="ntPhotoAdj">
+          <div class="rng">
+            <div><label for="ntPhotoA">Kelegapan gambar <span id="ntPhotoAV"></span></label><input type="range" id="ntPhotoA" min="15" max="100" step="1"></div>
+            <div><label for="ntZoom">Zum <span id="ntZoomV"></span></label><input type="range" id="ntZoom" min="100" max="250" step="1"></div>
+            <div><label for="ntPx">Anjak kiri ↔ kanan</label><input type="range" id="ntPx" min="0" max="100" step="1"></div>
+            <div><label for="ntPy">Anjak atas ↕ bawah</label><input type="range" id="ntPy" min="0" max="100" step="1"></div>
+          </div>
+        </div>
+        <div class="rng">
+          <div><label for="ntPeach">Warna overlay</label><input type="color" id="ntPeach"></div>
+          <div><label for="ntPeachA">Kekuatan overlay <span id="ntPeachAV"></span></label><input type="range" id="ntPeachA" min="0" max="100" step="1"></div>
+        </div>
+        <p class="small">Overlay pekat di bawah (belakang nama) dan makin ke atas makin pudar, jadi gambar nampak di bahagian atas. Seret gambar terus ke pratonton pun boleh.</p>
+        <label class="chk"><input type="checkbox" id="ntFrame"> Bingkai emas nipis</label>
+      </section>
+      <section class="card">
+        <h3>Logo</h3>
+        <label for="ntLogoMode">Susunan logo</label>
+        <select id="ntLogoMode"><option value="both">Logo + khat Jawi (sebelah-menyebelah)</option><option value="logo">Logo tunggal</option><option value="jawi">Khat / logo Jawi sahaja</option><option value="none">Tiada logo</option></select>
+        <div class="img-slot"><div class="hd"><span id="ntLogoTh"></span><div class="meta"><b>LOGO UTAMA (PNG)</b><br><span id="ntLogoMeta"></span></div><div class="acts"><button id="ntLogoBtn">Tukar PNG</button><button id="ntLogoDel">Lalai</button></div></div></div>
+        <div class="img-slot"><div class="hd"><span id="ntJawiTh"></span><div class="meta"><b>LOGO JAWI (PNG)</b><br><span id="ntJawiMeta"></span></div><div class="acts"><button id="ntJawiBtn">Tukar PNG</button><button id="ntJawiDel">Lalai</button></div></div></div>
+        <div class="img-slot"><div class="hd"><span id="ntLogo2Th"></span><div class="meta"><b>LOGO TAMBAHAN (PNG)</b><br><span id="ntLogo2Meta"></span></div><div class="acts"><button id="ntLogo2Btn">Tambah PNG</button><button id="ntLogo2Del">Buang</button></div></div></div>
+        <label for="ntJawiCol">Warna khat Jawi</label>
+        <select id="ntJawiCol"><option value="auto">Auto: hitam bila latar cerah, putih bila latar gelap</option><option value="black">Hitam</option><option value="white">Putih</option><option value="asal">Warna asal PNG</option></select>
+        <label class="chk"><input type="checkbox" id="ntStroke"> Tambah strok putih pada logo PNG yang dimuat naik</label>
+        <p class="small">Logo mesti format <b>PNG</b> (latar lutsinar). Logo Permata Camar lalai sudah ada strok putih. Khat Jawi diberi garis luar halus supaya jelas di atas gambar.</p>
+        <p class="small" id="ntImgStatus"></p>
+        <input type="file" id="ntFile" hidden>
+      </section>
+      <section class="card">
+        <h3>Fon &amp; warna teks</h3>
+        <div class="rng">
+          <div><label for="ntFName">Fon nama</label><select id="ntFName"></select></div>
+          <div><label for="ntFProg">Fon program</label><select id="ntFProg"></select></div>
+          <div><label for="ntCName">Warna nama</label><input type="color" id="ntCName"></div>
+          <div><label for="ntCProg">Warna program</label><input type="color" id="ntCProg"></div>
+        </div>
+      </section>
+    </div>
+    <div>
+      <section class="card" id="ntPrevCard">
+        <div class="nt-stage" id="ntStage"><canvas id="ntView" aria-label="Pratonton name tag"></canvas></div>
+        <div class="nt-nav"><button id="ntPrev" aria-label="Sebelum">‹</button><span id="ntPos"></span><button id="ntNext" aria-label="Seterusnya">›</button></div>
+        <p class="small" id="ntDim" style="text-align:center"></p>
+      </section>
+      <section class="card">
+        <h3>Cetak PDF</h3>
+        <div class="rng">
+          <div><label for="ntPdf">Susunan kertas</label><select id="ntPdf"><option value="a4">A4: susun banyak (jimat kertas)</option><option value="one">Satu tag satu muka (saiz sebenar)</option></select></div>
+          <div><label for="ntGap">Jarak antara tag</label><select id="ntGap"><option value="0">Rapat (potong sekali lalu)</option><option value="3">3 mm</option><option value="5">5 mm</option></select></div>
+        </div>
+        <label class="chk"><input type="checkbox" id="ntCut"> Garis potong nipis</label>
+        <p class="small" id="ntFit"></p>
+        <div class="btns"><button id="ntAll">☑ Pilih semua</button><button id="ntNone">☐ Nyahpilih semua</button></div>
+        <div class="btns"><button class="primary" id="ntPdfSel">⬇ PDF dipilih</button><button class="gold" id="ntPdfAll">⬇ PDF semua</button><button id="ntPrint">🖨 Cetak</button></div>
+        <p class="small" id="ntStatus"></p>
+      </section>
+      <div class="nt-grid" id="ntGrid"></div>
+    </div>
+  </div>
+</section>
 <input type="file" id="oneInput" accept="image/*,.heic,.heif,.hif,.tif,.tiff,.psd,.jxl,.svg,.dng,.cr2,.cr3,.crw,.nef,.nrw,.arw,.srf,.sr2,.raf,.orf,.rw2,.rwl,.pef,.srw,.x3f,.3fr,.erf,.kdc,.dcr,.mef,.mos,.mrw,.iiq,.gpr" hidden>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastUndo" class="gold">Batal</button></div>
 <div class="modal" id="arkModal"><div class="wide">
@@ -466,8 +618,10 @@
   const savedBlobs = new Set();
   let saveTimer = null;
   function scheduleSave() { clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, 700); }
-  async function saveNow() {
-    clearTimeout(saveTimer);
+  // Simpanan dibuat satu demi satu (elak simpanan lama memadam gambar baharu)
+  let saveChain = Promise.resolve();
+  function saveNow() { clearTimeout(saveTimer); return (saveChain = saveChain.then(saveNowRun, saveNowRun)); }
+  async function saveNowRun() {
     try {
       const used = new Set();
       for (const sl of state.slides) for (const im of sl.images) {
@@ -481,8 +635,10 @@
           images: sl.images.map(im => im.id ? { id: im.id, name: im.name, zoom: im.zoom || 1, x: im.x || 0, y: im.y || 0, ark: im.ark || null } : { zoom: 1, x: 0, y: 0 }) })),
         session: state.session
       });
-      for (const k of await idb.keys('blobs')) if (!used.has(k)) { await idb.del('blobs', k); savedBlobs.delete(k); }
+      const live = new Set(); for (const sl of state.slides) for (const im of sl.images) if (im.id) live.add(im.id);
+      for (const k of await idb.keys('blobs')) if (!used.has(k) && !live.has(k)) { await idb.del('blobs', k); savedBlobs.delete(k); }
     } catch (e) { /* storan penuh / disekat: abaikan */ }
+    window.dispatchEvent(new Event('camar:ubah'));   // Sejarah projek: simpan automatik
   }
   async function restoreSession() {
     try {
@@ -689,6 +845,7 @@
     refresh(); saveNow();
   }
   const byName = (a, b) => a.name.localeCompare(b.name, undefined, { numeric: true });
+  const SJ = () => window.CamarSejarah;
   $('bulkInput').onchange = async (e) => {
     const files = [...e.target.files].filter(isImageFile).sort(byName);
     if (!files.length) return;
@@ -696,8 +853,10 @@
     try {
       const { imgs, failed } = await loadMany(files, (t) => st.textContent = t);
       if (!imgs.length) { st.innerHTML = `<span class="warn">Tiada gambar dapat dibuka.</span>` + (failed.length ? `<br>${escH(failed.slice(0, 5).join(', '))}` : ''); return; }
+      const sjPilih = SJ() ? await SJ().askImport() : 'same';
       const ark = await archiveBeforeReplace(st);
       if (!ark) return;
+      if (sjPilih === 'new') SJ().fork();
       addImages(imgs);
       st.innerHTML = `<span class="ok">✓ ${imgs.length} gambar dimasukkan.</span>` + arkNote(ark) + (failed.length ? `<br><span class="amb">${failed.length} fail tidak dapat dibuka: ${escH(failed.slice(0, 5).join(', '))}</span>` : '');
     } finally { busy--; }
@@ -731,8 +890,10 @@
       const files = await window.CamarDrive.downloadAll(images, key, (t) => st.textContent = t);
       const { imgs, failed } = await loadMany(files, (t) => st.textContent = t);
       if (!imgs.length) { st.innerHTML = `<span class="warn">Gambar dimuat turun tetapi tiada yang dapat dibuka.</span>` + (failed.length ? `<br>${escH(failed.slice(0, 5).join(', '))}` : ''); return; }
+      const sjPilih = SJ() ? await SJ().askImport() : 'same';
       const ark = await archiveBeforeReplace(st);
       if (!ark) return;
+      if (sjPilih === 'new') SJ().fork();
       addImages(imgs);
       $('driveLinks').value = '';   // link dikosongkan; gambar kekal & disimpan
       const notes = [];
@@ -855,7 +1016,8 @@
   const monthName = (m) => { const [y, mo] = String(m).split('-'); return `${BULAN[+mo - 1] || mo} ${y}`; };
   const fmtDate = (iso) => { try { return new Date(iso).toLocaleString('ms-MY', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }); } catch (e) { return iso; } };
   function hasImages() { return state.slides.some(sl => sl.images.some(im => im.img)); }
-  const sig = () => JSON.stringify(state.slides.map(sl => [sl.layout, sl.title || '', sl.subtitle || '', sl.images.map(im => im.img ? [im.id, +(im.zoom || 1).toFixed(3), +(im.x || 0).toFixed(3), +(im.y || 0).toFixed(3)] : 0)]));
+  const projInfo = () => (window.CamarSejarah ? window.CamarSejarah.info() : null);
+  const sig = () => JSON.stringify([state.slides.map(sl => [sl.layout, sl.title || '', sl.subtitle || '', sl.images.map(im => im.img ? [im.id, +(im.zoom || 1).toFixed(3), +(im.x || 0).toFixed(3), +(im.y || 0).toFixed(3)] : 0)]), projInfo()]);
   const canvasBlob = (c, type, q) => new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error('Gagal menyediakan gambar')), type, q));
   function scaled(img, max) {
     const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
@@ -875,7 +1037,7 @@
     if (!state.session) state.session = newSession();
     const s = sig();
     if (state.session.sig === s) return { skipped: true, month: state.session.month };
-    const batch = { id: state.session.id, month: state.session.month, created: state.session.created,
+    const batch = { id: state.session.id, month: state.session.month, created: state.session.created, projek: projInfo(),
       slides: state.slides.map(sl => ({ layout: sl.layout, title: sl.title, subtitle: sl.subtitle,
         images: sl.images.map(im => im.img ? { ref: im, name: im.name, zoom: im.zoom, x: im.x, y: im.y, ark: im.ark, blob: () => origBlob(im), thumbBlob: () => thumbBlob(im) } : null) })) };
     const r = await A.saveBatch(batch, onProgress);
@@ -934,7 +1096,7 @@
       const q = [];
       for (const b of idx.batches) {
         const d = document.createElement('div'); d.className = 'batch';
-        d.innerHTML = `<div class="bh"><b>${escH(fmtDate(b.created))}</b><span class="small">${b.slides} slaid · ${b.images} gambar${(b.titles || []).length ? ' · ' + escH(b.titles.join(' / ')) : ''}</span><span class="sp"></span><button class="gold">↺ Buka semula</button></div><div class="thumbs"></div>`;
+        d.innerHTML = `<div class="bh"><b>${b.nama ? '📁 ' + escH(b.nama) + ' · ' : ''}${escH(fmtDate(b.created))}</b><span class="small">${b.slides} slaid · ${b.images} gambar${b.copy ? ' · ✍️ copywriting' : ''}${b.berita ? ' · 📰 berita' : ''}${(b.titles || []).length ? ' · ' + escH(b.titles.join(' / ')) : ''}</span><span class="sp"></span><button class="gold">↺ Buka semula</button></div><div class="thumbs"></div>`;
         d.querySelector('button').onclick = () => openBatch(month, b.id);
         const th = d.querySelector('.thumbs');
         for (const f of b.files || []) { const t = document.createElement('div'); t.title = f.name; t.innerHTML = `<i>${escH(f.name)}</i>`; th.append(t); q.push([t, f.thumb || f.path]); }
@@ -973,8 +1135,11 @@
         const ark = await archiveBeforeReplace(st);
         if (!ark) return;
       }
-      state.slides = slides.length ? slides : [newSlide()]; state.cur = 0;
-      state.session = { id: b.id, month: b.month || month, created: b.created, sig: null };
+      if (SJ()) await SJ().detach(b.id);
+      try {
+        state.slides = slides.length ? slides : [newSlide()]; state.cur = 0;
+        state.session = { id: b.id, month: b.month || month, created: b.created, sig: null };
+      } finally { if (SJ()) SJ().adopt(b.projek || null); }
       state.session.sig = sig();
       closeArk(); refresh(); saveNow();
       $('arkStatus').innerHTML = `<span class="ok">✓ Sesi ${escH(fmtDate(b.created))} (${monthName(month)}) dibuka semula: ${n} gambar.</span>`;
@@ -1064,6 +1229,7 @@
 
   // ---- Simpan kerja automatik (IndexedDB) supaya kemas kini automatik tidak hilangkan kerja ----
   $('resetAll').onclick = async () => {
+    if (SJ()) { SJ().newProject(); return; }
     if (!confirm('Kosongkan semua slaid dan mula baru?' + (hasImages() && A.token() ? '\n(Gambar sekarang disimpan ke arkib bulan dahulu.)' : ''))) return;
     const st = $('arkStatus'); busy++;
     try {
@@ -1077,6 +1243,50 @@
   buildLayoutButtons();
   await restoreSession();
   refresh();
+
+  // ---- API untuk Sejarah projek (sejarah.js) ----
+  const blankSlide = () => ({ layout: '916-kiri-kanan', title: '', subtitle: '', images: [{ zoom: 1, x: 0, y: 0 }, { zoom: 1, x: 0, y: 0 }] });
+  window.__camarTpl = {
+    snap: () => ({ cur: state.cur, session: state.session ? Object.assign({}, state.session) : null,
+      slides: state.slides.map(sl => ({ layout: sl.layout, title: sl.title || '', subtitle: sl.subtitle || '',
+        images: sl.images.map(im => im.img && im.id && im.file ? { id: im.id, name: im.name, zoom: im.zoom || 1, x: im.x || 0, y: im.y || 0, ark: im.ark || null, file: im.file } : {}) })) }),
+    async load(t, getBlob) {
+      const slides = [];
+      for (const sl of (t && t.slides) || []) {
+        const images = [];
+        for (const im of sl.images || []) {
+          let e = null;
+          if (im && im.id) {
+            try {
+              const blob = await getBlob(im.id);
+              if (blob) e = Object.assign(await fileToImg(blob instanceof File ? blob : new File([blob], im.name || 'gambar', { type: blob.type || '' }), im.id), { zoom: im.zoom || 1, x: im.x || 0, y: im.y || 0, ark: im.ark || null });
+            } catch (err) { e = null; }
+          }
+          images.push(e || { zoom: 1, x: 0, y: 0 });
+        }
+        while (images.length < 2) images.push({ zoom: 1, x: 0, y: 0 });
+        slides.push({ layout: CC.LAYOUTS[sl.layout] ? sl.layout : '916-kiri-kanan', title: sl.title || '', subtitle: sl.subtitle || '', images });
+      }
+      state.slides = slides.length ? slides : [blankSlide()];
+      state.cur = Math.min(Math.max(0, (t && t.cur) || 0), state.slides.length - 1);
+      state.session = t && t.session && t.session.id ? Object.assign({}, t.session) : null;
+      refresh(); await saveNow(); arkInfo(); strip();
+    },
+    clear() { state.slides = [blankSlide()]; state.cur = 0; state.session = null; refresh(); saveNow(); arkInfo(); strip(); },
+    clearTitles() { state.slides.forEach(sl => { sl.title = ''; sl.subtitle = ''; }); },
+    hasImages,
+    thumb(id) {
+      for (const sl of state.slides) for (const im of sl.images) if (im.id === id && im.img) {
+        try { return scaled(im.img, 120).toDataURL('image/jpeg', 0.72); } catch (e) { return null; }
+      }
+      return null;
+    },
+    async archiveQuiet(onP) {
+      if (!A.token() || !hasImages()) return null;
+      try { return await archiveSession(onP); } catch (e) { return null; }
+    }
+  };
+  window.dispatchEvent(new Event('camar:tpl-sedia'));
   arkInfo(); if (A.token()) loadMonths();
   window.__camarState = state; // untuk skrip automasi
 
@@ -1119,5 +1329,7 @@
 })();
 </script>
 <script src="alat.js"></script>
+<script src="sejarah.js"></script>
+<script src="nametag.js"></script>
 </body>
 </html>

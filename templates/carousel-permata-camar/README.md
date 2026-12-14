@@ -32,10 +32,27 @@ Live: https://mediapekaya.github.io/IbnuYazidProject/medsocpermatacamar/
 - Bahagian **Arkib ikut bulan** dalam aplikasi: lihat folder bulan + bilangan gambar, buka bulan, **Buka semula** sesi.
 - Token GitHub fine-grained (repo arkib sahaja, *Contents: Read and write*) dimasukkan sekali setiap peranti; disimpan dalam pelayar sahaja — jangan commit.
 
+## 🏷️ Name Tag (`nametag.js`, arahan user)
+- Tab ke-4 *🏷️ Name Tag* (deep link `#nametag`): satu nama setiap baris → satu tag setiap nama; teks program (lalai *MINGGU ORIENTASI*) + baris kumpulan pilihan.
+- **3 saiz kecil**: Kecil 75×38 mm · Sederhana 88×45 mm · Besar 100×50 mm (≈ ¾ duit kertas), melintang / menegak.
+- **Gambar latar + overlay peach** (`#FFCBA4` boleh tukar): gambar di atas latar krim, overlay peach pekat di bawah dan makin pudar ke atas; kelegapan overlay & gambar, zum dan kedudukan boleh laras.
+- **Logo PNG sahaja** (semak tandatangan fail; JPG ditolak): logo tunggal, khat Jawi, atau logo + Jawi, + logo kedua. Logo lalai `aset/logo-camar.png` sudah ada strok putih; logo PNG yang dimuat naik diberi strok putih automatik + bayang supaya jelas atas gambar.
+- **Khat Jawi warna automatik**: latar cerah → hitam, latar gelap → putih (diukur kecerahan sebenar di bawah khat) + garis halo warna bertentangan; boleh paksa hitam / putih / asal. (Templat carousel kekal khat marun.)
+- 11 pilihan fon (Poppins, Playfair Display + Google Fonts: Montserrat, Nunito, Fredoka, Oswald, Bebas Neue, Lora, Merriweather, Dancing Script, Great Vibes) untuk nama & program, warna boleh tukar, HURUF BESAR pilihan.
+- **Cetak terus PDF** (jsPDF 4.2.1 MIT, `aset/lib/jspdf.umd.min.js`, dimuat bila perlu): pilih tag (✓ setiap tag / Pilih semua) → *PDF dipilih* / *PDF semua* / *Cetak*. A4 susun automatik (menegak/melintang ikut muat paling banyak, garis potong pilihan) atau satu tag setiap muka saiz sebenar; tag dirender 300 dpi.
+- Tetapan & gambar disimpan dalam peranti (`camar.nt` + IndexedDB `camar-sejarah`).
+
+## 🕘 Sejarah projek (`sejarah.js`, arahan user)
+- Butang ☰ (kiri atas) buka panel sejarah seperti senarai chat: setiap **projek bernama** (cth *RMC Club Motor*) menyimpan **gambar + susunan slaid + tajuk, copywriting dan berita** bersama-sama; klik → semua dipulihkan, tidak hilang.
+- Nama automatik dari tajuk slaid / tajuk copywriting / tajuk berita (boleh tukar ✎); kumpulan Hari ini · Semalam · 7 hari lepas · 30 hari lepas · bulan; carian; padam 🗑; *+ Projek baharu*.
+- Simpan automatik setiap perubahan (IndexedDB `camar-sejarah`, `navigator.storage.persist()`). Bila import gambar baharu, aplikasi tanya: *projek baharu* atau *ganti gambar dalam projek ini*.
+- Tab **Name Tag** dalam panel: sejarah ikut **tarikh sahaja** (tiada nama projek) — setiap entri tunjuk masa, bilangan & senarai nama yang dijana; klik → buka semula dalam Name Tag.
+- Arkib GitHub juga simpan `copywriting.txt` & `berita.txt` + nama projek bagi setiap sesi.
+
 ## Tajuk
 Tajuk & sub-tajuk diguna pada semua slaid secara lalai (kanvas, jalur bawah dan fail eksport). Nyahtanda *semua slaid* untuk tajuk berasingan.
 
-## 3 bahagian: Templat · Copywriting · Berita 5W1H
+## 4 bahagian: Templat · Copywriting · Berita 5W1H · Name Tag
 - **Copywriting** (`teks.js`, `alat.js`): Facebook, TikTok, WhatsApp — semua sebut https://permatacamar.org + media sosial footer.
 - **Berita 5W1H**: 6 bar dengan contoh, tiada medan wajib → *Jana berita*; muat turun .txt / .doc.
 - **Tentatif PDF / gambar** (`ai.js`): pdf.js + OCR Tesseract (BM+EN) → isi 5W1H automatik → *Jana berita dari tentatif*.
