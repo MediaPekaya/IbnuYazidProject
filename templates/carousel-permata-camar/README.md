@@ -44,6 +44,7 @@ Live: https://mediapekaya.github.io/IbnuYazidProject/medsocpermatacamar/
 - Tetapan & gambar disimpan dalam peranti (`camar.nt` + IndexedDB `camar-sejarah`).
 
 ## 🕘 Sejarah projek (`sejarah.js`, arahan user)
+- **Panel sisi kekal** (arahan user): ☰ buka panel Sejarah di kiri dan ia kekal terbuka (tidak tutup bila klik di luar / Esc / buka projek); hanya ✕ atau ☰ menutupnya, keadaan diingat (`camar.sjOpen`). Skrin ≥760px: panel **menolak kandungan ke kanan** (`body.sj-dock`), jadi panel Sejarah + panel kawalan Templat kelihatan serentak; skrin kecil: panel di atas kandungan. Tinggi kepala aplikasi diukur (`--hh`) supaya susun atur tidak tergelincir bila kepala jadi 2 baris.
 - Butang ☰ (kiri atas) buka panel sejarah seperti senarai chat: setiap **projek bernama** (cth *RMC Club Motor*) menyimpan **gambar + susunan slaid + tajuk, copywriting dan berita** bersama-sama; klik → semua dipulihkan, tidak hilang.
 - Nama automatik dari tajuk slaid / tajuk copywriting / tajuk berita (boleh tukar ✎); kumpulan Hari ini · Semalam · 7 hari lepas · 30 hari lepas · bulan; carian; padam 🗑; *+ Projek baharu*.
 - Simpan automatik setiap perubahan (IndexedDB `camar-sejarah`, `navigator.storage.persist()`). Bila import gambar baharu, aplikasi tanya: *projek baharu* atau *ganti gambar dalam projek ini*.

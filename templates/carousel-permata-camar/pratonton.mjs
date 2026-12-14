@@ -206,7 +206,7 @@ ${tags.length ? `<section><div class="wrap">
   <li><b>Berkait:</b> tekan <i>↙ Ambil dari copywriting</i> (atau <i>📰 Jadikan berita</i> di tab Copywriting) supaya butiran copywriting terus jadi berita.</li>
   <li>Muat turun .txt / Word, atau <i>Jadikan copywriting</i>. Copywriting &amp; berita dikarang oleh <b>Claude AI</b>: anda beri perkara utama, Claude menulis ayat penyata yang tenang, sebut nama kelab / pihak terlibat, berbeza setiap kali. <b>Percuma tanpa API key</b>: kali pertama, log masuk akaun Puter percuma dalam tetingkap timbul.</li></ol>
   <h3>8. 🕘 Sejarah projek (macam senarai sembang Claude)</h3>
-  <ol><li>Tekan <b>☰</b> di kiri atas (atau nama projek di bawah tajuk aplikasi). Setiap projek ada <b>nama</b> (contoh: RMC Club Motor) dan menyimpan <b>gambar templat, copywriting &amp; berita</b> secara automatik, tidak hilang.</li>
+  <ol><li>Tekan <b>☰</b> di kiri atas (atau nama projek di bawah tajuk aplikasi). Setiap projek ada <b>nama</b> (contoh: RMC Club Motor) dan menyimpan <b>gambar templat, copywriting &amp; berita</b> secara automatik, tidak hilang. Panel Sejarah <b>kekal terbuka</b> di kiri (kandungan aplikasi ditolak ke kanan) dan hanya tutup bila tekan <b>✕</b> atau <b>☰</b>; keadaan buka/tutup diingat.</li>
   <li>Tekan projek untuk buka semula semuanya. ✎ tukar nama, 🗑 padam, <b>＋ Projek baharu</b> untuk program seterusnya. Cari projek ikut nama.</li>
   <li>Bila gambar baharu dimasukkan ke projek yang sudah ada gambar, aplikasi tanya: projek baharu atau ganti gambar. Jika arkib GitHub disambung, nama projek, copywriting.txt &amp; berita.txt turut disimpan dalam folder bulan.</li></ol>
   <h3>9. 🏷️ Name Tag</h3>
