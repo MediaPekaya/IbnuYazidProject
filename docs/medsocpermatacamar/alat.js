@@ -115,7 +115,7 @@
   }
   $('cpFromTpl').onclick = () => fromTemplate(false);
   let cpSeed = 0;
-  function putCopy(r) { $('cpFb').value = r.facebook || ''; $('cpTt').value = r.tiktok || ''; $('cpWa').value = r.whatsapp || ''; counts(); cpSave(); CPO.forEach(k => flash($(k))); }
+  function putCopy(r) { $('cpFb').value = T.bulanPenuh(r.facebook); $('cpTt').value = T.bulanPenuh(r.tiktok); $('cpWa').value = T.bulanPenuh(r.whatsapp); counts(); cpSave(); CPO.forEach(k => flash($(k))); }
   async function genCopy() {
     const d = cpData(), st = $('cpStatus');
     preSign();
@@ -180,7 +180,7 @@
 
   let nwSeed = 0, aturcara = [], nwRef = (() => { try { return localStorage.getItem('camar.nwref') || ''; } catch (e) { return ''; } })();
   const fillFields = (w, onlyEmpty) => { let n = 0; T.FIELDS.forEach(f => { const v = String(w[f.k] || '').trim(); if (v && !(onlyEmpty && $('w_' + f.k).value.trim())) { $('w_' + f.k).value = v; n++; } }); if (w.tajuk && !$('nwTajuk').value) $('nwTajuk').value = w.tajuk; nwSave(); return n; };
-  function putNews(tajuk, isi) { $('nwOut').value = `${String(tajuk || '').toUpperCase()}\n\n${String(isi || '').trim()}`.trim(); nwSave(); nwCount(); flash($('nwOut')); if (innerWidth < 1100) $('nwOut').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  function putNews(tajuk, isi) { $('nwOut').value = T.bulanPenuh(`${String(tajuk || '').toUpperCase()}\n\n${String(isi || '').trim()}`.trim()).replace(/\b(\d{1,2} )(JANUARI|FEBRUARI|MAC|APRIL|MEI|JUN|JULAI|OGOS|SEPTEMBER|OKTOBER|NOVEMBER|DISEMBER)\b/g, (m, d, b) => d + b); nwSave(); nwCount(); flash($('nwOut')); if (innerWidth < 1100) $('nwOut').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
 
   async function genNews(opts = {}) {
     const st = opts.status || $('nwStatus');
@@ -194,11 +194,11 @@
         const dl = T.dateline(w);
         const r = await AI.writeBerita({ w, text, copy: nwRef, dl, files: opts.files || [], web: T.web() }, (t) => st.innerHTML = spin(t));
         if (!r.berita) throw new Error('Jawapan AI kosong');
-        r.berita = String(r.berita).trim().replace(/^([A-Z][A-Z .'-]+),?\s*([^–—\n-]{0,25})\s*[-–—]\s*/, (m0, a, b) => a + (b.trim() ? ', ' + b.trim() : '') + ' – ');
+        r.berita = T.bulanPenuh(String(r.berita).trim()).replace(/^([A-Z][A-Z .'-]+),?\s*([^–—\n-]{0,25})\s*[-–—]\s*/, (m0, a, b) => a + (b.trim() ? ', ' + b.trim() : '') + ' – ');
         const dl2 = T.dateline({ bila: w.bila || r.bila || '', dimana: w.dimana || r.dimana || '', apa: w.apa || r.apa || '', siapa: w.siapa || r.siapa || '' });
         if (!/^[A-Z][A-Z .'-]+(,[^–\n]{1,25})?\s–\s/.test(r.berita)) r.berita = dl2 + ' ' + r.berita.replace(/^\s+/, '');
         fillFields(r, true);
-        putNews(w.tajuk || r.tajuk, r.berita); st.innerHTML = `<span class="ok">✓ Berita ditulis oleh ${nm}.</span> Semak nama, tarikh &amp; fakta sebelum disiarkan.`; return;
+        putNews(T.bulanPenuh(w.tajuk || r.tajuk), r.berita); st.innerHTML = `<span class="ok">✓ Berita ditulis oleh ${nm}.</span> Semak nama, tarikh &amp; fakta sebelum disiarkan.`; return;
       } catch (e) { st.innerHTML = `<span class="amb">${aiName()}: ${esc(e.message)} — guna penjana biasa.</span>`; }
       finally { busy(-1); $('nwGen').disabled = $('nwAgain').disabled = false; }
     }

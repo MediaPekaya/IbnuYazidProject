@@ -201,6 +201,10 @@
   const BANDAR_DL = ['Kuala Lumpur', 'Kuala Terengganu', 'Kuala Lipis', 'Kota Bharu', 'Kota Kinabalu', 'Johor Bahru', 'Alor Setar', 'Shah Alam', 'Petaling Jaya', 'Cameron Highlands', 'Indera Mahkota', 'Seri Iskandar', 'Kuantan', 'Pekan', 'Temerloh', 'Bentong', 'Raub', 'Jerantut', 'Rompin', 'Maran', 'Gambang', 'Beserah', 'Putrajaya', 'Ipoh', 'Georgetown', 'Melaka', 'Seremban', 'Kangar', 'Kuching', 'Cyberjaya', 'Bangi', 'Gombak'];
   const BLN_DL = ['Januari', 'Februari', 'Mac', 'April', 'Mei', 'Jun', 'Julai', 'Ogos', 'September', 'Oktober', 'November', 'Disember'];
   const HARI_DL = ['Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat', 'Sabtu', 'Ahad'];
+  // "12 Dis" / "12 Dis." / "12 Dec" → "12 Disember" (nama bulan sentiasa penuh)
+  const SINGKAT = { jan: 0, feb: 1, mac: 2, mar: 2, apr: 3, mei: 4, may: 4, jun: 5, jul: 6, ogo: 7, ogos: 7, aug: 7, sep: 8, sept: 8, okt: 9, oct: 9, nov: 10, dis: 11, dec: 11 };
+  const bulanPenuh = (t) => String(t || '').replace(/\b(\d{1,2})(\s+)(jan|feb|mac|mar|apr|mei|may|jun|jul|ogos?|aug|sept?|okt|oct|nov|dis|dec)\b(\.)?(?=\s*(.?))/gi,
+    (m0, d, sp, b, dot, nx) => d + sp + BLN_DL[SINGKAT[b.toLowerCase()]] + (dot && !/^[a-z,]$/.test(nx || '') ? '.' : ''));   // titik singkatan dibuang, titik akhir ayat dikekalkan
   function dateline(w) {
     const where = [w.dimana, w.apa, w.siapa].map(clean).join(' ');
     const town = BANDAR_DL.find(b => new RegExp('\\b' + b + '\\b', 'i').test(where)) || 'Kuantan';
@@ -316,5 +320,5 @@
     return w;
   }
 
-  root.CamarTeks = { dateline, JENIS, FIELDS, copywriting, facebook, tiktok, whatsapp, berita, parseTentatif, web };
+  root.CamarTeks = { dateline, bulanPenuh, JENIS, FIELDS, copywriting, facebook, tiktok, whatsapp, berita, parseTentatif, web };
 })(typeof window !== 'undefined' ? window : globalThis);

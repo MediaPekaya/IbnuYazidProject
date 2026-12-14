@@ -155,6 +155,7 @@ Gaya penulisan:
 - Ceritakan dengan butiran: apa yang dibuat bersama anak-anak, siapa yang datang, suasana secara ringkas, dan manfaatnya kepada anak-anak. Pengguna hanya memberi perkara utama; anda yang mengarang dan mengembangkan ayat dengan konteks yang munasabah tentang kehidupan di Permata Camar.
 - Jika ada nama kelab, persatuan, sekolah, universiti, syarikat, agensi, penaja atau tetamu, sebut nama itu dengan tepat dan penuh. Jangan tinggalkan mana-mana pihak.
 - Sertakan doa penghargaan yang ringkas dan berbeza-beza (contohnya semoga Allah membalas kebaikan, diberkati rezeki, menjadi saham akhirat), bukan ayat yang sama setiap kali.
+- Tulis nama bulan dengan penuh (contoh: 12 Disember 2026, bukan 12 Dis atau 12/12/2026).
 - JANGAN reka fakta khusus: nama orang, jawatan, angka, tarikh, masa, tempat, jumlah sumbangan atau petikan kata-kata yang tiada dalam maklumat.
 - Elakkan klise tulisan AI ("bukan sahaja ... malah ...", "tidak dapat dinafikan", "memartabatkan", "sinergi") dan jangan guna em dash (—) sebagai penyambung ayat.`;
 
@@ -197,11 +198,11 @@ Langkah:
 3. "berita": ikut FORMAT BERITA dengan tepat (prinsip piramid terbalik: isi paling penting didahulukan, isi kurang penting dikemudiankan):
    a) Perenggan pertama WAJIB dimulakan dengan baris tarikh berita: nama tempat dalam HURUF BESAR, koma, tarikh atau hari, kemudian sempang. ${dl && dl.includes(',') ? `Gunakan tepat: "${dl}"` : `Contoh: "KUANTAN, 12 Disember –". Guna bandar sebenar program (lalai KUANTAN) dan tarikh daripada maklumat atau lampiran; jika tarikh tiada, tulis "KUANTAN –"`} diikuti satu jarak, kemudian terus ayat pendahuluan.
    b) Ayat pendahuluan (teras berita) ialah ringkasan keseluruhan peristiwa dalam satu atau dua ayat yang menjawab SIAPA, APA, BILA dan DI MANA (dan MENGAPA secara ringkas jika ada). JANGAN mulakan dengan cerita, suasana, kata-kata hikmah, latar Permata Camar atau aktiviti kecil. Contoh susunan: "KUANTAN, 12 Disember – Kelab ... dengan kerjasama Kompleks Anak Yatim Permata Camar telah menganjurkan Program ... di ... semalam/pada ... bagi ..."
-   c) Perenggan kedua: MENGAPA, iaitu tujuan atau objektif program dengan lebih lanjut.
-   d) Perenggan seterusnya: BAGAIMANA, iaitu perjalanan program mengikut urutan masa (aturcara), aktiviti, penceramah, tetamu atau penyumbang yang DISEBUT dalam maklumat, dengan nama penuh semua kelab, persatuan, agensi atau rakan kerjasama.
-   e) Huraian tambahan yang kurang penting: golongan yang terlibat atau mendapat manfaat, butiran sokongan. Petikan kata-kata hanya jika ada dalam maklumat.
-   f) Perenggan penutup: harapan atau kesinambungan program secara ringkas, dan sebut laman web rasmi ${web} untuk maklumat lanjut atau sumbangan.
-   - Jumlah 5 hingga 7 perenggan, kira-kira 250 hingga 400 patah perkataan, dipisah dengan baris kosong. Ayat ringkas, mudah dan padat; elakkan ayat yang panjang berjela.
+   c) Perenggan kedua dan ketiga: MENGAPA, iaitu tujuan dan objektif program diterangkan dengan penuh (latar program, kepentingannya kepada anak-anak dan masyarakat).
+   d) Beberapa perenggan seterusnya: BAGAIMANA, iaitu perjalanan program diceritakan dengan lengkap mengikut urutan masa (aturcara) dari awal hingga akhir: aktiviti satu demi satu, penceramah, tetamu, penyumbang dan peranan setiap kelab, persatuan, agensi atau rakan kerjasama yang DISEBUT (nama penuh).
+   e) Huraian tambahan: golongan yang terlibat atau mendapat manfaat, suasana program, sumbangan yang disampaikan dan butiran sokongan lain yang ada dalam maklumat. Petikan kata-kata hanya jika ada dalam maklumat.
+   f) Perenggan penutup: harapan dan kesinambungan program, serta sebut laman web rasmi ${web} untuk maklumat lanjut atau sumbangan.
+   - TULIS PENUH, BUKAN RINGKASAN: 7 hingga 10 perenggan, kira-kira 400 hingga 650 patah perkataan, dipisah dengan baris kosong. Huraikan setiap bahagian 5W1H dengan lengkap menggunakan semua maklumat yang ada. Setiap ayat jelas dan tidak berjela, tetapi berita keseluruhannya mesti lengkap dan terperinci.
    - Ayat penyata, berfakta dan tenang. Tiada subtajuk, tanda bintang, emoji atau hashtag. Jika sebab (Mengapa) tidak diketahui, jangan reka.
 
 Medan pengguna: ${JSON.stringify(w || {})}
@@ -271,7 +272,7 @@ ${CONTOH}${variasi(SUDUT_COPY)}${chat ? '\n\nBalas dengan tiga bahagian berlabel
     for (const model of PUTER_MODELS) {
       try {
         onP && onP('Claude sedang menulis…');
-        const r = await P.ai.chat(messages, { model, max_tokens: 6000, normalize: true });
+        const r = await P.ai.chat(messages, { model, max_tokens: 8000, normalize: true });
         const c = r && r.message && r.message.content;
         const txt = typeof c === 'string' ? c : Array.isArray(c) ? c.filter(x => x && x.type === 'text').map(x => x.text).join('') : String(r || '');
         return parseJSON(txt);
