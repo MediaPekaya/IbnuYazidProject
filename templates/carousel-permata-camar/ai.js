@@ -187,21 +187,22 @@ Pagi yang sibuk di Permata Camar 🧹 Terima kasih Kelab Sukarelawan Belia Inder
   const rnd = (a) => a[Math.floor(Math.random() * a.length)];
   const variasi = (list) => `\n\nVariasi untuk penjanaan ini (kod ${Math.random().toString(36).slice(2, 7)}): ${rnd(list)}. Pilih susunan ayat dan perkataan yang segar; jangan guna pembuka yang sama seperti biasa.`;
   const SUDUT_COPY = ['buka dengan Alhamdulillah dan terima kasih terus kepada pihak terlibat', 'buka dengan kata-kata hikmah tentang menyantuni anak yatim', 'buka dengan salah satu petikan hadis atau ayat yang dibenarkan', 'buka dengan gambaran suasana program di Permata Camar', 'buka dengan ungkapan syukur atas kunjungan atau sumbangan', 'buka dengan apa yang dilalui anak-anak sepanjang program'];
-  const SUDUT_BERITA = ['pendahuluan ringkasan yang menjawab siapa, apa, bila dan di mana', 'pendahuluan yang bermula dengan pihak penganjur dan rakan kerjasama', 'pendahuluan yang bermula dengan aktiviti utama program', 'pendahuluan yang bermula dengan tujuan program', 'pendahuluan yang bermula dengan peserta atau golongan yang mendapat manfaat'];
+  const SUDUT_BERITA = ['ayat pendahuluan dimulakan dengan Siapa (penganjur atau pihak yang terlibat)', 'ayat pendahuluan dimulakan dengan Apa (nama program)', 'ayat pendahuluan dimulakan dengan golongan peserta jika maklumat ada; jika tiada, mulakan dengan penganjur'];
 
-  const taskBerita = ({ w, text, web, copy }, chat) => `Tugas: tulis BERITA yang lengkap bergaya akhbar Malaysia tentang program di Kompleks Anak Yatim Permata Camar, Kuantan. Untuk berita, gunakan nada laporan pihak ketiga yang berfakta (bukan suara "kami"); latar Permata Camar boleh disebut ringkas dalam satu ayat jika membantu, tanpa memperkenalkannya panjang lebar. Pengguna hanya memberi perkara utama; anda yang menulis keseluruhan berita.
+  const taskBerita = ({ w, text, web, copy, dl }, chat) => `Tugas: tulis BERITA mengikut format penulisan berita Bahasa Melayu yang betul, tentang program di Kompleks Anak Yatim Permata Camar, Kuantan. Gunakan nada laporan pihak ketiga yang berfakta (bukan suara "kami"). Pengguna hanya memberi perkara utama; anda yang menulis keseluruhan berita.
 
 Langkah:
-1. Kenal pasti 5W1H daripada medan pengguna, teks tambahan dan lampiran (tentatif, poster atau gambar). Utamakan medan pengguna jika bercanggah. Isi setiap medan 5W1H dengan ayat ringkas (kosongkan jika tiada maklumat).
-2. Tulis "tajuk": padat dan informatif, 6 hingga 12 patah perkataan, huruf besar di awal perkataan utama, tanpa titik dan tanpa tanda seru.
-3. Tulis "berita": 5 hingga 8 perenggan, kira-kira 250 hingga 450 patah perkataan, dipisah dengan baris kosong:
-   - Pendahuluan yang menjawab Siapa, Apa, Bila dan Di mana.
-   - Latar dan tujuan program (Mengapa).
-   - Perjalanan program dan aturcara mengikut urutan (Bagaimana), termasuk aktiviti, penceramah, tetamu atau penyumbang yang DISEBUT dalam maklumat.
-   - Semua kelab, persatuan, agensi atau rakan kerjasama yang disebut, dengan nama penuh.
-   - Golongan yang terlibat atau mendapat manfaat, jika ada dalam maklumat.
-   - Penutup yang menyebut laman web rasmi ${web} untuk maklumat lanjut atau sumbangan.
-   - Nada laporan berita: ayat penyata, berfakta, tenang. Tiada petikan kata-kata melainkan ada dalam maklumat. Tiada subtajuk, tanda bintang atau emoji.
+1. Kenal pasti 5W1H (Apa, Siapa, Bila, Di mana, Mengapa, Bagaimana) daripada medan pengguna, teks tambahan dan lampiran. Utamakan medan pengguna jika bercanggah. Isi setiap medan 5W1H dengan ayat ringkas (kosongkan jika tiada maklumat).
+2. "tajuk": padat dan informatif, 6 hingga 12 patah perkataan, merumuskan berita, tanpa titik dan tanpa tanda seru.
+3. "berita": ikut FORMAT BERITA dengan tepat (prinsip piramid terbalik: isi paling penting didahulukan, isi kurang penting dikemudiankan):
+   a) Perenggan pertama WAJIB dimulakan dengan baris tarikh berita: nama tempat dalam HURUF BESAR, koma, tarikh atau hari, kemudian sempang. ${dl && dl.includes(',') ? `Gunakan tepat: "${dl}"` : `Contoh: "KUANTAN, 12 Disember –". Guna bandar sebenar program (lalai KUANTAN) dan tarikh daripada maklumat atau lampiran; jika tarikh tiada, tulis "KUANTAN –"`} diikuti satu jarak, kemudian terus ayat pendahuluan.
+   b) Ayat pendahuluan (teras berita) ialah ringkasan keseluruhan peristiwa dalam satu atau dua ayat yang menjawab SIAPA, APA, BILA dan DI MANA (dan MENGAPA secara ringkas jika ada). JANGAN mulakan dengan cerita, suasana, kata-kata hikmah, latar Permata Camar atau aktiviti kecil. Contoh susunan: "KUANTAN, 12 Disember – Kelab ... dengan kerjasama Kompleks Anak Yatim Permata Camar telah menganjurkan Program ... di ... semalam/pada ... bagi ..."
+   c) Perenggan kedua: MENGAPA, iaitu tujuan atau objektif program dengan lebih lanjut.
+   d) Perenggan seterusnya: BAGAIMANA, iaitu perjalanan program mengikut urutan masa (aturcara), aktiviti, penceramah, tetamu atau penyumbang yang DISEBUT dalam maklumat, dengan nama penuh semua kelab, persatuan, agensi atau rakan kerjasama.
+   e) Huraian tambahan yang kurang penting: golongan yang terlibat atau mendapat manfaat, butiran sokongan. Petikan kata-kata hanya jika ada dalam maklumat.
+   f) Perenggan penutup: harapan atau kesinambungan program secara ringkas, dan sebut laman web rasmi ${web} untuk maklumat lanjut atau sumbangan.
+   - Jumlah 5 hingga 7 perenggan, kira-kira 250 hingga 400 patah perkataan, dipisah dengan baris kosong. Ayat ringkas, mudah dan padat; elakkan ayat yang panjang berjela.
+   - Ayat penyata, berfakta dan tenang. Tiada subtajuk, tanda bintang, emoji atau hashtag. Jika sebab (Mengapa) tidak diketahui, jangan reka.
 
 Medan pengguna: ${JSON.stringify(w || {})}
 Teks tambahan / tentatif: ${text ? text.slice(0, 20000) : '(tiada)'}${copy ? '\nCopywriting media sosial program yang sama (rujukan butiran sahaja seperti aktiviti, pihak terlibat dan suasana; tulis semula dalam nada berita pihak ketiga, buang emoji, hashtag dan ayat seruan): ' + copy.slice(0, 6000) : ''}${variasi(SUDUT_BERITA)}${chat ? '\n\nBalas dengan TAJUK di baris pertama, kemudian teks berita sahaja (tanpa senarai 5W1H, tanpa ulasan).' : ''}`;

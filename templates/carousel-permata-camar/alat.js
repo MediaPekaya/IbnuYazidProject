@@ -89,7 +89,7 @@
       c.querySelector('.aiSave').onclick = () => { const v = c.querySelector('.aiKeyIn').value.trim(); if (v) { AI.setAiKey(v); aiCards(); note('✓ Key Gemini disimpan'); } };
       c.querySelector('.aiClear').onclick = () => { AI.setAiKey(''); aiCards(); note('Key Gemini dipadam'); };
       c.querySelector('.clChat').onclick = () => {
-        const txt = kind === 'berita' ? AI.chatPrompt('berita', { w: Object.assign(beritaFields(), { tajuk: $('nwTajuk').value, aturcara }), text: $('nwText').value.trim(), copy: nwRef, web: T.web() })
+        const txt = kind === 'berita' ? AI.chatPrompt('berita', { w: Object.assign(beritaFields(), { tajuk: $('nwTajuk').value, aturcara }), text: $('nwText').value.trim(), copy: nwRef, dl: T.dateline(beritaFields()), web: T.web() })
           : AI.chatPrompt('copy', { d: cpData(), socials: socials(), web: T.web(), berita: $('nwOut').value });
         copyText(txt); window.open('https://claude.ai/new', '_blank', 'noopener');
       };
@@ -191,8 +191,12 @@
       const nm = aiName();
       st.innerHTML = spin(nm + ' sedang menulis berita…'); busy(1); $('nwGen').disabled = $('nwAgain').disabled = true;
       try {
-        const r = await AI.writeBerita({ w, text, copy: nwRef, files: opts.files || [], web: T.web() }, (t) => st.innerHTML = spin(t));
+        const dl = T.dateline(w);
+        const r = await AI.writeBerita({ w, text, copy: nwRef, dl, files: opts.files || [], web: T.web() }, (t) => st.innerHTML = spin(t));
         if (!r.berita) throw new Error('Jawapan AI kosong');
+        r.berita = String(r.berita).trim().replace(/^([A-Z][A-Z .'-]+),?\s*([^–—\n-]{0,25})\s*[-–—]\s*/, (m0, a, b) => a + (b.trim() ? ', ' + b.trim() : '') + ' – ');
+        const dl2 = T.dateline({ bila: w.bila || r.bila || '', dimana: w.dimana || r.dimana || '', apa: w.apa || r.apa || '', siapa: w.siapa || r.siapa || '' });
+        if (!/^[A-Z][A-Z .'-]+(,[^–\n]{1,25})?\s–\s/.test(r.berita)) r.berita = dl2 + ' ' + r.berita.replace(/^\s+/, '');
         fillFields(r, true);
         putNews(w.tajuk || r.tajuk, r.berita); st.innerHTML = `<span class="ok">✓ Berita ditulis oleh ${nm}.</span> Semak nama, tarikh &amp; fakta sebelum disiarkan.`; return;
       } catch (e) { st.innerHTML = `<span class="amb">${aiName()}: ${esc(e.message)} — guna penjana biasa.</span>`; }
