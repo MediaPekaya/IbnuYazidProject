@@ -87,9 +87,11 @@ const tags = await page.evaluate(async ({ imgs }) => {
   const src = imgs.landscape[0] || imgs.portrait[0], im = src ? await window.CamarCarousel.loadImage(src) : null;
   const base = { size: '2829', orient: 'h', logo: 'both', prog: 'MINGGU ORIENTASI', jawiCol: 'auto', frame: true };
   return [
-    { src: await NT.preview({ nama: 'Muhammad Aiman bin Abdullah' }, 1000, { set: base, photo: null }), cap: 'Kad PVC 2829 · 95 × 55 mm · tanpa gambar (khat hitam)' },
-    { src: await NT.preview({ nama: 'Nur Aisyah binti Ahmad', grp: 'Kumpulan Ibnu Sina' }, 1000, { set: Object.assign({}, base, { size: '2833', peachA: 88 }), photo: im }), cap: 'Kad PVC 2833 · 104 × 71 mm · gambar + overlay peach + baris kumpulan' },
-    { src: await NT.preview({ nama: 'Ahmad Danish Haikal' }, 560, { set: Object.assign({}, base, { size: '2828', orient: 'v', fName: 'Montserrat' }), photo: im }), cap: 'Kad PVC 2828 · 57 × 90 mm menegak · fon Montserrat' }
+    { src: await NT.preview({ nama: 'Muhammad Aiman bin Abdullah' }, 560, { set: Object.assign({}, base, { style: 'seminar', size: '2828', orient: 'v', role: 'PESERTA' }), photo: null }), cap: 'Gaya Jalur nama · 57 × 90 mm (kad PVC 2828) · maroon' },
+    { src: await NT.preview({ nama: 'Nur Aisyah binti Ahmad', grp: 'Kumpulan Ibnu Sina' }, 560, { set: Object.assign({}, base, { style: 'panel', size: '2828', orient: 'v' }), photo: im }), cap: 'Gaya Panel tegak · 57 × 90 mm · dengan gambar + kumpulan' },
+    { src: await NT.preview({ nama: 'Ahmad Danish Haikal' }, 1000, { set: Object.assign({}, base, { style: 'seminar', size: '2829', role: 'FASILITATOR', script: 'Fasilitator' }), photo: im }), cap: 'Gaya Jalur nama · 95 × 55 mm (kad PVC 2829) · teks ditukar' },
+    { src: await NT.preview({ nama: 'Siti Nur Qistina binti Rahman' }, 1000, { set: Object.assign({}, base, { style: 'panel', size: '2833' }), photo: null }), cap: 'Gaya Panel tegak · 104 × 71 mm (kad PVC 2833)' },
+    { src: await NT.preview({ nama: 'Muhammad Adam' }, 1000, { set: Object.assign({}, base, { style: 'klasik', size: '2829', peachA: 88 }), photo: im }), cap: 'Gaya Klasik peach · 95 × 55 mm · gambar + overlay peach' }
   ];
 }, { imgs }).catch(() => []);
 
@@ -175,7 +177,7 @@ footer{background:var(--d);color:var(--gl);font-size:13px;padding:16px 18px;text
 </div></section>
 ${tags.length ? `<section><div class="wrap">
   <h2>🏷️ Contoh name tag</h2>
-  <p>Name tag program (8 saiz kad bekas PVC name badge (mm): melintang 95×55 · 96×60 · 104×71; menegak 57×90 · 62×97 · 70×102 · 77×102 · 94×141). Gambar di atas latar, overlay peach pekat di bawah dan makin pudar ke atas. Logo PNG berstrok putih, khat Jawi <b>hitam bila latar cerah, putih bila latar gelap</b>. Pilih tag tertentu atau semua, kemudian cetak terus ke <b>PDF</b>.</p>
+  <p>Name tag program, 3 gaya reka bentuk (<b>Jalur nama</b>, <b>Panel tegak</b> dan <b>Klasik peach</b>; warna utama maroon, semua teks boleh diubah) · 8 saiz kad bekas PVC name badge (mm): melintang 95×55 · 96×60 · 104×71; menegak 57×90 · 62×97 · 70×102 · 77×102 · 94×141). Gambar di atas latar, overlay peach pekat di bawah dan makin pudar ke atas. Logo PNG berstrok putih, khat Jawi <b>hitam bila latar cerah, putih bila latar gelap</b>. Pilih tag tertentu atau semua, kemudian cetak terus ke <b>PDF</b>.</p>
   <div class="hero">${tags.map(t => `<figure><img src="${t.src}" alt="Contoh name tag"><figcaption><span>${esc(t.cap)}</span></figcaption></figure>`).join('')}</div>
 </div></section>` : ''}
 <section class="alt"><div class="wrap">

@@ -74,6 +74,8 @@
     fName: 'Poppins', fProg: 'Poppins', cName: '#4A000A', cProg: '#6E0F17',
     peach: '#FFCBA4', peachA: 92, photoA: 100, zoom: 100, px: 50, py: 50,
     logo: 'both', jawiCol: 'auto', stroke: true, frame: true,
+    // gaya reka bentuk (arahan user: ikut contoh kad seminar / panel tegak, warna maroon)
+    style: 'seminar', accent: '#6E0F17', script: 'Peserta', ghost: 'ORIENTASI', role: '', year: (() => { const d = new Date(); return String(d.getFullYear() + (d.getMonth() >= 9 ? 1 : 0)); })(), fScript: 'Great Vibes',
     pdf: 'a4', gap: 0, cut: true, off: [],
     img: { photo: null, logo: null, jawi: null, logo2: null }
   };
@@ -241,10 +243,15 @@
   }
   // Lapisan tetap (sama untuk semua nama): latar, gambar, peach, bingkai, logo
   const STATIC = new Map();
-  function staticSig() { return JSON.stringify([S.peach, S.peachA, S.photoA, S.zoom, S.px, S.py, S.logo, S.jawiCol, S.stroke, S.frame, S.img, !!DEF_LOGO, !!KHAT]); }
+  function staticSig() { return JSON.stringify([S.style, S.accent, S.script, S.ghost, S.year, S.prog, S.fProg, S.fScript, S.peach, S.peachA, S.photoA, S.zoom, S.px, S.py, S.logo, S.jawiCol, S.stroke, S.frame, S.img, !!DEF_LOGO, !!KHAT]); }
   function buildStatic(W, H, k) {
     const key = `${W}x${H}@${k.toFixed(3)}|${staticSig()}`;
     if (STATIC.has(key)) return STATIC.get(key);
+    if (S.style === 'seminar' || S.style === 'panel') {
+      const o = buildStyled(W, H, k);
+      if (STATIC.size > 6) STATIC.delete(STATIC.keys().next().value);
+      STATIC.set(key, o); return o;
+    }
     const c = document.createElement('canvas'); c.width = Math.round(W * k); c.height = Math.round(H * k);
     const x = c.getContext('2d', { willReadFrequently: true });
     x.setTransform(k, 0, 0, k, 0, 0);
@@ -307,12 +314,248 @@
     if (maxLines >= 3 && n >= 3) for (let i = 1; i < n - 1; i++) for (let j = i + 1; j < n; j++) tryLines([words.slice(0, i).join(' '), words.slice(i, j).join(' '), words.slice(j).join(' ')]);
     return best;
   }
+  /* ---------------- Gaya moden: "Jalur nama" & "Panel tegak" (ikut contoh user, warna maroon) ---------------- */
+  const balance2 = (t) => {
+    const w = t.split(/\s+/).filter(Boolean); if (w.length < 2) return [t];
+    let best = null;
+    for (let i = 1; i < w.length; i++) { const a = w.slice(0, i).join(' '), b = w.slice(i).join(' '), d = Math.abs(a.length - b.length); if (!best || d < best.d) best = { d, l: [a, b] }; }
+    return best.l;
+  };
+  const setLS = (x, px) => { if ('letterSpacing' in x) x.letterSpacing = `${Math.max(0, px).toFixed(2)}px`; };
+  // saiz fon (px) supaya teks muat lebar maxW (px); em = jarak huruf
+  function fitPx(x, text, fontFn, maxW, cap, em = 0) {
+    let fs = cap;
+    for (let i = 0; i < 4; i++) { x.font = fontFn(fs); setLS(x, fs * em); const w = x.measureText(text).width - fs * em; if (w <= maxW) break; fs *= (maxW / w) * 0.995; }
+    x.font = fontFn(fs); setLS(x, fs * em);
+    return fs;
+  }
+  // teks di tengah (px) — betulkan anjakan jarak huruf di hujung
+  function ctext(x, t, cx, cy, fs, em, mode) {
+    const o = fs * em / 2;
+    if (mode === 'stroke') x.strokeText(t, cx + o, cy); else x.fillText(t, cx + o, cy);
+  }
+  const UP = (t) => String(t || '').trim().toLocaleUpperCase('ms-MY');
+  function buildStyled(W, H, k) {
+    const c = document.createElement('canvas'); c.width = Math.round(W * k); c.height = Math.round(H * k);
+    const x = c.getContext('2d', { willReadFrequently: true });
+    const land = W >= H, M = Math.min(W, H), A = /^#[0-9a-f]{6}$/i.test(S.accent || '') ? S.accent : '#6E0F17';
+    const [ar, ag, ab] = hexRgb(A), rgbaA = (a) => `rgba(${ar},${ag},${ab},${a})`;
+    const mix = (t, a) => { const [r, g, b] = hexRgb(t); return `rgb(${Math.round(ar + (r - ar) * a)},${Math.round(ag + (g - ag) * a)},${Math.round(ab + (b - ab) * a)})`; };
+    const FP = fontOf(S.fProg), FS = fontOf(S.fScript || 'Great Vibes');
+    const fP = (px) => `${FP.w} ${px.toFixed(2)}px "${FP.f}", Poppins, sans-serif`;
+    const fP2 = (px) => `${FP.p} ${px.toFixed(2)}px "${FP.f}", Poppins, sans-serif`;
+    const fS = (px) => `${FS.w} ${px.toFixed(2)}px "${FS.f}", "Great Vibes", cursive`;
+    const out = { c, jawiColor: '#111111', styled: S.style };
+    const items = headerItems(), pad = M * 0.07;
+    const T = (fn) => { x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.textAlign = 'center'; x.textBaseline = 'middle'; fn(); x.restore(); };
+    x.setTransform(k, 0, 0, k, 0, 0);
+    // latar krim + ornamen Islamik pudar
+    x.fillStyle = '#FBF8F3'; x.fillRect(0, 0, W, H);
+    if (CC.drawOrnament) { x.save(); x.scale(0.1, 0.1); try { CC.drawOrnament(x, W * 10, H * 10, k / 10); } catch (e) { /* abaikan */ } x.restore(); }
+    const drawPhoto = (alpha, comp) => {
+      const P = IMG.photo; if (!P || alpha <= 0) return;
+      const iw = P.naturalWidth, ih = P.naturalHeight, s = Math.max(W / iw, H / ih) * (S.zoom / 100), dw = iw * s, dh = ih * s;
+      x.save(); x.globalAlpha = Math.min(1, alpha); if (comp) x.globalCompositeOperation = comp;
+      x.drawImage(P, (W - dw) * S.px / 100, (H - dh) * S.py / 100, dw, dh); x.restore();
+    };
+    const drawItem = (b) => {
+      if (b.it.t === 'jawi') {
+        let col = '#111111';
+        if (S.jawiCol === 'white') col = '#ffffff';
+        else if (S.jawiCol === 'auto') col = lumAt(x, b.x * k, b.y * k, b.w * k, b.h * k) < 0.55 ? '#ffffff' : '#111111';
+        out.jawiColor = col; drawKhat(x, b, k, col); return;
+      }
+      x.save(); x.shadowColor = 'rgba(40,0,6,0.3)'; x.shadowBlur = 0.7 * k; x.shadowOffsetY = 0.2 * k;
+      x.drawImage(b.it.src, b.x, b.y, b.w, b.h); x.restore();
+    };
+    // satu baris logo/khat dalam kotak X0..X1 (logo kekal kecil)
+    const row = (list, X0, X1, y, h, align) => {
+      if (!list.length) return [];
+      const hs = list.map(it => it.t === 'jawi' ? h * 0.58 : h), gap = h * 0.25;
+      let tw = list.reduce((a, it, i) => a + hs[i] * it.ar, 0) + gap * (list.length - 1);
+      const s = Math.min(1, (X1 - X0) / tw); tw *= s;
+      let cx = align === 'l' ? X0 : align === 'r' ? X1 - tw : (X0 + X1 - tw) / 2;
+      return list.map((it, i) => { const hh = hs[i] * s, ww = hh * it.ar, b = { it, x: cx, y: y + (h - hh) / 2, w: ww, h: hh }; cx += ww + gap * s; return b; });
+    };
+    const year = String(S.year || '').trim(), ghost = UP(S.ghost), script = String(S.script || '').trim(), prog = UP(S.prog);
+
+    if (S.style === 'panel') {
+      /* ===== Panel tegak: panel maroon di kiri + teks besar tegak di kanan ===== */
+      const m = M * 0.045, px1 = W * (land ? 0.73 : 0.74), py1 = H - m, pw = px1 - m;
+      x.save(); roundRect(x, m, m, pw, py1 - m, M * 0.03); x.clip();
+      x.fillStyle = A; x.fillRect(0, 0, W, H);
+      drawPhoto((S.photoA / 100) * 0.55, 'luminosity');
+      const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.25)');
+      x.fillStyle = g; x.fillRect(0, 0, W, H);
+      x.fillStyle = 'rgba(255,255,255,0.07)'; x.beginPath(); x.moveTo(m, H * 0.66); x.lineTo(px1, H * 0.4); x.lineTo(px1, H * 0.56); x.lineTo(m, H * 0.84); x.closePath(); x.fill();
+      x.restore();
+      if (S.frame) { roundRect(x, m - 0.6, m - 0.6, pw + 1.2, py1 - m + 1.2, M * 0.035); x.lineWidth = 0.25; x.strokeStyle = 'rgba(176,141,36,0.9)'; x.stroke(); }
+      // jalur kanan: logo kecil di atas + teks besar tegak (penuh & garis luar)
+      const sx0 = px1 + M * 0.03, sx1 = W - m * 0.8, sw = sx1 - sx0;
+      const logos = items.filter(i => i.t === 'logo'), jawi = items.find(i => i.t === 'jawi');
+      let top = m;
+      if (logos[0]) {
+        const it = logos[0], h0 = Math.min(land ? H * 0.2 : H * 0.095, sw * 0.82 / it.ar), b = { it, x: (sx0 + sx1) / 2 - h0 * it.ar / 2, y: m + M * 0.02, w: h0 * it.ar, h: h0 };
+        drawItem(b); top = b.y + h0 + M * 0.035;
+      }
+      if (ghost) T(() => {
+        const avail = (py1 - top) * k, colW = sw / 2;
+        const fs = fitPx(x, ghost, fP, avail, colW * 1.32 * k, 0.03);
+        [0, 1].forEach(i => {
+          x.save(); x.translate((sx0 + colW * (i + 0.5)) * k, (top + (py1 - top) / 2) * k); x.rotate(Math.PI / 2);
+          if (i === 0) { x.fillStyle = A; ctext(x, ghost, 0, fs * 0.04, fs, 0.03); }
+          else { x.strokeStyle = A; x.lineWidth = 0.28 * k; x.lineJoin = 'round'; ctext(x, ghost, 0, fs * 0.04, fs, 0.03, 'stroke'); }
+          x.restore();
+        });
+      });
+      // dalam panel: khat Jawi (+ logo kedua) di atas
+      const inner0 = m + pad * 0.55, inner1 = px1 - pad * 0.55, cxp = (m + px1) / 2;
+      const topItems = [...(jawi ? [jawi] : []), ...logos.slice(1)];
+      let y = m + M * 0.05;
+      if (topItems.length) { const hh = land ? H * 0.12 : H * 0.07, bx = row(topItems, land && year ? inner0 + (inner1 - inner0) * 0.3 : inner0, land && year ? inner1 - (inner1 - inner0) * 0.3 : inner1, y, hh, 'c'); bx.forEach(drawItem); y += hh + M * 0.03; }
+      else y += M * 0.04;
+      // tajuk: perkataan pertama besar, selebihnya kecil berjarak
+      const words = prog.split(/\s+/).filter(Boolean), big = words[0] || '', small = words.slice(1).join(' ');
+      const nameY = land ? H * 0.53 : H * 0.47, nameH = land ? H * 0.2 : H * 0.2;
+      const scMM = script ? (land ? H * 0.12 : M * 0.14) : 0;
+      T(() => {
+        x.fillStyle = '#ffffff';
+        let yy = y;
+        if (big) {
+          const room = Math.max(M * 0.06, (nameY - y - scMM * 1.05 - M * 0.03) * (small ? 0.7 : 0.95));
+          const fs = Math.min(fitPx(x, big, fP, (inner1 - inner0) * k, Math.min(land ? H * 0.2 : M * 0.3, room) * k, 0.02), room * k);
+          x.font = fP(fs); setLS(x, fs * 0.02);
+          x.shadowColor = 'rgba(0,0,0,0.25)'; x.shadowOffsetY = 0.35 * k; x.shadowBlur = 0.5 * k;
+          ctext(x, big, cxp * k, yy * k + fs * 0.52, fs, 0.02); yy += fs / k * 0.98;
+          x.shadowColor = 'transparent';
+          if (small) {
+            const f2 = fitPx(x, small, fP2, (inner1 - inner0) * k, fs * 0.36, 0.22);
+            ctext(x, small, cxp * k, yy * k + f2 * 0.55, f2, 0.22); yy += f2 / k * 1.25;
+          }
+        }
+        if (script) {
+          const f3 = fitPx(x, script, fS, (inner1 - inner0) * k, scMM * k, 0);
+          x.fillStyle = '#F3D9A4'; x.shadowColor = 'rgba(0,0,0,0.3)'; x.shadowBlur = 0.4 * k;
+          ctext(x, script, cxp * k, Math.min(yy * k + f3 * 0.5, (nameY - M * 0.02) * k - f3 * 0.52), f3, 0);
+          x.shadowColor = 'transparent';
+        }
+        if (year) {
+          // melintang: tahun di penjuru atas kiri panel (supaya peranan di bawah tidak sempit)
+          const f4 = fitPx(x, year, fP, (inner1 - inner0) * (land ? 0.26 : 0.6) * k, (land ? H * 0.085 : H * 0.075) * k, 0.04);
+          x.textAlign = 'left'; x.strokeStyle = 'rgba(255,255,255,0.85)'; x.lineWidth = 0.25 * k;
+          if (land) x.strokeText(year, (m + M * 0.06) * k, (m + M * 0.06) * k + f4 * 0.5);
+          else x.strokeText(year, inner0 * k, (py1 - M * 0.035) * k - f4 * 0.45);
+        }
+      });
+      // kotak nama putih
+      const bx0 = m + pad * 0.45, bx1 = px1 - pad * 0.45;
+      x.save(); x.shadowColor = 'rgba(0,0,0,0.28)'; x.shadowBlur = 0.8 * k; x.shadowOffsetY = 0.25 * k;
+      roundRect(x, bx0, nameY, bx1 - bx0, nameH, nameH * 0.16); x.fillStyle = '#ffffff'; x.fill(); x.restore();
+      out.band = { x0: bx0 + 1, x1: bx1 - 1, y: nameY, h: nameH, color: mix('#000000', 0.25), maxLines: land ? 2 : 3 };
+      const rW = bx1 - bx0;
+      out.role = { y: nameY + nameH + (land ? H * 0.04 : H * 0.03), h: land ? H * 0.075 : H * 0.04, cx: cxp, maxW: Math.max(M * 0.3, rW), plain: true, color: '#ffffff' };
+      return out;
+    }
+
+    /* ===== Jalur nama: tajuk besar, tulisan tangan, teks latar bergaris, jalur maroon ===== */
+    drawPhoto(S.photoA / 100);
+    if (IMG.photo) {
+      const a = S.peachA / 100, g = x.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, `rgba(251,248,243,${a})`); g.addColorStop(0.6, `rgba(251,248,243,${(a * 0.85).toFixed(3)})`); g.addColorStop(1, `rgba(251,248,243,${(a * 0.45).toFixed(3)})`);
+      x.fillStyle = g; x.fillRect(0, 0, W, H);
+    }
+    else if (!land) {
+      // tiada gambar: logo besar pudar di penjuru bawah (ganti gambar hiasan)
+      const L0 = IMG.logo ? procLogo('logo') : DEF_LOGO;
+      if (L0) { const ar0 = (L0.naturalWidth || L0.width) / (L0.naturalHeight || L0.height), hL = H * 0.3; x.save(); x.globalAlpha = 0.08; x.drawImage(L0, W - hL * ar0 * 0.78, H - hL * 1.02, hL * ar0, hL); x.restore(); }
+    }
+    if (S.frame) { const i = M * 0.035; roundRect(x, i, i, W - 2 * i, H - 2 * i, M * 0.03); x.lineWidth = 0.28; x.strokeStyle = rgbaA(0.55); x.stroke(); }
+    const hy = land ? H * 0.065 : H * 0.045, hh = land ? H * 0.14 : H * 0.1;
+    const boxes = items.length >= 2
+      ? [...row([items[0]], pad, W * 0.36, hy, hh, 'l'), ...row(items.slice(1), W * 0.4, W - pad, hy, hh, 'r')]
+      : row(items, pad, W - pad, hy, hh, 'c');
+    boxes.forEach(drawItem);
+    const bandY = land ? H * 0.5 : H * 0.53, bandH = land ? H * 0.21 : H * 0.15;
+    const scMM = script ? (land ? H * 0.11 : M * 0.15) : 0;
+    let y = items.length ? hy + hh + (land ? H * 0.025 : H * 0.03) : hy;
+    T(() => {
+      // tajuk besar
+      const lines = land && prog.length <= 22 ? [prog] : balance2(prog);
+      if (prog) {
+        const room = Math.max(M * 0.06, (bandY - y - (script ? scMM * 0.95 : M * 0.1)) / lines.length);
+        let fs = Math.min(room, land ? H * 0.15 : M * 0.2) * k;
+        for (const l of lines) fs = Math.min(fs, fitPx(x, l, fP, (W - pad * 1.6) * k, fs, 0.03));
+        x.font = fP(fs); setLS(x, fs * 0.03); x.fillStyle = A;
+        x.shadowColor = 'rgba(40,0,6,0.28)'; x.shadowOffsetY = 0.3 * k; x.shadowBlur = 0.35 * k;
+        lines.forEach((l, i) => ctext(x, l, W / 2 * k, y * k + fs * (0.52 + i * 1.0), fs, 0.03));
+        x.shadowColor = 'transparent';
+        y += fs / k * lines.length;
+      }
+      // teks besar bergaris di belakang jalur
+      if (ghost) {
+        const fs = fitPx(x, ghost, fP, (W - M * 0.02) * k, (land ? H * 0.17 : M * 0.21) * k, 0.02);
+        x.strokeStyle = rgbaA(0.42); x.lineWidth = 0.22 * k; x.lineJoin = 'round';
+        ctext(x, ghost, W / 2 * k, bandY * k - fs * 0.22, fs, 0.02, 'stroke');
+      }
+      if (script) {
+        const fs = fitPx(x, script, fS, W * 0.8 * k, scMM * k, 0);
+        x.fillStyle = '#2E2424'; x.shadowColor = 'rgba(251,248,243,0.9)'; x.shadowBlur = 0.8 * k;
+        ctext(x, script, W / 2 * k, Math.max(y * k + fs * 0.5, (bandY * k) - fs * 0.62), fs, 0);
+        x.shadowColor = 'transparent';
+      }
+      // tahun (separuh garis luar, separuh penuh) + bar bunyi di bawah
+      const by = H - M * 0.07;
+      let barX = pad;
+      if (year) {
+        const fs = fitPx(x, year, fP, W * 0.4 * k, (land ? H * 0.12 : H * 0.075) * k, 0.02);
+        x.textAlign = 'left'; x.textBaseline = 'alphabetic';
+        const h1 = year.slice(0, Math.ceil(year.length / 2)), h2 = year.slice(h1.length);
+        x.strokeStyle = A; x.lineWidth = 0.26 * k; x.strokeText(h1, pad * k, by * k);
+        const w1 = x.measureText(h1).width; x.fillStyle = A; x.fillText(h2, pad * k + w1, by * k);
+        barX = pad + (w1 + x.measureText(h2).width) / k + M * 0.04;
+      }
+      x.fillStyle = rgbaA(0.5);
+      const bw = 0.75, gap = 0.65, maxH = land ? H * 0.09 : H * 0.05;
+      for (let bx = barX, i = 0; bx + bw <= W - pad; bx += bw + gap, i++) {
+        const hgt = maxH * (0.25 + 0.75 * Math.abs(Math.sin(i * 1.7) * Math.cos(i * 0.6)));
+        x.fillRect(bx * k, (by - hgt) * k, bw * k, hgt * k);
+      }
+    });
+    // jalur maroon (nama dilukis setiap orang)
+    const g2 = x.createLinearGradient(0, bandY, 0, bandY + bandH); g2.addColorStop(0, mix('#ffffff', 0.1)); g2.addColorStop(1, mix('#000000', 0.12));
+    x.save(); x.shadowColor = 'rgba(40,0,6,0.3)'; x.shadowBlur = 0.8 * k; x.shadowOffsetY = 0.25 * k; x.fillStyle = g2; x.fillRect(0, bandY, W, bandH); x.restore();
+    const ix = pad * 0.6; x.strokeStyle = 'rgba(255,255,255,0.85)'; x.lineWidth = 0.22;
+    x.strokeRect(ix, bandY + bandH * 0.12, W - 2 * ix, bandH * 0.76);
+    out.band = { x0: ix + 1, x1: W - ix - 1, y: bandY, h: bandH, color: '#ffffff' };
+    out.role = { y: bandY + bandH + (land ? H * 0.035 : H * 0.022), h: land ? H * 0.085 : H * 0.042, cx: W / 2, maxW: W - pad * 2, fill: A, color: '#ffffff' };
+    return out;
+  }
+  // nama + peranan (berbeza setiap orang) di atas lapisan gaya moden
+  function drawStyledPerson(x, st, person, k) {
+    const FN = fontOf(S.fName), FP = fontOf(S.fProg), b = st.band;
+    const nm = S.upper ? person.nama.toLocaleUpperCase('ms-MY') : person.nama;
+    const r = fitName(x, nm, FN.f, FN.w, (b.x1 - b.x0) * k * 0.92, b.h * k * 0.74, b.maxLines || 2, b.h * k * 0.56);
+    x.save(); x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.font = `${FN.w} ${r.fs}px "${FN.f}", Poppins, sans-serif`; x.fillStyle = b.color;
+    const lh = r.fs * 1.08, cy = (b.y + b.h / 2) * k, y0 = cy - lh * (r.lines.length - 1) / 2, cx = (b.x0 + b.x1) / 2 * k;
+    r.lines.forEach((t, i) => x.fillText(t, cx, y0 + i * lh + r.fs * 0.04));
+    const role = UP(person.grp || S.role), R = st.role;
+    if (role && R) {
+      const fpx = (px) => `${FP.p} ${px.toFixed(2)}px "${FP.f}", Poppins, sans-serif`;
+      const fs = fitPx(x, role, fpx, R.maxW * k * (R.plain ? 1 : 0.86), R.h * k * 0.58, 0.16);
+      const tw = x.measureText(role).width - fs * 0.16;
+      if (!R.plain) { const pw = tw + fs * 1.6, ph = R.h * k; x.fillStyle = R.fill; x.fillRect(R.cx * k - pw / 2, R.y * k, pw, ph); }
+      x.fillStyle = R.color; ctext(x, role, R.cx * k, R.y * k + R.h * k / 2 + fs * 0.03, fs, 0.16);
+    }
+    x.restore();
+  }
   function drawTag(canvas, person, k) {
     const { w: W, h: H } = dims();
     canvas.width = Math.round(W * k); canvas.height = Math.round(H * k);
     const x = canvas.getContext('2d');
     const st = buildStatic(W, H, k), L = st.L;
     x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(st.c, 0, 0);
+    if (st.band) { drawStyledPerson(x, st, person, k); return canvas; }
     // teks dilukis dalam piksel (tepat pada semua saiz)
     const FN = fontOf(S.fName), FP = fontOf(S.fProg), M = Math.min(W, H);
     x.textAlign = 'center'; x.textBaseline = 'middle';
@@ -358,12 +601,20 @@
   /* ---------------- UI ---------------- */
   const sel = (id, opts, v) => { const s = $(id); s.innerHTML = ''; opts.forEach(([val, lbl]) => s.add(new Option(lbl, val, false, val === v))); };
   sel('ntFName', FONTS.map(F => [F.f, F.lbl]), S.fName);
+  sel('ntFScript', FONTS.map(F => [F.f, F.lbl]), S.fScript);
   sel('ntFProg', FONTS.map(F => [F.f, F.lbl]), S.fProg);
   const sizeBox = $('ntSize');
   const sizeBtn = ([k, z]) => { const q = 26 / Math.max(z.w, z.h); return `<button type="button" data-v="${k}" title="Kad PVC ${k}: ${z.w} × ${z.h} mm"><i style="width:${(z.w * q).toFixed(1)}px;height:${(z.h * q).toFixed(1)}px"></i><b>${z.w} × ${z.h}</b><span>mm · ${k}</span></button>`; };
   const ent = Object.entries(SIZES).sort((p, q) => p[1].w * p[1].h - q[1].w * q[1].h);   // kecil → besar
   sizeBox.innerHTML = `<p>▭ Melintang</p><div>${ent.filter(([, z]) => z.w >= z.h).map(sizeBtn).join('')}</div><p>▯ Menegak</p><div>${ent.filter(([, z]) => z.w < z.h).map(sizeBtn).join('')}</div>`;
+  const styleBox = $('ntStyle');
+  styleBox.onclick = (e) => { const b = e.target.closest('button'); if (b) { S.style = b.dataset.v; changed(); } };
   const segSync = () => {
+    styleBox.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === S.style));
+    const mod = S.style === 'seminar' || S.style === 'panel';
+    $('ntStyleBox').hidden = !mod;
+    document.querySelectorAll('.nt-klasik').forEach(el => { el.hidden = mod; });
+    $('ntPeachLbl').textContent = mod ? (S.style === 'panel' ? 'Kekuatan warna panel (tidak digunakan)' : 'Kekuatan lapisan krim atas gambar') : 'Kekuatan overlay peach';
     sizeBox.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === S.size));
   };
   sizeBox.onclick = (e) => { const b = e.target.closest('button'); if (b) { S.size = b.dataset.v; normSize(S); changed(); } };
@@ -371,7 +622,8 @@
     ['ntNames', 'names', 'v'], ['ntProg', 'prog', 'v'], ['ntUpper', 'upper', 'c'], ['ntFName', 'fName', 'v'], ['ntFProg', 'fProg', 'v'],
     ['ntCName', 'cName', 'v'], ['ntCProg', 'cProg', 'v'], ['ntPeach', 'peach', 'v'], ['ntPeachA', 'peachA', 'n'], ['ntPhotoA', 'photoA', 'n'],
     ['ntZoom', 'zoom', 'n'], ['ntPx', 'px', 'n'], ['ntPy', 'py', 'n'], ['ntLogoMode', 'logo', 'v'], ['ntJawiCol', 'jawiCol', 'v'],
-    ['ntStroke', 'stroke', 'c'], ['ntFrame', 'frame', 'c'], ['ntPdf', 'pdf', 'v'], ['ntGap', 'gap', 'n'], ['ntCut', 'cut', 'c']
+    ['ntStroke', 'stroke', 'c'], ['ntFrame', 'frame', 'c'], ['ntPdf', 'pdf', 'v'], ['ntGap', 'gap', 'n'], ['ntCut', 'cut', 'c'],
+    ['ntScript', 'script', 'v'], ['ntGhost', 'ghost', 'v'], ['ntRole', 'role', 'v'], ['ntYear', 'year', 'v'], ['ntAccent', 'accent', 'v'], ['ntFScript', 'fScript', 'v']
   ];
   function toUI() {
     for (const [id, k, t] of bind) { const el = $(id); if (!el) continue; if (t === 'c') el.checked = !!S[k]; else if (document.activeElement !== el) el.value = String(S[k]); }
@@ -386,7 +638,7 @@
     const ev = t === 'c' || el.tagName === 'SELECT' ? 'change' : 'input';
     el.addEventListener(ev, () => {
       S[k] = t === 'c' ? el.checked : t === 'n' ? +el.value : el.value;
-      if (k === 'fName' || k === 'fProg') ensureFont(S[k]).then(() => changed());
+      if (k === 'fName' || k === 'fProg' || k === 'fScript') ensureFont(S[k]).then(() => { STATIC.clear(); changed(); });
       changed(k === 'names');
     });
   }
@@ -530,7 +782,7 @@
   }));
   async function makePdf(list, onP) {
     const { jsPDF } = await loadJsPdf();
-    await Promise.all([ensureFont(S.fName), ensureFont(S.fProg)]);
+    await Promise.all([ensureFont(S.fName), ensureFont(S.fProg), ensureFont(S.fScript)]);
     const { w, h } = dims(), k = 300 / 25.4;   // 300 dpi
     const one = S.pdf === 'one', f = pdfFit();
     if (!one && f.c * f.r < 1) throw new Error('Saiz tag terlalu besar untuk A4.');
@@ -603,7 +855,7 @@
       if (entry.prog != null) S.prog = entry.prog;
       $('ntNames').value = S.names;
       await loadSaved(); slotInfo();
-      await Promise.all([ensureFont(S.fName), ensureFont(S.fProg)]);
+      await Promise.all([ensureFont(S.fName), ensureFont(S.fProg), ensureFont(S.fScript)]);
       changed();
     },
     images: () => Object.values(S.img).filter(Boolean),
@@ -616,7 +868,7 @@
       if (o.photo !== undefined) IMG.photo = o.photo;
       STATIC.clear();
       try {
-        await Promise.all([ensureFont(S.fName), ensureFont(S.fProg)]);
+        await Promise.all([ensureFont(S.fName), ensureFont(S.fProg), ensureFont(S.fScript)]);
         const c = document.createElement('canvas');
         drawTag(c, Object.assign({ line: '', grp: '' }, person), widthPx / dims().w);
         return c.toDataURL('image/jpeg', 0.92);
@@ -635,7 +887,7 @@
     await loadDefaults();
     await (root.CamarSejarah ? root.CamarSejarah.ready : Promise.resolve());
     await loadSaved(); slotInfo();
-    await Promise.all([ensureFont('Poppins'), ensureFont(S.fName), ensureFont(S.fProg)]);
+    await Promise.all([ensureFont('Poppins'), ensureFont(S.fName), ensureFont(S.fProg), ensureFont(S.fScript)]);
     STATIC.clear(); renderAll();
   })();
 })(window);

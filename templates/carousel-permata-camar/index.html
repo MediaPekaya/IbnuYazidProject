@@ -225,6 +225,7 @@
 .seg button { display:flex; flex-direction:column; align-items:center; gap:1px; padding:8px 6px; background:#fbf5ea; line-height:1.25; }
 .seg button span { font:500 10.5px Poppins; color:var(--mut); }
 .seg button.on { box-shadow:0 0 0 2.5px var(--maroon) inset; background:#f6e7cf; }
+#pane-nametag [hidden] { display:none !important; }
 .ntsz > p { margin:6px 0 4px; font:600 12px Poppins; color:var(--mut); }
 .ntsz > div { display:grid; grid-template-columns:repeat(auto-fill,minmax(88px,1fr)); gap:6px; }
 .ntsz button { display:grid; grid-template-rows:30px auto auto; justify-items:center; align-items:center; gap:1px; padding:7px 4px; background:#fbf5ea; line-height:1.2; }
@@ -482,6 +483,19 @@ input[type=color] { width:100%; height:38px; padding:3px; border:1px solid #dcca
         <p class="small">Boleh tampal terus dari Excel / Google Sheets. Untuk baris kecil (kumpulan / kelas), tulis <b>|</b> selepas nama. <b id="ntCount"></b></p>
         <label for="ntProg">Teks program</label>
         <input type="text" id="ntProg" placeholder="Contoh: MINGGU ORIENTASI 2027">
+        <label>Gaya reka bentuk</label>
+        <div class="seg" id="ntStyle"><button type="button" data-v="seminar"><b>Jalur nama</b><span>tajuk besar + jalur</span></button><button type="button" data-v="panel"><b>Panel tegak</b><span>panel + teks tegak</span></button><button type="button" data-v="klasik"><b>Klasik</b><span>overlay peach</span></button></div>
+        <div id="ntStyleBox">
+          <div class="rng">
+            <div><label for="ntScript">Tulisan tangan</label><input type="text" id="ntScript" placeholder="Contoh: Peserta / Panitia"></div>
+            <div><label for="ntGhost">Teks besar latar</label><input type="text" id="ntGhost" placeholder="Contoh: ORIENTASI"></div>
+            <div><label for="ntRole">Peranan bawah nama</label><input type="text" id="ntRole" placeholder="Contoh: PESERTA / FASILITATOR"></div>
+            <div><label for="ntYear">Tahun / teks kecil</label><input type="text" id="ntYear" placeholder="Contoh: 2027"></div>
+            <div><label for="ntAccent">Warna utama</label><input type="color" id="ntAccent"></div>
+            <div><label for="ntFScript">Fon tulisan tangan</label><select id="ntFScript"></select></div>
+          </div>
+          <p class="small">Semua teks boleh diubah. Kosongkan mana-mana medan untuk buang. Tajuk besar = <b>Teks program</b> di atas. Kumpulan selepas <b>|</b> pada nama akan ganti peranan. Warna lalai maroon Permata Camar.</p>
+        </div>
         <label>Saiz name tag (ikut kad bekas PVC name badge, mm)</label>
         <div class="ntsz" id="ntSize"></div>
         <label class="chk"><input type="checkbox" id="ntUpper"> Nama dalam HURUF BESAR</label>
@@ -499,8 +513,8 @@ input[type=color] { width:100%; height:38px; padding:3px; border:1px solid #dcca
           </div>
         </div>
         <div class="rng">
-          <div><label for="ntPeach">Warna overlay</label><input type="color" id="ntPeach"></div>
-          <div><label for="ntPeachA">Kekuatan overlay <span id="ntPeachAV"></span></label><input type="range" id="ntPeachA" min="0" max="100" step="1"></div>
+          <div class="nt-klasik"><label for="ntPeach">Warna overlay</label><input type="color" id="ntPeach"></div>
+          <div><label for="ntPeachA"><span id="ntPeachLbl">Kekuatan overlay peach</span> <span id="ntPeachAV"></span></label><input type="range" id="ntPeachA" min="0" max="100" step="1"></div>
         </div>
         <p class="small">Overlay pekat di bawah (belakang nama) dan makin ke atas makin pudar, jadi gambar nampak di bahagian atas. Seret gambar terus ke pratonton pun boleh.</p>
         <label class="chk"><input type="checkbox" id="ntFrame"> Bingkai emas nipis</label>
@@ -524,8 +538,8 @@ input[type=color] { width:100%; height:38px; padding:3px; border:1px solid #dcca
         <div class="rng">
           <div><label for="ntFName">Fon nama</label><select id="ntFName"></select></div>
           <div><label for="ntFProg">Fon program</label><select id="ntFProg"></select></div>
-          <div><label for="ntCName">Warna nama</label><input type="color" id="ntCName"></div>
-          <div><label for="ntCProg">Warna program</label><input type="color" id="ntCProg"></div>
+          <div class="nt-klasik"><label for="ntCName">Warna nama</label><input type="color" id="ntCName"></div>
+          <div class="nt-klasik"><label for="ntCProg">Warna program</label><input type="color" id="ntCProg"></div>
         </div>
       </section>
     </div>
