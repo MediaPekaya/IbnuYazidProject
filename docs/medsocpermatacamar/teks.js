@@ -197,6 +197,21 @@
     const t = apa.split(/\s+/).slice(0, 12).join(' ');
     return cap(t) + (/permata camar/i.test(t) ? '' : ` di ${SHORT}`);
   }
+  /* Baris tarikh berita (format karangan berita): NAMA TEMPAT (huruf besar), tarikh/hari – */
+  const BANDAR_DL = ['Kuala Lumpur', 'Kuala Terengganu', 'Kuala Lipis', 'Kota Bharu', 'Kota Kinabalu', 'Johor Bahru', 'Alor Setar', 'Shah Alam', 'Petaling Jaya', 'Cameron Highlands', 'Indera Mahkota', 'Seri Iskandar', 'Kuantan', 'Pekan', 'Temerloh', 'Bentong', 'Raub', 'Jerantut', 'Rompin', 'Maran', 'Gambang', 'Beserah', 'Putrajaya', 'Ipoh', 'Georgetown', 'Melaka', 'Seremban', 'Kangar', 'Kuching', 'Cyberjaya', 'Bangi', 'Gombak'];
+  const BLN_DL = ['Januari', 'Februari', 'Mac', 'April', 'Mei', 'Jun', 'Julai', 'Ogos', 'September', 'Oktober', 'November', 'Disember'];
+  const HARI_DL = ['Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat', 'Sabtu', 'Ahad'];
+  function dateline(w) {
+    const where = [w.dimana, w.apa, w.siapa].map(clean).join(' ');
+    const town = BANDAR_DL.find(b => new RegExp('\\b' + b + '\\b', 'i').test(where)) || 'Kuantan';
+    const bila = clean(w.bila);
+    let when = '';
+    const m = bila.match(/(\d{1,2})\s*(jan|feb|mac|apr|mei|jun|jul|ogo|sep|okt|nov|dis)[a-z]*/i);
+    if (m) when = `${+m[1]} ${BLN_DL.find(x => x.slice(0, 3).toLowerCase() === m[2].toLowerCase())}`;
+    else { const n = bila.match(/(\d{1,2})[\/.-](\d{1,2})(?:[\/.-]\d{2,4})?/); if (n && +n[2] >= 1 && +n[2] <= 12) when = `${+n[1]} ${BLN_DL[+n[2] - 1]}`; }
+    if (!when) { const h = HARI_DL.find(x => new RegExp('\\b' + x + '\\b', 'i').test(bila)); if (h) when = h; }
+    return town.toUpperCase() + (when ? ', ' + when : '') + ' –';
+  }
   function berita(w, seed = 0) {
     w = Object.assign({}, w);
     const apa = noDot(w.apa), siapa = noDot(w.siapa), bila = noDot(w.bila), di = noDot(w.dimana), why = noDot(w.mengapa), how = noDot(w.bagaimana);
@@ -231,7 +246,7 @@
     ], seed);
     const info = `Maklumat lanjut mengenai aktiviti dan sumbangan boleh didapati di laman web rasmi ${web()}.`;
     const tajuk = headline(w);
-    const isi = [p1, p2, p3, p4, tutup, info].filter(Boolean).map(p => p.replace(/\s+/g, ' ').replace(/\s+([.,])/g, '$1')).join('\n\n');
+    const isi = [dateline(w) + ' ' + p1, p2, p3, p4, tutup, info].filter(Boolean).map(p => p.replace(/\s+/g, ' ').replace(/\s+([.,])/g, '$1')).join('\n\n');
     return { tajuk, isi, teks: `${tajuk.toUpperCase()}\n\n${isi}` };
   }
 
@@ -301,5 +316,5 @@
     return w;
   }
 
-  root.CamarTeks = { JENIS, FIELDS, copywriting, facebook, tiktok, whatsapp, berita, parseTentatif, web };
+  root.CamarTeks = { dateline, JENIS, FIELDS, copywriting, facebook, tiktok, whatsapp, berita, parseTentatif, web };
 })(typeof window !== 'undefined' ? window : globalThis);
