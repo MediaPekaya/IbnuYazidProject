@@ -34,7 +34,7 @@ Live: https://mediapekaya.github.io/IbnuYazidProject/medsocpermatacamar/
 
 ## 🏷️ Name Tag (`nametag.js`, arahan user)
 - Tab ke-4 *🏷️ Name Tag* (deep link `#nametag`): satu nama setiap baris → satu tag setiap nama; teks program (lalai *MINGGU ORIENTASI*) + baris kumpulan pilihan.
-- **3 saiz kecil**: Kecil 75×38 mm · Sederhana 88×45 mm · Besar 100×50 mm (≈ ¾ duit kertas), melintang / menegak.
+- **Saiz ikut kad bekas PVC name badge** (arahan user, butang tunjuk kod model bekas): melintang 95×55 (2829) · 96×60 (2834) · 104×71 (2833); menegak 57×90 (2828) · 62×97 (2831) · 70×102 (2832) · 77×102 (2835) · 94×141 (2830) mm. Orientasi ikut bekas. Tetapan lama (3 saiz asal) ditukar automatik ke 95×55 / 57×90.
 - **Gambar latar + overlay peach** (`#FFCBA4` boleh tukar): gambar di atas latar krim, overlay peach pekat di bawah dan makin pudar ke atas; kelegapan overlay & gambar, zum dan kedudukan boleh laras.
 - **Logo PNG sahaja** (semak tandatangan fail; JPG ditolak): logo tunggal, khat Jawi, atau logo + Jawi, + logo kedua. Logo lalai `aset/logo-camar.png` sudah ada strok putih; logo PNG yang dimuat naik diberi strok putih automatik + bayang supaya jelas atas gambar.
 - **Khat Jawi warna automatik**: latar cerah → hitam, latar gelap → putih (diukur kecerahan sebenar di bawah khat) + garis halo warna bertentangan; boleh paksa hitam / putih / asal. (Templat carousel kekal khat marun.)

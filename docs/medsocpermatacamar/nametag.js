@@ -18,11 +18,20 @@
   const tick = () => new Promise(r => setTimeout(r, 0));
 
   /* ---------------- Saiz (mm) ---------------- */
+  // Ikut saiz kad dalam bekas PVC name badge (arahan user; kod model bekas di kedai)
   const SIZES = {
-    s: { w: 75, h: 38, nama: 'Kecil' },
-    m: { w: 88, h: 45, nama: 'Sederhana' },
-    l: { w: 100, h: 50, nama: '¾ duit kertas' }
+    '2829': { w: 95, h: 55 },
+    '2834': { w: 96, h: 60 },
+    '2833': { w: 104, h: 71 },
+    '2828': { w: 57, h: 90 },
+    '2831': { w: 62, h: 97 },
+    '2832': { w: 70, h: 102 },
+    '2835': { w: 77, h: 102 },
+    '2830': { w: 94, h: 141 }
   };
+  const SIZE0 = '2829';
+  // tetapan lama (s/m/l + orientasi) → saiz PVC terdekat
+  const normSize = (o) => { if (o && !SIZES[o.size]) o.size = o.orient === 'v' ? '2828' : SIZE0; if (o) o.orient = SIZES[o.size].w >= SIZES[o.size].h ? 'h' : 'v'; return o; };
   /* ---------------- Fon ---------------- */
   const FONTS = [
     { f: 'Poppins', w: 700, p: 600, lbl: 'Poppins — moden' },
@@ -61,14 +70,14 @@
   /* ---------------- Tetapan (disimpan) ---------------- */
   const KEY = 'camar.nt';
   const DEF = {
-    names: '', prog: 'MINGGU ORIENTASI', size: 'l', orient: 'h', upper: false,
+    names: '', prog: 'MINGGU ORIENTASI', size: SIZE0, orient: 'h', upper: false,
     fName: 'Poppins', fProg: 'Poppins', cName: '#4A000A', cProg: '#6E0F17',
     peach: '#FFCBA4', peachA: 92, photoA: 100, zoom: 100, px: 50, py: 50,
     logo: 'both', jawiCol: 'auto', stroke: true, frame: true,
     pdf: 'a4', gap: 0, cut: true, off: [],
     img: { photo: null, logo: null, jawi: null, logo2: null }
   };
-  let S = (() => { try { const o = JSON.parse(localStorage.getItem(KEY)); return Object.assign({}, DEF, o || {}, { img: Object.assign({}, DEF.img, (o && o.img) || {}) }); } catch (e) { return JSON.parse(JSON.stringify(DEF)); } })();
+  let S = normSize((() => { try { const o = JSON.parse(localStorage.getItem(KEY)); return Object.assign({}, DEF, o || {}, { img: Object.assign({}, DEF.img, (o && o.img) || {}) }); } catch (e) { return JSON.parse(JSON.stringify(DEF)); } })());
   let saveT;
   const save = () => { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* penuh */ } }, 250); };
 
@@ -137,7 +146,7 @@
     return { line, nama: (n || '').replace(/\s+/g, ' ').trim(), grp: r.filter(Boolean).join(' · ').trim() };
   }).filter(p => p.nama);
   const isOn = (p) => !S.off.includes(p.line);
-  const dims = () => { const z = SIZES[S.size] || SIZES.l; return S.orient === 'v' ? { w: z.h, h: z.w } : { w: z.w, h: z.h }; };
+  const dims = () => { const z = SIZES[S.size] || SIZES[SIZE0]; return { w: z.w, h: z.h }; };
   const SAMPLE = { line: '', nama: 'Nama Pelajar', grp: '' };
 
   /* ---------------- Lukisan ---------------- */
@@ -192,7 +201,7 @@
           y += h + H * 0.025;
         }
         if (jawi) {
-          const w = Math.min(maxW, H * (logos.length ? 0.07 : 0.11) * jawi.ar), h = w / jawi.ar;
+          const w = Math.min(maxW, H * (logos.length ? 0.095 : 0.13) * jawi.ar), h = w / jawi.ar;
           L.boxes.push({ it: jawi, x: (W - w) / 2, y, w, h }); y += h;
         }
         L.hb = y;
@@ -351,13 +360,13 @@
   sel('ntFName', FONTS.map(F => [F.f, F.lbl]), S.fName);
   sel('ntFProg', FONTS.map(F => [F.f, F.lbl]), S.fProg);
   const sizeBox = $('ntSize');
-  sizeBox.innerHTML = Object.entries(SIZES).map(([k, z]) => `<button type="button" data-v="${k}"><b>${z.nama}</b><span>${z.w} × ${z.h} mm</span></button>`).join('');
+  const sizeBtn = ([k, z]) => { const q = 26 / Math.max(z.w, z.h); return `<button type="button" data-v="${k}" title="Kad PVC ${k}: ${z.w} × ${z.h} mm"><i style="width:${(z.w * q).toFixed(1)}px;height:${(z.h * q).toFixed(1)}px"></i><b>${z.w} × ${z.h}</b><span>mm · ${k}</span></button>`; };
+  const ent = Object.entries(SIZES).sort((p, q) => p[1].w * p[1].h - q[1].w * q[1].h);   // kecil → besar
+  sizeBox.innerHTML = `<p>▭ Melintang</p><div>${ent.filter(([, z]) => z.w >= z.h).map(sizeBtn).join('')}</div><p>▯ Menegak</p><div>${ent.filter(([, z]) => z.w < z.h).map(sizeBtn).join('')}</div>`;
   const segSync = () => {
     sizeBox.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === S.size));
-    $('ntOrient').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === S.orient));
   };
-  sizeBox.onclick = (e) => { const b = e.target.closest('button'); if (b) { S.size = b.dataset.v; changed(); } };
-  $('ntOrient').onclick = (e) => { const b = e.target.closest('button'); if (b) { S.orient = b.dataset.v; changed(); } };
+  sizeBox.onclick = (e) => { const b = e.target.closest('button'); if (b) { S.size = b.dataset.v; normSize(S); changed(); } };
   const bind = [
     ['ntNames', 'names', 'v'], ['ntProg', 'prog', 'v'], ['ntUpper', 'upper', 'c'], ['ntFName', 'fName', 'v'], ['ntFProg', 'fProg', 'v'],
     ['ntCName', 'cName', 'v'], ['ntCProg', 'cProg', 'v'], ['ntPeach', 'peach', 'v'], ['ntPeachA', 'peachA', 'n'], ['ntPhotoA', 'photoA', 'n'],
@@ -445,7 +454,7 @@
     drawTag(cv, p, cssW * dpr / w);
     cv.style.width = cssW + 'px'; cv.style.height = (cssW * h / w) + 'px';
     $('ntPos').textContent = list.length ? `${focus + 1} / ${list.length}` : 'Contoh';
-    $('ntDim').innerHTML = `Saiz cetak sebenar: <b>${w} × ${h} mm</b> · ${SIZES[S.size].nama}${S.size === 'l' ? ' (lebih kurang ¾ saiz duit kertas)' : ''}`;
+    $('ntDim').innerHTML = `Saiz cetak sebenar: <b>${w} × ${h} mm</b> · muat kad bekas PVC <b>${S.size}</b> (${w >= h ? 'melintang' : 'menegak'})`;
   }
   function pdfFit() {
     const { w, h } = dims(), g = +S.gap || 0, m = 6;
@@ -589,6 +598,7 @@
       if (!entry) return;
       const keep = { names: S.names, off: S.off };
       if (entry.settings) S = Object.assign({}, DEF, entry.settings, { img: Object.assign({}, DEF.img, entry.settings.img || {}) });
+      normSize(S);
       S.names = (entry.names || []).join('\n') || keep.names; S.off = [];
       if (entry.prog != null) S.prog = entry.prog;
       $('ntNames').value = S.names;
