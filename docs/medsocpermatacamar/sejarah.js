@@ -234,13 +234,13 @@
 
   /* ---------------- UI: laci sisi ---------------- */
   const dr = document.createElement('div');
-  dr.id = 'sjDrawer'; dr.className = 'sj'; dr.setAttribute('role', 'dialog'); dr.setAttribute('aria-label', 'Sejarah'); dr.setAttribute('aria-hidden', 'true');
+  dr.id = 'sjDrawer'; dr.className = 'sj'; dr.setAttribute('role', 'complementary'); dr.setAttribute('aria-label', 'Sejarah'); dr.setAttribute('aria-hidden', 'true');
   dr.innerHTML = `
-    <div class="sj-hd"><b>🕘 Sejarah</b><span class="sp"></span><button id="sjClose" title="Tutup" aria-label="Tutup">✕</button></div>
-    <div class="sj-tabs"><button data-sj="projek" class="on">📁 Projek</button><button data-sj="nametag">🏷️ Name Tag</button></div>
+    <div class="sj-hd"><span class="sj-ico">🕘</span><div class="sj-ttl"><b>Sejarah</b><small id="sjSub">Disimpan automatik</small></div><span class="sp"></span><button id="sjClose" title="Tutup panel" aria-label="Tutup panel">✕</button></div>
+    <div class="sj-tabs" role="tablist"><button data-sj="projek" class="on" role="tab">📁 Projek</button><button data-sj="nametag" role="tab">🏷️ Name Tag</button></div>
     <div class="sj-body" id="sjPgProjek">
       <button class="primary sj-new" id="sjBaru">＋ Projek baharu</button>
-      <input type="text" id="sjCari" placeholder="Cari nama projek…" autocomplete="off">
+      <div class="sj-cari"><span aria-hidden="true">🔍</span><input type="text" id="sjCari" placeholder="Cari nama projek…" autocomplete="off"></div>
       <div id="sjList" class="sj-list"></div>
       <p class="small sj-foot">Setiap projek menyimpan <b>gambar templat, copywriting &amp; berita</b> secara automatik dalam peranti ini. Jika arkib GitHub disambung, salinan juga disimpan ikut bulan.</p>
     </div>
@@ -249,23 +249,38 @@
       <p class="small sj-foot">Direkod setiap kali PDF name tag dijana: <b>tarikh</b> dan <b>nama yang dijana</b>. Tekan rekod untuk guna semula senarai nama itu.</p>
     </div>
     <p class="small" id="sjStatus"></p>`;
-  const dim = document.createElement('div'); dim.id = 'sjDim';
-  document.body.append(dim, dr);
+  document.body.append(dr);
   let page = 'projek';
-  function open(pg) {
+  // Panel kekal (arahan user): hanya tutup bila tekan ✕ / ☰. Skrin lebar → panel menolak kandungan ke kanan.
+  const OPEN_KEY = 'camar.sjOpen';
+  const dock = () => { document.body.classList.toggle('sj-dock', dr.classList.contains('on') && innerWidth >= 760); };
+  const relayout = () => setTimeout(() => dispatchEvent(new Event('resize')), 320);
+  function open(pg, quiet) {
     if (pg) setPage(pg);
-    dr.classList.add('on'); dim.classList.add('on'); dr.setAttribute('aria-hidden', 'false');
+    const was = dr.classList.contains('on');
+    dr.classList.add('on'); dr.setAttribute('aria-hidden', 'false');
+    try { localStorage.setItem(OPEN_KEY, '1'); } catch (e) { /* abaikan */ }
+    dock(); if (!was) relayout();
+    if ($('sjBtn')) $('sjBtn').setAttribute('aria-expanded', 'true');
     render(); renderNt();
-    setTimeout(() => { if (page === 'projek' && innerWidth > 700) $('sjCari').focus({ preventScroll: true }); }, 60);
+    if (!quiet) setTimeout(() => { if (page === 'projek' && innerWidth > 1100) $('sjCari').focus({ preventScroll: true }); }, 60);
   }
-  function close() { dr.classList.remove('on'); dim.classList.remove('on'); dr.setAttribute('aria-hidden', 'true'); }
+  function close() {
+    dr.classList.remove('on'); dr.setAttribute('aria-hidden', 'true');
+    try { localStorage.setItem(OPEN_KEY, '0'); } catch (e) { /* abaikan */ }
+    dock(); relayout();
+    if ($('sjBtn')) $('sjBtn').setAttribute('aria-expanded', 'false');
+  }
+  addEventListener('resize', dock);
+  // tinggi sebenar kepala aplikasi (berubah bila panel menolak & kepala jadi 2 baris)
+  const hdr = document.querySelector('header.top');
+  if (hdr && 'ResizeObserver' in root) new ResizeObserver(() => document.documentElement.style.setProperty('--hh', Math.round(hdr.getBoundingClientRect().height) + 'px')).observe(hdr);
   function setPage(pg) {
     page = pg === 'nametag' ? 'nametag' : 'projek';
     dr.querySelectorAll('.sj-tabs button').forEach(b => b.classList.toggle('on', b.dataset.sj === page));
     $('sjPgProjek').hidden = page !== 'projek'; $('sjPgNt').hidden = page !== 'nametag';
   }
-  dim.onclick = close; $('sjClose').onclick = close;
-  addEventListener('keydown', (e) => { if (e.key === 'Escape' && dr.classList.contains('on')) close(); });
+  $('sjClose').onclick = close;
   dr.querySelector('.sj-tabs').onclick = (e) => { const b = e.target.closest('button[data-sj]'); if (b) { setPage(b.dataset.sj); b.dataset.sj === 'nametag' ? renderNt() : render(); } };
   $('sjBaru').onclick = newProject;
   $('sjCari').oninput = () => render();
@@ -292,6 +307,8 @@
     if (!all.length && cur) html += '<p class="small">Tiada projek sepadan.</p>';
     if (!all.length && !cur && !q) html += '<p class="small">Belum ada projek. Masukkan gambar atau tulis copywriting, ia akan disimpan di sini secara automatik.</p>';
     box.innerHTML = html;
+    const n = q ? null : all.length;
+    if (n != null && $('sjSub')) $('sjSub').textContent = n ? `${n} projek · disimpan automatik` : 'Disimpan automatik';
   }
   $('sjList').addEventListener('click', (e) => {
     const it = e.target.closest('.sj-it[data-id]'); if (!it) return;
@@ -332,6 +349,7 @@
   if ($('sjNow')) $('sjNow').onclick = () => open('projek');
 
   /* ---------------- Mula ---------------- */
+  try { if (localStorage.getItem(OPEN_KEY) === '1') open(null, true); } catch (e) { /* abaikan */ }
   root.CamarSejarah = { db, ready, open, close, flush, newProject, openProject, askImport, fork, detach, adopt, info, addNametag, gc };
   (async () => {
     await ready;
