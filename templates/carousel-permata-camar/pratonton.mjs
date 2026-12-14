@@ -85,11 +85,11 @@ await page.waitForFunction(() => window.__camarNametag && window.__camarNametag.
 const tags = await page.evaluate(async ({ imgs }) => {
   const NT = window.__camarNametag; if (!NT || !NT.preview) return [];
   const src = imgs.landscape[0] || imgs.portrait[0], im = src ? await window.CamarCarousel.loadImage(src) : null;
-  const base = { size: 'l', orient: 'h', logo: 'both', prog: 'MINGGU ORIENTASI', jawiCol: 'auto', frame: true };
+  const base = { size: '2829', orient: 'h', logo: 'both', prog: 'MINGGU ORIENTASI', jawiCol: 'auto', frame: true };
   return [
-    { src: await NT.preview({ nama: 'Muhammad Aiman bin Abdullah' }, 1000, { set: base, photo: null }), cap: '¾ duit kertas · 100 × 50 mm · tanpa gambar (khat hitam)' },
-    { src: await NT.preview({ nama: 'Nur Aisyah binti Ahmad', grp: 'Kumpulan Ibnu Sina' }, 1000, { set: Object.assign({}, base, { peachA: 88 }), photo: im }), cap: '¾ duit kertas · dengan gambar + overlay peach + baris kumpulan' },
-    { src: await NT.preview({ nama: 'Ahmad Danish Haikal' }, 560, { set: Object.assign({}, base, { size: 'm', orient: 'v', fName: 'Montserrat' }), photo: im }), cap: 'Sederhana · 45 × 88 mm menegak · fon Montserrat' }
+    { src: await NT.preview({ nama: 'Muhammad Aiman bin Abdullah' }, 1000, { set: base, photo: null }), cap: 'Kad PVC 2829 · 95 × 55 mm · tanpa gambar (khat hitam)' },
+    { src: await NT.preview({ nama: 'Nur Aisyah binti Ahmad', grp: 'Kumpulan Ibnu Sina' }, 1000, { set: Object.assign({}, base, { size: '2833', peachA: 88 }), photo: im }), cap: 'Kad PVC 2833 · 104 × 71 mm · gambar + overlay peach + baris kumpulan' },
+    { src: await NT.preview({ nama: 'Ahmad Danish Haikal' }, 560, { set: Object.assign({}, base, { size: '2828', orient: 'v', fName: 'Montserrat' }), photo: im }), cap: 'Kad PVC 2828 · 57 × 90 mm menegak · fon Montserrat' }
   ];
 }, { imgs }).catch(() => []);
 
@@ -175,7 +175,7 @@ footer{background:var(--d);color:var(--gl);font-size:13px;padding:16px 18px;text
 </div></section>
 ${tags.length ? `<section><div class="wrap">
   <h2>🏷️ Contoh name tag</h2>
-  <p>Name tag kecil untuk program (3 saiz: Kecil 75×38 mm, Sederhana 88×45 mm, ¾ duit kertas 100×50 mm; melintang atau menegak). Gambar di atas latar, overlay peach pekat di bawah dan makin pudar ke atas. Logo PNG berstrok putih, khat Jawi <b>hitam bila latar cerah, putih bila latar gelap</b>. Pilih tag tertentu atau semua, kemudian cetak terus ke <b>PDF</b>.</p>
+  <p>Name tag program (8 saiz kad bekas PVC name badge (mm): melintang 95×55 · 96×60 · 104×71; menegak 57×90 · 62×97 · 70×102 · 77×102 · 94×141). Gambar di atas latar, overlay peach pekat di bawah dan makin pudar ke atas. Logo PNG berstrok putih, khat Jawi <b>hitam bila latar cerah, putih bila latar gelap</b>. Pilih tag tertentu atau semua, kemudian cetak terus ke <b>PDF</b>.</p>
   <div class="hero">${tags.map(t => `<figure><img src="${t.src}" alt="Contoh name tag"><figcaption><span>${esc(t.cap)}</span></figcaption></figure>`).join('')}</div>
 </div></section>` : ''}
 <section class="alt"><div class="wrap">
@@ -209,7 +209,7 @@ ${tags.length ? `<section><div class="wrap">
   <li>Bila gambar baharu dimasukkan ke projek yang sudah ada gambar, aplikasi tanya: projek baharu atau ganti gambar. Jika arkib GitHub disambung, nama projek, copywriting.txt &amp; berita.txt turut disimpan dalam folder bulan.</li></ol>
   <h3>9. 🏷️ Name Tag</h3>
   <ol><li>Tab <b>🏷️ Name Tag</b>: tulis / tampal senarai nama (satu nama sebaris; tambah <b>| Kumpulan</b> jika perlu) dan teks program (contoh MINGGU ORIENTASI).</li>
-  <li>Pilih saiz (3 saiz kecil) &amp; orientasi, masukkan gambar latar, warna &amp; kekuatan overlay peach, logo PNG (logo + khat Jawi, logo tunggal, atau Jawi sahaja), fon &amp; warna teks.</li>
+  <li>Pilih saiz ikut bekas PVC name badge (8 saiz), masukkan gambar latar, warna &amp; kekuatan overlay peach, logo PNG (logo + khat Jawi, logo tunggal, atau Jawi sahaja), fon &amp; warna teks.</li>
   <li>Tanda nama yang mahu dicetak (atau <i>Pilih semua</i>) → <b>PDF dipilih</b> / <b>PDF semua</b> / <b>Cetak</b>. A4 disusun rapat dengan garis potong, atau satu tag satu muka saiz sebenar.</li>
   <li>Setiap PDF direkod dalam <i>Sejarah → Name Tag</i> ikut <b>tarikh</b> bersama nama yang dijana; tekan rekod untuk guna semula.</li></ol>
 </div></section>
