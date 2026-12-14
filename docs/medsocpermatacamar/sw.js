@@ -3,8 +3,8 @@
    - Simpanan cache hanya sebagai sandaran bila tiada internet.
    - Tiada butang "update": halaman semak version.json dan muat semula sendiri. */
 const CACHE = 'medsoc-camar';
-const CORE = ['./', './index.html', './config.js', './engine.js', './decode.js', './drive.js', './arkib.js', './teks.js', './ai.js', './alat.js', './manifest.webmanifest',
-  './aset/logo-camar.png', './aset/khat-camar-maroon.svg', './aset/app/icon-192.png', './aset/app/icon-512.png'];
+const CORE = ['./', './index.html', './config.js', './engine.js', './decode.js', './drive.js', './arkib.js', './teks.js', './ai.js', './alat.js', './sejarah.js', './nametag.js', './manifest.webmanifest',
+  './aset/logo-camar.png', './aset/khat-camar-maroon.svg', './aset/app/icon-192.png', './aset/app/icon-512.png', './aset/lib/jspdf.umd.min.js'];
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();

@@ -110,8 +110,12 @@
       if (im.ark.thumb) { entries.push({ path: im.ark.thumb, mode: '100644', type: 'blob', sha: im.ark.thumbSha }); keep.add(im.ark.thumb); }
     }
     const now = new Date().toISOString();
+    // Projek: nama + copywriting + berita disimpan bersama gambar (fail teks mudah dibaca di GitHub)
+    const pj = batch.projek || null, tx = (pj && pj.teks) || {}, cp = tx.copy || {}, nw = tx.berita || {};
+    const tFb = String(cp.cpFb || '').trim(), tTt = String(cp.cpTt || '').trim(), tWa = String(cp.cpWa || '').trim(), tNw = String(nw.nwOut || '').trim();
+    const copyTxt = [['FACEBOOK', tFb], ['TIKTOK', tTt], ['WHATSAPP', tWa]].filter(([, v]) => v).map(([l, v]) => `===== ${l} =====\n${v}`).join('\n\n');
     const slaid = {
-      id: batch.id, month, created: batch.created, updated: now,
+      id: batch.id, month, created: batch.created, updated: now, ...(pj ? { projek: { nama: pj.nama || '', teks: tx } } : {}),
       slides: batch.slides.map(sl => ({ layout: sl.layout, title: sl.title || '', subtitle: sl.subtitle || '',
         images: sl.images.map(im => im && im.ark ? { path: im.ark.path, sha: im.ark.sha, thumb: im.ark.thumb, thumbSha: im.ark.thumbSha, name: im.name || '', zoom: im.zoom || 1, x: im.x || 0, y: im.y || 0 } : {}) }))
     };
@@ -125,15 +129,20 @@
         const prev = (idx.batches || []).find(b => b.id === batch.id);
         const titles = [...new Set(batch.slides.map(s => s.title).filter(Boolean))].slice(0, 3);
         const entry = { id: batch.id, created: batch.created, updated: now, titles, slides: batch.slides.length, images: imgs.length,
+          ...(pj && pj.nama ? { nama: pj.nama } : {}), ...(copyTxt ? { copy: true } : {}), ...(tNw ? { berita: true } : {}),
           files: imgs.map(im => ({ path: im.ark.path, thumb: im.ark.thumb, name: im.name || '' })) };
         idx.batches = (idx.batches || []).filter(b => b.id !== batch.id).concat([entry]).sort((a, b) => a.created < b.created ? 1 : -1);
         idx.month = month; idx.images = idx.batches.reduce((a, b) => a + (b.images || 0), 0); idx.updated = now;
         const tree = entries.slice();
         tree.push({ path: `${dir}/slaid.json`, mode: '100644', type: 'blob', sha: slaidSha });
+        if (copyTxt) tree.push({ path: `${dir}/copywriting.txt`, mode: '100644', type: 'blob', sha: await blobOf(new Blob([copyTxt + '\n'], { type: 'text/plain' })) });
+        else if (prev && prev.copy) tree.push({ path: `${dir}/copywriting.txt`, mode: '100644', type: 'blob', sha: null });
+        if (tNw) tree.push({ path: `${dir}/berita.txt`, mode: '100644', type: 'blob', sha: await blobOf(new Blob([tNw + '\n'], { type: 'text/plain' })) });
+        else if (prev && prev.berita) tree.push({ path: `${dir}/berita.txt`, mode: '100644', type: 'blob', sha: null });
         tree.push({ path: `${month}/index.json`, mode: '100644', type: 'blob', sha: await blobOf(textBlob(idx)) });
         if (prev) for (const f of prev.files || []) for (const p of [f.path, f.thumb]) if (p && !keep.has(p)) tree.push({ path: p, mode: '100644', type: 'blob', sha: null });
         const t = await j(`${R()}/git/trees`, { method: 'POST', body: JSON.stringify({ base_tree: head.tree.sha, tree }) });
-        const msg = `Arkib ${month}: ${batch.id} (${imgs.length} gambar, ${batch.slides.length} slaid)`;
+        const msg = `Arkib ${month}: ${pj && pj.nama ? pj.nama + ' — ' : ''}${batch.id} (${imgs.length} gambar, ${batch.slides.length} slaid${copyTxt ? ', copywriting' : ''}${tNw ? ', berita' : ''})`;
         const cm = await j(`${R()}/git/commits`, { method: 'POST', body: JSON.stringify({ message: msg, tree: t.sha, parents: [ref.object.sha] }) });
         await j(`${R()}/git/refs/heads/${c.branch}`, { method: 'PATCH', body: JSON.stringify({ sha: cm.sha }) });
         return { month, dir, images: imgs.length, slides: batch.slides.length };

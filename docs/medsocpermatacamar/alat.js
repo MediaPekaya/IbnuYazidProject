@@ -14,7 +14,7 @@
 
   /* ---------------- Tab (animasi lancar, GPU) ---------------- */
   const tabs = $('tabs'), ink = tabs.querySelector('.ink');
-  const PANES = { gambar: 'pane-gambar', copy: 'pane-copy', berita: 'pane-berita' };
+  const PANES = { gambar: 'pane-gambar', copy: 'pane-copy', berita: 'pane-berita', nametag: 'pane-nametag' };
   function placeInk(animate) {
     const b = tabs.querySelector('button.on'); if (!b) return;
     if (!animate) ink.style.transition = 'none';
@@ -29,7 +29,8 @@
     try { localStorage.setItem('camar.tab', tab); } catch (e) { /* abaikan */ }
     if (location.hash !== '#pasang') history.replaceState(null, '', tab === 'gambar' ? location.pathname + location.search : '#' + tab);
     if (tab === 'copy' && !$('cpTajuk').value) fromTemplate(true);
-    if (tab !== 'gambar' && AI.provider() === 'puter') AI.loadPuter().then(aiCards, () => {});   // sedia lebih awal: log masuk tanpa disekat
+    if ((tab === 'copy' || tab === 'berita') && AI.provider() === 'puter') AI.loadPuter().then(aiCards, () => {});   // sedia lebih awal: log masuk tanpa disekat
+    window.dispatchEvent(new CustomEvent('camar:tab', { detail: tab }));
   }
   tabs.addEventListener('click', (e) => { const b = e.target.closest('button[data-tab]'); if (b) show(b.dataset.tab); });
   window.addEventListener('resize', () => placeInk(false));
@@ -102,7 +103,8 @@
   const CPO = ['cpFb', 'cpTt', 'cpWa'];
   for (const [k, v] of Object.entries(T.JENIS)) $('cpJenis').add(new Option(v.label, k));
   const cpData = () => ({ jenis: $('cpJenis').value, tajuk: $('cpTajuk').value, pihak: $('cpPihak').value, tarikh: $('cpTarikh').value, masa: $('cpMasa').value, tempat: $('cpTempat').value, isi: $('cpIsi').value, sasaran: $('cpSasaran').value, cta: $('cpCta').value, hashtag: $('cpTag').value });
-  let cpT; const cpSave = () => { clearTimeout(cpT); cpT = setTimeout(() => { const o = {}; [...CP, ...CPO].forEach(k => o[k] = $(k).value); store.set('camar.copy', o); }, 300); };
+  const ubah = () => window.dispatchEvent(new Event('camar:ubah'));   // Sejarah projek: simpan automatik
+  let cpT; const cpSave = () => { clearTimeout(cpT); cpT = setTimeout(() => { const o = {}; [...CP, ...CPO].forEach(k => o[k] = $(k).value); store.set('camar.copy', o); ubah(); }, 300); };
   (() => { const o = store.get('camar.copy', {}); [...CP, ...CPO].forEach(k => { if (o[k] != null) $(k).value = o[k]; }); })();
   const counts = () => { [['cpFb', 'cpnFb'], ['cpTt', 'cpnTt'], ['cpWa', 'cpnWa']].forEach(([a, b]) => { const n = $(a).value.length; $(b).textContent = n ? n + ' aksara' : ''; }); };
   [...CP, ...CPO].forEach(k => $(k).addEventListener('input', () => { cpSave(); counts(); }));
@@ -172,7 +174,7 @@
   box.addEventListener('click', (e) => { const a = e.target.closest('[data-ex]'); if (a) { const f = T.FIELDS.find(x => x.k === a.dataset.ex); $('w_' + f.k).value = f.ex; nwSave(); } });
   const beritaFields = () => { const w = {}; T.FIELDS.forEach(f => w[f.k] = $('w_' + f.k).value); return w; };
   const NW = [...T.FIELDS.map(f => 'w_' + f.k), 'nwTajuk', 'nwText', 'nwOut'];
-  let nwT; const nwSave = () => { clearTimeout(nwT); nwT = setTimeout(() => { const o = {}; NW.forEach(k => o[k] = $(k).value); store.set('camar.berita', o); }, 300); };
+  let nwT; const nwSave = () => { clearTimeout(nwT); nwT = setTimeout(() => { const o = {}; NW.forEach(k => o[k] = $(k).value); store.set('camar.berita', o); ubah(); }, 300); };
   (() => { const o = store.get('camar.berita', {}); NW.forEach(k => { if (o[k] != null) $(k).value = o[k]; }); })();
   const nwCount = () => { const n = $('nwOut').value.trim().split(/\s+/).filter(Boolean).length; $('nwCount').textContent = n ? n + ' patah perkataan' : ''; };
   NW.forEach(k => $(k).addEventListener('input', () => { nwSave(); if (k === 'nwOut') nwCount(); }));
@@ -287,6 +289,7 @@
     try { nwRef ? localStorage.setItem('camar.nwref', nwRef) : localStorage.removeItem('camar.nwref'); } catch (e) { /* abaikan */ }
     const el = $('nwRefInfo'); el.hidden = !nwRef;
     el.innerHTML = nwRef ? '📎 Kapsyen copywriting digunakan sebagai rujukan berita. <a id="nwRefDel">Buang rujukan</a>' : '';
+    ubah();
   }
   $('nwRefInfo').addEventListener('click', (e) => { if (e.target.id === 'nwRefDel') { setRef(''); note('Rujukan copywriting dibuang'); } });
   setRef(nwRef);
@@ -324,4 +327,19 @@
   let saved = 'gambar'; try { saved = localStorage.getItem('camar.tab') || 'gambar'; } catch (e) { /* abaikan */ }
   show(PANES[initial] ? initial : saved, false);
   window.__camarTab = show;
+
+  // ---- API untuk Sejarah projek: ambil / isi semula copywriting & berita ----
+  const setText = (o) => {
+    o = o || {}; const c = o.copy || {}, b = o.berita || {};
+    [...CP, ...CPO].forEach(k => { $(k).value = c[k] != null ? c[k] : (k === 'cpJenis' ? $(k).options[0].value : ''); });
+    NW.forEach(k => { $(k).value = b[k] != null ? b[k] : ''; });
+    setRef(o.ref || ''); aturcara = []; files = []; listFiles();
+    $('cpStatus').textContent = ''; $('nwStatus').textContent = '';
+    counts(); nwCount(); cpSave(); nwSave();
+  };
+  window.__camarText = {
+    get: () => { const copy = {}, berita = {}; [...CP, ...CPO].forEach(k => copy[k] = $(k).value); NW.forEach(k => berita[k] = $(k).value); return { copy, berita, ref: nwRef }; },
+    set: setText,
+    clear: () => setText({})
+  };
 })();
