@@ -9,7 +9,7 @@ Fail: `templates/sampul-raya-mp103/` (baca `README.md` untuk jadual ukuran penuh
 
 ## Reka bentuk
 - Reka 1: depan marun/emas + belakang krim (logo, khat, web).
-- Reka 2 (spesifikasi user): depan marun + emas terang, belakang latar krim (tulisan marun) seperti Reka 1; depan khat Jawi emas + nama kompleks + Salam Aidilfitri + Maaf Zahir & Batin; belakang akaun bank Maybank & CIMB (tanpa tajuk) + nama badan kebajikan + https://permatacamar.org paling bawah. Teks dalam `config.js` → `reka2`. Semak semula nombor akaun dengan user sebelum cetak.
+- Reka 2 (spesifikasi user): depan marun + emas terang, belakang latar krim (tulisan marun) seperti Reka 1; depan logo + khat Jawi emas sebelah-menyebelah (tinggi selari) + nama kompleks + Salam Aidilfitri + Maaf Zahir & Batin; belakang akaun bank Maybank & CIMB (tanpa tajuk) + nama badan kebajikan + https://permatacamar.org paling bawah. Teks dalam `config.js` → `reka2`. Semak semula nombor akaun dengan user sebelum cetak.
 
 ## Langkah
 1. Ubah teks/warna dalam `config.js` (depan: ucapan; belakang: nama, laman web, logo, khat).
