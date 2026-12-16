@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<title>Sampul Duit Raya MP103</title>
+<script src="config.js"></script>
+<style>
+  html, body { margin: 0; padding: 0; background: #fff; }
+  svg { display: block; }
+  @page { margin: 0; }
+</style>
+</head>
+<body>
+<div id="out"></div>
+<script>
+/* ==================================================================
+   SAMPUL DUIT RAYA — die-line MP103 (ukuran tepat dari PDF-MP103)
+   Semua koordinat dalam milimeter. Halaman 179 × 201.5 mm.
+   ?mod=cetak   → reka bentuk sahaja (hantar ke pencetak)
+   ?mod=semak   → reka bentuk + die-line, garis lipat, bleed, safe zone
+   ?mod=mockup  → pratonton sampul siap dilipat (depan & belakang)
+   ================================================================== */
+const C = window.SAMPUL_CONFIG, K = C.warna;
+const mod = new URLSearchParams(location.search).get('mod') || 'semak';
+
+// ---- Geometri tepat (mm) ----
+const G = {
+  W: 179, H: 201.5,
+  bleed: { x0: 7.5, y0: 0, x1: 171.5, y1: 201.5 },        // 164 × 201.5
+  lipatAtas: 41, lipatBawah: 122.5,                         // garis lipat
+  badan: { x0: 12.5, x1: 166.5 },                            // 154 × 81.5 (saiz siap)
+  safeDepan: { x0: 17.5, y0: 47, x1: 161.5, y1: 116.5 },     // 144 × 69.5
+  safeBelakang: { x0: 19.5, y0: 126.5, x1: 159.5, y1: 163.5 } // 140 × 37
+};
+const DIE = 'M166.5,42 C166.5,27.318 140.84,14.85 106.487,11.754 C104.166,6.029 97.363,2 89.5,2 C81.663,2 74.843,6.009 72.513,11.754 C38.161,14.85 12.5,27.318 12.5,42 L2,44.813 C0.944,45.096 0.012,45.705 0,46.791 L0,116.769 C0.012,117.855 0.943,118.47 2,118.747 L12.5,121.5 L14.5,127.5 L14.5,199.501 L164.5,199.501 L164.5,127.5 L166.5,121.5 L177,118.747 C178.061,118.469 178.996,117.85 179,116.755 L179,46.806 C178.996,45.711 178.06,45.097 177,44.813 L166.5,42 Z';
+const SLIT = 'M72.115,168.947 C76.877,171.08 83.078,172.262 89.5,172.262 C95.923,172.262 102.12,171.081 106.882,168.949';
+const FLAP_ATAS_TEPI = 'M166.5,42 C166.5,27.318 140.84,14.85 106.487,11.754 C104.166,6.029 97.363,2 89.5,2 C81.663,2 74.843,6.009 72.513,11.754 C38.161,14.85 12.5,27.318 12.5,42';
+const FLAP_ATAS = FLAP_ATAS_TEPI + ' L12.5,41 L166.5,41 Z';
+const FLAP_BAWAH = 'M12.833,122.5 L14.5,127.5 L14.5,199.501 L164.5,199.501 L164.5,127.5 L166.167,122.5 Z';
+
+// ---- Pembantu ----
+const f = n => +n.toFixed(3);
+function star8(cx, cy, r, ri = r * 0.7654) {
+  let d = '';
+  for (let i = 0; i < 16; i++) {
+    const a = (i * 22.5 - 90) * Math.PI / 180, rr = i % 2 ? ri : r;
+    d += (i ? 'L' : 'M') + f(cx + rr * Math.cos(a)) + ',' + f(cy + rr * Math.sin(a));
+  }
+  return d + 'Z';
+}
+let uid = 0;
+const bulat = (cx, cy, r) => `M${f(cx - r)},${cy}a${r},${r} 0 1,0 ${f(2 * r)},0a${r},${r} 0 1,0 ${f(-2 * r)},0Z`;
+// Bulan sabit tanpa <mask> (mask tidak dicetak betul dalam PDF Chromium): klip bulatan + evenodd.
+function bulanSabit(cx, cy, r, warna) {
+  const id = 'bs' + (uid++);
+  return `<clipPath id="${id}"><path d="${bulat(cx, cy, r)}"/></clipPath>
+    <path clip-path="url(#${id})" fill-rule="evenodd" fill="${warna}" d="${bulat(cx, cy, r)}${bulat(f(cx + r * 0.38), f(cy - r * 0.18), f(r * 0.84))}"/>
+    <path d="${star8(cx + r * 0.62, cy - r * 0.05, r * 0.36, r * 0.15)}" fill="${warna}"/>`;
+}
+function ketupat(cx, cy, s, tAtas) {
+  const a = s * Math.SQRT2, h = a / 2, q = a / 4;
+  let sel = '';
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++)
+    sel += `<rect x="${f(-h + i * q)}" y="${f(-h + j * q)}" width="${f(q)}" height="${f(q)}" fill="${(i + j) % 2 ? 'url(#emasG)' : K.emasCerah}"/>`;
+  const by = cy + s;
+  return `<line x1="${cx}" y1="${tAtas}" x2="${cx}" y2="${f(cy - s)}" stroke="${K.emas}" stroke-width="0.22"/>
+    <circle cx="${cx}" cy="${tAtas + 0.6}" r="0.6" fill="${K.emas}"/>
+    <g transform="translate(${cx},${cy}) rotate(45)">${sel}
+      <rect x="${f(-h)}" y="${f(-h)}" width="${f(a)}" height="${f(a)}" fill="none" stroke="${K.marunGelap}" stroke-width="0.25"/>
+      <path d="M${f(-q)},${f(-h)}V${f(h)}M0,${f(-h)}V${f(h)}M${f(q)},${f(-h)}V${f(h)}M${f(-h)},${f(-q)}H${f(h)}M${f(-h)},0H${f(h)}M${f(-h)},${f(q)}H${f(h)}" stroke="${K.marunGelap}" stroke-width="0.12" opacity="0.55"/>
+    </g>
+    <path d="M${cx},${f(by)} q-1.2,3.2 -2.6,6.2 l0.9,0.3 q1.1,-3 1.7,-6.5Z M${cx},${f(by)} q1.2,3.2 2.6,6.2 l-0.9,0.3 q-1.1,-3 -1.7,-6.5Z" fill="${K.emas}"/>`;
+}
+function roset(cx, cy, r) {
+  return `<path d="${star8(cx, cy, r)}" fill="${K.marunGelap}" stroke="${K.emas}" stroke-width="0.25"/>
+    <path d="${star8(cx, cy, r * 0.55)}" fill="${K.emas}"/><circle cx="${cx}" cy="${cy}" r="${f(r * 0.18)}" fill="${K.marunGelap}"/>`;
+}
+function pemisah(cx, y, w, warna) {
+  return `<line x1="${f(cx - w / 2)}" y1="${y}" x2="${f(cx - 2.2)}" y2="${y}" stroke="${warna}" stroke-width="0.2"/>
+    <line x1="${f(cx + 2.2)}" y1="${y}" x2="${f(cx + w / 2)}" y2="${y}" stroke="${warna}" stroke-width="0.2"/>
+    <path d="${star8(cx, y, 1.3, 0.55)}" fill="${warna}"/>`;
+}
+
+// ---- Fon ----
+const FON = `<style>
+  @font-face { font-family: 'Playfair'; src: url('${C.fonts}PlayfairDisplay-var.woff2') format('woff2'); font-weight: 400 900; }
+  @font-face { font-family: 'Playfair'; src: url('${C.fonts}PlayfairDisplay-italic-var.woff2') format('woff2'); font-weight: 400 900; font-style: italic; }
+  @font-face { font-family: 'Poppins'; src: url('${C.fonts}Poppins-500.woff2') format('woff2'); font-weight: 500; }
+  @font-face { font-family: 'Poppins'; src: url('${C.fonts}Poppins-600.woff2') format('woff2'); font-weight: 600; }
+</style>`;
+
+// ---- Defs bersama ----
+const DEFS = `
+  <linearGradient id="emasG" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#F6E4AE"/><stop offset="0.45" stop-color="${K.emas}"/>
+    <stop offset="0.55" stop-color="#B08A35"/><stop offset="1" stop-color="#E9CF86"/></linearGradient>
+  <radialGradient id="marunG" gradientUnits="userSpaceOnUse" cx="89.5" cy="60" r="105">
+    <stop offset="0" stop-color="#8E1D28"/><stop offset="0.6" stop-color="${K.marun}"/><stop offset="1" stop-color="${K.marunGelap}"/></radialGradient>
+  <pattern id="corakEmas" width="12" height="12" patternUnits="userSpaceOnUse" x="1.5" y="5">
+    <g fill="none" stroke="${K.emas}" stroke-width="0.18">
+      <path d="${star8(6, 6, 3.6)}"/><path d="${star8(0, 0, 3.6)}"/><path d="${star8(12, 0, 3.6)}"/>
+      <path d="${star8(0, 12, 3.6)}"/><path d="${star8(12, 12, 3.6)}"/>
+      <path d="M6,0.6 L6.9,1.5 L6,2.4 L5.1,1.5Z M0.6,6 L1.5,6.9 L2.4,6 L1.5,5.1Z"/>
+    </g></pattern>
+  <pattern id="corakMarun" width="12" height="12" patternUnits="userSpaceOnUse" x="1.5" y="0.5">
+    <g fill="none" stroke="${K.marun}" stroke-width="0.18">
+      <path d="${star8(6, 6, 3.6)}"/><path d="${star8(0, 0, 3.6)}"/><path d="${star8(12, 0, 3.6)}"/>
+      <path d="${star8(0, 12, 3.6)}"/><path d="${star8(12, 12, 3.6)}"/>
+    </g></pattern>
+  <clipPath id="klipFlapAtas"><path d="${FLAP_ATAS}"/></clipPath>`;
+
+// ---- Reka bentuk penuh (lembaran rata) ----
+function seni() {
+  const b = G.bleed, s = G.safeDepan, sb = G.safeBelakang, D = C.depan, B = C.belakang;
+  const cx = 89.5;
+  const fr = { x0: s.x0 + 2, y0: s.y0 + 2, x1: s.x1 - 2, y1: s.y1 - 2 };
+  // Belakang (flap bawah) dilukis tegak, kemudian diputar 180° supaya tegak bila sampul diterbalikkan.
+  const logoH = 14, logoW = logoH * 1876 / 1670, khatH = 8.6, khatW = khatH * 1823.33 / 346.83, gap = 4;
+  const lx = cx - (logoW + gap + khatW) / 2;
+  const belakang = `
+    <text x="${cx}" y="130.6" text-anchor="middle" font-family="Playfair" font-style="italic" font-size="3.1" fill="${K.marun}">${B.ucapan}</text>
+    <image href="${C.logo}" x="${f(lx)}" y="132.2" width="${f(logoW)}" height="${logoH}"/>
+    <image href="${C.khat}" x="${f(lx + logoW + gap)}" y="${f(132.2 + (logoH - khatH) / 2)}" width="${f(khatW)}" height="${khatH}"/>
+    <text x="${cx}" y="151.2" text-anchor="middle" font-family="Poppins" font-weight="600" font-size="2.75" letter-spacing="0.42" fill="${K.marun}">${B.nama.toUpperCase()}</text>
+    ${pemisah(cx, 154.6, 46, K.emas)}
+    <text x="${cx}" y="159.4" text-anchor="middle" font-family="Poppins" font-weight="500" font-size="2.9" letter-spacing="0.25" fill="#8F6E25">${B.web}</text>`;
+
+  return `
+  <!-- Latar: marun (flap atas + depan), krim (flap bawah / belakang) -->
+  <rect x="${b.x0}" y="0" width="${b.x1 - b.x0}" height="${G.lipatBawah + 1.5}" fill="url(#marunG)"/>
+  <rect x="${b.x0}" y="0" width="${b.x1 - b.x0}" height="${G.lipatBawah + 1.5}" fill="url(#corakEmas)" opacity="0.13"/>
+  <rect x="${b.x0}" y="${G.lipatBawah + 1.5}" width="${b.x1 - b.x0}" height="${b.y1 - G.lipatBawah - 1.5}" fill="${K.krim}"/>
+  <rect x="${b.x0}" y="${G.lipatBawah + 1.5}" width="${b.x1 - b.x0}" height="${b.y1 - G.lipatBawah - 1.5}" fill="url(#corakMarun)" opacity="0.07"/>
+  <rect x="${b.x0}" y="${G.lipatBawah + 1.5}" width="${b.x1 - b.x0}" height="0.45" fill="url(#emasG)"/>
+
+  <!-- Flap atas: garis emas ikut tepi die + roset (kelihatan di belakang bila dilipat) -->
+  <g clip-path="url(#klipFlapAtas)" fill="none">
+    <path d="${FLAP_ATAS_TEPI}" stroke="${K.emas}" stroke-width="6.2"/>
+    <path d="${FLAP_ATAS_TEPI}" stroke="url(#marunG)" stroke-width="5.6"/>
+    <path d="${FLAP_ATAS_TEPI}" stroke="url(#corakEmas)" stroke-width="5.6" opacity="0.13"/></g>
+  ${roset(cx, 17.5, 2.8)}
+
+  <!-- DEPAN -->
+  <rect x="${fr.x0}" y="${fr.y0}" width="${fr.x1 - fr.x0}" height="${fr.y1 - fr.y0}" fill="none" stroke="url(#emasG)" stroke-width="0.4"/>
+  <rect x="${fr.x0 + 1.2}" y="${fr.y0 + 1.2}" width="${fr.x1 - fr.x0 - 2.4}" height="${fr.y1 - fr.y0 - 2.4}" fill="none" stroke="${K.emas}" stroke-width="0.15" opacity="0.85"/>
+  ${roset(fr.x0, fr.y0, 2.4)}${roset(fr.x1, fr.y0, 2.4)}${roset(fr.x0, fr.y1, 2.4)}${roset(fr.x1, fr.y1, 2.4)}
+  ${ketupat(34, 68, 6.2, fr.y0 + 1.2)}${ketupat(145, 68, 6.2, fr.y0 + 1.2)}
+  ${ketupat(44.5, 62, 3.8, fr.y0 + 1.2)}${ketupat(134.5, 62, 3.8, fr.y0 + 1.2)}
+  ${bulanSabit(cx - 0.5, 57.2, 3.1, 'url(#emasG)')}
+  <text x="${cx}" y="70.4" text-anchor="middle" font-family="Playfair" font-style="italic" font-weight="500" font-size="6.4" fill="${K.emasCerah}">${D.atas}</text>
+  <text x="${cx}" y="88" text-anchor="middle" font-family="Playfair" font-weight="700" font-size="16.5" fill="url(#emasG)" letter-spacing="0.2">${D.utama}</text>
+  <text x="${cx}" y="94.6" text-anchor="middle" font-family="Poppins" font-weight="500" font-size="2.7" letter-spacing="0.9" fill="${K.emasCerah}">${D.tahun.toUpperCase()}</text>
+  ${pemisah(cx, 99, 52, K.emas)}
+  <text x="${cx}" y="106.2" text-anchor="middle" font-family="Poppins" font-weight="600" font-size="3.3" letter-spacing="1.1" fill="#FFF6E2">${D.bawah.toUpperCase()}</text>
+
+  <!-- BELAKANG (diputar 180°) -->
+  <g transform="rotate(180 ${cx} ${(sb.y0 + sb.y1) / 2})">${belakang}</g>`;
+}
+
+function panduan() {
+  const b = G.bleed, s = G.safeDepan, sb = G.safeBelakang;
+  return `<g fill="none" stroke-width="0.25">
+    <rect x="${b.x0}" y="${b.y0}" width="${b.x1 - b.x0}" height="${b.y1 - b.y0}" stroke="#00A651"/>
+    <path d="${DIE}" stroke="#ED1C24"/><path d="${SLIT}" stroke="#ED1C24"/>
+    <line x1="12.5" y1="41" x2="166.5" y2="41" stroke="#231F20" stroke-dasharray="0.8 0.8"/>
+    <line x1="12.833" y1="122.5" x2="166.167" y2="122.5" stroke="#231F20" stroke-dasharray="0.8 0.8"/>
+    <line x1="12.5" y1="42" x2="12.5" y2="121.5" stroke="#ED1C24" stroke-dasharray="0.8 0.8"/>
+    <line x1="166.5" y1="42" x2="166.5" y2="121.5" stroke="#ED1C24" stroke-dasharray="0.8 0.8"/>
+    <rect x="${s.x0}" y="${s.y0}" width="${s.x1 - s.x0}" height="${s.y1 - s.y0}" stroke="#00AEEF"/>
+    <rect x="${sb.x0}" y="${sb.y0}" width="${sb.x1 - sb.x0}" height="${sb.y1 - sb.y0}" stroke="#00AEEF"/></g>
+    <g font-family="Poppins" font-weight="500" font-size="2.6" fill="#555">
+      <text x="6" y="84" transform="rotate(-90 6 84)" text-anchor="middle">Gluing Part</text>
+      <text x="173" y="84" transform="rotate(90 173 84)" text-anchor="middle">Gluing Part</text></g>`;
+}
+
+function halaman(isi) {
+  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+    width="${G.W}mm" height="${G.H}mm" viewBox="0 0 ${G.W} ${G.H}">${FON}<defs>${DEFS}</defs>${isi}</svg>`;
+}
+
+function mockup() {
+  // Depan: badan (12.5–166.5 × 41–122.5) seperti dicetak.
+  // Belakang: flap dilipat (putaran 180°): flap bawah (x,y)→(179−x, 245−y), flap atas (x,y)→(179−x, 82−y).
+  const pw = 154, ph = 81.5, pad = 14, gap = 18, Wm = pad * 2 + pw * 2 + gap, Hm = ph + 34;
+  const ox1 = pad - 12.5, ox2 = pad + pw + gap - 12.5, oy = 16 - 41;
+  const lapis = (ox) => `<g transform="translate(${ox},${oy})">`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${Wm * 8}" height="${Hm * 8}" viewBox="0 0 ${Wm} ${Hm}">
+  ${FON}<defs>${DEFS}
+    <g id="seni">${seni()}</g>
+    <clipPath id="klipBadan"><rect x="12.5" y="41" width="154" height="81.5"/></clipPath>
+    <clipPath id="klipFlapBawah"><path d="${FLAP_BAWAH}"/></clipPath>
+    <clipPath id="klipLidah"><path d="${SLIT} L106.882,158 L72.115,158 Z"/></clipPath>
+    <filter id="bayang" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="1.2" stdDeviation="1.6" flood-color="#3b1a10" flood-opacity="0.35"/></filter>
+    <filter id="bayangFlap" x="-5%" y="-5%" width="110%" height="120%"><feDropShadow dx="0" dy="0.5" stdDeviation="0.6" flood-color="#000" flood-opacity="0.35"/></filter>
+    <linearGradient id="meja" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F4EDE2"/><stop offset="1" stop-color="#E6DACB"/></linearGradient>
+  </defs>
+  <rect width="${Wm}" height="${Hm}" fill="url(#meja)"/>
+  <g font-family="Poppins" font-weight="600" font-size="3.2" fill="#6E0F17" letter-spacing="0.6" text-anchor="middle">
+    <text x="${pad + pw / 2}" y="10.5">DEPAN</text><text x="${pad + pw + gap + pw / 2}" y="10.5">BELAKANG</text></g>
+  <g font-family="Poppins" font-weight="500" font-size="2.6" fill="#7a6a5a" text-anchor="middle">
+    <text x="${Wm / 2}" y="${Hm - 6}">Saiz siap 154 × 81.5 mm · die-line MP103</text></g>
+
+  ${lapis(ox1)}<g filter="url(#bayang)"><g clip-path="url(#klipBadan)"><use href="#seni"/></g></g></g>
+
+  ${lapis(ox2)}
+    <rect x="12.5" y="41" width="154" height="81.5" fill="#FBF8F2" filter="url(#bayang)"/>
+    <g filter="url(#bayangFlap)"><g transform="matrix(-1 0 0 -1 179 245)"><g clip-path="url(#klipFlapBawah)"><use href="#seni"/></g></g></g>
+    <g filter="url(#bayangFlap)"><g transform="matrix(-1 0 0 -1 179 82)"><g clip-path="url(#klipFlapAtas)"><use href="#seni"/></g></g></g>
+    <g transform="matrix(-1 0 0 -1 179 245)"><g clip-path="url(#klipLidah)"><use href="#seni"/></g>
+      <path d="${SLIT}" fill="none" stroke="#5a4630" stroke-width="0.25" opacity="0.7"/></g>
+  </g>
+  </svg>`;
+}
+
+const out = document.getElementById('out');
+if (mod === 'mockup') out.innerHTML = mockup();
+else if (mod === 'dieline') out.innerHTML = halaman(panduan());
+else out.innerHTML = halaman(seni() + (mod === 'semak' ? panduan() : ''));
+document.fonts.ready.then(() => { document.body.dataset.siap = '1'; });
+</script>
+</body>
+</html>

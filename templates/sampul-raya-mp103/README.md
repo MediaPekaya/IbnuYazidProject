@@ -1,0 +1,33 @@
+# Sampul Duit Raya — die-line MP103
+
+Reka bentuk sampul duit raya ikut **templat pencetak PDF-MP103** (ukuran tepat, disalin terus dari vektor PDF asal).
+Templat asal: `PDF-MP103-asal.pdf`.
+
+## Ukuran (mm)
+| Bahagian | Ukuran | Kedudukan pada lembaran |
+|---|---|---|
+| Fail / halaman | 179 × 201.5 (507.402 × 571.182 pt) | — |
+| Full bleed (hijau) | 164 × 201.5 | x 7.5–171.5 |
+| **Saiz siap (dilipat)** | **154 × 81.5** | x 12.5–166.5, y 41–122.5 |
+| Garis lipat | y 41 (flap atas) · y 122.5 (flap bawah) | — |
+| Flap atas (lidah bulat) | dalam 39, lidah hingga y 2 | — |
+| Flap bawah (belakang) | 150 × 77 | x 14.5–164.5, y 122.5–199.5 |
+| Celah lidah (slit) | lengkung y 168.9–172.3 | x 72.1–106.9 |
+| Gluing part | 12.5 lebar, kiri & kanan | x 0–12.5 · 166.5–179 |
+| Safe zone depan | 144 × 69.5 | x 17.5–161.5, y 47–116.5 |
+| Safe zone belakang | 140 × 37 | x 19.5–159.5, y 126.5–163.5 |
+
+**Penting:** isi flap bawah (belakang) dan flap atas dicetak **terbalik 180°** pada lembaran rata,
+supaya tegak bila sampul dilipat dan diterbalikkan. `sampul.html` sudah buat ini automatik.
+
+## Fail
+- `config.js` — teks & warna (ubah di sini).
+- `sampul.html` — penjana SVG (`?mod=cetak` | `semak` | `mockup` | `dieline`).
+- `render.mjs` — `node render.mjs [--out folder]` → `sampul-cetak.pdf`, `sampul-semak.pdf`, `sampul-cetak-600dpi.png`, `mockup.png`.
+- `hasil/` — versi terkini siap jana.
+
+## Hantar ke pencetak
+- `sampul-cetak.pdf` = reka bentuk sahaja, saiz halaman sama dengan PDF-MP103 (boleh terus diletak atas templat mereka, sejajar 0,0).
+- `sampul-semak.pdf` = dengan die-line/lipat/safe zone untuk semakan.
+- PDF dalam RGB; jika pencetak minta CMYK, minta mereka tukar (warna marun/emas mungkin berubah sedikit) — minta proof dulu.
+- Warna emas ialah warna cetak biasa (bukan hot-stamping). Jika mahu foil emas, perlu fail spot berasingan.

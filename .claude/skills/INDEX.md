@@ -27,6 +27,7 @@
 | 23 | `voiceover-script` | Spoken-style narration with pacing marks. |
 | 24 | `video-thumbnail-title` | Titles, thumbnail concepts and descriptions. |
 | 25 | `video-content-calendar` | 30-day video posting plan. |
+| — | `sampul-raya-mp103` | Sampul duit raya ikut die-line pencetak MP103 (ukuran tepat, PDF cetak + mockup). |
 
 Video templates live in `.claude/templates/video/` (storyboard, shot-list, short-form-script, video-script, content-calendar).
 
