@@ -41,6 +41,11 @@ const FLAP_ATAS_TEPI = 'M166.5,42 C166.5,27.318 140.84,14.85 106.487,11.754 C104
 const FLAP_ATAS = FLAP_ATAS_TEPI + ' L12.5,41 L166.5,41 Z';
 const FLAP_BAWAH = 'M12.833,122.5 L14.5,127.5 L14.5,199.501 L164.5,199.501 L164.5,127.5 L166.167,122.5 Z';
 
+// ---- Emas aktif (Reka 1 = emas klasik, Reka 2 = emas terang) ----
+const EMAS1 = { g: 'url(#emasG)', e: K.emas, c: K.emasCerah };
+const EMAS2 = { g: 'url(#emasT)', e: '#F3D37C', c: '#FFF1C9' };
+let EM = EMAS1;
+
 // ---- Pembantu ----
 const f = n => +n.toFixed(3);
 function star8(cx, cy, r, ri = r * 0.7654) {
@@ -64,19 +69,19 @@ function ketupat(cx, cy, s, tAtas) {
   const a = s * Math.SQRT2, h = a / 2, q = a / 4;
   let sel = '';
   for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++)
-    sel += `<rect x="${f(-h + i * q)}" y="${f(-h + j * q)}" width="${f(q)}" height="${f(q)}" fill="${(i + j) % 2 ? 'url(#emasG)' : K.emasCerah}"/>`;
+    sel += `<rect x="${f(-h + i * q)}" y="${f(-h + j * q)}" width="${f(q)}" height="${f(q)}" fill="${(i + j) % 2 ? EM.g : EM.c}"/>`;
   const by = cy + s;
-  return `<line x1="${cx}" y1="${tAtas}" x2="${cx}" y2="${f(cy - s)}" stroke="${K.emas}" stroke-width="0.22"/>
-    <circle cx="${cx}" cy="${tAtas + 0.6}" r="0.6" fill="${K.emas}"/>
+  return `<line x1="${cx}" y1="${tAtas}" x2="${cx}" y2="${f(cy - s)}" stroke="${EM.e}" stroke-width="0.22"/>
+    <circle cx="${cx}" cy="${tAtas + 0.6}" r="0.6" fill="${EM.e}"/>
     <g transform="translate(${cx},${cy}) rotate(45)">${sel}
       <rect x="${f(-h)}" y="${f(-h)}" width="${f(a)}" height="${f(a)}" fill="none" stroke="${K.marunGelap}" stroke-width="0.25"/>
       <path d="M${f(-q)},${f(-h)}V${f(h)}M0,${f(-h)}V${f(h)}M${f(q)},${f(-h)}V${f(h)}M${f(-h)},${f(-q)}H${f(h)}M${f(-h)},0H${f(h)}M${f(-h)},${f(q)}H${f(h)}" stroke="${K.marunGelap}" stroke-width="0.12" opacity="0.55"/>
     </g>
-    <path d="M${cx},${f(by)} q-1.2,3.2 -2.6,6.2 l0.9,0.3 q1.1,-3 1.7,-6.5Z M${cx},${f(by)} q1.2,3.2 2.6,6.2 l-0.9,0.3 q-1.1,-3 -1.7,-6.5Z" fill="${K.emas}"/>`;
+    <path d="M${cx},${f(by)} q-1.2,3.2 -2.6,6.2 l0.9,0.3 q1.1,-3 1.7,-6.5Z M${cx},${f(by)} q1.2,3.2 2.6,6.2 l-0.9,0.3 q-1.1,-3 -1.7,-6.5Z" fill="${EM.e}"/>`;
 }
 function roset(cx, cy, r) {
-  return `<path d="${star8(cx, cy, r)}" fill="${K.marunGelap}" stroke="${K.emas}" stroke-width="0.25"/>
-    <path d="${star8(cx, cy, r * 0.55)}" fill="${K.emas}"/><circle cx="${cx}" cy="${cy}" r="${f(r * 0.18)}" fill="${K.marunGelap}"/>`;
+  return `<path d="${star8(cx, cy, r)}" fill="${K.marunGelap}" stroke="${EM.e}" stroke-width="0.25"/>
+    <path d="${star8(cx, cy, r * 0.55)}" fill="${EM.e}"/><circle cx="${cx}" cy="${cy}" r="${f(r * 0.18)}" fill="${K.marunGelap}"/>`;
 }
 function pemisah(cx, y, w, warna) {
   return `<line x1="${f(cx - w / 2)}" y1="${y}" x2="${f(cx - 2.2)}" y2="${y}" stroke="${warna}" stroke-width="0.2"/>
@@ -97,6 +102,9 @@ const DEFS = `
   <linearGradient id="emasG" x1="0" y1="0" x2="0" y2="1">
     <stop offset="0" stop-color="#F6E4AE"/><stop offset="0.45" stop-color="${K.emas}"/>
     <stop offset="0.55" stop-color="#B08A35"/><stop offset="1" stop-color="#E9CF86"/></linearGradient>
+  <linearGradient id="emasT" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#FFF6D2"/><stop offset="0.45" stop-color="#F7DC8A"/>
+    <stop offset="0.6" stop-color="#E9C463"/><stop offset="1" stop-color="#FFEBAE"/></linearGradient>
   <radialGradient id="marunG" gradientUnits="userSpaceOnUse" cx="89.5" cy="60" r="105">
     <stop offset="0" stop-color="#8E1D28"/><stop offset="0.6" stop-color="${K.marun}"/><stop offset="1" stop-color="${K.marunGelap}"/></radialGradient>
   <radialGradient id="marunB" gradientUnits="userSpaceOnUse" cx="89.5" cy="145" r="80">
@@ -116,6 +124,7 @@ const DEFS = `
 
 // ---- REKA 1: reka bentuk penuh (lembaran rata) ----
 function seni1() {
+  EM = EMAS1;
   const b = G.bleed, s = G.safeDepan, sb = G.safeBelakang, D = C.depan, B = C.belakang;
   const cx = 89.5;
   const fr = { x0: s.x0 + 2, y0: s.y0 + 2, x1: s.x1 - 2, y1: s.y1 - 2 };
@@ -127,7 +136,7 @@ function seni1() {
     <image href="${C.logo}" x="${f(lx)}" y="132.2" width="${f(logoW)}" height="${logoH}"/>
     <image href="${C.khat}" x="${f(lx + logoW + gap)}" y="${f(132.2 + (logoH - khatH) / 2)}" width="${f(khatW)}" height="${khatH}"/>
     <text x="${cx}" y="151.2" text-anchor="middle" font-family="Poppins" font-weight="600" font-size="2.75" letter-spacing="0.42" fill="${K.marun}">${B.nama.toUpperCase()}</text>
-    ${pemisah(cx, 154.6, 46, K.emas)}
+    ${pemisah(cx, 154.6, 46, EM.e)}
     <text x="${cx}" y="159.4" text-anchor="middle" font-family="Poppins" font-weight="500" font-size="2.9" letter-spacing="0.25" fill="#8F6E25">${B.web}</text>`;
 
   return `
@@ -136,26 +145,26 @@ function seni1() {
   <rect x="${b.x0}" y="0" width="${b.x1 - b.x0}" height="${G.lipatBawah + 1.5}" fill="url(#corakEmas)" opacity="0.13"/>
   <rect x="${b.x0}" y="${G.lipatBawah + 1.5}" width="${b.x1 - b.x0}" height="${b.y1 - G.lipatBawah - 1.5}" fill="${K.krim}"/>
   <rect x="${b.x0}" y="${G.lipatBawah + 1.5}" width="${b.x1 - b.x0}" height="${b.y1 - G.lipatBawah - 1.5}" fill="url(#corakMarun)" opacity="0.07"/>
-  <rect x="${b.x0}" y="${G.lipatBawah + 1.5}" width="${b.x1 - b.x0}" height="0.45" fill="url(#emasG)"/>
+  <rect x="${b.x0}" y="${G.lipatBawah + 1.5}" width="${b.x1 - b.x0}" height="0.45" fill="${EM.g}"/>
 
   <!-- Flap atas: garis emas ikut tepi die + roset (kelihatan di belakang bila dilipat) -->
   <g clip-path="url(#klipFlapAtas)" fill="none">
-    <path d="${FLAP_ATAS_TEPI}" stroke="${K.emas}" stroke-width="6.2"/>
+    <path d="${FLAP_ATAS_TEPI}" stroke="${EM.e}" stroke-width="6.2"/>
     <path d="${FLAP_ATAS_TEPI}" stroke="url(#marunG)" stroke-width="5.6"/>
     <path d="${FLAP_ATAS_TEPI}" stroke="url(#corakEmas)" stroke-width="5.6" opacity="0.13"/></g>
   ${roset(cx, 17.5, 2.8)}
 
   <!-- DEPAN -->
-  <rect x="${fr.x0}" y="${fr.y0}" width="${fr.x1 - fr.x0}" height="${fr.y1 - fr.y0}" fill="none" stroke="url(#emasG)" stroke-width="0.4"/>
-  <rect x="${fr.x0 + 1.2}" y="${fr.y0 + 1.2}" width="${fr.x1 - fr.x0 - 2.4}" height="${fr.y1 - fr.y0 - 2.4}" fill="none" stroke="${K.emas}" stroke-width="0.15" opacity="0.85"/>
+  <rect x="${fr.x0}" y="${fr.y0}" width="${fr.x1 - fr.x0}" height="${fr.y1 - fr.y0}" fill="none" stroke="${EM.g}" stroke-width="0.4"/>
+  <rect x="${fr.x0 + 1.2}" y="${fr.y0 + 1.2}" width="${fr.x1 - fr.x0 - 2.4}" height="${fr.y1 - fr.y0 - 2.4}" fill="none" stroke="${EM.e}" stroke-width="0.15" opacity="0.85"/>
   ${roset(fr.x0, fr.y0, 2.4)}${roset(fr.x1, fr.y0, 2.4)}${roset(fr.x0, fr.y1, 2.4)}${roset(fr.x1, fr.y1, 2.4)}
   ${ketupat(34, 68, 6.2, fr.y0 + 1.2)}${ketupat(145, 68, 6.2, fr.y0 + 1.2)}
   ${ketupat(44.5, 62, 3.8, fr.y0 + 1.2)}${ketupat(134.5, 62, 3.8, fr.y0 + 1.2)}
-  ${bulanSabit(cx - 0.5, 57.2, 3.1, 'url(#emasG)')}
-  <text x="${cx}" y="70.4" text-anchor="middle" font-family="Playfair" font-style="italic" font-weight="500" font-size="6.4" fill="${K.emasCerah}">${D.atas}</text>
-  <text x="${cx}" y="88" text-anchor="middle" font-family="Playfair" font-weight="700" font-size="16.5" fill="url(#emasG)" letter-spacing="0.2">${D.utama}</text>
-  <text x="${cx}" y="94.6" text-anchor="middle" font-family="Poppins" font-weight="500" font-size="2.7" letter-spacing="0.9" fill="${K.emasCerah}">${D.tahun.toUpperCase()}</text>
-  ${pemisah(cx, 99, 52, K.emas)}
+  ${bulanSabit(cx - 0.5, 57.2, 3.1, EM.g)}
+  <text x="${cx}" y="70.4" text-anchor="middle" font-family="Playfair" font-style="italic" font-weight="500" font-size="6.4" fill="${EM.c}">${D.atas}</text>
+  <text x="${cx}" y="88" text-anchor="middle" font-family="Playfair" font-weight="700" font-size="16.5" fill="${EM.g}" letter-spacing="0.2">${D.utama}</text>
+  <text x="${cx}" y="94.6" text-anchor="middle" font-family="Poppins" font-weight="500" font-size="2.7" letter-spacing="0.9" fill="${EM.c}">${D.tahun.toUpperCase()}</text>
+  ${pemisah(cx, 99, 52, EM.e)}
   <text x="${cx}" y="106.2" text-anchor="middle" font-family="Poppins" font-weight="600" font-size="3.3" letter-spacing="1.1" fill="#FFF6E2">${D.bawah.toUpperCase()}</text>
 
   <!-- BELAKANG (diputar 180°) -->
@@ -171,6 +180,7 @@ function khat(x, y, w, isi) {
 
 // ---- REKA 2: marun + emas, khat, akaun bank ----
 function seni2() {
+  EM = EMAS2;
   const b = G.bleed, s = G.safeDepan, sb = G.safeBelakang, R = C.reka2, D = R.depan, B = R.belakang;
   const cx = 89.5, cyB = (sb.y0 + sb.y1) / 2;
   const fr = { x0: s.x0 + 2, y0: s.y0 + 2, x1: s.x1 - 2, y1: s.y1 - 2 };
@@ -180,44 +190,44 @@ function seni2() {
   const fb = { x0: sb.x0 + 0.6, y0: sb.y0 + 0.6, x1: sb.x1 - 0.6, y1: sb.y1 - 0.6 };
   const barisAkaun = B.akaun.map((a, i) => {
     const y = 135.4 + i * 7;
-    return `<text x="84" y="${y}" text-anchor="end" font-family="Poppins" font-weight="600" font-size="3.1" letter-spacing="0.5" fill="${K.emasCerah}">${a.bank}</text>
-      <text x="87.2" y="${y}" text-anchor="middle" font-family="Poppins" font-weight="600" font-size="3.1" fill="${K.emas}">:</text>
-      <text x="90.4" y="${y}" font-family="Poppins" font-weight="600" font-size="4.3" letter-spacing="0.35" fill="url(#emasG)">${a.no}</text>`;
+    return `<text x="84" y="${y}" text-anchor="end" font-family="Poppins" font-weight="600" font-size="3.1" letter-spacing="0.5" fill="${EM.c}">${a.bank}</text>
+      <text x="87.2" y="${y}" text-anchor="middle" font-family="Poppins" font-weight="600" font-size="3.1" fill="${EM.e}">:</text>
+      <text x="90.4" y="${y}" font-family="Poppins" font-weight="600" font-size="4.3" letter-spacing="0.35" fill="${EM.g}">${a.no}</text>`;
   }).join('');
   const belakang = `
-    <rect x="${fb.x0}" y="${fb.y0}" width="${f(fb.x1 - fb.x0)}" height="${f(fb.y1 - fb.y0)}" rx="1.6" fill="none" stroke="url(#emasG)" stroke-width="0.35"/>
-    <rect x="${fb.x0 + 1}" y="${fb.y0 + 1}" width="${f(fb.x1 - fb.x0 - 2)}" height="${f(fb.y1 - fb.y0 - 2)}" rx="1.1" fill="none" stroke="${K.emas}" stroke-width="0.12" opacity="0.8"/>
+    <rect x="${fb.x0}" y="${fb.y0}" width="${f(fb.x1 - fb.x0)}" height="${f(fb.y1 - fb.y0)}" rx="1.6" fill="none" stroke="${EM.g}" stroke-width="0.35"/>
+    <rect x="${fb.x0 + 1}" y="${fb.y0 + 1}" width="${f(fb.x1 - fb.x0 - 2)}" height="${f(fb.y1 - fb.y0 - 2)}" rx="1.1" fill="none" stroke="${EM.e}" stroke-width="0.12" opacity="0.8"/>
     ${barisAkaun}
-    <line x1="${cx - 52}" y1="146.6" x2="${cx + 52}" y2="146.6" stroke="${K.emas}" stroke-width="0.15" opacity="0.7"/>
-    <text x="${cx}" y="151.4" text-anchor="middle" font-family="Poppins" font-weight="600" font-size="2.25" letter-spacing="0.28" fill="${K.emasCerah}">${B.badan}</text>
-    ${pemisah(cx, 154.3, 30, K.emas)}
-    <text x="${cx}" y="158.6" text-anchor="middle" font-family="Poppins" font-weight="500" font-size="2.8" letter-spacing="0.3" fill="url(#emasG)">${B.web}</text>`;
+    <line x1="${cx - 52}" y1="146.6" x2="${cx + 52}" y2="146.6" stroke="${EM.e}" stroke-width="0.15" opacity="0.7"/>
+    <text x="${cx}" y="151.4" text-anchor="middle" font-family="Poppins" font-weight="600" font-size="2.25" letter-spacing="0.28" fill="${EM.c}">${B.badan}</text>
+    ${pemisah(cx, 154.3, 30, EM.e)}
+    <text x="${cx}" y="158.6" text-anchor="middle" font-family="Poppins" font-weight="500" font-size="2.8" letter-spacing="0.3" fill="${EM.g}">${B.web}</text>`;
 
   return `
   <!-- Latar marun penuh + corak emas pudar -->
   <rect x="${b.x0}" y="0" width="${b.x1 - b.x0}" height="${b.y1}" fill="url(#marunG)"/>
   <rect x="${b.x0}" y="${G.lipatBawah}" width="${b.x1 - b.x0}" height="${b.y1 - G.lipatBawah}" fill="url(#marunB)"/>
-  <rect x="${b.x0}" y="0" width="${b.x1 - b.x0}" height="${b.y1}" fill="url(#corakEmas)" opacity="0.13"/>
-  <rect x="${b.x0}" y="${G.lipatBawah + 1.5}" width="${b.x1 - b.x0}" height="0.45" fill="url(#emasG)"/>
-  <rect x="${b.x0}" y="${G.lipatAtas - 1.95}" width="${b.x1 - b.x0}" height="0.45" fill="url(#emasG)"/>
+  <rect x="${b.x0}" y="0" width="${b.x1 - b.x0}" height="${b.y1}" fill="url(#corakEmas)" opacity="0.09"/>
+  <rect x="${b.x0}" y="${G.lipatBawah + 1.5}" width="${b.x1 - b.x0}" height="0.45" fill="${EM.g}"/>
+  <rect x="${b.x0}" y="${G.lipatAtas - 1.95}" width="${b.x1 - b.x0}" height="0.45" fill="${EM.g}"/>
 
   <!-- Flap atas: garis emas ikut tepi die + roset -->
   <g clip-path="url(#klipFlapAtas)" fill="none">
-    <path d="${FLAP_ATAS_TEPI}" stroke="${K.emas}" stroke-width="6.2"/>
+    <path d="${FLAP_ATAS_TEPI}" stroke="${EM.e}" stroke-width="6.2"/>
     <path d="${FLAP_ATAS_TEPI}" stroke="url(#marunG)" stroke-width="5.6"/>
-    <path d="${FLAP_ATAS_TEPI}" stroke="url(#corakEmas)" stroke-width="5.6" opacity="0.13"/></g>
+    <path d="${FLAP_ATAS_TEPI}" stroke="url(#corakEmas)" stroke-width="5.6" opacity="0.09"/></g>
   ${roset(cx, 17.5, 2.8)}
 
   <!-- DEPAN -->
-  <rect x="${fr.x0}" y="${fr.y0}" width="${fr.x1 - fr.x0}" height="${fr.y1 - fr.y0}" fill="none" stroke="url(#emasG)" stroke-width="0.4"/>
-  <rect x="${fr.x0 + 1.2}" y="${fr.y0 + 1.2}" width="${fr.x1 - fr.x0 - 2.4}" height="${fr.y1 - fr.y0 - 2.4}" fill="none" stroke="${K.emas}" stroke-width="0.15" opacity="0.85"/>
+  <rect x="${fr.x0}" y="${fr.y0}" width="${fr.x1 - fr.x0}" height="${fr.y1 - fr.y0}" fill="none" stroke="${EM.g}" stroke-width="0.4"/>
+  <rect x="${fr.x0 + 1.2}" y="${fr.y0 + 1.2}" width="${fr.x1 - fr.x0 - 2.4}" height="${fr.y1 - fr.y0 - 2.4}" fill="none" stroke="${EM.e}" stroke-width="0.15" opacity="0.85"/>
   ${roset(fr.x0, fr.y0, 2.4)}${roset(fr.x1, fr.y0, 2.4)}${roset(fr.x0, fr.y1, 2.4)}${roset(fr.x1, fr.y1, 2.4)}
   ${ketupat(31, 66, 5, fr.y0 + 1.2)}${ketupat(148, 66, 5, fr.y0 + 1.2)}
-  ${bulanSabit(29.5, 98.5, 2.6, 'url(#emasG)')}${bulanSabit(147.5, 98.5, 2.6, 'url(#emasG)')}
-  ${khat(cx - kW / 2, ky, kW, 'url(#emasG)')}
-  <text x="${cx}" y="${f(ky + kH + 4.6)}" text-anchor="middle" font-family="Poppins" font-weight="600" font-size="2.75" letter-spacing="0.7" fill="${K.emasCerah}">${D.nama.toUpperCase()}</text>
-  ${pemisah(cx, f(ky + kH + 7.9), 56, K.emas)}
-  <text x="${cx}" y="${f(ky + kH + 22)}" text-anchor="middle" font-family="Playfair" font-weight="700" font-size="13.5" fill="url(#emasG)" letter-spacing="0.15">${D.tajuk}</text>
+  ${bulanSabit(29.5, 98.5, 2.6, EM.g)}${bulanSabit(147.5, 98.5, 2.6, EM.g)}
+  ${khat(cx - kW / 2, ky, kW, EM.g)}
+  <text x="${cx}" y="${f(ky + kH + 4.6)}" text-anchor="middle" font-family="Poppins" font-weight="600" font-size="2.75" letter-spacing="0.7" fill="${EM.c}">${D.nama.toUpperCase()}</text>
+  ${pemisah(cx, f(ky + kH + 7.9), 56, EM.e)}
+  <text x="${cx}" y="${f(ky + kH + 22)}" text-anchor="middle" font-family="Playfair" font-weight="700" font-size="13.5" fill="${EM.g}" letter-spacing="0.15">${D.tajuk}</text>
   <text x="${cx}" y="${f(ky + kH + 30.6)}" text-anchor="middle" font-family="Poppins" font-weight="600" font-size="3.3" letter-spacing="1.2" fill="#FFF6E2">${D.sub.toUpperCase()}</text>
 
   <!-- BELAKANG (diputar 180°) -->
