@@ -20,12 +20,12 @@ window.SAMPUL_CONFIG = {
       sub: 'Maaf Zahir & Batin'
     },
     belakang: {
-      tajuk: 'No Akaun Bank',
       akaun: [
         { bank: 'MAYBANK', no: '5560 9324 1185' },
         { bank: 'CIMB BANK', no: '8603 2193 87' }
       ],
-      badan: 'BADAN KEBAJIKAN ANAK ANAK YATIM DAN MISKIN NADWAH PERMATA CAMAR'
+      badan: 'BADAN KEBAJIKAN ANAK ANAK YATIM DAN MISKIN NADWAH PERMATA CAMAR',
+      web: 'https://permatacamar.org'      // paling bawah
     }
   },
   warna: {

@@ -175,11 +175,11 @@ function seni2() {
   const cx = 89.5, cyB = (sb.y0 + sb.y1) / 2;
   const fr = { x0: s.x0 + 2, y0: s.y0 + 2, x1: s.x1 - 2, y1: s.y1 - 2 };
   const [, , kvw, kvh] = KHAT_SAMPUL.viewBox.split(' ').map(Number);
-  const kW = 78, kH = kW * kvh / kvw, ky = 57.2;            // khat 78 × 14.8 mm
+  const kW = 78, kH = kW * kvh / kvw, ky = 58.6;            // khat 78 × 14.8 mm
   // Belakang tegak (diputar 180° di bawah)
   const fb = { x0: sb.x0 + 0.6, y0: sb.y0 + 0.6, x1: sb.x1 - 0.6, y1: sb.y1 - 0.6 };
   const barisAkaun = B.akaun.map((a, i) => {
-    const y = 143.2 + i * 6.6;
+    const y = 135.4 + i * 7;
     return `<text x="84" y="${y}" text-anchor="end" font-family="Poppins" font-weight="600" font-size="3.1" letter-spacing="0.5" fill="${K.emasCerah}">${a.bank}</text>
       <text x="87.2" y="${y}" text-anchor="middle" font-family="Poppins" font-weight="600" font-size="3.1" fill="${K.emas}">:</text>
       <text x="90.4" y="${y}" font-family="Poppins" font-weight="600" font-size="4.3" letter-spacing="0.35" fill="url(#emasG)">${a.no}</text>`;
@@ -187,11 +187,11 @@ function seni2() {
   const belakang = `
     <rect x="${fb.x0}" y="${fb.y0}" width="${f(fb.x1 - fb.x0)}" height="${f(fb.y1 - fb.y0)}" rx="1.6" fill="none" stroke="url(#emasG)" stroke-width="0.35"/>
     <rect x="${fb.x0 + 1}" y="${fb.y0 + 1}" width="${f(fb.x1 - fb.x0 - 2)}" height="${f(fb.y1 - fb.y0 - 2)}" rx="1.1" fill="none" stroke="${K.emas}" stroke-width="0.12" opacity="0.8"/>
-    <text x="${cx}" y="133.4" text-anchor="middle" font-family="Poppins" font-weight="600" font-size="2.9" letter-spacing="1.3" fill="${K.emasCerah}">${B.tajuk.toUpperCase()}</text>
-    ${pemisah(cx, 136.4, 40, K.emas)}
     ${barisAkaun}
-    <line x1="${cx - 52}" y1="154" x2="${cx + 52}" y2="154" stroke="${K.emas}" stroke-width="0.15" opacity="0.7"/>
-    <text x="${cx}" y="158.6" text-anchor="middle" font-family="Poppins" font-weight="600" font-size="2.25" letter-spacing="0.28" fill="${K.emasCerah}">${B.badan}</text>`;
+    <line x1="${cx - 52}" y1="146.6" x2="${cx + 52}" y2="146.6" stroke="${K.emas}" stroke-width="0.15" opacity="0.7"/>
+    <text x="${cx}" y="151.4" text-anchor="middle" font-family="Poppins" font-weight="600" font-size="2.25" letter-spacing="0.28" fill="${K.emasCerah}">${B.badan}</text>
+    ${pemisah(cx, 154.3, 30, K.emas)}
+    <text x="${cx}" y="158.6" text-anchor="middle" font-family="Poppins" font-weight="500" font-size="2.8" letter-spacing="0.3" fill="url(#emasG)">${B.web}</text>`;
 
   return `
   <!-- Latar marun penuh + corak emas pudar -->
