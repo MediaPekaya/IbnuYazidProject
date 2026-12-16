@@ -19,6 +19,7 @@ Fail: `templates/sampul-raya-mp103/` (baca `README.md` untuk jadual ukuran penuh
 5. Hantar `design-N-cetak.pdf` (dan `design-N-semak.pdf` untuk rujukan) kepada pencetak.
 
 ## Peraturan
+- Fail utama untuk user: `design-N-lengkap.pdf` (ruang gam kiri/kanan diwarnakan + garisan potong & lipat, tiada tulisan/label). User mahu ruang gam kelihatan dalam PDF.
 - Latar mesti sampai garis bleed (hijau); semua teks/logo dalam safe zone (biru).
 - Isi flap bawah & flap atas diputar 180° pada lembaran rata (supaya tegak selepas lipat).
 - Jangan guna `<mask>` SVG — Chromium tidak mencetaknya betul dalam PDF; guna clipPath/evenodd.

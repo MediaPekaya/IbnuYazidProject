@@ -18,6 +18,7 @@
    SAMPUL DUIT RAYA — die-line MP103 (ukuran tepat dari PDF-MP103)
    Semua koordinat dalam milimeter. Halaman 179 × 201.5 mm.
    ?reka=1|2    → pilih reka bentuk (lalai 1)
+   ?mod=lengkap → reka bentuk + ruang gam berwarna + garisan potong & lipat (tanpa tulisan)
    ?mod=cetak   → reka bentuk sahaja (hantar ke pencetak)
    ?mod=semak   → reka bentuk + die-line, garis lipat, bleed, safe zone
    ?mod=mockup  → pratonton sampul siap dilipat (depan & belakang)
@@ -239,6 +240,21 @@ function seni2() {
 }
 const seni = reka === '2' ? seni2 : seni1;
 
+// Ruang gam (Gluing Part) kiri & kanan — bentuk tepat dari die MP103
+const GAM_KIRI = 'M12.5,42 L2,44.813 C0.944,45.096 0.012,45.705 0,46.791 L0,116.769 C0.012,117.855 0.943,118.47 2,118.747 L12.5,121.5 Z';
+const GAM_KANAN = 'M166.5,42 L177,44.813 C178.06,45.097 178.996,45.711 179,46.806 L179,116.755 C178.996,117.85 178.061,118.469 177,118.747 L166.5,121.5 Z';
+function ruangGam() {
+  return [GAM_KIRI, GAM_KANAN].map(d => `<path d="${d}" fill="url(#marunG)"/><path d="${d}" fill="url(#corakEmas)" opacity="0.09"/>`).join('');
+}
+function garisPotong() {
+  return `<g fill="none" stroke="#EC008C" stroke-width="0.25">
+    <path d="${DIE}"/><path d="${SLIT}"/>
+    <line x1="12.5" y1="41" x2="166.5" y2="41" stroke-dasharray="1 0.8"/>
+    <line x1="12.833" y1="122.5" x2="166.167" y2="122.5" stroke-dasharray="1 0.8"/>
+    <line x1="12.5" y1="42" x2="12.5" y2="121.5" stroke-dasharray="1 0.8"/>
+    <line x1="166.5" y1="42" x2="166.5" y2="121.5" stroke-dasharray="1 0.8"/></g>`;
+}
+
 function panduan() {
   const b = G.bleed, s = G.safeDepan, sb = G.safeBelakang;
   return `<g fill="none" stroke-width="0.25">
@@ -298,6 +314,7 @@ function mockup() {
 const out = document.getElementById('out');
 if (mod === 'mockup') out.innerHTML = mockup();
 else if (mod === 'dieline') out.innerHTML = halaman(panduan());
+else if (mod === 'lengkap') out.innerHTML = halaman(ruangGam() + seni() + garisPotong());
 else out.innerHTML = halaman(seni() + (mod === 'semak' ? panduan() : ''));
 document.fonts.ready.then(() => { document.body.dataset.siap = '1'; });
 </script>

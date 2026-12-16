@@ -35,6 +35,7 @@ supaya tegak bila sampul dilipat dan diterbalikkan. `sampul.html` sudah buat ini
 - `hasil/reka-1/`, `hasil/reka-2/` — versi terkini siap jana.
 
 ## Hantar ke pencetak
+- `design-N-lengkap.pdf` = reka bentuk + **ruang gam kiri & kanan berwarna** + garisan potong (magenta) & lipat (putus-putus), tanpa sebarang tulisan — fail utama untuk user.
 - `design-N-cetak.pdf` = reka bentuk sahaja, saiz halaman sama dengan PDF-MP103 (boleh terus diletak atas templat mereka, sejajar 0,0).
 - `design-N-semak.pdf` = dengan die-line/lipat/safe zone untuk semakan.
 - PDF dalam RGB; jika pencetak minta CMYK, minta mereka tukar (warna marun/emas mungkin berubah sedikit) — minta proof dulu.

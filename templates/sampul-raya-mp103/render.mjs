@@ -1,6 +1,6 @@
 // Jana fail sampul duit raya MP103.
 //   node render.mjs [--out <folder>] [--reka 1|2]   (lalai: kedua-dua reka)
-// Hasil (setiap reka dalam <folder>/reka-N/): design-N-cetak.pdf (hantar ke pencetak), design-N-semak.pdf (dengan die-line),
+// Hasil (setiap reka dalam <folder>/reka-N/): design-N-lengkap.pdf (dengan ruang gam + garisan potong/lipat), design-N-cetak.pdf (hantar ke pencetak), design-N-semak.pdf (dengan die-line),
 //        design-N-cetak-600dpi.png, design-N-mockup.png (pratonton dilipat).
 import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright');
@@ -33,7 +33,7 @@ for (REKA of senaraiReka) {
 const od = path.join(outDir, 'reka-' + REKA);
 const nama = n => `design-${REKA}-${n}`;
 fs.mkdirSync(od, { recursive: true });
-for (const mod of ['cetak', 'semak']) {
+for (const mod of ['lengkap', 'cetak', 'semak']) {
   const page = await buka(mod);
   await page.pdf({ path: path.join(od, nama(`${mod}.pdf`)), width: '179mm', height: '201.5mm', printBackground: true, pageRanges: '1' });
   await page.close();
