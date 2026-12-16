@@ -18,7 +18,7 @@
    SAMPUL DUIT RAYA — die-line MP103 (ukuran tepat dari PDF-MP103)
    Semua koordinat dalam milimeter. Halaman 179 × 201.5 mm.
    ?reka=1|2    → pilih reka bentuk (lalai 1)
-   ?mod=lengkap → reka bentuk + ruang gam berwarna + garisan potong & lipat (tanpa tulisan)
+   ?mod=lengkap → reka bentuk + ruang gam berwarna + semua garisan PDF rujukan (bleed, potong, lipat, safe zone, label Gluing Part)
    ?mod=cetak   → reka bentuk sahaja (hantar ke pencetak)
    ?mod=semak   → reka bentuk + die-line, garis lipat, bleed, safe zone
    ?mod=mockup  → pratonton sampul siap dilipat (depan & belakang)
@@ -255,7 +255,7 @@ function garisPotong() {
     <line x1="166.5" y1="42" x2="166.5" y2="121.5" stroke-dasharray="1 0.8"/></g>`;
 }
 
-function panduan() {
+function panduan(warnaLabel = '#555') {
   const b = G.bleed, s = G.safeDepan, sb = G.safeBelakang;
   return `<g fill="none" stroke-width="0.25">
     <rect x="${b.x0}" y="${b.y0}" width="${b.x1 - b.x0}" height="${b.y1 - b.y0}" stroke="#00A651"/>
@@ -266,7 +266,7 @@ function panduan() {
     <line x1="166.5" y1="42" x2="166.5" y2="121.5" stroke="#ED1C24" stroke-dasharray="0.8 0.8"/>
     <rect x="${s.x0}" y="${s.y0}" width="${s.x1 - s.x0}" height="${s.y1 - s.y0}" stroke="#00AEEF"/>
     <rect x="${sb.x0}" y="${sb.y0}" width="${sb.x1 - sb.x0}" height="${sb.y1 - sb.y0}" stroke="#00AEEF"/></g>
-    <g font-family="Poppins" font-weight="500" font-size="2.6" fill="#555">
+    <g font-family="Poppins" font-weight="500" font-size="2.6" fill="${warnaLabel}">
       <text x="6" y="84" transform="rotate(-90 6 84)" text-anchor="middle">Gluing Part</text>
       <text x="173" y="84" transform="rotate(90 173 84)" text-anchor="middle">Gluing Part</text></g>`;
 }
@@ -314,7 +314,7 @@ function mockup() {
 const out = document.getElementById('out');
 if (mod === 'mockup') out.innerHTML = mockup();
 else if (mod === 'dieline') out.innerHTML = halaman(panduan());
-else if (mod === 'lengkap') out.innerHTML = halaman(ruangGam() + seni() + garisPotong());
+else if (mod === 'lengkap') out.innerHTML = halaman(ruangGam() + seni() + panduan('#FFF1C9'));
 else out.innerHTML = halaman(seni() + (mod === 'semak' ? panduan() : ''));
 document.fonts.ready.then(() => { document.body.dataset.siap = '1'; });
 </script>
