@@ -15,8 +15,8 @@ Fail: `templates/sampul-raya-mp103/` (baca `README.md` untuk jadual ukuran penuh
 1. Ubah teks/warna dalam `config.js` (depan: ucapan; belakang: nama, laman web, logo, khat).
 2. Reka bentuk ada dalam `sampul.html` (SVG unit mm). Jangan ubah geometri `G`, `DIE`, `SLIT` — disalin tepat dari PDF-MP103.
 3. Jana: `node templates/sampul-raya-mp103/render.mjs --out <folder> [--reka 1|2]` (lalai kedua-dua).
-4. Semak `mockup.png` (depan & belakang dilipat) dan tindih `sampul-cetak.pdf` atas `PDF-MP103-asal.pdf` untuk pastikan sejajar.
-5. Hantar `sampul-cetak.pdf` (dan `sampul-semak.pdf` untuk rujukan) kepada pencetak.
+4. Semak `design-N-mockup.png` (depan & belakang dilipat) dan tindih `design-N-cetak.pdf` atas `PDF-MP103-asal.pdf` untuk pastikan sejajar.
+5. Hantar `design-N-cetak.pdf` (dan `design-N-semak.pdf` untuk rujukan) kepada pencetak.
 
 ## Peraturan
 - Latar mesti sampai garis bleed (hijau); semua teks/logo dalam safe zone (biru).

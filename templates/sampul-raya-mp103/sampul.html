@@ -259,8 +259,8 @@ function halaman(isi) {
 function mockup() {
   // Depan: badan (12.5–166.5 × 41–122.5) seperti dicetak.
   // Belakang: flap dilipat (putaran 180°): flap bawah (x,y)→(179−x, 245−y), flap atas (x,y)→(179−x, 82−y).
-  const pw = 154, ph = 81.5, pad = 14, gap = 18, Wm = pad * 2 + pw * 2 + gap, Hm = ph + 34;
-  const ox1 = pad - 12.5, ox2 = pad + pw + gap - 12.5, oy = 16 - 41;
+  const pw = 154, ph = 81.5, pad = 14, gap = 18, Wm = pad * 2 + pw * 2 + gap, Hm = ph + 46;
+  const ox1 = pad - 12.5, ox2 = pad + pw + gap - 12.5, oy = 28 - 41;
   const lapis = (ox) => `<g transform="translate(${ox},${oy})">`;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${Wm * 8}" height="${Hm * 8}" viewBox="0 0 ${Wm} ${Hm}">
   ${FON}<defs>${DEFS}
@@ -274,9 +274,10 @@ function mockup() {
   </defs>
   <rect width="${Wm}" height="${Hm}" fill="url(#meja)"/>
   <g font-family="Poppins" font-weight="600" font-size="3.2" fill="#6E0F17" letter-spacing="0.6" text-anchor="middle">
-    <text x="${pad + pw / 2}" y="10.5">DEPAN</text><text x="${pad + pw + gap + pw / 2}" y="10.5">BELAKANG</text></g>
+    <text x="${pad + pw / 2}" y="22.5">DEPAN</text><text x="${pad + pw + gap + pw / 2}" y="22.5">BELAKANG</text></g>
+  <text x="${Wm / 2}" y="13" text-anchor="middle" font-family="Playfair" font-weight="700" font-size="8" fill="#6E0F17">Design ${reka}</text>
   <g font-family="Poppins" font-weight="500" font-size="2.6" fill="#7a6a5a" text-anchor="middle">
-    <text x="${Wm / 2}" y="${Hm - 6}">Saiz siap 154 × 81.5 mm · die-line MP103</text></g>
+    <text x="${Wm / 2}" y="${Hm - 6}">Design ${reka} · Saiz siap 154 × 81.5 mm · die-line MP103</text></g>
 
   ${lapis(ox1)}<g filter="url(#bayang)"><g clip-path="url(#klipBadan)"><use href="#seni"/></g></g></g>
 

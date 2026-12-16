@@ -1,7 +1,7 @@
 // Jana fail sampul duit raya MP103.
 //   node render.mjs [--out <folder>] [--reka 1|2]   (lalai: kedua-dua reka)
-// Hasil (setiap reka dalam <folder>/reka-N/): sampul-cetak.pdf (hantar ke pencetak), sampul-semak.pdf (dengan die-line),
-//        sampul-cetak-600dpi.png, mockup.png (pratonton dilipat).
+// Hasil (setiap reka dalam <folder>/reka-N/): design-N-cetak.pdf (hantar ke pencetak), design-N-semak.pdf (dengan die-line),
+//        design-N-cetak-600dpi.png, design-N-mockup.png (pratonton dilipat).
 import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright');
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -31,10 +31,11 @@ async function buka(mod, opts = {}) {
 }
 for (REKA of senaraiReka) {
 const od = path.join(outDir, 'reka-' + REKA);
+const nama = n => `design-${REKA}-${n}`;
 fs.mkdirSync(od, { recursive: true });
 for (const mod of ['cetak', 'semak']) {
   const page = await buka(mod);
-  await page.pdf({ path: path.join(od, `sampul-${mod}.pdf`), width: '179mm', height: '201.5mm', printBackground: true, pageRanges: '1' });
+  await page.pdf({ path: path.join(od, nama(`${mod}.pdf`)), width: '179mm', height: '201.5mm', printBackground: true, pageRanges: '1' });
   await page.close();
   // Chromium bundarkan saiz halaman ke piksel; set semula kotak PDF kepada saiz tepat MP103 (507.402 × 571.182 pt).
   execFileSync('python3', ['-I', '-c', `
@@ -49,17 +50,17 @@ for pg in r.pages:
     w.add_page(pg)
 w.add_metadata({'/Title': 'Sampul Duit Raya MP103'})
 w.write(sys.argv[1])
-`, path.join(od, `sampul-${mod}.pdf`)]);
+`, path.join(od, nama(`${mod}.pdf`))]);
 }
 { // PNG 600 dpi: 179mm = 4228 px
   const s = 600 / 25.4 / (96 / 25.4); // px CSS → 600dpi
   const page = await buka('cetak', { viewport: { width: Math.ceil(179 * 96 / 25.4), height: Math.ceil(201.5 * 96 / 25.4) }, deviceScaleFactor: s });
-  await page.locator('svg').first().screenshot({ path: path.join(od, 'sampul-cetak-600dpi.png') });
+  await page.locator('svg').first().screenshot({ path: path.join(od, nama('cetak-600dpi.png')) });
   await page.close();
 }
 {
   const page = await buka('mockup', { viewport: { width: 1500, height: 600 }, deviceScaleFactor: 1 });
-  await page.locator('svg').first().screenshot({ path: path.join(od, 'mockup.png') });
+  await page.locator('svg').first().screenshot({ path: path.join(od, nama('mockup.png')) });
   await page.close();
 }
 }

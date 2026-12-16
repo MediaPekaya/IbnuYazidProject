@@ -31,11 +31,11 @@ supaya tegak bila sampul dilipat dan diterbalikkan. `sampul.html` sudah buat ini
 - `config.js` — teks & warna (ubah di sini).
 - `sampul.html` — penjana SVG (`?reka=1|2` & `?mod=cetak` | `semak` | `mockup` | `dieline`).
 - `khat-sampul.js` — khat Jawi Permata Camar (vektor) untuk diwarnakan emas.
-- `render.mjs` — `node render.mjs [--out folder] [--reka 1|2]` → setiap reka dalam `reka-N/`: `sampul-cetak.pdf`, `sampul-semak.pdf`, `sampul-cetak-600dpi.png`, `mockup.png`.
+- `render.mjs` — `node render.mjs [--out folder] [--reka 1|2]` → setiap reka dalam `reka-N/`: `design-N-cetak.pdf`, `design-N-semak.pdf`, `design-N-cetak-600dpi.png`, `design-N-mockup.png`.
 - `hasil/reka-1/`, `hasil/reka-2/` — versi terkini siap jana.
 
 ## Hantar ke pencetak
-- `sampul-cetak.pdf` = reka bentuk sahaja, saiz halaman sama dengan PDF-MP103 (boleh terus diletak atas templat mereka, sejajar 0,0).
-- `sampul-semak.pdf` = dengan die-line/lipat/safe zone untuk semakan.
+- `design-N-cetak.pdf` = reka bentuk sahaja, saiz halaman sama dengan PDF-MP103 (boleh terus diletak atas templat mereka, sejajar 0,0).
+- `design-N-semak.pdf` = dengan die-line/lipat/safe zone untuk semakan.
 - PDF dalam RGB; jika pencetak minta CMYK, minta mereka tukar (warna marun/emas mungkin berubah sedikit) — minta proof dulu.
 - Warna emas ialah warna cetak biasa (bukan hot-stamping). Jika mahu foil emas, perlu fail spot berasingan.
