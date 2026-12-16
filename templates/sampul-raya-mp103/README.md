@@ -22,7 +22,7 @@ supaya tegak bila sampul dilipat dan diterbalikkan. `sampul.html` sudah buat ini
 
 ## Dua reka bentuk
 - **Reka 1**: depan marun/emas (Selamat Hari Raya Aidilfitri, ketupat), belakang krim (logo + khat + permatacamar.org).
-- **Reka 2** (spesifikasi user): marun + emas penuh. Depan: khat Jawi (CalliPro, vektor `khat-sampul.js`),
+- **Reka 2** (spesifikasi user): depan marun + emas terang, belakang krim (tulisan marun) seperti Reka 1. Depan: khat Jawi (CalliPro, vektor `khat-sampul.js`),
   *Kompleks Anak Yatim Permata Camar*, **Salam Aidilfitri**, Maaf Zahir & Batin. Belakang: akaun bank
   (MAYBANK 5560 9324 1185 · CIMB BANK 8603 2193 87) + Badan Kebajikan Anak Anak Yatim dan Miskin Nadwah Permata Camar + https://permatacamar.org (paling bawah).
   Teks dalam `config.js` → `reka2`.

@@ -95,6 +95,7 @@ const FON = `<style>
   @font-face { font-family: 'Playfair'; src: url('${C.fonts}PlayfairDisplay-italic-var.woff2') format('woff2'); font-weight: 400 900; font-style: italic; }
   @font-face { font-family: 'Poppins'; src: url('${C.fonts}Poppins-500.woff2') format('woff2'); font-weight: 500; }
   @font-face { font-family: 'Poppins'; src: url('${C.fonts}Poppins-600.woff2') format('woff2'); font-weight: 600; }
+  @font-face { font-family: 'Poppins'; src: url('${C.fonts}Poppins-700.woff2') format('woff2'); font-weight: 700; }
 </style>`;
 
 // ---- Defs bersama ----
@@ -188,27 +189,30 @@ function seni2() {
   const kW = 78, kH = kW * kvh / kvw, ky = 58.6;            // khat 78 × 14.8 mm
   // Belakang tegak (diputar 180° di bawah)
   const fb = { x0: sb.x0 + 0.6, y0: sb.y0 + 0.6, x1: sb.x1 - 0.6, y1: sb.y1 - 0.6 };
+  // Belakang latar krim (seperti Reka 1): tulisan marun, hiasan emas klasik
+  const MR = K.marun, EK = K.emas;
   const barisAkaun = B.akaun.map((a, i) => {
     const y = 135.4 + i * 7;
-    return `<text x="84" y="${y}" text-anchor="end" font-family="Poppins" font-weight="600" font-size="3.1" letter-spacing="0.5" fill="${EM.c}">${a.bank}</text>
-      <text x="87.2" y="${y}" text-anchor="middle" font-family="Poppins" font-weight="600" font-size="3.1" fill="${EM.e}">:</text>
-      <text x="90.4" y="${y}" font-family="Poppins" font-weight="600" font-size="4.3" letter-spacing="0.35" fill="${EM.g}">${a.no}</text>`;
+    return `<text x="84" y="${y}" text-anchor="end" font-family="Poppins" font-weight="600" font-size="3.1" letter-spacing="0.5" fill="${MR}">${a.bank}</text>
+      <text x="87.2" y="${y}" text-anchor="middle" font-family="Poppins" font-weight="600" font-size="3.1" fill="${EK}">:</text>
+      <text x="90.4" y="${y}" font-family="Poppins" font-weight="700" font-size="4.3" letter-spacing="0.35" fill="${MR}">${a.no}</text>`;
   }).join('');
   const belakang = `
-    <rect x="${fb.x0}" y="${fb.y0}" width="${f(fb.x1 - fb.x0)}" height="${f(fb.y1 - fb.y0)}" rx="1.6" fill="none" stroke="${EM.g}" stroke-width="0.35"/>
-    <rect x="${fb.x0 + 1}" y="${fb.y0 + 1}" width="${f(fb.x1 - fb.x0 - 2)}" height="${f(fb.y1 - fb.y0 - 2)}" rx="1.1" fill="none" stroke="${EM.e}" stroke-width="0.12" opacity="0.8"/>
+    <rect x="${fb.x0}" y="${fb.y0}" width="${f(fb.x1 - fb.x0)}" height="${f(fb.y1 - fb.y0)}" rx="1.6" fill="none" stroke="url(#emasG)" stroke-width="0.4"/>
+    <rect x="${fb.x0 + 1}" y="${fb.y0 + 1}" width="${f(fb.x1 - fb.x0 - 2)}" height="${f(fb.y1 - fb.y0 - 2)}" rx="1.1" fill="none" stroke="${EK}" stroke-width="0.14" opacity="0.9"/>
     ${barisAkaun}
-    <line x1="${cx - 52}" y1="146.6" x2="${cx + 52}" y2="146.6" stroke="${EM.e}" stroke-width="0.15" opacity="0.7"/>
-    <text x="${cx}" y="151.4" text-anchor="middle" font-family="Poppins" font-weight="600" font-size="2.25" letter-spacing="0.28" fill="${EM.c}">${B.badan}</text>
-    ${pemisah(cx, 154.3, 30, EM.e)}
-    <text x="${cx}" y="158.6" text-anchor="middle" font-family="Poppins" font-weight="500" font-size="2.8" letter-spacing="0.3" fill="${EM.g}">${B.web}</text>`;
+    <line x1="${cx - 52}" y1="146.6" x2="${cx + 52}" y2="146.6" stroke="${EK}" stroke-width="0.18"/>
+    <text x="${cx}" y="151.4" text-anchor="middle" font-family="Poppins" font-weight="600" font-size="2.25" letter-spacing="0.28" fill="${MR}">${B.badan}</text>
+    ${pemisah(cx, 154.3, 30, EK)}
+    <text x="${cx}" y="158.6" text-anchor="middle" font-family="Poppins" font-weight="500" font-size="2.8" letter-spacing="0.3" fill="#8F6E25">${B.web}</text>`;
 
   return `
-  <!-- Latar marun penuh + corak emas pudar -->
-  <rect x="${b.x0}" y="0" width="${b.x1 - b.x0}" height="${b.y1}" fill="url(#marunG)"/>
-  <rect x="${b.x0}" y="${G.lipatBawah}" width="${b.x1 - b.x0}" height="${b.y1 - G.lipatBawah}" fill="url(#marunB)"/>
-  <rect x="${b.x0}" y="0" width="${b.x1 - b.x0}" height="${b.y1}" fill="url(#corakEmas)" opacity="0.09"/>
-  <rect x="${b.x0}" y="${G.lipatBawah + 1.5}" width="${b.x1 - b.x0}" height="0.45" fill="${EM.g}"/>
+  <!-- Latar: marun (flap atas + depan), krim (flap bawah / belakang) seperti Reka 1 -->
+  <rect x="${b.x0}" y="0" width="${b.x1 - b.x0}" height="${G.lipatBawah + 1.5}" fill="url(#marunG)"/>
+  <rect x="${b.x0}" y="0" width="${b.x1 - b.x0}" height="${G.lipatBawah + 1.5}" fill="url(#corakEmas)" opacity="0.09"/>
+  <rect x="${b.x0}" y="${G.lipatBawah + 1.5}" width="${b.x1 - b.x0}" height="${b.y1 - G.lipatBawah - 1.5}" fill="${K.krim}"/>
+  <rect x="${b.x0}" y="${G.lipatBawah + 1.5}" width="${b.x1 - b.x0}" height="${b.y1 - G.lipatBawah - 1.5}" fill="url(#corakMarun)" opacity="0.07"/>
+  <rect x="${b.x0}" y="${G.lipatBawah + 1.5}" width="${b.x1 - b.x0}" height="0.45" fill="url(#emasG)"/>
   <rect x="${b.x0}" y="${G.lipatAtas - 1.95}" width="${b.x1 - b.x0}" height="0.45" fill="${EM.g}"/>
 
   <!-- Flap atas: garis emas ikut tepi die + roset -->
