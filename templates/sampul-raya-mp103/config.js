@@ -10,7 +10,7 @@ window.SAMPUL_CONFIG = {
   belakang: {
     nama: 'Kompleks Anak Yatim Permata Camar',
     web: 'permatacamar.org',
-    ucapan: 'Ikhlas daripada keluarga besar'
+    ucapan: 'Ikhlas dari kami :'
   },
   // ---- REKA 2 (spesifikasi user: marun + emas, khat CalliPro, akaun bank di belakang) ----
   reka2: {
