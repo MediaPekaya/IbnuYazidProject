@@ -20,11 +20,19 @@ Templat asal: `PDF-MP103-asal.pdf`.
 **Penting:** isi flap bawah (belakang) dan flap atas dicetak **terbalik 180°** pada lembaran rata,
 supaya tegak bila sampul dilipat dan diterbalikkan. `sampul.html` sudah buat ini automatik.
 
+## Dua reka bentuk
+- **Reka 1**: depan marun/emas (Selamat Hari Raya Aidilfitri, ketupat), belakang krim (logo + khat + permatacamar.org).
+- **Reka 2** (spesifikasi user): marun + emas penuh. Depan: khat Jawi (CalliPro, vektor `khat-sampul.js`),
+  *Kompleks Anak Yatim Permata Camar*, **Salam Aidilfitri**, Maaf Zahir & Batin. Belakang: No Akaun Bank
+  (MAYBANK 5560 9324 1185 · CIMB BANK 8603 2193 87) + Badan Kebajikan Anak Anak Yatim dan Miskin Nadwah Permata Camar.
+  Teks dalam `config.js` → `reka2`.
+
 ## Fail
 - `config.js` — teks & warna (ubah di sini).
-- `sampul.html` — penjana SVG (`?mod=cetak` | `semak` | `mockup` | `dieline`).
-- `render.mjs` — `node render.mjs [--out folder]` → `sampul-cetak.pdf`, `sampul-semak.pdf`, `sampul-cetak-600dpi.png`, `mockup.png`.
-- `hasil/` — versi terkini siap jana.
+- `sampul.html` — penjana SVG (`?reka=1|2` & `?mod=cetak` | `semak` | `mockup` | `dieline`).
+- `khat-sampul.js` — khat Jawi Permata Camar (vektor) untuk diwarnakan emas.
+- `render.mjs` — `node render.mjs [--out folder] [--reka 1|2]` → setiap reka dalam `reka-N/`: `sampul-cetak.pdf`, `sampul-semak.pdf`, `sampul-cetak-600dpi.png`, `mockup.png`.
+- `hasil/reka-1/`, `hasil/reka-2/` — versi terkini siap jana.
 
 ## Hantar ke pencetak
 - `sampul-cetak.pdf` = reka bentuk sahaja, saiz halaman sama dengan PDF-MP103 (boleh terus diletak atas templat mereka, sejajar 0,0).

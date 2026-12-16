@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>Sampul Duit Raya MP103</title>
 <script src="config.js"></script>
+<script src="khat-sampul.js"></script>
 <style>
   html, body { margin: 0; padding: 0; background: #fff; }
   svg { display: block; }
@@ -16,12 +17,14 @@
 /* ==================================================================
    SAMPUL DUIT RAYA — die-line MP103 (ukuran tepat dari PDF-MP103)
    Semua koordinat dalam milimeter. Halaman 179 × 201.5 mm.
+   ?reka=1|2    → pilih reka bentuk (lalai 1)
    ?mod=cetak   → reka bentuk sahaja (hantar ke pencetak)
    ?mod=semak   → reka bentuk + die-line, garis lipat, bleed, safe zone
    ?mod=mockup  → pratonton sampul siap dilipat (depan & belakang)
    ================================================================== */
 const C = window.SAMPUL_CONFIG, K = C.warna;
-const mod = new URLSearchParams(location.search).get('mod') || 'semak';
+const Q = new URLSearchParams(location.search);
+const mod = Q.get('mod') || 'semak', reka = Q.get('reka') || '1';
 
 // ---- Geometri tepat (mm) ----
 const G = {
@@ -96,6 +99,8 @@ const DEFS = `
     <stop offset="0.55" stop-color="#B08A35"/><stop offset="1" stop-color="#E9CF86"/></linearGradient>
   <radialGradient id="marunG" gradientUnits="userSpaceOnUse" cx="89.5" cy="60" r="105">
     <stop offset="0" stop-color="#8E1D28"/><stop offset="0.6" stop-color="${K.marun}"/><stop offset="1" stop-color="${K.marunGelap}"/></radialGradient>
+  <radialGradient id="marunB" gradientUnits="userSpaceOnUse" cx="89.5" cy="145" r="80">
+    <stop offset="0" stop-color="#871A25"/><stop offset="0.65" stop-color="${K.marun}"/><stop offset="1" stop-color="${K.marunGelap}"/></radialGradient>
   <pattern id="corakEmas" width="12" height="12" patternUnits="userSpaceOnUse" x="1.5" y="5">
     <g fill="none" stroke="${K.emas}" stroke-width="0.18">
       <path d="${star8(6, 6, 3.6)}"/><path d="${star8(0, 0, 3.6)}"/><path d="${star8(12, 0, 3.6)}"/>
@@ -109,8 +114,8 @@ const DEFS = `
     </g></pattern>
   <clipPath id="klipFlapAtas"><path d="${FLAP_ATAS}"/></clipPath>`;
 
-// ---- Reka bentuk penuh (lembaran rata) ----
-function seni() {
+// ---- REKA 1: reka bentuk penuh (lembaran rata) ----
+function seni1() {
   const b = G.bleed, s = G.safeDepan, sb = G.safeBelakang, D = C.depan, B = C.belakang;
   const cx = 89.5;
   const fr = { x0: s.x0 + 2, y0: s.y0 + 2, x1: s.x1 - 2, y1: s.y1 - 2 };
@@ -156,6 +161,69 @@ function seni() {
   <!-- BELAKANG (diputar 180°) -->
   <g transform="rotate(180 ${cx} ${(sb.y0 + sb.y1) / 2})">${belakang}</g>`;
 }
+
+// Khat Jawi vektor (CalliPro) diletak dalam kotak (x, y, lebar) dengan warna/gradien.
+function khat(x, y, w, isi) {
+  const [vx, vy, vw, vh] = KHAT_SAMPUL.viewBox.split(' ').map(Number), k = w / vw;
+  return `<g transform="translate(${f(x)},${f(y)}) scale(${k}) translate(${-vx},${-vy})" fill="${isi}">` +
+    KHAT_SAMPUL.d.map(d => `<path d="${d}"/>`).join('') + '</g>';
+}
+
+// ---- REKA 2: marun + emas, khat, akaun bank ----
+function seni2() {
+  const b = G.bleed, s = G.safeDepan, sb = G.safeBelakang, R = C.reka2, D = R.depan, B = R.belakang;
+  const cx = 89.5, cyB = (sb.y0 + sb.y1) / 2;
+  const fr = { x0: s.x0 + 2, y0: s.y0 + 2, x1: s.x1 - 2, y1: s.y1 - 2 };
+  const [, , kvw, kvh] = KHAT_SAMPUL.viewBox.split(' ').map(Number);
+  const kW = 78, kH = kW * kvh / kvw, ky = 57.2;            // khat 78 × 14.8 mm
+  // Belakang tegak (diputar 180° di bawah)
+  const fb = { x0: sb.x0 + 0.6, y0: sb.y0 + 0.6, x1: sb.x1 - 0.6, y1: sb.y1 - 0.6 };
+  const barisAkaun = B.akaun.map((a, i) => {
+    const y = 143.2 + i * 6.6;
+    return `<text x="84" y="${y}" text-anchor="end" font-family="Poppins" font-weight="600" font-size="3.1" letter-spacing="0.5" fill="${K.emasCerah}">${a.bank}</text>
+      <text x="87.2" y="${y}" text-anchor="middle" font-family="Poppins" font-weight="600" font-size="3.1" fill="${K.emas}">:</text>
+      <text x="90.4" y="${y}" font-family="Poppins" font-weight="600" font-size="4.3" letter-spacing="0.35" fill="url(#emasG)">${a.no}</text>`;
+  }).join('');
+  const belakang = `
+    <rect x="${fb.x0}" y="${fb.y0}" width="${f(fb.x1 - fb.x0)}" height="${f(fb.y1 - fb.y0)}" rx="1.6" fill="none" stroke="url(#emasG)" stroke-width="0.35"/>
+    <rect x="${fb.x0 + 1}" y="${fb.y0 + 1}" width="${f(fb.x1 - fb.x0 - 2)}" height="${f(fb.y1 - fb.y0 - 2)}" rx="1.1" fill="none" stroke="${K.emas}" stroke-width="0.12" opacity="0.8"/>
+    <text x="${cx}" y="133.4" text-anchor="middle" font-family="Poppins" font-weight="600" font-size="2.9" letter-spacing="1.3" fill="${K.emasCerah}">${B.tajuk.toUpperCase()}</text>
+    ${pemisah(cx, 136.4, 40, K.emas)}
+    ${barisAkaun}
+    <line x1="${cx - 52}" y1="154" x2="${cx + 52}" y2="154" stroke="${K.emas}" stroke-width="0.15" opacity="0.7"/>
+    <text x="${cx}" y="158.6" text-anchor="middle" font-family="Poppins" font-weight="600" font-size="2.25" letter-spacing="0.28" fill="${K.emasCerah}">${B.badan}</text>`;
+
+  return `
+  <!-- Latar marun penuh + corak emas pudar -->
+  <rect x="${b.x0}" y="0" width="${b.x1 - b.x0}" height="${b.y1}" fill="url(#marunG)"/>
+  <rect x="${b.x0}" y="${G.lipatBawah}" width="${b.x1 - b.x0}" height="${b.y1 - G.lipatBawah}" fill="url(#marunB)"/>
+  <rect x="${b.x0}" y="0" width="${b.x1 - b.x0}" height="${b.y1}" fill="url(#corakEmas)" opacity="0.13"/>
+  <rect x="${b.x0}" y="${G.lipatBawah + 1.5}" width="${b.x1 - b.x0}" height="0.45" fill="url(#emasG)"/>
+  <rect x="${b.x0}" y="${G.lipatAtas - 1.95}" width="${b.x1 - b.x0}" height="0.45" fill="url(#emasG)"/>
+
+  <!-- Flap atas: garis emas ikut tepi die + roset -->
+  <g clip-path="url(#klipFlapAtas)" fill="none">
+    <path d="${FLAP_ATAS_TEPI}" stroke="${K.emas}" stroke-width="6.2"/>
+    <path d="${FLAP_ATAS_TEPI}" stroke="url(#marunG)" stroke-width="5.6"/>
+    <path d="${FLAP_ATAS_TEPI}" stroke="url(#corakEmas)" stroke-width="5.6" opacity="0.13"/></g>
+  ${roset(cx, 17.5, 2.8)}
+
+  <!-- DEPAN -->
+  <rect x="${fr.x0}" y="${fr.y0}" width="${fr.x1 - fr.x0}" height="${fr.y1 - fr.y0}" fill="none" stroke="url(#emasG)" stroke-width="0.4"/>
+  <rect x="${fr.x0 + 1.2}" y="${fr.y0 + 1.2}" width="${fr.x1 - fr.x0 - 2.4}" height="${fr.y1 - fr.y0 - 2.4}" fill="none" stroke="${K.emas}" stroke-width="0.15" opacity="0.85"/>
+  ${roset(fr.x0, fr.y0, 2.4)}${roset(fr.x1, fr.y0, 2.4)}${roset(fr.x0, fr.y1, 2.4)}${roset(fr.x1, fr.y1, 2.4)}
+  ${ketupat(31, 66, 5, fr.y0 + 1.2)}${ketupat(148, 66, 5, fr.y0 + 1.2)}
+  ${bulanSabit(29.5, 98.5, 2.6, 'url(#emasG)')}${bulanSabit(147.5, 98.5, 2.6, 'url(#emasG)')}
+  ${khat(cx - kW / 2, ky, kW, 'url(#emasG)')}
+  <text x="${cx}" y="${f(ky + kH + 4.6)}" text-anchor="middle" font-family="Poppins" font-weight="600" font-size="2.75" letter-spacing="0.7" fill="${K.emasCerah}">${D.nama.toUpperCase()}</text>
+  ${pemisah(cx, f(ky + kH + 7.9), 56, K.emas)}
+  <text x="${cx}" y="${f(ky + kH + 22)}" text-anchor="middle" font-family="Playfair" font-weight="700" font-size="13.5" fill="url(#emasG)" letter-spacing="0.15">${D.tajuk}</text>
+  <text x="${cx}" y="${f(ky + kH + 30.6)}" text-anchor="middle" font-family="Poppins" font-weight="600" font-size="3.3" letter-spacing="1.2" fill="#FFF6E2">${D.sub.toUpperCase()}</text>
+
+  <!-- BELAKANG (diputar 180°) -->
+  <g transform="rotate(180 ${cx} ${cyB})">${belakang}</g>`;
+}
+const seni = reka === '2' ? seni2 : seni1;
 
 function panduan() {
   const b = G.bleed, s = G.safeDepan, sb = G.safeBelakang;

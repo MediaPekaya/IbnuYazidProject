@@ -24,7 +24,7 @@ Poster/carousel 2 gambar setiap slaid dengan **bingkai moden kemas setiap gambar
 **Tab 🏷️ Name Tag** (`nametag.js`): nama pelajar + *MINGGU ORIENTASI*, 3 gaya (Jalur nama · Panel tegak · Klasik peach; warna maroon, teks custom, logo & khat kecil), saiz ikut kad bekas PVC name badge (melintang 95×55 · 96×60 · 104×71, menegak 57×90 · 62×97 · 70×102 · 77×102 · 94×141 mm), gambar latar + overlay peach pudar ke atas, logo **PNG sahaja** (logo tunggal / khat Jawi / kedua-dua; logo bawaan dah ada strok putih), khat Jawi auto hitam (latar cerah) / putih (latar gelap), 11 fon, cetak terus **PDF** (pilih atau semua, A4 atau 1 tag/muka). **🕘 Sejarah projek** (`sejarah.js`, butang ☰ seperti senarai chat; panel sisi kekal, tutup hanya dengan ✕/☰, tolak kandungan ke kanan di skrin lebar): projek bernama (cth *RMC Club Motor*) simpan gambar + copywriting + berita bersama, klik pulih semua; sejarah Name Tag ikut tarikh + nama yang dijana sahaja.
 
 ## Sampul duit raya MP103
-Reka bentuk sampul duit raya ikut die-line pencetak MP103 (179×201.5 mm, saiz siap 154×81.5 mm; flap belakang diputar 180°): skill `sampul-raya-mp103`, fail `templates/sampul-raya-mp103/` (jana: `node render.mjs`).
+Reka bentuk sampul duit raya ikut die-line pencetak MP103 (179×201.5 mm, saiz siap 154×81.5 mm; flap belakang diputar 180°): skill `sampul-raya-mp103`, fail `templates/sampul-raya-mp103/` (jana: `node render.mjs`). Dua reka: Reka 1 (awal) & Reka 2 (marun+emas, khat CalliPro, akaun bank Maybank/CIMB di belakang).
 
 ## Google Antigravity
 Repo ini juga sedia untuk Antigravity: `.agents/skills` (symlink ke `.claude/skills`), `AGENTS.md` (rules), `.agents/mcp_config.json` (Higgsfield). Panduan: `docs/antigravity.md`; baiki/sediakan dengan `.claude/scripts/antigravity-setup.sh`.

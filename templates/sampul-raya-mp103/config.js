@@ -1,4 +1,4 @@
-/* Tetapan sampul duit raya MP103 — ubah teks/warna di sini sahaja.
+/* Tetapan sampul duit raya MP103 (Reka 1 = depan/belakang di bawah; Reka 2 = reka2) — ubah teks/warna di sini sahaja.
    Ukuran die-line TIDAK diubah (diambil tepat dari PDF-MP103). */
 window.SAMPUL_CONFIG = {
   depan: {
@@ -11,6 +11,22 @@ window.SAMPUL_CONFIG = {
     nama: 'Kompleks Anak Yatim Permata Camar',
     web: 'permatacamar.org',
     ucapan: 'Ikhlas daripada keluarga besar'
+  },
+  // ---- REKA 2 (spesifikasi user: marun + emas, khat CalliPro, akaun bank di belakang) ----
+  reka2: {
+    depan: {
+      nama: 'Kompleks Anak Yatim Permata Camar',   // bawah khat Jawi
+      tajuk: 'Salam Aidilfitri',
+      sub: 'Maaf Zahir & Batin'
+    },
+    belakang: {
+      tajuk: 'No Akaun Bank',
+      akaun: [
+        { bank: 'MAYBANK', no: '5560 9324 1185' },
+        { bank: 'CIMB BANK', no: '8603 2193 87' }
+      ],
+      badan: 'BADAN KEBAJIKAN ANAK ANAK YATIM DAN MISKIN NADWAH PERMATA CAMAR'
+    }
   },
   warna: {
     marun: '#6E0F17',

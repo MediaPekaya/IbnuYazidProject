@@ -7,10 +7,14 @@ description: Reka bentuk sampul duit raya (envelope) ikut die-line pencetak MP10
 
 Fail: `templates/sampul-raya-mp103/` (baca `README.md` untuk jadual ukuran penuh).
 
+## Reka bentuk
+- Reka 1: depan marun/emas + belakang krim (logo, khat, web).
+- Reka 2 (spesifikasi user): marun + emas penuh; depan khat Jawi emas + nama kompleks + Salam Aidilfitri + Maaf Zahir & Batin; belakang No Akaun Bank (Maybank, CIMB) + nama badan kebajikan. Teks dalam `config.js` → `reka2`. Semak semula nombor akaun dengan user sebelum cetak.
+
 ## Langkah
 1. Ubah teks/warna dalam `config.js` (depan: ucapan; belakang: nama, laman web, logo, khat).
 2. Reka bentuk ada dalam `sampul.html` (SVG unit mm). Jangan ubah geometri `G`, `DIE`, `SLIT` — disalin tepat dari PDF-MP103.
-3. Jana: `node templates/sampul-raya-mp103/render.mjs --out <folder>`.
+3. Jana: `node templates/sampul-raya-mp103/render.mjs --out <folder> [--reka 1|2]` (lalai kedua-dua).
 4. Semak `mockup.png` (depan & belakang dilipat) dan tindih `sampul-cetak.pdf` atas `PDF-MP103-asal.pdf` untuk pastikan sejajar.
 5. Hantar `sampul-cetak.pdf` (dan `sampul-semak.pdf` untuk rujukan) kepada pencetak.
 
