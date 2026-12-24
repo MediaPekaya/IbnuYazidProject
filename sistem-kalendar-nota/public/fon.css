@@ -1,0 +1,75 @@
+/* Fon Google (lesen OFL). "No X" = fon X untuk digit sahaja (fon nombor berasingan). */
+@font-face{font-family:'Mochiy Pop One';font-style:normal;font-weight:400;font-display:swap;src:url(aset/fon/MochiyPopOne-400.woff2) format('woff2');}
+@font-face{font-family:'No Mochiy Pop One';font-style:normal;font-weight:400;font-display:swap;src:url(aset/fon/MochiyPopOne-400.woff2) format('woff2');unicode-range:U+0030-0039,U+0025;}
+@font-face{font-family:'Cherry Bomb One';font-style:normal;font-weight:400;font-display:swap;src:url(aset/fon/CherryBombOne-400.woff2) format('woff2');}
+@font-face{font-family:'No Cherry Bomb One';font-style:normal;font-weight:400;font-display:swap;src:url(aset/fon/CherryBombOne-400.woff2) format('woff2');unicode-range:U+0030-0039,U+0025;}
+@font-face{font-family:'Potta One';font-style:normal;font-weight:400;font-display:swap;src:url(aset/fon/PottaOne-400.woff2) format('woff2');}
+@font-face{font-family:'No Potta One';font-style:normal;font-weight:400;font-display:swap;src:url(aset/fon/PottaOne-400.woff2) format('woff2');unicode-range:U+0030-0039,U+0025;}
+@font-face{font-family:'RocknRoll One';font-style:normal;font-weight:400;font-display:swap;src:url(aset/fon/RocknRollOne-400.woff2) format('woff2');}
+@font-face{font-family:'No RocknRoll One';font-style:normal;font-weight:400;font-display:swap;src:url(aset/fon/RocknRollOne-400.woff2) format('woff2');unicode-range:U+0030-0039,U+0025;}
+@font-face{font-family:'Dela Gothic One';font-style:normal;font-weight:400;font-display:swap;src:url(aset/fon/DelaGothicOne-400.woff2) format('woff2');}
+@font-face{font-family:'No Dela Gothic One';font-style:normal;font-weight:400;font-display:swap;src:url(aset/fon/DelaGothicOne-400.woff2) format('woff2');unicode-range:U+0030-0039,U+0025;}
+@font-face{font-family:'Yusei Magic';font-style:normal;font-weight:400;font-display:swap;src:url(aset/fon/YuseiMagic-400.woff2) format('woff2');}
+@font-face{font-family:'No Yusei Magic';font-style:normal;font-weight:400;font-display:swap;src:url(aset/fon/YuseiMagic-400.woff2) format('woff2');unicode-range:U+0030-0039,U+0025;}
+@font-face{font-family:'Hachi Maru Pop';font-style:normal;font-weight:400;font-display:swap;src:url(aset/fon/HachiMaruPop-400.woff2) format('woff2');}
+@font-face{font-family:'No Hachi Maru Pop';font-style:normal;font-weight:400;font-display:swap;src:url(aset/fon/HachiMaruPop-400.woff2) format('woff2');unicode-range:U+0030-0039,U+0025;}
+@font-face{font-family:'Darumadrop One';font-style:normal;font-weight:400;font-display:swap;src:url(aset/fon/DarumadropOne-400.woff2) format('woff2');}
+@font-face{font-family:'No Darumadrop One';font-style:normal;font-weight:400;font-display:swap;src:url(aset/fon/DarumadropOne-400.woff2) format('woff2');unicode-range:U+0030-0039,U+0025;}
+@font-face{font-family:'Kiwi Maru';font-style:normal;font-weight:400;font-display:swap;src:url(aset/fon/KiwiMaru-400.woff2) format('woff2');}
+@font-face{font-family:'No Kiwi Maru';font-style:normal;font-weight:400;font-display:swap;src:url(aset/fon/KiwiMaru-400.woff2) format('woff2');unicode-range:U+0030-0039,U+0025;}
+@font-face{font-family:'Kiwi Maru';font-style:normal;font-weight:500;font-display:swap;src:url(aset/fon/KiwiMaru-500.woff2) format('woff2');}
+@font-face{font-family:'No Kiwi Maru';font-style:normal;font-weight:500;font-display:swap;src:url(aset/fon/KiwiMaru-500.woff2) format('woff2');unicode-range:U+0030-0039,U+0025;}
+@font-face{font-family:'Zen Maru Gothic';font-style:normal;font-weight:400;font-display:swap;src:url(aset/fon/ZenMaruGothic-400.woff2) format('woff2');}
+@font-face{font-family:'No Zen Maru Gothic';font-style:normal;font-weight:400;font-display:swap;src:url(aset/fon/ZenMaruGothic-400.woff2) format('woff2');unicode-range:U+0030-0039,U+0025;}
+@font-face{font-family:'Zen Maru Gothic';font-style:normal;font-weight:500;font-display:swap;src:url(aset/fon/ZenMaruGothic-500.woff2) format('woff2');}
+@font-face{font-family:'No Zen Maru Gothic';font-style:normal;font-weight:500;font-display:swap;src:url(aset/fon/ZenMaruGothic-500.woff2) format('woff2');unicode-range:U+0030-0039,U+0025;}
+@font-face{font-family:'Zen Maru Gothic';font-style:normal;font-weight:700;font-display:swap;src:url(aset/fon/ZenMaruGothic-700.woff2) format('woff2');}
+@font-face{font-family:'No Zen Maru Gothic';font-style:normal;font-weight:700;font-display:swap;src:url(aset/fon/ZenMaruGothic-700.woff2) format('woff2');unicode-range:U+0030-0039,U+0025;}
+@font-face{font-family:'Zen Maru Gothic';font-style:normal;font-weight:900;font-display:swap;src:url(aset/fon/ZenMaruGothic-900.woff2) format('woff2');}
+@font-face{font-family:'No Zen Maru Gothic';font-style:normal;font-weight:900;font-display:swap;src:url(aset/fon/ZenMaruGothic-900.woff2) format('woff2');unicode-range:U+0030-0039,U+0025;}
+@font-face{font-family:'Fredoka';font-style:normal;font-weight:400 700;font-display:swap;src:url(aset/fon/Fredoka-400_700.woff2) format('woff2');}
+@font-face{font-family:'No Fredoka';font-style:normal;font-weight:400 700;font-display:swap;src:url(aset/fon/Fredoka-400_700.woff2) format('woff2');unicode-range:U+0030-0039,U+0025;}
+@font-face{font-family:'Baloo 2';font-style:normal;font-weight:400 800;font-display:swap;src:url(aset/fon/Baloo2-400_800.woff2) format('woff2');}
+@font-face{font-family:'No Baloo 2';font-style:normal;font-weight:400 800;font-display:swap;src:url(aset/fon/Baloo2-400_800.woff2) format('woff2');unicode-range:U+0030-0039,U+0025;}
+@font-face{font-family:'Grandstander';font-style:italic;font-weight:400 800;font-display:swap;src:url(aset/fon/Grandstander-400_800i.woff2) format('woff2');}
+@font-face{font-family:'No Grandstander';font-style:italic;font-weight:400 800;font-display:swap;src:url(aset/fon/Grandstander-400_800i.woff2) format('woff2');unicode-range:U+0030-0039,U+0025;}
+@font-face{font-family:'Grandstander';font-style:normal;font-weight:400 800;font-display:swap;src:url(aset/fon/Grandstander-400_800.woff2) format('woff2');}
+@font-face{font-family:'No Grandstander';font-style:normal;font-weight:400 800;font-display:swap;src:url(aset/fon/Grandstander-400_800.woff2) format('woff2');unicode-range:U+0030-0039,U+0025;}
+@font-face{font-family:'Comic Neue';font-style:italic;font-weight:400;font-display:swap;src:url(aset/fon/ComicNeue-400i.woff2) format('woff2');}
+@font-face{font-family:'No Comic Neue';font-style:italic;font-weight:400;font-display:swap;src:url(aset/fon/ComicNeue-400i.woff2) format('woff2');unicode-range:U+0030-0039,U+0025;}
+@font-face{font-family:'Comic Neue';font-style:italic;font-weight:700;font-display:swap;src:url(aset/fon/ComicNeue-700i.woff2) format('woff2');}
+@font-face{font-family:'No Comic Neue';font-style:italic;font-weight:700;font-display:swap;src:url(aset/fon/ComicNeue-700i.woff2) format('woff2');unicode-range:U+0030-0039,U+0025;}
+@font-face{font-family:'Comic Neue';font-style:normal;font-weight:400;font-display:swap;src:url(aset/fon/ComicNeue-400.woff2) format('woff2');}
+@font-face{font-family:'No Comic Neue';font-style:normal;font-weight:400;font-display:swap;src:url(aset/fon/ComicNeue-400.woff2) format('woff2');unicode-range:U+0030-0039,U+0025;}
+@font-face{font-family:'Comic Neue';font-style:normal;font-weight:700;font-display:swap;src:url(aset/fon/ComicNeue-700.woff2) format('woff2');}
+@font-face{font-family:'No Comic Neue';font-style:normal;font-weight:700;font-display:swap;src:url(aset/fon/ComicNeue-700.woff2) format('woff2');unicode-range:U+0030-0039,U+0025;}
+@font-face{font-family:'Mali';font-style:italic;font-weight:400;font-display:swap;src:url(aset/fon/Mali-400i.woff2) format('woff2');}
+@font-face{font-family:'No Mali';font-style:italic;font-weight:400;font-display:swap;src:url(aset/fon/Mali-400i.woff2) format('woff2');unicode-range:U+0030-0039,U+0025;}
+@font-face{font-family:'Mali';font-style:italic;font-weight:700;font-display:swap;src:url(aset/fon/Mali-700i.woff2) format('woff2');}
+@font-face{font-family:'No Mali';font-style:italic;font-weight:700;font-display:swap;src:url(aset/fon/Mali-700i.woff2) format('woff2');unicode-range:U+0030-0039,U+0025;}
+@font-face{font-family:'Mali';font-style:normal;font-weight:400;font-display:swap;src:url(aset/fon/Mali-400.woff2) format('woff2');}
+@font-face{font-family:'No Mali';font-style:normal;font-weight:400;font-display:swap;src:url(aset/fon/Mali-400.woff2) format('woff2');unicode-range:U+0030-0039,U+0025;}
+@font-face{font-family:'Mali';font-style:normal;font-weight:700;font-display:swap;src:url(aset/fon/Mali-700.woff2) format('woff2');}
+@font-face{font-family:'No Mali';font-style:normal;font-weight:700;font-display:swap;src:url(aset/fon/Mali-700.woff2) format('woff2');unicode-range:U+0030-0039,U+0025;}
+@font-face{font-family:'Itim';font-style:normal;font-weight:400;font-display:swap;src:url(aset/fon/Itim-400.woff2) format('woff2');}
+@font-face{font-family:'No Itim';font-style:normal;font-weight:400;font-display:swap;src:url(aset/fon/Itim-400.woff2) format('woff2');unicode-range:U+0030-0039,U+0025;}
+@font-face{font-family:'Gaegu';font-style:normal;font-weight:400;font-display:swap;src:url(aset/fon/Gaegu-400.woff2) format('woff2');}
+@font-face{font-family:'No Gaegu';font-style:normal;font-weight:400;font-display:swap;src:url(aset/fon/Gaegu-400.woff2) format('woff2');unicode-range:U+0030-0039,U+0025;}
+@font-face{font-family:'Gaegu';font-style:normal;font-weight:700;font-display:swap;src:url(aset/fon/Gaegu-700.woff2) format('woff2');}
+@font-face{font-family:'No Gaegu';font-style:normal;font-weight:700;font-display:swap;src:url(aset/fon/Gaegu-700.woff2) format('woff2');unicode-range:U+0030-0039,U+0025;}
+@font-face{font-family:'Patrick Hand';font-style:normal;font-weight:400;font-display:swap;src:url(aset/fon/PatrickHand-400.woff2) format('woff2');}
+@font-face{font-family:'No Patrick Hand';font-style:normal;font-weight:400;font-display:swap;src:url(aset/fon/PatrickHand-400.woff2) format('woff2');unicode-range:U+0030-0039,U+0025;}
+@font-face{font-family:'Chewy';font-style:normal;font-weight:400;font-display:swap;src:url(aset/fon/Chewy-400.woff2) format('woff2');}
+@font-face{font-family:'No Chewy';font-style:normal;font-weight:400;font-display:swap;src:url(aset/fon/Chewy-400.woff2) format('woff2');unicode-range:U+0030-0039,U+0025;}
+@font-face{font-family:'Bangers';font-style:normal;font-weight:400;font-display:swap;src:url(aset/fon/Bangers-400.woff2) format('woff2');}
+@font-face{font-family:'No Bangers';font-style:normal;font-weight:400;font-display:swap;src:url(aset/fon/Bangers-400.woff2) format('woff2');unicode-range:U+0030-0039,U+0025;}
+@font-face{font-family:'Sniglet';font-style:normal;font-weight:400;font-display:swap;src:url(aset/fon/Sniglet-400.woff2) format('woff2');}
+@font-face{font-family:'No Sniglet';font-style:normal;font-weight:400;font-display:swap;src:url(aset/fon/Sniglet-400.woff2) format('woff2');unicode-range:U+0030-0039,U+0025;}
+@font-face{font-family:'Sniglet';font-style:normal;font-weight:800;font-display:swap;src:url(aset/fon/Sniglet-800.woff2) format('woff2');}
+@font-face{font-family:'No Sniglet';font-style:normal;font-weight:800;font-display:swap;src:url(aset/fon/Sniglet-800.woff2) format('woff2');unicode-range:U+0030-0039,U+0025;}
+@font-face{font-family:'Slackey';font-style:normal;font-weight:400;font-display:swap;src:url(aset/fon/Slackey-400.woff2) format('woff2');}
+@font-face{font-family:'No Slackey';font-style:normal;font-weight:400;font-display:swap;src:url(aset/fon/Slackey-400.woff2) format('woff2');unicode-range:U+0030-0039,U+0025;}
+@font-face{font-family:'Noto Naskh Arabic';font-weight:500;font-display:swap;src:url(aset/fon/NotoNaskhArabic-500.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFC,U+200C-200F}
+@font-face{font-family:'Noto Naskh Arabic';font-weight:700;font-display:swap;src:url(aset/fon/NotoNaskhArabic-500.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFC,U+200C-200F}
+@font-face{font-family:'Noto Kufi Arabic';font-weight:500;font-display:swap;src:url(aset/fon/NotoKufiArabic-500.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFC,U+200C-200F}
+@font-face{font-family:'Noto Kufi Arabic';font-weight:800;font-display:swap;src:url(aset/fon/NotoKufiArabic-500.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFC,U+200C-200F}

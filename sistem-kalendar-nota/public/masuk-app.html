@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Log masuk Kalendar Nota</title><link rel="stylesheet" href="fon.css"><link rel="stylesheet" href="gaya.css"></head>
+<body data-hal="masuk" style="background:linear-gradient(135deg,#ffe9f1,#e4f3ff 55%,#fff6dc)"><div class="skrin-masuk"><section class="kad-masuk kaca"><img class="logo" src="aset/ikon/ikon-192.png" alt="" width="84" height="84"><h1>Kalendar Nota</h1><p class="lembut" id="nota">Pilih akaun Google anda untuk masuk ke aplikasi.</p><button class="btn google" id="g" type="button"></button><p class="ralat" id="r" role="alert"></p></section></div>
+<script type="module">
+import { A, EMU, ralat, hantarKeApp } from './js/awan.js';
+import { initializeApp } from './aset/lib/firebase-app.js';
+import { FIREBASE } from './js/konfig.js';
+/* sesi berasingan supaya log masuk biasa dalam pelayar ini tidak terganggu */
+const auth = A.initializeAuth(initializeApp(EMU ? { ...FIREBASE, authDomain: location.host } : FIREBASE, 'luar'), { persistence: A.browserSessionPersistence, popupRedirectResolver: A.browserPopupRedirectResolver }); auth.languageCode = 'ms'; if (EMU) A.connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true });
+import { googleG } from './js/ikon.js';
+const k = new URLSearchParams(location.hash.slice(1)).get('k'), b = document.getElementById('g'), r = document.getElementById('r'); b.innerHTML = googleG + '<span>Teruskan dengan Google</span>'; if (k) sessionStorage.k = k; history.replaceState(null, '', location.pathname);
+const siap = async (h) => { if (!h) return; const c = A.GoogleAuthProvider.credentialFromResult(h), m = await hantarKeApp(sessionStorage.k, c); delete sessionStorage.k; await A.signOut(auth); const u = 'kalendarnota://masuk#' + m; document.getElementById('nota').textContent = 'Berjaya. Kembali ke aplikasi…'; b.innerHTML = '<span>Buka aplikasi</span>'; b.onclick = () => { location.href = u; }; location.href = u; };
+const p = new A.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' });
+A.getRedirectResult(auth).then(siap).catch((e) => { r.textContent = ralat(e); });
+b.onclick = async () => { r.textContent = ''; if (!sessionStorage.k) { r.textContent = 'Sila mulakan dari aplikasi Kalendar Nota.'; return; } try { await siap(await A.signInWithPopup(auth, p)); } catch (e) { if (e.code === 'auth/popup-blocked') return A.signInWithRedirect(auth, p); r.textContent = ralat(e); } };
+</script></body></html>

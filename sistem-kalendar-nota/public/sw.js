@@ -1,0 +1,10 @@
+/* Rangkaian dahulu (sentiasa versi terbaharu), simpanan untuk luar talian. */
+const C = 'kn-1', ASAS = ['/', 'index.html', 'gaya.css', 'fon.css', 'manifest.webmanifest', 'aset/ikon/ikon-192.png', ...'app adegan admin awan data-lokasi dokumen fail ikon kalendar konfig latar lokasi masuk nota nota-pautan pasang peringatan reka-seni tetapan ui'.split(' ').map((n) => `js/${n}.js`), ...['firebase-app.js', 'firebase-auth.js', 'firebase-firestore.js', 'html2canvas-pro.min.js', 'jspdf.umd.min.js'].map((n) => 'aset/lib/' + n), ...['kotak_muzik', 'kalimba', 'loceng_angin', 'burung_pagi', 'marimba_ceria'].map((n) => `aset/bunyi/${n}.mp3`)];
+self.addEventListener('install', (e) => { self.skipWaiting(); e.waitUntil(caches.open(C).then((c) => Promise.allSettled(ASAS.map((u) => c.add(u))))); });
+self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => x !== C).map((x) => caches.delete(x)))).then(() => self.clients.claim())));
+self.addEventListener('fetch', (e) => {
+  const u = new URL(e.request.url); if (e.request.method !== 'GET' || u.origin !== location.origin || u.pathname.startsWith('/__/') || u.pathname.endsWith('version.json')) return;
+  const kekal = /\.(woff2|mp3)$/.test(u.pathname);
+  e.respondWith((async () => { const c = await caches.open(C), k = e.request.mode === 'navigate' && u.pathname === '/' ? '/' : e.request; if (kekal) { const a = await c.match(k); if (a) return a; } try { const r = await fetch(e.request); if (r.ok && r.status === 200) c.put(k, r.clone()); return r; } catch (x) { const a = await c.match(k, { ignoreSearch: true }) || (e.request.mode === 'navigate' && await c.match('/')); if (a) return a; throw x; } })());
+});
+self.addEventListener('notificationclick', (e) => { e.notification.close(); e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((L) => { const w = L[0]; if (w) { w.postMessage(e.notification.data); return w.focus(); } return self.clients.openWindow('/#kalendar'); })); });

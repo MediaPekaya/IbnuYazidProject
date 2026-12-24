@@ -1,0 +1,78 @@
+/* Firebase: log masuk, simpanan awan masa nyata, luar talian. */
+import { initializeApp } from '../aset/lib/firebase-app.js';
+import * as A from '../aset/lib/firebase-auth.js';
+import * as F from '../aset/lib/firebase-firestore.js';
+import { FIREBASE } from './konfig.js';
+export const EMU = ['localhost', '127.0.0.1'].includes(location.hostname) && localStorage.emu === '1';
+const app = initializeApp(EMU ? { ...FIREBASE, authDomain: location.host } : FIREBASE);
+export const auth = A.initializeAuth(app, { persistence: [A.indexedDBLocalPersistence, A.browserLocalPersistence], popupRedirectResolver: A.browserPopupRedirectResolver });
+auth.languageCode = 'ms';
+export const db = F.initializeFirestore(app, { ignoreUndefinedProperties: true, localCache: F.persistentLocalCache({ tabManager: F.persistentMultipleTabManager() }) });
+if (EMU) { A.connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true }); F.connectFirestoreEmulator(db, '127.0.0.1', 8080); }
+export { A, F };
+
+const RALAT = { 'auth/invalid-credential': 'Email atau kata laluan tidak betul.', 'auth/wrong-password': 'Kata laluan tidak betul.', 'auth/user-not-found': 'Akaun ini belum didaftarkan.', 'auth/email-already-in-use': 'Email ini sudah berdaftar. Sila log masuk.', 'auth/weak-password': 'Kata laluan mesti sekurang-kurangnya 6 aksara.', 'auth/invalid-email': 'Format email tidak betul.', 'auth/too-many-requests': 'Terlalu banyak cubaan. Cuba lagi sebentar.', 'auth/network-request-failed': 'Tiada sambungan internet.', 'auth/operation-not-allowed': 'Log masuk Google belum dihidupkan oleh pemilik sistem. Sila guna email dahulu.', 'auth/popup-closed-by-user': '', 'auth/cancelled-popup-request': '', 'auth/user-disabled': 'Akaun ini telah dinyahaktifkan.', 'auth/requires-recent-login': 'Sila sahkan semula log masuk anda.', 'auth/popup-blocked': 'Pelayar menyekat tetingkap Google.', 'auth/user-mismatch': 'Akaun Google itu berbeza daripada akaun semasa.', 'permission-denied': 'Anda tiada kebenaran untuk tindakan ini.' };
+export const ralat = (e) => { const k = e?.code || ''; if (k in RALAT) return RALAT[k]; console.error(e); return 'Maaf, ada masalah. Cuba lagi. (' + (k || e?.message || 'ralat') + ')'; };
+
+const google = () => { const p = new A.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' }); return p; };
+export async function masukGoogle() {
+  if (window.KNApp?.bukaLuar) return googleMelaluiPelayar();
+  try { return (await A.signInWithPopup(auth, google())).user; } catch (e) { if (['auth/popup-blocked', 'auth/operation-not-supported-in-this-environment'].includes(e.code)) { await A.signInWithRedirect(auth, google()); return null; } throw e; }
+}
+export const hasilRedirect = () => A.getRedirectResult(auth).catch((e) => { throw e; });
+/* APK: Google melarang log masuk dalam WebView, jadi guna pelayar telefon lalu kembali dengan token tersulit. */
+const b64 = (u) => btoa(String.fromCharCode(...new Uint8Array(u))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''), un64 = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
+async function googleMelaluiPelayar() { const k = crypto.getRandomValues(new Uint8Array(32)); localStorage.kn_kunciApp = b64(k); window.KNApp.bukaLuar(location.origin + '/masuk-app.html#k=' + b64(k)); return null; }
+export async function kembaliGoogle(muatan) { const kb = localStorage.kn_kunciApp; if (!kb) return; delete localStorage.kn_kunciApp; const u = un64(muatan), k = await crypto.subtle.importKey('raw', un64(kb), 'AES-GCM', false, ['decrypt']); const t = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: u.slice(0, 12) }, k, u.slice(12)))); return A.signInWithCredential(auth, A.GoogleAuthProvider.credential(t.id, t.ak)); }
+export async function hantarKeApp(kunci, kelayakan) { const iv = crypto.getRandomValues(new Uint8Array(12)), k = await crypto.subtle.importKey('raw', un64(kunci), 'AES-GCM', false, ['encrypt']); const c = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, k, new TextEncoder().encode(JSON.stringify({ id: kelayakan.idToken, ak: kelayakan.accessToken })))); const u = new Uint8Array(12 + c.length); u.set(iv); u.set(c, 12); return b64(u); }
+
+export const adaKata = (u) => u.providerData.some((p) => p.providerId === 'password');
+export const adaGoogle = (u) => u.providerData.some((p) => p.providerId === 'google.com');
+export async function daftar(email, kata) { const { user } = await A.createUserWithEmailAndPassword(auth, email, kata); await peti.simpan(user.uid, kata); A.sendEmailVerification(user).catch(() => {}); return user; }
+export async function masuk(email, kata) { const { user } = await A.signInWithEmailAndPassword(auth, email, kata); await peti.simpan(user.uid, kata); return user; }
+export async function pautKata(user, kata) { try { await A.linkWithCredential(user, A.EmailAuthProvider.credential(user.email, kata)); } catch (e) { if (e.code !== 'auth/email-already-in-use') throw e; await A.updatePassword(user, kata); await user.reload(); } await peti.simpan(user.uid, kata); }
+export async function tukarKata(user, baru, lama) {
+  const cuba = () => A.updatePassword(user, baru);
+  try { if (lama) await A.reauthenticateWithCredential(user, A.EmailAuthProvider.credential(user.email, lama)); await cuba(); } catch (e) { if (e.code === 'auth/requires-recent-login' && adaGoogle(user) && !window.KNApp) { await A.reauthenticateWithPopup(user, google()); await cuba(); } else throw e; }
+  await peti.simpan(user.uid, baru);
+}
+export const sahKata = async (user, kata) => { await A.reauthenticateWithCredential(user, A.EmailAuthProvider.credential(user.email, kata)); await peti.simpan(user.uid, kata); };
+export const lupaKata = (email) => A.sendPasswordResetEmail(auth, email);
+export async function keluar() { const u = auth.currentUser?.uid; if (u) await peti.buang(u).catch(() => {}); await A.signOut(auth); }
+
+/* Peti kata laluan: disulitkan dengan kunci peranti yang tidak boleh dieksport, simpan pada peranti ini SAHAJA (tidak dihantar ke awan). */
+const buka = () => new Promise((ok, x) => { const r = indexedDB.open('kn-peti', 1); r.onupgradeneeded = () => r.result.createObjectStore('p'); r.onsuccess = () => ok(r.result); r.onerror = () => x(r.error); });
+const idb = async (mod, f) => { const d = await buka(); return new Promise((ok, x) => { const t = d.transaction('p', mod), r = f(t.objectStore('p')); t.oncomplete = () => { ok(r?.result); d.close(); }; t.onerror = () => x(t.error); }); };
+export const peti = {
+  async kunci() { let k = await idb('readonly', (s) => s.get('kunci')); if (!k) { k = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']); await idb('readwrite', (s) => s.put(k, 'kunci')); } return k; },
+  async simpan(uid, kata) { try { const iv = crypto.getRandomValues(new Uint8Array(12)), c = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await this.kunci(), new TextEncoder().encode(kata)); await idb('readwrite', (s) => s.put({ iv, c }, uid)); } catch (e) { console.warn('peti', e); } },
+  async baca(uid) { try { const r = await idb('readonly', (s) => s.get(uid)); return r ? new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: r.iv }, await this.kunci(), r.c)) : null; } catch { return null; } },
+  buang: (uid) => idb('readwrite', (s) => s.delete(uid)),
+};
+
+/* ---------- data ---------- */
+export const D = { uid: null, user: null, profil: null, events: new Map(), notes: new Map(), siaran: null, admin: false, sedia: false };
+const pendengar = {}; export const dengar = (n, f) => { (pendengar[n] ||= new Set()).add(f); return () => pendengar[n].delete(f); }; export const siar = (n, ...a) => pendengar[n]?.forEach((f) => { try { f(...a); } catch (e) { console.error(e); } });
+let lepas = [];
+export const dok = (...p) => F.doc(db, ...p), kol = (...p) => F.collection(db, ...p);
+export function tutupData() { lepas.forEach((f) => f()); lepas = []; Object.assign(D, { uid: null, user: null, profil: null, siaran: null, admin: false, sedia: false }); D.events = new Map(); D.notes = new Map(); }
+export async function bukaData(user, asas) {
+  tutupData(); D.user = user; D.uid = user.uid; const rp = dok('users', user.uid); let s; try { s = await F.getDoc(rp); } catch { try { s = await F.getDocFromCache(rp); } catch { s = null; } }
+  if (s && !s.exists() && !s.metadata?.fromCache) { D.profil = { ...asas, email: user.email, nama: user.displayName || user.email.split('@')[0], telefon: '', foto: user.photoURL || '', dicipta: Date.now(), aktif: Date.now(), cara: adaGoogle(user) ? 'google' : 'email' }; await F.setDoc(rp, D.profil); } else D.profil = { ...asas, email: user.email, nama: user.displayName || user.email.split('@')[0], ...(s?.data() || {}) };
+  const tapis = (e) => { console.warn(e.code); if (e.code === 'permission-denied') siar('sekat'); };
+  lepas.push(F.onSnapshot(rp, (d) => { if (d.exists()) { D.profil = { ...asas, ...d.data() }; siar('profil'); } }, tapis));
+  for (const [n, k] of [['events', 'events'], ['notes', 'notes']]) lepas.push(F.onSnapshot(kol('users', user.uid, k), (q) => { q.docChanges().forEach((c) => (c.type === 'removed' ? D[n].delete(c.doc.id) : D[n].set(c.doc.id, { id: c.doc.id, ...c.doc.data() }))); D['sedia_' + n] = true; siar(n); }, tapis));
+  lepas.push(F.onSnapshot(dok('umum', 'siaran'), (d) => { D.siaran = d.exists() ? d.data() : null; siar('siaran'); }, () => {}));
+  lepas.push(F.onSnapshot(dok('sekatan', user.uid), (d) => { if (d.exists()) siar('sekat'); else siar('taksekat'); }, () => {}));
+  lepas.push(F.onSnapshot(dok('pentadbir', user.uid), (d) => { if (D.admin === d.exists()) return; D.admin = d.exists(); siar('admin'); }, () => {}));
+  if (Date.now() - (D.profil.aktif || 0) > 6e5) simpanProfil({ aktif: Date.now() });
+  D.sedia = true;
+}
+/* jadi admin dengan kod sekali guna */
+export async function tuntutAdmin(kod) { const b = F.writeBatch(db); b.set(dok('pentadbir', D.uid), { kod, masa: Date.now() }); b.delete(dok('config', 'kod')); await b.commit(); }
+export const simpanProfil = (u) => { Object.assign(D.profil, u); siar('profil'); return F.setDoc(dok('users', D.uid), { email: D.user.email, ...u }, { merge: true }).catch((e) => console.warn(e.code)); };
+/* tulis serta-merta ke cache tempatan; penyegerakan ke awan berjalan sendiri walaupun baru pulih talian */
+export const simpan = (k, id, data, gabung = true) => F.setDoc(dok('users', D.uid, k, id), data, { merge: gabung }).catch((e) => { console.warn(e); siar('gagal', e); });
+export const buang = (k, id) => F.deleteDoc(dok('users', D.uid, k, id)).catch((e) => console.warn(e));
+const imej = new Map(); export async function media(id) { if (imej.has(id)) return imej.get(id); const p = (async () => { const r = dok('users', D.uid, 'media', id); let s = await F.getDocFromCache(r).catch(() => null); if (!s?.exists()) s = await F.getDoc(r).catch(() => null); return s?.exists() ? s.data() : null; })(); imej.set(id, p); const v = await p; if (!v) imej.delete(id); return v; }
+export function simpanMedia(id, d) { imej.set(id, Promise.resolve(d)); return simpan('media', id, d, false); }

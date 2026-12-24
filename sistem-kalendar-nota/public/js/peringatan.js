@@ -1,0 +1,46 @@
+/* Peringatan: bunyi, notifikasi, jadual (dalam aplikasi & penggera asli pada APK Android). */
+import { D, dengar, simpan } from './awan.js';
+import { h, helaian, butang, ikon, toast, gerak } from './ui.js';
+import { BUNYI } from './konfig.js';
+import { keTarikh, drTarikh, teksTarikh, hariIni, tambahHari } from './lokasi.js';
+/* ---------- bunyi ---------- */
+let ctx, sumber; const buf = new Map();
+const bukaAudio = () => { ctx ||= new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === 'suspended') ctx.resume().catch(() => {}); };
+['pointerdown', 'keydown'].forEach((n) => addEventListener(n, bukaAudio, { capture: true, passive: true }));
+const muat = (id) => { if (!buf.has(id)) buf.set(id, fetch(`aset/bunyi/${id}.mp3`).then((r) => r.arrayBuffer()).then((a) => ctx.decodeAudioData(a)).catch((e) => { buf.delete(id); throw e; })); return buf.get(id); };
+export async function main(id = 'kotak_muzik', ulang = false) { try { bukaAudio(); const b = await muat(BUNYI.some((x) => x[0] === id) ? id : 'kotak_muzik'); berhenti(); sumber = ctx.createBufferSource(); sumber.buffer = b; sumber.loop = ulang; const g = ctx.createGain(); g.gain.value = D.profil?.kuat ?? .9; sumber.connect(g).connect(ctx.destination); sumber.start(); if (ulang) sumber.stop(ctx.currentTime + 45); } catch (e) { console.warn('bunyi', e.message); } }
+export const berhenti = () => { try { sumber?.stop(); } catch {} sumber = null; };
+
+/* ---------- ulangan ---------- */
+export const ULANG = [['tiada', 'Tidak berulang'], ['harian', 'Setiap hari'], ['mingguan', 'Setiap minggu'], ['bulanan', 'Setiap bulan'], ['tahunan', 'Setiap tahun']];
+export function jatuh(e, t) { if (!e.tarikh || t < e.tarikh) return false; if (t === e.tarikh) return true; if (!e.ulang || e.ulang === 'tiada') return false; if (e.ulang === 'harian') return true; const a = keTarikh(e.tarikh), b = keTarikh(t); if (e.ulang === 'mingguan') return a.getDay() === b.getDay(); const akhir = new Date(b.getFullYear(), b.getMonth() + 1, 0).getDate(), hr = Math.min(a.getDate(), akhir); if (e.ulang === 'bulanan') return b.getDate() === hr; return a.getMonth() === b.getMonth() && b.getDate() === hr; }
+export const pada = (t) => [...D.events.values()].filter((e) => jatuh(e, t)).sort((a, b) => (a.masa || '').localeCompare(b.masa || '') || (a.dicipta || 0) - (b.dicipta || 0));
+export const INGAT = [['-1', 'Tiada peringatan'], ['0', 'Tepat pada masanya'], ['5', '5 minit sebelum'], ['15', '15 minit sebelum'], ['30', '30 minit sebelum'], ['60', '1 jam sebelum'], ['1440', '1 hari sebelum'], ['10080', '1 minggu sebelum']];
+const saat = (e, t) => { const d = keTarikh(t), [j, m] = (e.masa || '08:00').split(':').map(Number); d.setHours(j, m, 0, 0); return d.getTime() - (e.ingat ?? 0) * 6e4; };
+export function akanDatang(dari, hingga, maks = 60) { const L = []; for (const e of D.events.values()) { if (e.siap && (!e.ulang || e.ulang === 'tiada') || (e.ingat ?? 0) < 0) continue; const jarak = Math.ceil((e.ingat ?? 0) / 1440) + 1; let t = drTarikh(new Date(dari - 864e5)); const akhir = drTarikh(new Date(hingga + jarak * 864e5)); if (!e.ulang || e.ulang === 'tiada') { const s = saat(e, e.tarikh); if (s >= dari && s <= hingga) L.push({ e, t: e.tarikh, s }); continue; } for (let i = 0; t <= akhir && i < 500; t = tambahHari(t, 1), i++) if (jatuh(e, t)) { const s = saat(e, t); if (s >= dari && s <= hingga) L.push({ e, t, s }); } } return L.sort((a, b) => a.s - b.s).slice(0, maks); }
+
+/* ---------- jadual dalam aplikasi ---------- */
+const bacaSet = () => { try { return JSON.parse(localStorage.kn_dering || '{}'); } catch { return {}; } }; const tanda = (k) => { const o = bacaSet(); o[k] = Date.now(); for (const x in o) if (Date.now() - o[x] > 3 * 864e5) delete o[x]; localStorage.kn_dering = JSON.stringify(o); };
+let tangguh = []; const giliran = []; let papar = null;
+function semak() {
+  if (!D.sedia) return; const n = Date.now(), o = bacaSet(); if (!localStorage.kn_mula) localStorage.kn_mula = n;
+  const dari = Math.max(n - 12 * 36e5, +localStorage.kn_mula - 6e4); for (const x of akanDatang(dari, n)) { const k = `${x.e.id}|${x.t}|${x.s}`; if (o[k] || x.s < (x.e.dikemas || 0) - 6e4) continue; tanda(k); giliran.push({ ...x, lewat: n - x.s > 12e4 }); }
+  tangguh = tangguh.filter((x) => (x.s <= n ? (giliran.push(x), false) : true)); dering();
+}
+async function dering() {
+  if (papar || !giliran.length) return; const x = giliran.shift(), e = x.e; main(e.bunyi || D.profil?.bunyi, true); notif(e, x.t);
+  const tutup = (f) => () => { f?.(); papar?.tutup(); };
+  papar = helaian({ lebar: 400, kelas: '.dering', isi: [h('div.loceng', { html: ikon('loceng', 46) }), h('p.lembut', x.lewat ? 'Terlepas semasa aplikasi ditutup' : e.masa ? 'Peringatan ' + e.masa : 'Peringatan hari ini'), h('h2', e.tajuk), e.butiran && h('p', e.butiran), h('p.lembut', teksTarikh(x.t)), h('div.baris', butang('jam', 'Tangguh 5 minit', tutup(() => tangguh.push({ e, t: x.t, s: Date.now() + 3e5 }))), butang('semak', 'Selesai', tutup(() => { if (!e.ulang || e.ulang === 'tiada') simpan('events', e.id, { siap: true }); }), '.utama'))], onTutup: () => { berhenti(); papar = null; setTimeout(dering, 500); } });
+  gerak(papar.el.querySelector('.loceng'), Array.from({ length: 9 }, (_, i) => ({ transform: `rotate(${i === 0 || i === 8 ? 0 : i % 2 ? 16 : -16}deg)` })), 900, 'ease-in-out');
+}
+export const sedangDering = () => !!papar;
+async function notif(e, t) { if (window.KNApp || !document.hidden || !('Notification' in window) || Notification.permission !== 'granted') return; const o = { body: (e.masa ? e.masa + ' · ' : '') + (e.butiran || teksTarikh(t)), icon: 'aset/ikon/ikon-192.png', badge: 'aset/ikon/favicon-64.png', tag: e.id + t, renotify: true, requireInteraction: true, vibrate: [200, 90, 200, 90, 400], data: { t } }; try { const r = await navigator.serviceWorker?.ready; if (r) await r.showNotification(e.tajuk, o); else new Notification(e.tajuk, o); } catch (x) { console.warn(x); } }
+export const izin = () => (window.KNApp ? (window.KNApp.statusNotif() ? 'granted' : 'default') : 'Notification' in window ? Notification.permission : 'tiada');
+export async function mintaIzin() { if (window.KNApp) { window.KNApp.izinNotif(); return; } if (!('Notification' in window)) { toast(/iphone|ipad/i.test(navigator.userAgent) ? 'Pasang aplikasi ke skrin utama dahulu untuk notifikasi pada iPhone/iPad' : 'Pelayar ini tidak menyokong notifikasi', { ik: 'amaran' }); return; } const r = await Notification.requestPermission(); toast(r === 'granted' ? 'Notifikasi dihidupkan' : 'Notifikasi disekat. Benarkan dalam tetapan pelayar.', { ik: r === 'granted' ? 'loceng' : 'amaran' }); return r; }
+let tj; function jadualAsli() { if (!window.KNApp?.jadual) return; clearTimeout(tj); tj = setTimeout(() => { const n = Date.now(); window.KNApp.jadual(JSON.stringify(akanDatang(n, n + 90 * 864e5, 100).map((x) => ({ id: `${x.e.id}|${x.t}`, masa: x.s, tajuk: x.e.tajuk, isi: (x.e.masa ? x.e.masa + ' · ' : '') + teksTarikh(x.t), bunyi: x.e.bunyi || D.profil?.bunyi || 'kotak_muzik' })))); }, 800); }
+dengar('events', () => { jadualAsli(); setTimeout(semak, 300); }); dengar('profil', jadualAsli);
+export const kosongkanJadual = () => window.KNApp?.jadual?.('[]');
+setInterval(semak, 4000); document.addEventListener('visibilitychange', () => { if (!document.hidden) { semak(); jadualAsli(); } });
+
+/* Fail .ics: penggera pada kalendar telefon (berbunyi walaupun aplikasi ditutup, termasuk iPhone) */
+export function ics(L) { const T = (s) => String(s || '').replace(/([\\;,])/g, '\\$1').replace(/\n/g, '\\n'), R = { harian: 'DAILY', mingguan: 'WEEKLY', bulanan: 'MONTHLY', tahunan: 'YEARLY' }; return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Kalendar Nota//MS', ...L.flatMap((e) => { const d = e.tarikh.replace(/-/g, ''); let g = null; if (e.masa) { const x = keTarikh(e.tarikh), [j, m] = e.masa.split(':').map(Number); x.setHours(j, m + 30); g = drTarikh(x).replace(/-/g, '') + 'T' + String(x.getHours()).padStart(2, '0') + String(x.getMinutes()).padStart(2, '0') + '00'; } return ['BEGIN:VEVENT', `UID:${e.id}@kalendar-nota`, `DTSTAMP:${new Date().toISOString().replace(/[-:]|\.\d+/g, '')}`, ...(e.masa ? [`DTSTART:${d}T${e.masa.replace(':', '')}00`, `DTEND:${g}`] : [`DTSTART;VALUE=DATE:${d}`]), `SUMMARY:${T(e.tajuk)}`, e.butiran && `DESCRIPTION:${T(e.butiran)}`, R[e.ulang] && `RRULE:FREQ=${R[e.ulang]}`, ...((e.ingat ?? 0) >= 0 ? ['BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${T(e.tajuk)}`, `TRIGGER:${e.masa ? `-PT${e.ingat || 0}M` : (e.ingat || 0) >= 480 ? `-PT${e.ingat - 480}M` : `PT${480 - (e.ingat || 0)}M`}`, 'END:VALARM'] : []), 'END:VEVENT'].filter(Boolean); }), 'END:VCALENDAR'].join('\r\n'); }

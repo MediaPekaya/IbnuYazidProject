@@ -26,6 +26,9 @@ Poster/carousel 2 gambar setiap slaid dengan **bingkai moden kemas setiap gambar
 ## Sampul duit raya MP103
 Reka bentuk sampul duit raya ikut die-line pencetak MP103 (179×201.5 mm, saiz siap 154×81.5 mm; flap belakang diputar 180°): skill `sampul-raya-mp103`, fail `templates/sampul-raya-mp103/` (jana: `node render.mjs`). Dua reka: Reka 1 (awal) & Reka 2 (marun+emas, khat CalliPro, akaun bank Maybank/CIMB di belakang).
 
+## Sistem Kalendar Nota
+Kalendar + peringatan + nota peribadi + admin: `sistem-kalendar-nota/` (README di situ), live https://kalendar-nota-bayu.firebaseapp.com, projek Firebase `kalendar-nota-bayu` (jangan sentuh projek Firebase lain milik user). **Arahan tetap user:** setiap kali dikemas kini, terus `./terbit.sh` + deploy hosting supaya semua aplikasi pengguna berubah sendiri tanpa butang/refresh, kemudian commit & push. Warna cerah sahaja, rekaan pelbagai (bukan pokok/pemandangan sahaja), UI kaca + animasi licin gaya iOS. APK dibina `android/bina.sh`, disalin ke GitHub Pages oleh workflow; kunci tandatangan & kod admin jangan commit.
+
 ## Google Antigravity
 Repo ini juga sedia untuk Antigravity: `.agents/skills` (symlink ke `.claude/skills`), `AGENTS.md` (rules), `.agents/mcp_config.json` (Higgsfield). Panduan: `docs/antigravity.md`; baiki/sediakan dengan `.claude/scripts/antigravity-setup.sh`.
 

@@ -1,0 +1,5 @@
+res/raw/*.mp3
+*.jks
+*.keystore
+*.apk
+*.idsig
