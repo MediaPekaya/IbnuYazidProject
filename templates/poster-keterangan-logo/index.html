@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ms"><head><meta charset="utf-8"><title>Keterangan Logo CAMAR</title>
+<style>
+@font-face{font-family:Playfair;src:url(../carousel-permata-camar/aset/fonts/PlayfairDisplay-var.woff2);font-weight:400 900}
+@font-face{font-family:Poppins;src:url(../carousel-permata-camar/aset/fonts/Poppins-400.woff2);font-weight:400}
+@font-face{font-family:Poppins;src:url(../carousel-permata-camar/aset/fonts/Poppins-500.woff2);font-weight:500}
+@font-face{font-family:Poppins;src:url(../carousel-permata-camar/aset/fonts/Poppins-700.woff2);font-weight:700}
+:root{--maroon:#9e1b1f;--emas:#ab7a2b;--teks:#40201b;--peach:#ffe6d6}
+*{box-sizing:border-box;margin:0}
+html,body{width:1920px;height:1920px;overflow:hidden}
+body{position:relative;background:var(--peach);font-family:Poppins,sans-serif;color:var(--teks);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body>svg{position:absolute;inset:0;width:1920px;height:1920px}
+h1{position:absolute;top:96px;left:0;width:100%;text-align:center;font:800 100px/1.1 Playfair,serif;letter-spacing:3px;color:var(--maroon)}
+.logo{position:absolute;width:900px;height:900px;left:510px;top:418px}
+.k{position:absolute;width:416px}
+.nb{white-space:nowrap}
+.k h2{display:flex;align-items:center;gap:16px;min-height:64px;font:700 32px/1.15 Poppins;color:var(--maroon)}
+.k h2 b{flex:none;width:64px;height:64px;border-radius:50%;background:var(--maroon);color:#fff;font:700 33px/64px Poppins;text-align:center}
+.k p{margin-top:18px;font-size:28px;line-height:1.48}
+.kiri{left:84px}.kanan{left:1424px}
+.cip{display:flex;gap:14px;margin-top:20px}
+.cip i{width:100px;height:44px;border-radius:22px;border:4px solid #fff}
+#k5{left:260px;width:1400px;text-align:center}
+#k5 h2{justify-content:center;font-size:40px}
+#k5 p{font-size:33px;text-wrap:balance}
+</style></head><body>
+<svg viewBox="0 0 1920 1920">
+ <defs>
+  <pattern id="p" width="160" height="160" patternUnits="userSpaceOnUse"><g fill="none" stroke="#e9a988" stroke-width="2">
+   <rect x="40" y="40" width="80" height="80"/><rect x="40" y="40" width="80" height="80" transform="rotate(45 80 80)"/>
+   <path d="M80 0V23.4M80 136.6V160M0 80H23.4M136.6 80H160"/></g></pattern>
+  <radialGradient id="g" cx=".5" cy=".5" r=".72"><stop offset=".62" stop-color="#000"/><stop offset="1" stop-color="#fff"/></radialGradient>
+  <mask id="m"><rect width="1920" height="1920" fill="url(#g)"/></mask>
+ </defs>
+ <rect width="1920" height="1920" fill="url(#p)" mask="url(#m)" opacity=".6"/>
+ <rect x="34" y="34" width="1852" height="1852" fill="none" stroke="#ab7a2b" stroke-width="3"/>
+ <path d="M800 240H930M990 240H1120" stroke="#ab7a2b" stroke-width="3"/>
+ <g fill="#ab7a2b"><rect x="949" y="229" width="22" height="22"/><rect x="949" y="229" width="22" height="22" transform="rotate(45 960 240)"/></g>
+</svg>
+<h1>KETERANGAN LOGO CAMAR</h1>
+<img class="logo" src="logo-camar.webp" alt="Logo CAMAR">
+<svg viewBox="0 0 1920 1920" id="garis"></svg>
+
+<section class="k kiri" id="k1" style="top:330px"><h2><b>1</b>BENTUK KUBAH</h2><p>Sinonim dengan sebuah masjid yang bermaksud untuk melahirkan Muslim sejati serta berakhlak mulia.</p></section>
+<section class="k kanan" id="k2" style="top:330px"><h2><b>2</b>DUA KUBAH</h2><p>Membawa maksud pegangan utama untuk mencorak <span class="nb">anak-anak</span> ini mengikut ajaran Rasulullah SAW, iaitu Al-Quran dan Hadith. Ia juga sebagai lambang organisasi yang menaungi <span class="nb">anak-anak</span> dengan penempatan, bimbingan dan pendidikan.</p></section>
+<section class="k kiri" id="k3" style="top:882px"><h2><b>3</b>WARNA UTAMA</h2><p>Warna Merah Hati (Maroon) melambangkan semangat, usaha dan kasih sayang. Digabungkan dengan warna emas yang melambangkan kemurahan hati, ketuhanan, pencapaian dan kejayaan.</p><div class="cip"><i style="background:#9e1b1f"></i><i style="background:#ab7a2b"></i></div></section>
+<section class="k kanan" id="k4" style="top:882px"><h2><b>4</b>BENTUK FIGURA</h2><p>Berwarna merah hati dan ruang kontra di bahagian tengah logo melambangkan pembelajaran, pembentukan sahsiah, dakwah dan sebagainya, melahirkan sifat kepimpinan, tanggungjawab dan kemampuan berdikari.</p></section>
+<section class="k" id="k5" style="top:1510px"><h2><b>5</b>TEKS CAMAR DAN JAWI</h2><p>Logo digabungkan dengan teks CAMAR dan teks Jawi di bawahnya menjadi identiti sebagai elemen penting bagi melambangkan sebuah organisasi yang bertanggungjawab dalam pembangunan fizikal dan rohani.</p></section>
+<script>
+// koordinat logo asal (2000×2000) -> poster
+const S=900/2000, L=(x,y)=>[510+x*S,418+y*S];
+const garis=(pts,titik)=>{const d='M'+pts.map(p=>p.join(' ')).join('L');
+ return `<path d="${d}" fill="none" stroke="#fff" stroke-width="11" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#40201b" stroke-width="4" stroke-linejoin="round"/>`+
+ titik.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="13" fill="#fff" stroke="#40201b" stroke-width="5"/>`).join('')};
+const a1=L(626,718), a2=L(1374,718), b2=L(1224,806);
+const y3=914,yy=(y3-418)/S;
+document.getElementById('garis').innerHTML=
+ garis([[424,362],[530,362],a1],[a1])+
+ garis([[1410,362],[1390,362],a2,b2],[a2,b2])+
+ garis([[424,y3],L(712,yy)],[L(496,yy),L(712,yy)])+
+ garis([[1410,y3],L(1000,yy)],[L(1000,yy)])+
+ garis([[960,1494],[960,1452],[L(1256,0)[0],1360],L(1256,1490)],[L(1256,1490),L(1256,1696)]);
+</script>
+</body></html>
