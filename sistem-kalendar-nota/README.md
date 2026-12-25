@@ -36,7 +36,7 @@ Asal **Inggeris**. Pengguna tukar di Tetapan → *App language* atau di skrin lo
 APK 1.3+: `Penggera.java` memasang penggera jam (`setAlarmClock`) dan notifikasi keluar di bar telefon dengan bunyi walaupun aplikasi ditutup. iPhone dan komputer: notifikasi keluar semasa aplikasi terbuka sahaja (tiada pelayan push); alternatif ialah *Masukkan semua ke kalendar telefon* (.ics). Ujian: Tetapan → Bunyi & notifikasi → *Cuba notifikasi*.
 
 ## Reka bentuk 3D
-`cd alat/render3d && python render.py <nama> lp akhir` (perlu pakej `bpy` 5.x), kemudian `python webp.py`. Daftar reka dalam `REKA` (`reka-senarai.js`), `GAMBAR`, `GERAK` dan `JALUR` (`reka-gambar.js`), serta fon dan warna dalam `dokumen.js`. Fail webp disimpan kekal oleh service worker, jadi naikkan `VG` dalam `reka-gambar.js` jika gambar ditukar.
+`cd alat/render3d && python render.py <nama> lp tajam` (2560×1600 dan 1350×2400; perlu pakej `bpy` 5.x), kemudian `python webp.py` dan `node alat/lakaran.mjs <nama>`. Pemandangan tingkap `pejabat` ialah `luar.webp` (dirender dengan `LUAR=1 python render.py gunung l tajam`). Semak tepi jalur dan fokus pada saiz 1:1 sebelum terbit: tiada yang bergerigi atau kabur. Daftar reka dalam `REKA` (`reka-senarai.js`), `GAMBAR`, `GERAK` dan `JALUR` (`reka-gambar.js`), serta fon dan warna dalam `dokumen.js`. Fail webp disimpan kekal oleh service worker, jadi naikkan `VG` dalam `reka-gambar.js` jika gambar ditukar.
 
 Kelancaran: jangan kecilkan resolusi latar; jika peranti perlahan, `latar-skrin.js` hanya menurunkan kadar bingkai (60 → 30 → 20 → pegun). Animasi laman guna `transform`/`opacity` sahaja. Gambar dalam `aset/kertas` dan `aset/lakaran` juga disimpan kekal: naikkan `VL` dalam `lakaran.js` jika ditukar.
 

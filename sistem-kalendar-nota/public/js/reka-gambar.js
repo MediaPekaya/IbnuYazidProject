@@ -3,7 +3,7 @@
 import { TAU, rgba, kanvas } from './adegan.js';
 import { P, bulat } from './reka-seni.js';
 /* naikkan VG setiap kali gambar ditukar: webp disimpan kekal oleh service worker */
-const VG = 2, KERJA = typeof document === 'undefined', im = new Map();
+const VG = 3, KERJA = typeof document === 'undefined', im = new Map();
 export const GAMBAR = new Set(['gunung', 'lumba', 'pelan', 'bola', 'angkasa', 'geo', 'korporat', 'rasmi', 'minit', 'laporan', 'pejabat']);
 const ambil = async (k) => { const u = new URL(`../aset/reka/${k}.webp?${VG}`, import.meta.url).href; if (KERJA) { const r = await fetch(u); if (!r.ok) throw new Error(r.status); return createImageBitmap(await r.blob()); } const i = new Image(); i.src = u; await i.decode(); return i; };
 const muat = (k) => { if (!im.has(k)) { const o = { sedia: false }; im.set(k, o); o.janji = ambil(k).then((i) => { o.i = i; o.sedia = true; }).catch(() => { im.delete(k); }); } return im.get(k).janji; };

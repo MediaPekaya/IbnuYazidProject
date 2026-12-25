@@ -1,3 +1,4 @@
+import tempfile,os
 from asas3d import *
 from noise3d import ridged,fbm
 R=random.Random
@@ -47,7 +48,7 @@ def gunung(s):
         o=obj('p',M[c%6],None,(px,py,z-.05),(0,0,r.random()*6),(1.5+r.random()*1.4)*(1 if py>12 else 1.15))
         o.data.materials.clear() if False else None; c+=1
     for i,q in enumerate(M): q.materials.append(dn[i%3])
-    khemah(( -3.3,2.6,tinggi(-3.3,2.6)),.35); apiunggun((-.6,1.7,tinggi(-.6,1.7)))
+    if not os.environ.get('LUAR'): khemah(( -3.3,2.6,tinggi(-3.3,2.6)),.35); apiunggun((-.6,1.7,tinggi(-.6,1.7))) # LUAR=1: pemandangan tingkap pejabat (luar.png), tanpa khemah
     for i in range(26):
         px=r.uniform(-9,9); py=r.uniform(.5,7); z=tinggi(px,py)
         if abs(px+3.3)<2.6 and py<5 or abs(px+.6)<.9 and py<2.6: continue
@@ -68,8 +69,6 @@ def khemah(lok,rz):
             for j in range(n):
                 u=i/(n-1);v=j/(n-1)*2-1; z=t*(1-u)-.09*(1-v*v)*(1-u)-.05*math.sin(u*math.pi)*(1-abs(v)**3); X[i,j]=sis*w*(u**1.12)*(1+.06*abs(v)**4); Y[i,j]=v*l*(1+.03*u); Z[i,j]=z+.012*math.sin(v*22)*u
         o=grid('kh',X,Y,Z,k1); o.matrix_world=P; o.modifiers.new('s','SOLIDIFY').thickness=.015
-        # jalur krim
-        a=grid('kj',X[-7:-2]*1.004,Y[-7:-2],Z[-7:-2]+.012,k2); a.matrix_world=P
     # pintu depan terbuka
     for sis in(-1,1):
         o=obj('pd',dari('pd',[(0,-l*.99,t-.09),(sis*w*.99,-l*1.02,0),(sis*w*.62,-l*1.0,0),(sis*w*.25,-l*.98,t*.42)],[(0,1,2,3)]),k2); o.matrix_world=P; o.modifiers.new('s','SOLIDIFY').thickness=.02
@@ -99,14 +98,14 @@ def lumba(s):
     bm_=mat('bend','#ffffff',.55); N,L,b=nod(bm_); ck=N.new('ShaderNodeTexChecker'); ck.inputs['Color1'].default_value=lin('#ffffff'); ck.inputs['Color2'].default_value=lin('#1c2433'); ck.inputs['Scale'].default_value=1; mp=N.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value=(9,6,1); uv=N.new('ShaderNodeUVMap'); L.new(uv.outputs[0],mp.inputs[0]); L.new(mp.outputs[0],ck.inputs['Vector']); L.new(ck.outputs['Color'],b.inputs['Base Color']); b.inputs['Sheen Weight'].default_value=.3
     P=Matrix.Translation((1.9,2.35,1.6))@Matrix.Rotation(.12,4,'Y'); o=grid('bendera',X,Y,Z,bm_); o.matrix_world=P; o.modifiers.new('s','SOLIDIFY').thickness=.012; k=silinder('tiang',.04,4.6,mat('td','#d9dfe8',.22,1),b=.01,n=24); k.matrix_world=P@Matrix.Translation((-.03,0,.15)); 
     # latar kabur: bangku penonton & lampu
-    r=R(3); C=[mat('o%d'%i,w,.6) for i,w in enumerate(('#e8473a','#2f7fd6','#ffc93c','#ffffff','#44b98a','#ff8a3c'))]; ov=D.meshes.new('ov'); bm=bmesh.new(); bmesh.ops.create_icosphere(bm,subdivisions=2,radius=.2); bm.to_mesh(ov); bm.free(); mv=[ov.copy() for _ in C]; [a.materials.append(c) for a,c in zip(mv,C)]
+    r=R(3); C=[mat('o%d'%i,w,.6) for i,w in enumerate(('#e8473a','#2f7fd6','#ffc93c','#ffffff','#44b98a','#ff8a3c'))]; ov=D.meshes.new('ov'); bm=bmesh.new(); bmesh.ops.create_icosphere(bm,subdivisions=4,radius=.2); bm.to_mesh(ov); bm.free(); ov.polygons.foreach_set('use_smooth',np.ones(len(ov.polygons),bool)); mv=[ov.copy() for _ in C]; [a.materials.append(c) for a,c in zip(mv,C)]
     kotak('dd',(80,.4,1.4),mat('dd','#2f7fd6',.4),(0,10,.7),b=.02)
     for row in range(9):
         kotak('ts',(80,1,.5),mat('ts','#dbe5f0',.7),(0,11+row,1.1+row*.55),b=0)
         for i in range(120): 
             if r.random()<.86: obj('pp',mv[r.randrange(6)],None,(-32+i*.54+r.random()*.15,11+row,1.62+row*.55))
     dunia('#5aa8ea','#eef7ff',1.0,'#e4f3ff'); cahaya('SUN',(-14,-12,16),(0,0,0),3.8,.03,'#fff3df'); cahaya('AREA',(5,-6,5),(0,0,1),260,4)
-    return dict(l=dict(lok=(.1,-8.2,1.75),ke=(.15,0,1.75),lensa=47,fokus=(.8,-.7,1),f=.42),p=dict(lok=(.1,-9.2,2.1),ke=(.1,0,2.35),lensa=52,fokus=(.8,-.7,1),f=.45))
+    return dict(l=dict(lok=(.1,-8.2,1.75),ke=(.15,0,1.75),lensa=47,fokus=(.8,-.7,1),f=2.6),p=dict(lok=(.1,-9.2,2.1),ke=(.1,0,2.35),lensa=52,fokus=(.8,-.7,1),f=2.6))
 
 def tayar(lok,w,rot=(0,0,0)):
     g=mat('getah','#2b2e35',.62); r1,r0,t=.78,.47,.6; P=[(r0,.06),(r0+.03,.02),(r0+.12,.0),(r1-.12,.015),(r1-.045,.05),(r1-.012,.11)]
@@ -115,14 +114,18 @@ def tayar(lok,w,rot=(0,0,0)):
     P+=[(r1-.012,t-.11),(r1-.045,t-.05),(r1-.12,t-.015),(r0+.12,t),(r0+.03,t-.02),(r0,t-.06),(r0-.02,t*.5),(r0,.06)]
     a=larik('tyr',P,g,lok,rot,n=120,sudut=25); b=torus('tj',.625,.018,mat('tw',w,.5),(lok[0],lok[1],lok[2]+t-.004),rot,sk=(1,1,.35)); b2=torus('tj2',.5,.008,mat('tw',w,.5),(lok[0],lok[1],lok[2]+t-.006),rot,sk=(1,1,.4)); return a
 def topi(lok,rz):
-    n,k=150,220; pu=mat('cat','#ffffff',.18,salut=1); atribut(pu); th=np.linspace(0,math.pi*.86,n); ph=np.linspace(-math.pi,math.pi,k); T,P=np.meshgrid(th,ph,indexing='ij'); X=np.sin(T)*np.cos(P); Y=np.sin(T)*np.sin(P); Z=np.cos(T)
+    n,k=150,220; pu=mat('cat','#ffffff',.18,salut=1); th=np.linspace(0,math.pi*.86,n); ph=np.linspace(-math.pi,math.pi,k); T,P=np.meshgrid(th,ph,indexing='ij'); X=np.sin(T)*np.cos(P); Y=np.sin(T)*np.sin(P); Z=np.cos(T)
     # depan = -Y
     dp=np.clip(-Y,0,1); bw=np.clip(-Z,0,1); sx=.84-.05*bw; sy=1.0+.06*dp; rx=X*sx; ry=Y*sy-.13*dp*bw*1.6-.02; rz_=Z*.93; rz_=np.where(Z<-.55,-.93*(.55+(-Z-.55)*.62),rz_)
     az=np.arctan2(X,-Y); el=np.arcsin(np.clip(Z,-1,1)); buk=(np.abs(az)<1.22)&(el>-.30)&(el<.36+.05*np.cos(az)); jarak=np.maximum.reduce([np.abs(az)-1.22,-.30-el,el-(.36+.05*np.cos(az))]); 
     f=1-.035*np.clip((-jarak)/.05,0,1); rx*=f;ry*=f;rz_*=f
-    pth=np.array(lin('#fbfcff')[:3]); mrh=np.array(lin('#e3301f')[:3]); bir=np.array(lin('#1f5fc0')[:3]); kng=np.array(lin('#ffc22e')[:3]); W=np.tile(pth,(n,k,1)); q=np.abs(X)
-    W[(q<.2)]=mrh; W[(q>.2)&(q<.235)]=pth; W[(q>.235)&(q<.275)]=kng; sw=el+.42*np.abs(az)-.52; W[(np.abs(az)>1.25)&(sw>.25)&(sw<.62)&(q>.29)]=bir; W[(np.abs(az)>1.25)&(sw>.68)&(sw<.76)&(q>.29)]=mrh; W[el<-.62]=bir; W[(el<-.56)&(el>-.62)]=kng; W[buk]=np.array(lin('#20242e')[:3])
-    M=Matrix.Translation((lok[0],lok[1],lok[2]+.70))@Matrix.Rotation(rz,4,'Z')@Matrix.Rotation(-.05,4,'X')@Matrix.Scale(1.06,4); o=grid('topi',rx,ry,rz_,pu,W); o.matrix_world=M; o.modifiers.new('s','SOLIDIFY').thickness=.05
+    # corak dicat pada tekstur besar supaya tepi jalur licin; pemetaan UV sama dengan grid (u=ph, v=th)
+    from PIL import Image
+    tx,ty=4096,3072; Tt,Pt=np.meshgrid(np.linspace(math.pi*.86,0,ty),np.linspace(-math.pi,math.pi,tx),indexing='ij'); Xt=np.sin(Tt)*np.cos(Pt); Yt=np.sin(Tt)*np.sin(Pt); q=np.abs(Xt); azt=np.abs(np.arctan2(Xt,-Yt)); elt=np.arcsin(np.clip(np.cos(Tt),-1,1)); w8=lambda c:np.array([int(c[k:k+2],16) for k in (1,3,5)],'uint8')
+    pth,mrh,bir,kng=map(w8,('#fbfcff','#e3301f','#1f5fc0','#ffc22e')); W=np.empty((ty,tx,3),'uint8'); W[:]=pth
+    W[q<.2]=mrh; W[(q>.235)&(q<.275)]=kng; sw=elt+.42*azt-.52; W[(azt>1.25)&(sw>.25)&(sw<.62)&(q>.29)]=bir; W[(azt>1.25)&(sw>.68)&(sw<.76)&(q>.29)]=mrh; W[elt<-.62]=bir; W[(elt<-.56)&(elt>-.62)]=kng; W[(azt<1.22)&(elt>-.30)&(elt<.36+.05*np.cos(azt))]=w8('#20242e')
+    lt=os.path.join(tempfile.gettempdir(),f'topi-{os.getpid()}.png'); Image.fromarray(W).save(lt); imej(pu,lt).interpolation='Cubic'
+    M=Matrix.Translation((lok[0],lok[1],lok[2]+.70))@Matrix.Rotation(rz,4,'Z')@Matrix.Rotation(-.05,4,'X')@Matrix.Scale(1.06,4); o=grid('topi',rx,ry,rz_,pu); o.matrix_world=M; o.modifiers.new('s','SOLIDIFY').thickness=.05
     vz=mat('visor','#17335f',.05,.75,1); N,L,b=nod(vz); lw=N.new('ShaderNodeLayerWeight'); lw.inputs[0].default_value=.35; rp=N.new('ShaderNodeValToRGB'); e=rp.color_ramp.elements; e[0].color=lin('#2f6fd8'); e[1].color=lin('#ffb347'); e.new(.45).color=lin('#8a4fd0'); L.new(lw.outputs[1],rp.inputs[0]); L.new(rp.outputs[0],b.inputs['Base Color'])
     A,E=np.meshgrid(np.linspace(-1.3,1.3,120),np.linspace(-.34,.42,40)); tb=1-np.clip((np.maximum(np.abs(A)/1.3,np.abs((E-.04)/.38))-.86)/.14,0,1)**2*.02; ce=np.cos(E); vx=np.sin(A)*ce*.865*tb; vy=-np.cos(A)*ce; vy=vy*(1.0+.06*np.clip(-vy,0,1))*1.03*tb-.02-.13*np.clip(-vy,0,1)*np.clip(-np.sin(E),0,1)*1.6; vz_=np.sin(E)*.955*tb; o=grid('vis',vx,vy,vz_,vz); o.matrix_world=M; o.modifiers.new('s','SOLIDIFY').thickness=.022
     hit=mat('hit','#20242e',.35,salut=.4)
@@ -194,7 +197,7 @@ def bola(s):
         for i in range(5):
             for j in range(3): sfera('ll',.4,mat('ll','#ffffff',.3,emisi='#fff7dc',ek=6),(x-2+i,27.4,16.8+j*.8),(1,.3,.9),n=12)
     langit('#3b8fe0','#dff0fd',1.0); cahaya('SUN',(-14,-10,17),(0,0,0),4.4,.02,'#fff2da'); cahaya('AREA',(4,-5,4),(.5,-.3,.8),160,3)
-    return dict(l=dict(lok=(-.1,-6.6,1.15),ke=(-.1,0,1.72),lensa=38,fokus=(.55,-.95,.8),f=.36),p=dict(lok=(.35,-7.4,1.2),ke=(.35,0,2.35),lensa=40,fokus=(.55,-.95,.8),f=.38))
+    return dict(l=dict(lok=(-.1,-6.6,1.15),ke=(-.1,0,1.72),lensa=38,fokus=(.55,-.95,.8),f=2.6),p=dict(lok=(.35,-7.4,1.2),ke=(.35,0,2.35),lensa=40,fokus=(.55,-.95,.8),f=2.6))
 def bolasepak(lok,r,rot):
     bm=bmesh.new(); bmesh.ops.create_icosphere(bm,subdivisions=1,radius=1); V=[v.co.copy() for v in bm.verts]; F=[[v.index for v in f.verts] for f in bm.faces]; E=[(e.verts[0].index,e.verts[1].index) for e in bm.edges]; bm.free(); M=Matrix.Translation(lok)@Euler(rot).to_matrix().to_4x4(); P=[]
     for i,v in enumerate(V):
@@ -355,12 +358,15 @@ def pejabat(s):
     ky=mat('meja','#e0b483',.4,salut=.25); N,L,b=nod(ky); w=N.new('ShaderNodeTexNoise'); w.inputs['Scale'].default_value=1.4; w.inputs['Detail'].default_value=9; tc=N.new('ShaderNodeTexCoord'); mp=N.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value=(.5,9,1); rp=N.new('ShaderNodeValToRGB'); rp.color_ramp.elements[0].color=lin('#cf9a62'); rp.color_ramp.elements[1].color=lin('#f0cda0'); rp.color_ramp.elements[0].position=.3; rp.color_ramp.elements[1].position=.72; L.new(tc.outputs['Object'],mp.inputs[0]); L.new(mp.outputs[0],w.inputs['Vector']); L.new(w.outputs[0],rp.inputs[0]); L.new(rp.outputs[0],b.inputs['Base Color'])
     kotak('meja',(26,6.4,.25),ky,(0,-.3,-.125),b=.03); 
     ddg=mat('ddg','#eef3f7',.85); obj('dd',dari('dd',[(-30,9,-6),(30,9,-6),(30,9,20),(-30,9,20)],[(0,1,2,3)]),ddg)
-    # tingkap cerah kabur
+    # tingkap
     tk=mat('tk','#ffffff',.5,emisi='#dff1ff',ek=1.5); bg=mat('bg','#ffffff',.4)
     for x in(-3.6,3.6): kotak('tk',(5.4,.05,7.4),tk,(x,8.9,4.6),b=0); [kotak('bk',(.22,.25,7.8),bg,(x+q,8.8,4.6),b=0) for q in(-2.75,0,2.75)]; [kotak('bk',(5.7,.25,.22),bg,(x,8.79,4.6+q),b=0) for q in(-3.8,.6,3.8)]
+    from PIL import Image
+    gn=Image.open(next(p for p in (SINI+'/luar.png',SINI+'/luar.webp') if os.path.exists(p))).convert('RGB'); gw,gh=gn.size; lebar,tinggi_=12.6,7.5; pu=gw/lebar*.80; oy=gh*.02
     for x in(-3.6,3.6):
-        m=mat('tmn','#ffffff',1); N,L,b=nod(m); tc=N.new('ShaderNodeTexCoord'); sx=N.new('ShaderNodeSeparateXYZ'); L.new(tc.outputs['Object'],sx.inputs[0]); t=N.new('ShaderNodeTexNoise'); t.inputs['Scale'].default_value=.55; t.inputs['Detail'].default_value=2.2; L.new(tc.outputs['Object'],t.inputs['Vector']); ma=N.new('ShaderNodeMath'); ma.operation='MULTIPLY_ADD'; ma.inputs[1].default_value=5.5; L.new(t.outputs[0],ma.inputs[0]); L.new(sx.outputs['Z'],ma.inputs[2]); mr=N.new('ShaderNodeMapRange'); mr.inputs[1].default_value=-2.3; mr.inputs[2].default_value=4.4; L.new(ma.outputs[0],mr.inputs[0]); rp=N.new('ShaderNodeValToRGB'); e=rp.color_ramp.elements; e[0].color=lin('#5fa75a'); e[1].color=lin('#eaf6ff'); [setattr(e.new(p),'color',lin(c)) for p,c in((.28,'#86c56c'),(.44,'#b5dd8c'),(.58,'#dff0cf'),(.68,'#d3ebfb'))]; L.new(mr.outputs[0],rp.inputs[0]); L.new(rp.outputs[0],b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value=.95; b.inputs['Base Color'].default_value=(0,0,0,1)
-        obj('tmn',dari('tmn',[(-2.7,0,-3.75),(2.7,0,-3.75),(2.7,0,3.75),(-2.7,0,3.75)],[(0,1,2,3)]),m,(x,8.86,4.6))
+        a=gw*.12+(x-2.7+6.3)*pu; lt=os.path.join(tempfile.gettempdir(),f'luar-{os.getpid()}-{x}.png'); gn.crop((int(a),int(oy),int(a+5.4*pu),int(oy+tinggi_*pu))).save(lt)
+        m=mat('tmn','#ffffff',1); t=imej(m,lt); N,L,b=nod(m); [L.remove(k) for k in list(b.inputs['Base Color'].links)]; b.inputs['Base Color'].default_value=(0,0,0,1); L.new(t.outputs['Color'],b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value=1.12
+        grid('tmn',np.array([[-2.7,2.7]]*2)+x,np.full((2,2),8.86),np.array([[-3.75]*2,[3.75]*2])+4.6,m)
     # komputer riba
     al=mat('al','#d5dbe3',.3,.9); sk=mat('sk','#ffffff',.25); t=imej(sk,f); N,L,b=nod(sk); L.new(t.outputs['Color'],b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value=.72; b.inputs['Base Color'].default_value=(0,0,0,1); hit=mat('hit','#2a3140',.3); kk=mat('kk','#39414f',.5)
     M=Matrix.Translation((-.25,.2,0))@Matrix.Rotation(.1,4,'Z')
@@ -389,4 +395,4 @@ def pejabat(s):
     for i,(c,a) in enumerate((('#f28a3c',.0),('#2f6fd0',2.0),('#2fa394',4.1))): pensel((q[0]+.1*math.cos(a),q[1]+.1*math.sin(a),.83),1.45,(math.pi+.12*math.sin(a),.12*math.cos(a),0),c,.045)
     silinder('kac',.0,.01,al,(0,0,-5),n=8,b=0)
     dunia('#ffffff','#e8eef5',.6); cahaya('AREA',(-4.5,6.5,7),(0,0,0),950,3.4,'#fff1d9',4.5); cahaya('AREA',(5,-6,6),(0,0,.5),330,5,'#e6f0ff'); cahaya('AREA',(-6,-4,4),(0,0,.5),170,4,'#fff4e6')
-    return dict(l=dict(lok=(.15,-9.4,2.9),ke=(.15,.2,1.72),lensa=45,fokus=(-.2,-.2,.9),f=1.8),p=dict(lok=(.55,-11.4,3.5),ke=(.55,.2,2.85),lensa=44,fokus=(-.2,-.2,.9),f=1.8))
+    return dict(l=dict(lok=(.15,-9.4,2.9),ke=(.15,.2,1.72),lensa=45,fokus=(-.2,-.2,.9),f=8),p=dict(lok=(.55,-11.4,3.5),ke=(.55,.2,2.85),lensa=44,fokus=(-.2,-.2,.9),f=8))

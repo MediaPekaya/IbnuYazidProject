@@ -1,7 +1,7 @@
 /* Gambar kertas dan lakaran siap jana (alat/lakaran.mjs) daripada enjin yang sama. Skrin, senarai, PDF dan cetakan guna gambar yang sama, jadi hasilnya sentiasa serupa. */
 import { h, muatImej } from './ui.js';
 /* naikkan VL setiap kali gambar dijana semula: webp disimpan kekal oleh service worker */
-const VL = 1;
+const VL = 2;
 export const KERTAS_W = 1920, KERTAS_H = 2715;
 export const urlKertas = (id) => `aset/kertas/${id}.webp?${VL}`, urlLakar = (id, mod = 'kertas') => `aset/lakaran/${id}-${mod === 'latar' ? 'l' : 'k'}.webp?${VL}`;
 /** <img> lakaran kecil: dimuat hanya apabila hampir kelihatan, dinyahkod di luar laluan utama */
