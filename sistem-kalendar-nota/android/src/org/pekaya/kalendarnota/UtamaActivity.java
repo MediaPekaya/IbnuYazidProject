@@ -69,7 +69,12 @@ public class UtamaActivity extends Activity {
   private final ConcurrentHashMap<String, Fail> fail = new ConcurrentHashMap<>();
   private static class Fail { String nama, jenis; File f; OutputStream o; }
 
-  private FrameLayout akar; private int paparanMati = 0; private boolean pulih = false;
+  private FrameLayout akar; private int paparanMati = 0; private boolean pulih = false, hidup = false; private android.view.View skrinPulih;
+  static final long HAD_MULA = 30000;
+  /** Jika laman tidak hidup dalam masa yang munasabah, jangan biar skrin kosong. Skrin pemulihan ditindih di atas dan hilang sendiri apabila laman siap. */
+  private final Runnable pengawas = () -> { if (!hidup && !pulih && !isDestroyed() && dihadapan) paparPulih("Laman belum dimuat. Mungkin internet perlahan atau enjin paparan telefon terhenti."); };
+  private void lamanHidup() { hidup = true; akar.removeCallbacks(pengawas); if (skrinPulih != null && web != null) { akar.removeView(skrinPulih); skrinPulih = null; pulih = false; } }
+  private void mulaPengawas() { akar.removeCallbacks(pengawas); if (!hidup && !pulih) akar.postDelayed(pengawas, HAD_MULA); }
 
   @Override protected void onCreate(Bundle s) {
     super.onCreate(s); akar = new FrameLayout(this); akar.setBackgroundColor(0xFFFFF1F6); setContentView(akar);
@@ -80,7 +85,7 @@ public class UtamaActivity extends Activity {
   }
   private void mulaWeb() {
     try { Penggera.saluran(this); } catch (Throwable e) { android.util.Log.w("KalendarNota", e); }
-    try { pulih = false; akar.removeAllViews(); web = binaWeb(); akar.addView(web, new FrameLayout.LayoutParams(-1, -1)); web.loadUrl(LAMAN); } catch (Throwable e) { web = null; android.util.Log.e("KalendarNota", "web", e); String j = android.util.Log.getStackTraceString(e); Aplikasi.rekod(this).edit().putString("akhir", j.substring(0, Math.min(3500, j.length()))).commit(); paparPulih(null); }
+    try { pulih = hidup = false; skrinPulih = null; akar.removeAllViews(); if (web != null) web.destroy(); web = binaWeb(); akar.addView(web, new FrameLayout.LayoutParams(-1, -1)); web.loadUrl(LAMAN); mulaPengawas(); } catch (Throwable e) { web = null; android.util.Log.e("KalendarNota", "web", e); String j = android.util.Log.getStackTraceString(e); Aplikasi.rekod(this).edit().putString("akhir", j.substring(0, Math.min(3500, j.length()))).commit(); paparPulih(null); }
   }
   private WebView binaWeb() {
     WebView web = new WebView(this); WebSettings w = web.getSettings(); w.setJavaScriptEnabled(true); w.setDomStorageEnabled(true); w.setDatabaseEnabled(true); w.setMediaPlaybackRequiresUserGesture(false); w.setAllowFileAccess(false); w.setAllowContentAccess(false); w.setGeolocationEnabled(true); w.setTextZoom(100); w.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW); w.setUserAgentString(w.getUserAgentString() + " KalendarNotaApp/3");
@@ -90,20 +95,20 @@ public class UtamaActivity extends Activity {
   }
   /** Skrin pemulihan: tunjuk punca, cuba lagi, atau guna pelayar. */
   private void paparPulih(String sebab) {
-    pulih = true; akar.removeAllViews(); float d = getResources().getDisplayMetrics().density; int p = (int) (24 * d);
+    pulih = true; if (skrinPulih != null) akar.removeView(skrinPulih); float d = getResources().getDisplayMetrics().density; int p = (int) (24 * d);
     LinearLayout k = new LinearLayout(this); k.setOrientation(LinearLayout.VERTICAL); k.setPadding(p, p * 2, p, p); k.setGravity(android.view.Gravity.CENTER_HORIZONTAL);
-    TextView t = new TextView(this); t.setText("Aplikasi terhenti sebelum ini"); t.setTextSize(22); t.setTextColor(0xFF33304A); t.setGravity(android.view.Gravity.CENTER); k.addView(t);
+    TextView t = new TextView(this); t.setText(sebab == null ? "Aplikasi terhenti sebelum ini" : "Aplikasi belum dapat dibuka"); t.setTextSize(22); t.setTextColor(0xFF33304A); t.setGravity(android.view.Gravity.CENTER); k.addView(t);
     TextView n = new TextView(this); n.setText("Nota anda selamat. Tekan Buka semula. Jika masih terhenti, guna Buka dalam pelayar dan hantar gambar skrin ini kepada pembangun."); n.setTextSize(15); n.setTextColor(0xFF5C5874); n.setGravity(android.view.Gravity.CENTER); n.setPadding(0, p / 2, 0, p / 2); k.addView(n);
     Button a = new Button(this); a.setText("Buka semula"); a.setAllCaps(false); a.setOnClickListener(v -> mulaWeb()); k.addView(a);
     Button b = new Button(this); b.setText("Buka dalam pelayar"); b.setAllCaps(false); b.setOnClickListener(v -> luar(Uri.parse("https://" + HOS + "/"))); k.addView(b);
     TextView r = new TextView(this); r.setText((sebab == null ? "" : sebab + "\n") + Aplikasi.diagnos(this)); r.setTextSize(11); r.setTextColor(0xFF6B6785); r.setTextIsSelectable(true); r.setPadding(0, p, 0, 0); k.addView(r);
-    ScrollView sv = new ScrollView(this); sv.addView(k); akar.addView(sv, new FrameLayout.LayoutParams(-1, -1));
+    ScrollView sv = new ScrollView(this); sv.setBackgroundColor(0xFFFFF1F6); sv.setFillViewport(true); sv.addView(k); skrinPulih = sv; akar.addView(sv, new FrameLayout.LayoutParams(-1, -1));
   }
   @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); setIntent(i); terima(i); }
   private void terima(Intent i) { Uri u = i == null ? null : i.getData(); if (u != null && "kalendarnota".equals(u.getScheme()) && u.getEncodedFragment() != null) { masukTunda = u.getEncodedFragment(); hantarMasuk(); } }
   private void hantarMasuk() { if (sedia && masukTunda != null) { js("window.knMasuk&&window.knMasuk(" + JSONObject.quote(masukTunda) + ")"); masukTunda = null; } }
   private void js(String k) { runOnUiThread(() -> { if (web != null) web.evaluateJavascript(k, null); }); }
-  @Override protected void onResume() { super.onResume(); dihadapan = true; tandaHadapan(true); if (web != null) { web.onResume(); web.resumeTimers(); } }
+  @Override protected void onResume() { super.onResume(); dihadapan = true; tandaHadapan(true); if (web != null) { web.onResume(); web.resumeTimers(); mulaPengawas(); } }
   private void tandaHadapan(boolean y) { if (Build.VERSION.SDK_INT < 30) Aplikasi.rekod(this).edit().putBoolean("dihadapan", y).commit(); }
   @Override protected void onPause() { super.onPause(); dihadapan = false; tandaHadapan(false); if (web == null) return; web.onPause(); web.postDelayed(() -> { if (!dihadapan && web != null) web.pauseTimers(); }, 4000); }
   @Override protected void onDestroy() { dihadapan = false; if (web != null) { web.resumeTimers(); web.destroy(); web = null; } super.onDestroy(); }
@@ -130,7 +135,7 @@ public class UtamaActivity extends Activity {
   private class Klien extends WebViewClient {
     @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) { Uri u = r.getUrl(); if ("https".equals(u.getScheme()) && HOS.equals(u.getHost())) return false; if (r.isForMainFrame()) { luar(u); return true; } return false; }
     @Override public void onPageStarted(WebView v, String u, android.graphics.Bitmap b) { sedia = false; }
-    @Override public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) { if (r.isForMainFrame()) v.loadDataWithBaseURL("https://" + HOS + "/luar-talian", "<meta name=viewport content='width=device-width'><body style='margin:0;height:100vh;display:grid;place-content:center;text-align:center;font:17px sans-serif;background:linear-gradient(135deg,#ffe9f1,#e4f3ff);color:#33304a'><h2>Tiada sambungan internet</h2><p>Aplikasi akan disambung semula secara automatik.</p><script>const c=()=>fetch('/version.json?'+Date.now(),{cache:'no-store'}).then(()=>location.replace('/#kalendar')).catch(()=>{});setInterval(c,3000);addEventListener('online',c)</script>", "text/html", "utf-8", null); }
+    @Override public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) { if (r.isForMainFrame()) lamanHidup(); if (r.isForMainFrame()) v.loadDataWithBaseURL("https://" + HOS + "/luar-talian", "<meta name=viewport content='width=device-width'><body style='margin:0;height:100vh;display:grid;place-content:center;text-align:center;font:17px sans-serif;background:linear-gradient(135deg,#ffe9f1,#e4f3ff);color:#33304a'><h2>Tiada sambungan internet</h2><p>Aplikasi akan disambung semula secara automatik.</p><script>const c=()=>fetch('/version.json?'+Date.now(),{cache:'no-store'}).then(()=>location.replace('/#kalendar')).catch(()=>{});setInterval(c,3000);addEventListener('online',c)</script>", "text/html", "utf-8", null); }
     /* Android mematikan enjin paparan (biasanya kurang memori): buang paparan lama dan bina semula; jangan berulang tanpa henti */
     @Override public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) {
       sedia = false; akar.removeView(v); v.destroy(); if (v != web) return true; web = null;
@@ -162,7 +167,7 @@ public class UtamaActivity extends Activity {
     @JavascriptInterface public boolean ringan() { return Aplikasi.tahap(getApplicationContext()) >= 1; }
     @JavascriptInterface public String diagnos() { return Aplikasi.diagnos(getApplicationContext()); }
     @JavascriptInterface public void google() { runOnUiThread(UtamaActivity.this::pilihGoogle); }
-    @JavascriptInterface public void sedia() { runOnUiThread(() -> { UtamaActivity.this.sedia = true; hantarMasuk(); }); }
+    @JavascriptInterface public void sedia() { runOnUiThread(() -> { UtamaActivity.this.sedia = true; lamanHidup(); hantarMasuk(); }); }
     @JavascriptInterface public void jadual(String j) { try { Penggera.jadual(getApplicationContext(), j); } catch (Throwable e) { android.util.Log.w("KalendarNota", e); } }
     @JavascriptInterface public boolean statusNotif() { return getSystemService(NotificationManager.class).areNotificationsEnabled(); }
     @JavascriptInterface public void izinNotif() { runOnUiThread(() -> { if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED && (shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS) || !Penggera.simpanan(UtamaActivity.this).getBoolean("pernah", false))) { Penggera.simpanan(UtamaActivity.this).edit().putBoolean("pernah", true).apply(); requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 9); } else if (!statusNotif()) startActivity(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName())); }); }
