@@ -2,9 +2,11 @@
    <id>-l.webp melintang · <id>-p.webp menegak · <id>-k.webp kecil untuk lakaran. Gerakan halus dilukis di atasnya. */
 import { TAU, rgba } from './adegan.js';
 import { P, bulat } from './reka-seni.js';
+/* naikkan VG setiap kali gambar ditukar: webp disimpan kekal oleh service worker */
+const VG = 1;
 const RINGAN = document.documentElement.classList.contains('ringan'), im = new Map();
 export const GAMBAR = new Set(['gunung', 'lumba', 'pelan', 'bola', 'angkasa', 'geo', 'korporat', 'rasmi', 'minit', 'laporan', 'pejabat']);
-const muat = (k) => { if (!im.has(k)) { const i = new Image(); i.src = `aset/reka/${k}.webp`; im.set(k, { i, sedia: false, janji: i.decode().then(() => { im.get(k).sedia = true; }).catch(() => { im.delete(k); }) }); } return im.get(k).janji; };
+const muat = (k) => { if (!im.has(k)) { const i = new Image(); i.src = `aset/reka/${k}.webp?${VG}`; im.set(k, { i, sedia: false, janji: i.decode().then(() => { im.get(k).sedia = true; }).catch(() => { im.delete(k); }) }); } return im.get(k).janji; };
 /** muat gambar satu reka: kecil (lakaran) atau penuh */
 export const sediaGambar = (id, kecil = false) => (GAMBAR.has(id) ? Promise.race([Promise.all((kecil ? ['k'] : ['l', 'p']).map((x) => muat(`${id}-${x}`))), new Promise((r) => setTimeout(r, 20000))]) : Promise.resolve());
 const cari = (id, L) => { for (const x of L) { const o = im.get(`${id}-${x}`); if (o?.sedia) return [o.i, x === 'p' ? 'p' : 'l']; } return null; };

@@ -33,7 +33,7 @@ Asal **Inggeris**. Pengguna tukar di Tetapan → *App language* atau di skrin lo
 APK 1.3+: `Penggera.java` memasang penggera jam (`setAlarmClock`) dan notifikasi keluar di bar telefon dengan bunyi walaupun aplikasi ditutup. iPhone dan komputer: notifikasi keluar semasa aplikasi terbuka sahaja (tiada pelayan push); alternatif ialah *Masukkan semua ke kalendar telefon* (.ics). Ujian: Tetapan → Bunyi & notifikasi → *Cuba notifikasi*.
 
 ## Reka bentuk 3D
-`cd alat/render3d && python render.py <nama> lp akhir` (perlu pakej `bpy` 5.x), kemudian `python webp.py`. Daftar reka dalam `REKA` (`adegan.js`), `GAMBAR`, `GERAK` dan `JALUR` (`reka-gambar.js`), serta fon dan warna dalam `dokumen.js`. Fail webp disimpan kekal oleh service worker, jadi guna nama baharu jika gambar ditukar.
+`cd alat/render3d && python render.py <nama> lp akhir` (perlu pakej `bpy` 5.x), kemudian `python webp.py`. Daftar reka dalam `REKA` (`adegan.js`), `GAMBAR`, `GERAK` dan `JALUR` (`reka-gambar.js`), serta fon dan warna dalam `dokumen.js`. Fail webp disimpan kekal oleh service worker, jadi naikkan `VG` dalam `reka-gambar.js` jika gambar ditukar.
 
 ## Log masuk Google
 Web: pop-up pilih akaun. APK 1.1+: pop-up akaun Google dalam telefon (Credential Manager; perlu SHA-1 kunci tandatangan berdaftar pada aplikasi Android dalam Firebase). Telefon tanpa perkhidmatan Google: pelayar terus ke senarai akaun, kemudian kembali ke aplikasi.
