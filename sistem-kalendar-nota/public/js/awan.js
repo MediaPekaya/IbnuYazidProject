@@ -71,7 +71,7 @@ export const D = { uid: null, user: null, profil: null, events: new Map(), notes
 const pendengar = {}; export const dengar = (n, f) => { (pendengar[n] ||= new Set()).add(f); return () => pendengar[n].delete(f); }; export const siar = (n, ...a) => pendengar[n]?.forEach((f) => { try { f(...a); } catch (e) { console.error(e); } });
 let lepas = [];
 export const dok = (...p) => F.doc(db, ...p), kol = (...p) => F.collection(db, ...p);
-export function tutupData() { lepas.forEach((f) => f()); lepas = []; Object.assign(D, { uid: null, user: null, profil: null, siaran: null, admin: false, sedia: false }); D.events = new Map(); D.notes = new Map(); imej.clear(); }
+export function tutupData() { lepas.forEach((f) => f()); lepas = []; Object.assign(D, { uid: null, user: null, profil: null, siaran: null, admin: false, sedia: false }); D.events = new Map(); D.notes = new Map(); D.sedia_events = D.sedia_notes = false; imej.clear(); }
 export async function bukaData(user, asas) {
   tutupData(); await siapDb.catch(() => {}); D.user = user; D.uid = user.uid; D.admin = user.uid === ADMIN; const rp = dok('users', user.uid); let s; try { s = await F.getDoc(rp); } catch { try { s = await F.getDocFromCache(rp); } catch { s = null; } }
   if (s && !s.exists() && !s.metadata?.fromCache) { D.profil = { ...asas, email: user.email, nama: user.displayName || user.email.split('@')[0], telefon: '', foto: user.photoURL || '', dicipta: Date.now(), aktif: Date.now(), cara: adaGoogle(user) ? 'google' : 'email' }; await F.setDoc(rp, D.profil); } else D.profil = { ...asas, email: user.email, nama: user.displayName || user.email.split('@')[0], ...(s?.data() || {}) };
