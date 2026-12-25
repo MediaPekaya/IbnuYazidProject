@@ -2,7 +2,7 @@
 const s = (n, a, b = a + 's') => `${n} ${+n === 1 ? a : b}`;
 export const EN = {
   /* menu & umum */
-  'Kalendar': 'Calendar', 'Nota': 'Notes', 'Nota|satu': 'Note', 'Tetapan': 'Settings', 'Menu utama': 'Main menu', 'Tutup': 'Close', 'Tutup siaran': 'Close announcement', 'Dialog': 'Dialog', 'Pasti?': 'Are you sure?', 'Ya': 'Yes', 'Batal': 'Cancel', 'Simpan': 'Save', 'Padam': 'Delete', 'Buka': 'Open', 'Selesai': 'Done', 'Buat asal': 'Undo', 'Semua': 'All', 'Tiada': 'None', 'Bahasa': 'Language',
+  'Kalendar': 'Calendar', 'Nota': 'Notes', 'Nota|satu': 'Note', 'Tetapan': 'Settings', 'Menu utama': 'Main menu', 'Tutup': 'Close', 'Tutup siaran': 'Close announcement', 'Dialog': 'Dialog', 'Pasti?': 'Are you sure?', 'Ya': 'Yes', 'Batal': 'Cancel', 'Simpan': 'Save', 'Padam': 'Delete', 'Buka': 'Open', 'Selesai': 'Done', 'Buat asal': 'Undo', 'Semua': 'All', 'Lihat semua': 'See all', 'Tiada': 'None', 'Bahasa': 'Language',
   'Akaun digantung': 'Account suspended', 'Akaun ini tidak boleh digunakan buat masa ini. Sila hubungi admin sistem.': 'This account cannot be used at the moment. Please contact the system admin.', 'Log keluar': 'Log out',
   'Nota terlalu panjang. Pecahkan kepada dua nota.': 'This note is too long. Split it into two notes.', 'Lokasi dikemas kini: ': 'Location updated: ', 'Email disahkan': 'Email verified', 'Aplikasi telah dikemas kini': 'The app has been updated',
   'Tunjuk kata laluan': 'Show password', 'Sembunyi kata laluan': 'Hide password', 'Lihat kata laluan': 'View password', 'Gambar tidak dapat dibaca': 'The image cannot be read', 'Sila pilih gambar PNG atau JPEG': 'Please choose a PNG or JPEG image', 'Gambar terlalu besar': 'The image is too large',

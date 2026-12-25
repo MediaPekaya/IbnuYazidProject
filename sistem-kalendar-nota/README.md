@@ -11,7 +11,7 @@ Kalendar Malaysia/dunia, peringatan berbunyi, nota peribadi dengan 29 reka bentu
 |---|---|
 | `public/js/app.js` | Laluan, latar, sesi, auto-kemas kini |
 | `public/js/awan.js` | Firebase, log masuk, peti kata laluan (peranti sahaja) |
-| `public/js/kalendar.js`, `lokasi.js`, `peringatan.js` | Kalendar, cuti/zon/cuaca/solat, penggera |
+| `public/js/kalendar.js`, `lokasi.js`, `peringatan.js` | Kalendar (tablet/laptop/PC: statik satu skrin, `suai()` + `@media` "kalendar statik" dalam `gaya.css`), cuti/zon/cuaca/solat, penggera |
 | `public/js/nota.js`, `dokumen.js` | Senarai, editor, PDF & cetak |
 | `public/js/adegan.js`, `reka-seni.js`, `reka-senarai.js` | 18 reka bentuk beranimasi (canvas) dan senarai nama semua reka |
 | `public/js/latar-skrin.js`, `latar-kerja.js`, `irama.js` | Latar dilukis dalam pekerja (Web Worker) pada resolusi penuh skrin; berehat semasa animasi laman |
