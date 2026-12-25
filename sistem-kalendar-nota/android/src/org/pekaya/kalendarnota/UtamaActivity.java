@@ -36,6 +36,16 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 import android.widget.Toast;
+import androidx.credentials.Credential;
+import androidx.credentials.CredentialManager;
+import androidx.credentials.CredentialManagerCallback;
+import androidx.credentials.CustomCredential;
+import androidx.credentials.GetCredentialRequest;
+import androidx.credentials.GetCredentialResponse;
+import androidx.credentials.exceptions.GetCredentialCancellationException;
+import androidx.credentials.exceptions.GetCredentialException;
+import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption;
+import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
@@ -47,6 +57,8 @@ import org.json.JSONObject;
 /** Bingkai asli yang memuat laman langsung, jadi setiap kemas kini masuk sendiri tanpa pasang semula. */
 public class UtamaActivity extends Activity {
   static final String HOS = "kalendar-nota-bayu.firebaseapp.com", LAMAN = "https://" + HOS + "/#kalendar";
+  /** ID klien web projek Firebase (awam, bukan rahsia): token Google dikeluarkan untuk klien ini. */
+  static final String KLIEN_WEB = "635813719046-thjjhpv1pkpn3ep8co2ossm8lnk0gsbp.apps.googleusercontent.com";
   static volatile boolean dihadapan = false;
   private WebView web; private ValueCallback<Uri[]> pilihFail; private String masukTunda; private boolean sedia = false; private GeolocationPermissions.Callback geo; private String geoAsal;
   private final ConcurrentHashMap<String, Fail> fail = new ConcurrentHashMap<>();
@@ -68,6 +80,21 @@ public class UtamaActivity extends Activity {
   @Override protected void onPause() { super.onPause(); dihadapan = false; if (web == null) return; web.onPause(); web.postDelayed(() -> { if (!dihadapan && web != null) web.pauseTimers(); }, 4000); }
   @Override protected void onDestroy() { dihadapan = false; if (web != null) { web.resumeTimers(); web.destroy(); web = null; } super.onDestroy(); }
   @Override public void onBackPressed() { if (web == null) { finish(); return; } web.evaluateJavascript("!!(window.knBalik&&window.knBalik())", v -> { if (!"true".equals(v)) moveTaskToBack(true); }); }
+
+  /** Pop-up akaun Google yang sedia ada dalam telefon. Jika telefon tiada perkhidmatan Google, laman guna pelayar. */
+  private void pilihGoogle() {
+    try {
+      GetCredentialRequest r = new GetCredentialRequest.Builder().addCredentialOption(new GetSignInWithGoogleOption.Builder(KLIEN_WEB).build()).build();
+      CredentialManager.create(this).getCredentialAsync(this, r, new CancellationSignal(), this::runOnUiThread, new CredentialManagerCallback<GetCredentialResponse, GetCredentialException>() {
+        @Override public void onResult(GetCredentialResponse h) {
+          try { Credential c = h.getCredential(); if (!(c instanceof CustomCredential) || !GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL.equals(c.getType())) { balasGoogle(null, "gagal"); return; } balasGoogle(GoogleIdTokenCredential.createFrom(c.getData()).getIdToken(), ""); } catch (Exception e) { android.util.Log.w("KalendarNota", e); balasGoogle(null, "gagal"); }
+        }
+        /* "[16]" dan seumpamanya ialah ralat perkhidmatan Google, bukan pengguna yang membatalkan */
+        @Override public void onError(GetCredentialException e) { android.util.Log.w("KalendarNota", e); String m = String.valueOf(e.getMessage()); balasGoogle(null, e instanceof GetCredentialCancellationException && !m.startsWith("[") ? "batal" : "gagal"); }
+      });
+    } catch (Throwable e) { android.util.Log.w("KalendarNota", e); balasGoogle(null, "gagal"); }
+  }
+  private void balasGoogle(String token, String sebab) { js("window.knGoogle&&window.knGoogle(" + (token == null ? "null" : JSONObject.quote(token)) + "," + JSONObject.quote(sebab) + ")"); }
 
   private void luar(Uri u) { String p = u.getScheme() == null ? "" : u.getScheme(); if (!p.matches("https|http|mailto|tel|geo")) return; try { startActivity(new Intent(Intent.ACTION_VIEW, u).addCategory(Intent.CATEGORY_BROWSABLE).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (ActivityNotFoundException e) { Toast.makeText(this, "Tiada aplikasi untuk membuka pautan ini", Toast.LENGTH_LONG).show(); } }
 
@@ -97,7 +124,8 @@ public class UtamaActivity extends Activity {
 
   /** Fungsi yang boleh dipanggil oleh laman (hanya laman sendiri dimuatkan dalam WebView ini). */
   private class Jambatan {
-    @JavascriptInterface public int versi() { return 1; }
+    @JavascriptInterface public int versi() { return 2; }
+    @JavascriptInterface public void google() { runOnUiThread(UtamaActivity.this::pilihGoogle); }
     @JavascriptInterface public void sedia() { runOnUiThread(() -> { UtamaActivity.this.sedia = true; hantarMasuk(); }); }
     @JavascriptInterface public void jadual(String j) { Penggera.jadual(getApplicationContext(), j); }
     @JavascriptInterface public boolean statusNotif() { return getSystemService(NotificationManager.class).areNotificationsEnabled(); }

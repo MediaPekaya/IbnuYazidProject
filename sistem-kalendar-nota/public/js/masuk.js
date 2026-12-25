@@ -2,6 +2,7 @@
 import * as W from './awan.js';
 import { h, isikan, $, ikon, googleG, butang, helaian, toast, gerak, medan, medanKata } from './ui.js';
 import { bukaPasang } from './pasang.js';
+import { APK } from './konfig.js';
 import { kesan } from './peringatan.js';
 const sibuk = (b, v) => { b.disabled = v; b.classList.toggle('sibuk', v); };
 export function paparMasuk() {
@@ -17,7 +18,7 @@ export function paparMasuk() {
     if (anim) gerak(f, [{ opacity: 0, transform: `translateX(${daftar ? -36 : 36}px)` }, { opacity: 1, transform: 'none' }], 440); };
   const lupa = async () => { const em = $('#m-email', kad).value.trim(); if (!em) { ralat.textContent = 'Isi email anda dahulu.'; kesan('ralat'); return $('#m-email', kad).focus(); } try { await W.lupaKata(em); toast('Jika email itu berdaftar, pautan tetapan semula sudah dihantar.', { ik: 'mel', ms: 6000 }); } catch (e) { ralat.textContent = W.ralat(e); kesan('ralat'); } };
   let tadi = 0; kad.addEventListener('invalid', () => { if (Date.now() - tadi > 300) kesan('ralat'); tadi = Date.now(); }, true);
-  lukis(); const el = h('div.skrin-masuk', kad, !window.KNApp && !matchMedia('(display-mode: standalone)').matches && butang('muatturun', 'Muat turun aplikasi', bukaPasang, '.pasang-luar'));
+  lukis(); const el = h('div.skrin-masuk', kad, !window.KNApp && !matchMedia('(display-mode: standalone)').matches && butang('muatturun', 'Muat turun aplikasi', bukaPasang, '.pasang-luar'), window.KNApp && !window.KNApp.google && butang('muatturun', 'Kemas kini aplikasi', () => window.KNApp.bukaLuar(APK), '.pasang-luar'));
   gerak(kad, [{ opacity: 0, transform: 'translateY(50px) scale(.9)', filter: 'blur(12px)' }, { opacity: 1, transform: 'none', filter: 'blur(0)' }], 760); return el;
 }
 /* hanya untuk yang masuk dengan Google dan belum ada kata laluan */

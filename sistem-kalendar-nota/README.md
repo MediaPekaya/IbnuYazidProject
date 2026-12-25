@@ -16,16 +16,16 @@ Kalendar Malaysia/dunia, peringatan berbunyi, nota peribadi dengan 18 reka bentu
 | `public/js/adegan.js`, `reka-seni.js` | 18 reka bentuk beranimasi (canvas) |
 | `public/js/tetapan.js`, `admin.js`, `masuk.js`, `pasang.js` | Tetapan/profil, admin, log masuk, pemasangan |
 | `firestore.rules` | Pemilik sahaja boleh baca nota; admin baca profil |
-| `android/` | Bingkai APK (Java, tanpa Gradle): `bina.sh` |
+| `android/` | Bingkai APK (Java, Gradle): `bina.sh`; pop-up akaun Google asli telefon |
 
 ## Terbitkan kemas kini
 1. `./terbit.sh` (cop versi)
 2. Deploy `hosting` (dan `firestore` jika rules berubah) ke `kalendar-nota-bayu`.
 
-Aplikasi yang terbuka semak `version.json` setiap 30 saat dan memuat versi baharu sendiri apabila pengguna tidak menyentuh skrin 7 saat. APK memuat laman yang sama, jadi APK hanya perlu dibina semula jika folder `android/` berubah (naikkan `versionCode`, guna kunci tandatangan yang sama; kunci TIDAK disimpan dalam repo).
+Aplikasi yang terbuka semak `version.json` setiap 30 saat dan memuat versi baharu sendiri apabila pengguna tidak menyentuh skrin 7 saat. APK memuat laman yang sama, jadi APK hanya perlu dibina semula jika folder `android/` berubah (naikkan `versionCode` dalam `android/build.gradle`, guna kunci tandatangan yang sama; kunci TIDAK disimpan dalam repo).
 
-## Hidupkan log masuk Google (sekali sahaja, oleh pemilik)
-Firebase Console → projek `kalendar-nota-bayu` → Authentication → Sign-in method → Google → Enable → pilih email sokongan → Save.
+## Log masuk Google
+Web: pop-up pilih akaun. APK 1.1+: pop-up akaun Google dalam telefon (Credential Manager; perlu SHA-1 kunci tandatangan berdaftar pada aplikasi Android dalam Firebase). Telefon tanpa perkhidmatan Google: pelayar terus ke senarai akaun, kemudian kembali ke aplikasi.
 
 ## Admin
 Seorang sahaja: UID `QoIrQblrRYRa1SpZYeALsVRVG6K2`, dikunci dalam `firestore.rules` (fungsi `admin()`) dan `public/js/konfig.js` (`ADMIN`, untuk paparan). Tiada cara melantik admin lain dari aplikasi. Jika akaun bertukar, ubah kedua-duanya dan deploy `firestore,hosting`.

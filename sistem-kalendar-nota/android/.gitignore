@@ -3,3 +3,6 @@ res/raw/*.mp3
 *.keystore
 *.apk
 *.idsig
+build/
+.gradle/
+local.properties

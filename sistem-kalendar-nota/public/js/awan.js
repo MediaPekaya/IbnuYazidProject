@@ -16,10 +16,16 @@ export const ralat = (e) => { const k = e?.code || ''; if (k in RALAT) return RA
 
 const google = () => { const p = new A.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' }); return p; };
 export async function masukGoogle() {
+  if (window.KNApp?.google) return googleTelefon();
   if (window.KNApp?.bukaLuar) return googleMelaluiPelayar();
   try { return (await A.signInWithPopup(auth, google())).user; } catch (e) { if (['auth/popup-blocked', 'auth/operation-not-supported-in-this-environment'].includes(e.code)) { await A.signInWithRedirect(auth, google()); return null; } throw e; }
 }
 export const hasilRedirect = () => A.getRedirectResult(auth).catch((e) => { throw e; });
+/* APK 1.1+: pop-up asli yang menyenaraikan akaun Google dalam telefon. Tiada perkhidmatan Google (cth Huawei baharu) → guna pelayar. */
+const googleTelefon = () => new Promise((ok, gagal) => {
+  window.knGoogle = async (token, sebab) => { window.knGoogle = null; if (sebab === 'batal') return ok(null); if (!token) return ok(googleMelaluiPelayar()); try { ok((await A.signInWithCredential(auth, A.GoogleAuthProvider.credential(token))).user); } catch (e) { gagal(e); } };
+  window.KNApp.google();
+});
 /* APK: Google melarang log masuk dalam WebView, jadi guna pelayar telefon lalu kembali dengan token tersulit. */
 const b64 = (u) => btoa(String.fromCharCode(...new Uint8Array(u))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''), un64 = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
 async function googleMelaluiPelayar() { const k = crypto.getRandomValues(new Uint8Array(32)); localStorage.kn_kunciApp = b64(k); window.KNApp.bukaLuar(location.origin + '/masuk-app.html#k=' + b64(k)); return null; }

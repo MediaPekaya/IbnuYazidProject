@@ -11,6 +11,7 @@ import { googleG } from './js/ikon.js';
 const k = new URLSearchParams(location.hash.slice(1)).get('k'), b = document.getElementById('g'), r = document.getElementById('r'); b.innerHTML = googleG + '<span>Teruskan dengan Google</span>'; if (k) sessionStorage.k = k; history.replaceState(null, '', location.pathname);
 const siap = async (h) => { if (!h) return; const c = A.GoogleAuthProvider.credentialFromResult(h), m = await hantarKeApp(sessionStorage.k, c); delete sessionStorage.k; await A.signOut(auth); const u = 'kalendarnota://masuk#' + m; document.getElementById('nota').textContent = 'Berjaya. Kembali ke aplikasi…'; b.innerHTML = '<span>Buka aplikasi</span>'; b.onclick = () => { location.href = u; }; location.href = u; };
 const p = new A.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' });
-A.getRedirectResult(auth).then(siap).catch((e) => { r.textContent = ralat(e); });
+/* terus ke senarai akaun tanpa perlu tekan apa-apa; butang hanya sandaran */
+A.getRedirectResult(auth).then((h) => { if (h) return siap(h); if (k) return A.signInWithRedirect(auth, p); }).catch((e) => { r.textContent = ralat(e); });
 b.onclick = async () => { r.textContent = ''; if (!sessionStorage.k) { r.textContent = 'Sila mulakan dari aplikasi Kalendar Nota.'; return; } try { await siap(await A.signInWithPopup(auth, p)); } catch (e) { if (e.code === 'auth/popup-blocked') return A.signInWithRedirect(auth, p); r.textContent = ralat(e); } };
 </script></body></html>
