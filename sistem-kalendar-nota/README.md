@@ -32,3 +32,6 @@ Seorang sahaja: UID `QoIrQblrRYRa1SpZYeALsVRVG6K2`, dikunci dalam `firestore.rul
 
 ## Sumber data
 MyCal (jadual cuti kabinet.gov.my & cuti sekolah KPM), waktusolat.app (JAKIM), api.data.gov.my (MET Malaysia), date.nager.at (cuti dunia), open-meteo.com. Fon: Google Fonts (OFL). Ikon: Lucide (ISC). Bunyi: disintesis sendiri.
+
+## Jika APK ranap ("keeps stopping")
+`android/.../Aplikasi.java` menyimpan punca ranap dan menaikkan tahap sendiri: 0 biasa → 1 ringan (`html.ringan`: tiada kabur kaca, kanvas kecil, 15 fps) → 2 ringan tanpa GPU → 3 skrin pemulihan. Punca boleh dibaca di skrin pemulihan atau Tetapan → Aplikasi → *Maklumat teknikal* (`KNApp.diagnos()`). APK sebelum 1.2 tiada pengesan, jadi laman sentiasa memberi mod ringan kepadanya.

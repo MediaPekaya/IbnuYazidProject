@@ -13,7 +13,7 @@ import * as L from './lokasi.js';
 import * as P from './peringatan.js';
 import { sediaReka } from './dokumen.js';
 import { bukaPasang } from './pasang.js';
-const app = $('#app');
+const app = $('#app'), RINGAN = document.documentElement.classList.contains('ringan');
 /* ---------- latar ---------- */
 const kv = $('#latar'), sentuh = matchMedia('(pointer:coarse)').matches; let ad = null, idLatar = null;
 async function latar(id, hidup = true) { if (idLatar === id && ad) { hidup ? ad.mula(sentuh ? 30 : 0) : ad.henti(); return; } idLatar = id; await sediaReka(id); if (idLatar !== id) return; if (!ad) { ad = new Adegan(kv, id); ad.saiz(innerWidth, innerHeight); ad.bingkai(3); } else { gerak(kv, [{ opacity: 0 }, { opacity: 1 }], 620, 'ease'); ad.set(id); } hidup ? ad.mula(sentuh ? 30 : 0) : ad.henti(); }
@@ -34,7 +34,7 @@ function papar(paksa) {
   const [a0, b0] = semasa.split('/'); if (a === 'tetapan' && a0 === 'tetapan' && b) { semasa = kunci; $('#set-' + b)?.scrollIntoView({ behavior: 'smooth' }); return; }
   NT.editor?.keluar(); if (a0 === 'admin') tutupAdmin(); const arah = b && !b0 && a === a0 ? 0 : Math.sign(susun.indexOf(a) - susun.indexOf(a0 || 'kalendar')); semasa = kunci;
   const el = a === 'nota' ? (b ? NT.paparEditor(b) : NT.paparNota()) : a === 'tetapan' ? paparTetapan(b) : a === 'admin' ? paparAdmin() : KL.paparKalendar();
-  const lama = isi.firstElementChild; isi.replaceChildren(el); scrollTo(0, 0); document.body.dataset.hal = a + (a === 'nota' && b ? '-edit' : ''); gerak(el, [{ opacity: 0, transform: arah ? `translateX(${arah * 46}px) scale(.985)` : 'scale(.94)', filter: 'blur(6px)' }, { opacity: 1, transform: 'none', filter: 'blur(0)' }], lama ? 460 : 720, LICIN).finished.then?.((x) => x?.cancel?.()); tanda(); latarHalaman(); }
+  const lama = isi.firstElementChild; isi.replaceChildren(el); scrollTo(0, 0); document.body.dataset.hal = a + (a === 'nota' && b ? '-edit' : ''); gerak(el, [{ opacity: 0, transform: arah ? `translateX(${arah * 46}px) scale(.985)` : 'scale(.94)', ...(RINGAN ? {} : { filter: 'blur(6px)' }) }, { opacity: 1, transform: 'none', ...(RINGAN ? {} : { filter: 'blur(0)' }) }], lama ? 460 : 720, LICIN).finished.then?.((x) => x?.cancel?.()); tanda(); latarHalaman(); }
 addEventListener('hashchange', () => papar());
 dengar('admin', () => { tabs(); if (laluan()[0] === 'admin') papar(true); }); dengar('profil', () => { tema(); latarHalaman(); });
 dengar('notes', () => { if (laluan()[0] === 'nota' && laluan()[1] && !NT.editor) papar(true); });

@@ -215,11 +215,12 @@ function bayang(g, x, y, s, warna) { g.fillStyle = warna; g.beginPath(); g.ellip
 
 /* ================= ADEGAN ================= */
 const had2 = (o, dt) => (o.had ? 0 : dt * 1000 > 27 && dt < .06 ? 16 : 0);
+const RINGAN = document.documentElement.classList.contains('ringan');
 export class Adegan {
   /* mod: 'latar' (skrin penuh) | 'kertas' (A4 nota, kawasan teks cerah) | 'lakaran' (thumbnail) */
   constructor(canvas, id, { mod = 'latar', dpr = null } = {}) { this.c = canvas; this.g = canvas.getContext('2d'); this.id = id; this.mod = mod; this.dprTetap = dpr; this.mutu = 1; this.angin = (x, t) => Math.sin(t * .8 + x * .004) * .55 + Math.sin(t * 1.43 + x * .009 + 1.3) * .3 + Math.max(0, Math.sin(t * .33 + x * .0016)) ** 3 * .95 + .15; this.gelung = this.gelung.bind(this); }
   saiz(w, h) { /* w,h dalam CSS px */
-    const dpr = this.dprTetap || Math.min(window.devicePixelRatio || 1, 2) * this.mutu, had = Math.sqrt(8.3e6 / (w * h)); const d = Math.min(dpr, this.dprTetap ? dpr : had);
+    const dpr = this.dprTetap || Math.min(window.devicePixelRatio || 1, 2) * this.mutu, had = Math.sqrt((RINGAN ? 1.1e6 : window.KNApp ? 3.6e6 : 8.3e6) / (w * h)); const d = Math.min(dpr, this.dprTetap ? dpr : had);
     this.cw = w; this.ch = h; this.c.width = Math.round(w * d); this.c.height = Math.round(h * d); this.px = this.c.height / 1000; this.W = this.c.width / this.px; this.bina(); return this;
   }
   set(id) { if (id === this.id) return; this.id = id; if (this.cw) { this.bina(); this.bingkai(this.t || 3); } }
@@ -343,7 +344,7 @@ export class Adegan {
   gelung(ms) { if (!this.jalan) return; this.id_raf = requestAnimationFrame(this.gelung); if (this.had && ms - this.akhir < 1000 / this.had - 3) return; const dt = Math.min(.06, (ms - (this.akhir || ms)) / 1000); this.akhir = ms; const a = performance.now(); this.bingkai((this.t || 3) + dt);
     /* turunkan mutu automatik pada peranti perlahan supaya kekal lancar */
     const kos = Math.max(performance.now() - a, had2(this, dt)); this.pur = (this.pur || kos) * .95 + kos * .05; this.bil = (this.bil || 0) + 1; if (!this.dprTetap && this.bil > 80 && this.pur > 15 && this.mutu > .5) { this.mutu *= .78; this.bil = 0; this.pur = 0; this.saiz(this.cw, this.ch); } }
-  mula(had = 0) { this.had = had; if (this.jalan) return this; if (matchMedia('(prefers-reduced-motion: reduce)').matches) { this.bingkai(this.t || 3); return this; } this.jalan = true; this.akhir = 0; this.id_raf = requestAnimationFrame(this.gelung); return this; }
+  mula(had = 0) { this.had = RINGAN ? 15 : had; if (this.jalan) return this; if (matchMedia('(prefers-reduced-motion: reduce)').matches) { this.bingkai(this.t || 3); return this; } this.jalan = true; this.akhir = 0; this.id_raf = requestAnimationFrame(this.gelung); return this; }
   henti() { this.jalan = false; cancelAnimationFrame(this.id_raf); return this; }
 }
 

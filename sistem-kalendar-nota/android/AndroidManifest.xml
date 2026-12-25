@@ -14,7 +14,7 @@
   <uses-feature android:name="android.hardware.location.gps" android:required="false"/>
   <uses-feature android:name="android.hardware.touchscreen" android:required="false"/>
   <queries><intent><action android:name="android.intent.action.VIEW"/><data android:scheme="https"/></intent></queries>
-  <application android:label="Kalendar Nota" android:icon="@mipmap/ikon" android:roundIcon="@mipmap/ikon" android:theme="@style/Tema" android:allowBackup="false" android:usesCleartextTraffic="false" android:hardwareAccelerated="true" android:resizeableActivity="true">
+  <application android:name=".Aplikasi" android:label="Kalendar Nota" android:icon="@mipmap/ikon" android:roundIcon="@mipmap/ikon" android:theme="@style/Tema" android:allowBackup="false" android:usesCleartextTraffic="false" android:hardwareAccelerated="true" android:resizeableActivity="true">
     <activity android:name=".UtamaActivity" android:exported="true" android:launchMode="singleTask" android:windowSoftInputMode="adjustResize" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|uiMode|density|fontScale|locale|layoutDirection">
       <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
       <intent-filter><action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.DEFAULT"/><category android:name="android.intent.category.BROWSABLE"/><data android:scheme="kalendarnota" android:host="masuk"/></intent-filter>
