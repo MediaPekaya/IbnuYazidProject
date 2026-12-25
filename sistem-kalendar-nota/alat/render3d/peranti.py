@@ -62,13 +62,13 @@ if susunan == 'dua':          # tablet + telefon (muka depan)
 elif susunan == 'tablet':
     tablet(SK[0], tegak(0, 0, 0, 9, -5, 0)); KAM = dict(lok=(0, -13, .1), ke=(0, 0, 0), lensa=152)
 elif susunan == 'telefon':
-    telefon(SK[0], tegak(0, 0, 0, -16, -4, 4)); KAM = dict(lok=(0, -13, .1), ke=(0, 0, 0), lensa=178)
+    telefon(SK[0], tegak(0, 0, 0, -16, -4, 4)); KAM = dict(lok=(0, -13, .1), ke=(0, 0, 0), lensa=184)
 elif susunan == 'telefon2':
-    telefon(SK[0], tegak(-.66, 0, .05, 16, -4, -4)); telefon(SK[1], tegak(.62, -.3, -.05, -14, -4, 4)); KAM = dict(lok=(0, -13, .1), ke=(0, 0, 0), lensa=150)
+    telefon(SK[0], tegak(-.66, 0, .05, 16, -4, -4)); telefon(SK[1], tegak(.62, -.3, -.05, -14, -4, 4)); KAM = dict(lok=(0, -13, .1), ke=(0, 0, 0), lensa=164)
 elif susunan == 'laptop':
-    laptop(SK[0], Matrix.Rotation(math.radians(-13), 4, 'Z')); KAM = dict(lok=(0, -12, 3.1), ke=(0, -.35, .82), lensa=104)
+    laptop(SK[0], Matrix.Rotation(math.radians(-13), 4, 'Z')); KAM = dict(lok=(-.05, -12, 3.1), ke=(-.05, -.35, .74), lensa=88)
 elif susunan == 'tiga':       # laptop + tablet + telefon
-    laptop(SK[0], T3(.15, 1.1, 0)); tablet(SK[1], tegak(-2.02, -.35, .62, 17, -9, 0, .74)); telefon(SK[2], tegak(2.05, -.55, .62, -17, -8, 0, .62)); KAM = dict(lok=(0, -13, 2.7), ke=(0, 0, .93), lensa=82)
+    laptop(SK[0], T3(.15, 1.1, 0)); tablet(SK[1], tegak(-1.95, -.35, .62, 17, -9, 0, .74)); telefon(SK[2], tegak(2.05, -.55, .62, -17, -8, 0, .62)); KAM = dict(lok=(-.2, -13, 2.7), ke=(-.2, 0, .93), lensa=74)
 
 cahaya('AREA', (-5, -7, 7), (0, 0, .5), 420, 4, '#fffaf2'); cahaya('AREA', (6, -4, 3), (0, 0, .5), 160, 5, '#e2ecff')
 s.camera = kamera(**KAM); s.render.film_transparent = True
