@@ -65,4 +65,4 @@ MyCal (jadual cuti kabinet.gov.my & cuti sekolah KPM), waktusolat.app (JAKIM), a
 Logo 3D dijana dengan Blender: `alat/render3d/fon_logo.py` (fon) → `logo.py penuh|objek 2048 keluar.png` → `ikon_logo.py logo-penuh.png logo-objek.png` (semua ikon web, PWA dan Android). Ikon PNG disimpan 30 hari dalam pelayar, jadi jika logo berubah lagi, **tukar nama fail ikon** (`aset/ikon/logo-*.png`) dan naikkan `versionCode` APK.
 
 ## Promosi
-`promosi/`: carousel pelancaran 10 gambar segi empat sama (`node promosi/carousel.mjs`, hasil 2160×2160), logo PNG dan penerangan produk (`penerangan-produk.md`). Teks slaid sengaja pendek. Jalur bawah: `https://geniusdigital.space/calendar-note`; QR slaid akhir: pautan aplikasi. Peranti dan jilid dawai dirender dengan `alat/render3d/peranti.py` dan `jilid.py`.
+`promosi/`: carousel pelancaran 10 gambar segi empat sama (`node promosi/carousel.mjs`, hasil 2160×2160), logo PNG dan penerangan produk (`penerangan-produk.md`). Teks slaid sengaja pendek. Jalur bawah: `geniusdigital.space/products/calendar-note`; QR slaid akhir: pautan aplikasi. Peranti dan jilid dawai dirender dengan `alat/render3d/peranti.py` dan `jilid.py`.

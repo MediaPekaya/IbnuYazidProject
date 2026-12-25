@@ -4,7 +4,7 @@
 import { createRequire } from 'module'; import { fileURLToPath } from 'url'; import fs from 'fs'; import path from 'path';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const SINI = path.dirname(fileURLToPath(import.meta.url)), AWAM = path.join(SINI, '../public'), KELUAR = path.resolve(process.argv[2] || path.join(SINI, 'gambar')), PILIH = process.argv[3]?.split(',').map(Number);
-const LAMAN = 'https://geniusdigital.space/calendar-note';
+const LAMAN = 'geniusdigital.space/products/calendar-note';
 const ikonJs = fs.readFileSync(path.join(AWAM, 'js/ikon.js'), 'utf8'), TAMBAH = { tablet: '<rect width="16" height="20" x="4" y="2" rx="2"/><path d="M12 18h.01"/>', logmasuk: '<path d="m10 17 5-5-5-5"/><path d="M15 12H3"/><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/>', beg: '<path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/>', cawan: '<path d="M10 2v2"/><path d="M14 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/><path d="M6 2v2"/>' }, ik = (n) => { if (TAMBAH[n]) return `<svg viewBox="0 0 24 24">${TAMBAH[n]}</svg>`; const m = ikonJs.match(new RegExp(`\\b${n}: '([^']+)'`)); if (!m) throw Error('ikon ' + n); return `<svg viewBox="0 0 24 24">${m[1]}</svg>`; };
 const reka = (n) => n.includes('/') ? n : `../public/aset/reka/${n}-l.webp`;
 
