@@ -1,25 +1,37 @@
+import { _t } from './bahasa.js';
 /* Enjin latar 2D (canvas) — 18 reka bentuk pelbagai gaya, semua warna cerah dan beranimasi.
    Satu enjin untuk latar kalendar, kertas nota, lakaran kecil DAN PDF/cetak, supaya hasil sentiasa sama.
    Sistem unit: tinggi kanvas = 1000 unit, lebar = nisbah skrin × 1000. */
 export const REKA = [
-  { id: 'kosong', nama: 'Kosong Lembut', kat: 'Kosong', aksen: '#d9578c', tinta: '#4a3550' },
-  { id: 'cataair', nama: 'Cat Air', kat: 'Kosong', aksen: '#2b8fb8', tinta: '#2c4358' },
-  { id: 'khat', nama: 'Khat Naskh', kat: 'Kaligrafi', aksen: '#0b8580', tinta: '#174a48' },
-  { id: 'kufi', nama: 'Kufi Geometri', kat: 'Kaligrafi', aksen: '#c2542d', tinta: '#4b2f33' },
-  { id: 'taman', nama: 'Taman Bunga', kat: 'Taman', aksen: '#d63f7c', tinta: '#3e3a2c' },
-  { id: 'sakura', nama: 'Bukit Sakura', kat: 'Taman', aksen: '#d9487f', tinta: '#5b2440' },
-  { id: 'padang', nama: 'Padang Angin', kat: 'Taman', aksen: '#1f8a4c', tinta: '#1d4a33' },
-  { id: 'lavender', nama: 'Jakaranda Ungu', kat: 'Taman', aksen: '#7a4fd0', tinta: '#3d2a6b' },
-  { id: 'luruh', nama: 'Mapel Emas', kat: 'Taman', aksen: '#c65d0a', tinta: '#5e2c10' },
-  { id: 'pantai', nama: 'Pantai Kelapa', kat: 'Laut', aksen: '#0a7f96', tinta: '#0f4557' },
-  { id: 'dasarlaut', nama: 'Dasar Laut', kat: 'Laut', aksen: '#0c78b0', tinta: '#0f3f5c' },
-  { id: 'ombak', nama: 'Ombak Seni', kat: 'Seni', aksen: '#d0503f', tinta: '#23405f' },
-  { id: 'boho', nama: 'Boho Art', kat: 'Seni', aksen: '#bf5b36', tinta: '#5a3a2c' },
-  { id: 'retro', nama: 'Retro Ceria', kat: 'Seni', aksen: '#d8427a', tinta: '#2f3357' },
-  { id: 'jurnal', nama: 'Jurnal Comel', kat: 'Comel', aksen: '#d9578c', tinta: '#3d3a4f' },
-  { id: 'pastel', nama: 'Langit Pastel', kat: 'Comel', aksen: '#8456cf', tinta: '#4a3a70' },
-  { id: 'belon', nama: 'Belon Udara', kat: 'Comel', aksen: '#d1553f', tinta: '#3d3a5c' },
-  { id: 'bandar', nama: 'Bandar Pastel', kat: 'Seni', aksen: '#2f74c9', tinta: '#2e3b63' },
+  { id: 'kosong', nama: _t('Kosong Lembut'), kat: 'Kosong', aksen: '#d9578c', tinta: '#4a3550' },
+  { id: 'cataair', nama: _t('Cat Air'), kat: 'Kosong', aksen: '#2b8fb8', tinta: '#2c4358' },
+  { id: 'khat', nama: _t('Khat Naskh'), kat: 'Kaligrafi', aksen: '#0b8580', tinta: '#174a48' },
+  { id: 'kufi', nama: _t('Kufi Geometri'), kat: 'Kaligrafi', aksen: '#c2542d', tinta: '#4b2f33' },
+  { id: 'taman', nama: _t('Taman Bunga'), kat: 'Taman', aksen: '#d63f7c', tinta: '#3e3a2c' },
+  { id: 'sakura', nama: _t('Bukit Sakura'), kat: 'Taman', aksen: '#d9487f', tinta: '#5b2440' },
+  { id: 'padang', nama: _t('Padang Angin'), kat: 'Taman', aksen: '#1f8a4c', tinta: '#1d4a33' },
+  { id: 'lavender', nama: _t('Jakaranda Ungu'), kat: 'Taman', aksen: '#7a4fd0', tinta: '#3d2a6b' },
+  { id: 'luruh', nama: _t('Mapel Emas'), kat: 'Taman', aksen: '#c65d0a', tinta: '#5e2c10' },
+  { id: 'pantai', nama: _t('Pantai Kelapa'), kat: 'Laut', aksen: '#0a7f96', tinta: '#0f4557' },
+  { id: 'dasarlaut', nama: _t('Dasar Laut'), kat: 'Laut', aksen: '#0c78b0', tinta: '#0f3f5c' },
+  { id: 'ombak', nama: _t('Ombak Seni'), kat: 'Seni', aksen: '#d0503f', tinta: '#23405f' },
+  { id: 'boho', nama: _t('Boho Art'), kat: 'Seni', aksen: '#bf5b36', tinta: '#5a3a2c' },
+  { id: 'retro', nama: _t('Retro Ceria'), kat: 'Seni', aksen: '#d8427a', tinta: '#2f3357' },
+  { id: 'jurnal', nama: _t('Jurnal Comel'), kat: 'Comel', aksen: '#d9578c', tinta: '#3d3a4f' },
+  { id: 'pastel', nama: _t('Langit Pastel'), kat: 'Comel', aksen: '#8456cf', tinta: '#4a3a70' },
+  { id: 'belon', nama: _t('Belon Udara'), kat: 'Comel', aksen: '#d1553f', tinta: '#3d3a5c' },
+  { id: 'bandar', nama: _t('Bandar Pastel'), kat: 'Seni', aksen: '#2f74c9', tinta: '#2e3b63' },
+  { id: 'gunung', nama: _t('Gunung & Khemah'), kat: 'Lelaki', aksen: '#d8621b', tinta: '#22405c' },
+  { id: 'lumba', nama: _t('Litar Lumba'), kat: 'Lelaki', aksen: '#d5412a', tinta: '#263b5c' },
+  { id: 'pelan', nama: _t('Pelan Jurutera'), kat: 'Lelaki', aksen: '#2a6db8', tinta: '#22405f' },
+  { id: 'bola', nama: _t('Padang Bola'), kat: 'Lelaki', aksen: '#18803f', tinta: '#1f4030' },
+  { id: 'angkasa', nama: _t('Roket Angkasa'), kat: 'Lelaki', aksen: '#d5412a', tinta: '#2b3a66' },
+  { id: 'geo', nama: _t('Geometri Sport'), kat: 'Lelaki', aksen: '#2a66ad', tinta: '#24364f' },
+  { id: 'korporat', nama: _t('Korporat Biru'), kat: 'Kerja', aksen: '#255fa8', tinta: '#263448' },
+  { id: 'rasmi', nama: _t('Rasmi Klasik'), kat: 'Kerja', aksen: '#365d8d', tinta: '#2f3440' },
+  { id: 'minit', nama: _t('Minit Mesyuarat'), kat: 'Kerja', aksen: '#1c7f77', tinta: '#26393f' },
+  { id: 'laporan', nama: _t('Laporan & Carta'), kat: 'Kerja', aksen: '#3c62ab', tinta: '#2a3550' },
+  { id: 'pejabat', nama: _t('Meja Pejabat'), kat: 'Kerja', aksen: '#2c6aa8', tinta: '#2c3a4c' },
 ];
 export const cariReka = (id) => REKA.find((r) => r.id === id) || REKA[0];
 
@@ -226,7 +238,7 @@ export class Adegan {
   set(id) { if (id === this.id) return; this.id = id; if (this.cw) { this.bina(); this.bingkai(this.t || 3); } }
   lapis() { const c = kanvas(this.c.width, this.c.height), g = c.getContext('2d'); g.scale(this.px, this.px); return [c, g]; }
   bina() {
-    const W = this.W, px = this.px, rnd = rawak(42), K = this.mod === 'kertas', tegak = W < 760; this.rnd = rnd; this.obj = []; this.aw = []; this.rumput = this.rama = this.kincir = this.hidup = null; this.lut = 1;
+    const W = this.W, px = this.px, rnd = rawak(42), K = this.mod === 'kertas', tegak = W < 760; this.rnd = rnd; this.obj = []; this.aw = []; this.rumput = this.rama = this.kincir = this.hidup = null; this.goyang = this.belum = false; this.lut = 1;
     const [cs, s] = this.lapis(), [cl, l] = this.lapis(); this.langit = cs; this.darat = cl;
     const B = { W, px, rnd, K, tegak, s, l };
     this['r_' + this.id](B);
@@ -321,13 +333,13 @@ export class Adegan {
 
   burung(g, t, x, y, s, f, warna) { const k = Math.sin(t * 6 + f) * .5 + .25; g.strokeStyle = warna; g.lineWidth = s * .16; g.lineCap = 'round'; g.beginPath(); g.moveTo(x - s, y - s * k); g.quadraticCurveTo(x - s * .45, y - s * .55 * k - s * .2, x, y); g.quadraticCurveTo(x + s * .45, y - s * .55 * k - s * .2, x + s, y - s * k); g.stroke(); }
   bingkai(t) {
-    const g = this.g, W = this.W, K = this.mod === 'kertas'; this.t = t; g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(this.langit, 0, 0); g.setTransform(this.px, 0, 0, this.px, 0, 0);
+    const g = this.g, W = this.W, K = this.mod === 'kertas'; this.t = t; /* gambar 3D: kamera bergerak sangat perlahan */ const cw = this.c.width, ch = this.c.height, gy = this.goyang ? [1.03, 0, 0, 1.03, cw * (.013 * Math.sin(t * .13) - .015), ch * (.013 * Math.cos(t * .1) - .015)] : [1, 0, 0, 1, 0, 0]; g.setTransform(...gy); g.drawImage(this.langit, 0, 0); g.setTransform(this.px, 0, 0, this.px, 0, 0);
     for (const a of this.aw) { const L = W + a.w + 80; const x = ((a.x + t * a.v + a.w) % L + L) % L - a.w; g.drawImage(a.c, x, a.y - a.h * .5, a.w, a.h); }
     if (!K && this.unggas) for (let i = 0; i < 4; i++) { const x = ((W * .2 + i * 46 + t * 21) % (W + 300)) - 120; this.burung(g, t, x, 215 + i * 19 * (i % 2 ? 1 : -1) + Math.sin(t * .7 + i) * 9, 13 - i, i * 1.3, this.id === 'pantai' ? '#ffffff' : 'rgba(255,255,255,.95)'); }
     g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(this.darat, 0, 0); g.setTransform(this.px, 0, 0, this.px, 0, 0);
     if (this.id === 'padang' && this.kincir) { const k = this.kincir; g.save(); g.translate(k.x, k.y); g.rotate(t * .55); for (let i = 0; i < 4; i++) { g.rotate(Math.PI / 2); g.fillStyle = '#a87850'; g.fillRect(-k.r * .025, 0, k.r * .05, k.r); g.fillStyle = '#ffffff'; g.fillRect(k.r * .025, k.r * .2, k.r * .22, k.r * .78); g.fillStyle = '#cfe4f2'; for (let j = 1; j < 5; j++) g.fillRect(k.r * .025, k.r * (.2 + j * .156), k.r * .22, k.r * .02); } g.fillStyle = '#8a5b3c'; g.beginPath(); g.arc(0, 0, k.r * .08, 0, TAU); g.fill(); g.restore(); }
     if (this.id === 'pantai') this.ombak(g, t);
-    if (this.hidup) { g.save(); this.hidup(g, t); g.restore(); }
+    if (this.hidup) { g.save(); if (this.goyang) g.setTransform(gy[0] * this.px, 0, 0, gy[3] * this.px, gy[4], gy[5]); this.hidup(g, t); g.restore(); }
     for (const o of this.obj) o.lukis(g, t, this.angin);
     if (this.id === 'lavender' && this.rama) for (const r of this.rama) { const x = ((r.x + t * 12 + Math.sin(t * .9 + r.f) * 34) % (W + 80) + W + 80) % (W + 80) - 40, y = r.y + Math.sin(t * 1.6 + r.f) * 22, k = Math.abs(Math.sin(t * 9 + r.f)) * .85 + .15, s = 11 * r.s; g.save(); g.translate(x, y); g.rotate(-.25); for (const q of [-1, 1]) { g.fillStyle = r.w; g.beginPath(); g.ellipse(q * s * .55 * k, -s * .3, s * .6 * k, s * .62, q * .5, 0, TAU); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.ellipse(q * s * .55 * k, -s * .35, s * .25 * k, s * .26, q * .5, 0, TAU); g.fill(); g.fillStyle = r.w; g.beginPath(); g.ellipse(q * s * .42 * k, s * .4, s * .4 * k, s * .42, -q * .4, 0, TAU); g.fill(); } g.fillStyle = '#6a4a5a'; g.fillRect(-s * .06, -s * .6, s * .12, s * 1.2); g.restore(); }
     if (this.rumput) for (const r of this.rumput) { const w = this.angin(r.x * 1.3, t) * .22 + Math.sin(t * 2.3 + r.f) * .045; g.save(); g.transform(r.z, 0, -w, r.z, r.x, r.y); g.drawImage(r.s.c, -r.s.w / 2, -r.s.h, r.s.w, r.s.h); g.restore(); }
@@ -350,4 +362,4 @@ export class Adegan {
 
 /* lukisan pegun, contohnya lakaran kecil atau latar PDF resolusi tinggi */
 const simpan = new Map();
-export function pegun(id, w, h, mod = 'kertas', t = 3) { const kunci = [id, w, h, mod, t].join(); if (simpan.has(kunci)) return simpan.get(kunci); const c = document.createElement('canvas'), a = new Adegan(c, id, { mod, dpr: 1 }); a.saiz(w, h); a.bingkai(t); if (w * h < 4e5) simpan.set(kunci, c); return c; }
+export function pegun(id, w, h, mod = 'kertas', t = 3) { const kunci = [id, w, h, mod, t].join(); if (simpan.has(kunci)) return simpan.get(kunci); const c = document.createElement('canvas'), a = new Adegan(c, id, { mod, dpr: 1 }); a.saiz(w, h); a.bingkai(t); if (w * h < 4e5 && !a.belum) simpan.set(kunci, c); return c; }

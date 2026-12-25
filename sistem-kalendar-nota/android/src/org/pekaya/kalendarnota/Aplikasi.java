@@ -14,8 +14,10 @@ import java.io.StringWriter;
  * Android pada pembukaan seterusnya. Setiap ranap natif menaikkan tahap: 0 biasa, 1 ringan, 2 ringan + tanpa GPU, 3 skrin pemulihan.
  */
 public class Aplikasi extends Application {
-  static final int VERSI = 3;
+  static final int VERSI = 4;
   static SharedPreferences rekod(Context c) { return c.getSharedPreferences("ranap", Context.MODE_PRIVATE); }
+  /** Bahasa ikut pilihan akaun dalam laman (KNApp.bahasa); asalnya Inggeris. */
+  static String t(Context c, String ms, String en) { return "ms".equals(rekod(c).getString("bahasa", "en")) ? ms : en; }
   static String peranti() { return Build.MANUFACTURER + " " + Build.MODEL + " · Android " + Build.VERSION.RELEASE + " (" + Build.VERSION.SDK_INT + ") · aplikasi v" + VERSI; }
 
   @Override public void onCreate() {
@@ -36,7 +38,7 @@ public class Aplikasi extends Application {
 
   /** Dipanggil sekali setiap kali proses bermula. */
   static void periksa(Context c) {
-    SharedPreferences p = rekod(c); SharedPreferences.Editor e = p.edit(); boolean baru = p.getInt("versi", 0) != VERSI; int tahap = baru ? 0 : p.getInt("tahap", 0); String punca = null;
+    SharedPreferences p = rekod(c); SharedPreferences.Editor e = p.edit(); int tahap = p.getInt("tahap", 0); String punca = null;
     if (Build.VERSION.SDK_INT >= 30) {
       long lepas = p.getLong("dilihat", 0), kini = lepas;
       for (ApplicationExitInfo x : c.getSystemService(ActivityManager.class).getHistoricalProcessExitReasons(null, 0, 8)) {
@@ -51,5 +53,5 @@ public class Aplikasi extends Application {
     e.putInt("tahap", tahap).commit();
   }
   static int tahap(Context c) { return rekod(c).getInt("tahap", 0); }
-  static String diagnos(Context c) { String w = "?"; try { android.content.pm.PackageInfo i = android.webkit.WebView.getCurrentWebViewPackage(); if (i != null) w = i.packageName + " " + i.versionName; } catch (Throwable e) { /* tiada WebView */ } return peranti() + "\nWebView: " + w + "\nMod: " + tahap(c) + "\nRanap terakhir: " + rekod(c).getString("akhir", "tiada"); }
+  static String diagnos(Context c) { String w = "?"; try { android.content.pm.PackageInfo i = android.webkit.WebView.getCurrentWebViewPackage(); if (i != null) w = i.packageName + " " + i.versionName; } catch (Throwable e) { /* tiada WebView */ } return peranti() + "\nWebView: " + w + t(c, "\nMod: ", "\nMode: ") + tahap(c) + t(c, "\nRanap terakhir: ", "\nLast crash: ") + rekod(c).getString("akhir", t(c, "tiada", "none")); }
 }

@@ -127,4 +127,4 @@ P.r_sutera = function ({ W, s, rnd, tegak }) {
     for (const [x, y, r, f, v] of emas) { const Y = 1010 - ((1010 - y + t * v) % 1020), a = .25 + .6 * Math.abs(Math.sin(t * .7 + f)); g.fillStyle = `rgba(226,178,92,${a})`; g.beginPath(); g.arc(x + Math.sin(t * .4 + f) * 14, Y, r, 0, TAU); g.fill(); }
   };
 };
-export { Adegan };
+export { Adegan, P, latar, bulat, bujur, kotak, sprit, cap };

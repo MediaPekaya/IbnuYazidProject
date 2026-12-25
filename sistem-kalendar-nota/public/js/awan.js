@@ -2,17 +2,18 @@
 import { initializeApp } from '../aset/lib/firebase-app.js';
 import * as A from '../aset/lib/firebase-auth.js';
 import * as F from '../aset/lib/firebase-firestore.js';
+import { _t, KOD } from './bahasa.js';
 import { FIREBASE, ADMIN } from './konfig.js';
 export const EMU = ['localhost', '127.0.0.1'].includes(location.hostname) && localStorage.emu === '1';
 const app = initializeApp(EMU ? { ...FIREBASE, authDomain: location.host } : FIREBASE);
 export const auth = A.initializeAuth(app, { persistence: [A.indexedDBLocalPersistence, A.browserLocalPersistence], popupRedirectResolver: A.browserPopupRedirectResolver });
-auth.languageCode = 'ms';
+auth.languageCode = KOD;
 export const db = F.initializeFirestore(app, { ignoreUndefinedProperties: true, localCache: F.persistentLocalCache({ tabManager: F.persistentMultipleTabManager() }) });
 if (EMU) { A.connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true }); F.connectFirestoreEmulator(db, '127.0.0.1', 8080); }
 export { A, F };
 
-const RALAT = { 'auth/invalid-credential': 'Email atau kata laluan tidak betul.', 'auth/wrong-password': 'Kata laluan tidak betul.', 'auth/user-not-found': 'Akaun ini belum didaftarkan.', 'auth/email-already-in-use': 'Email ini sudah berdaftar. Sila log masuk.', 'auth/weak-password': 'Kata laluan mesti sekurang-kurangnya 6 aksara.', 'auth/invalid-email': 'Format email tidak betul.', 'auth/too-many-requests': 'Terlalu banyak cubaan. Cuba lagi sebentar.', 'auth/network-request-failed': 'Tiada sambungan internet.', 'auth/operation-not-allowed': 'Log masuk Google belum dihidupkan oleh pemilik sistem. Sila guna email dahulu.', 'auth/popup-closed-by-user': '', 'auth/cancelled-popup-request': '', 'auth/user-disabled': 'Akaun ini telah dinyahaktifkan.', 'auth/requires-recent-login': 'Sila sahkan semula log masuk anda.', 'auth/popup-blocked': 'Pelayar menyekat tetingkap Google.', 'auth/user-mismatch': 'Akaun Google itu berbeza daripada akaun semasa.', 'permission-denied': 'Anda tiada kebenaran untuk tindakan ini.' };
-export const ralat = (e) => { const k = e?.code || ''; if (k in RALAT) return RALAT[k]; console.error(e); return 'Maaf, ada masalah. Cuba lagi. (' + (k || e?.message || 'ralat') + ')'; };
+const RALAT = { 'auth/invalid-credential': _t('Email atau kata laluan tidak betul.'), 'auth/wrong-password': _t('Kata laluan tidak betul.'), 'auth/user-not-found': _t('Akaun ini belum didaftarkan.'), 'auth/email-already-in-use': _t('Email ini sudah berdaftar. Sila log masuk.'), 'auth/weak-password': _t('Kata laluan mesti sekurang-kurangnya 6 aksara.'), 'auth/invalid-email': _t('Format email tidak betul.'), 'auth/too-many-requests': _t('Terlalu banyak cubaan. Cuba lagi sebentar.'), 'auth/network-request-failed': _t('Tiada sambungan internet.'), 'auth/operation-not-allowed': _t('Log masuk Google belum dihidupkan oleh pemilik sistem. Sila guna email dahulu.'), 'auth/popup-closed-by-user': '', 'auth/cancelled-popup-request': '', 'auth/user-disabled': _t('Akaun ini telah dinyahaktifkan.'), 'auth/requires-recent-login': _t('Sila sahkan semula log masuk anda.'), 'auth/popup-blocked': _t('Pelayar menyekat tetingkap Google.'), 'auth/user-mismatch': _t('Akaun Google itu berbeza daripada akaun semasa.'), 'permission-denied': _t('Anda tiada kebenaran untuk tindakan ini.') };
+export const ralat = (e) => { const k = e?.code || ''; if (k in RALAT) return RALAT[k]; console.error(e); return _t('Maaf, ada masalah. Cuba lagi. (') + (k || e?.message || 'ralat') + ')'; };
 
 const google = () => { const p = new A.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' }); return p; };
 export async function masukGoogle() {
@@ -28,7 +29,7 @@ const googleTelefon = () => new Promise((ok, gagal) => {
 });
 /* APK: Google melarang log masuk dalam WebView, jadi guna pelayar telefon lalu kembali dengan token tersulit. */
 const b64 = (u) => btoa(String.fromCharCode(...new Uint8Array(u))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''), un64 = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
-async function googleMelaluiPelayar() { const k = crypto.getRandomValues(new Uint8Array(32)); localStorage.kn_kunciApp = b64(k); window.KNApp.bukaLuar(location.origin + '/masuk-app.html#k=' + b64(k)); return null; }
+async function googleMelaluiPelayar() { const k = crypto.getRandomValues(new Uint8Array(32)); localStorage.kn_kunciApp = b64(k); window.KNApp.bukaLuar(location.origin + '/masuk-app.html#b=' + KOD + '&k=' + b64(k)); return null; }
 export async function kembaliGoogle(muatan) { const kb = localStorage.kn_kunciApp; if (!kb) return; delete localStorage.kn_kunciApp; const u = un64(muatan), k = await crypto.subtle.importKey('raw', un64(kb), 'AES-GCM', false, ['decrypt']); const t = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: u.slice(0, 12) }, k, u.slice(12)))); return A.signInWithCredential(auth, A.GoogleAuthProvider.credential(t.id, t.ak)); }
 export async function hantarKeApp(kunci, kelayakan) { const iv = crypto.getRandomValues(new Uint8Array(12)), k = await crypto.subtle.importKey('raw', un64(kunci), 'AES-GCM', false, ['encrypt']); const c = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, k, new TextEncoder().encode(JSON.stringify({ id: kelayakan.idToken, ak: kelayakan.accessToken })))); const u = new Uint8Array(12 + c.length); u.set(iv); u.set(c, 12); return b64(u); }
 

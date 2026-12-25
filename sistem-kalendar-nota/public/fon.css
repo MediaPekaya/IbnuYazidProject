@@ -73,3 +73,27 @@
 @font-face{font-family:'Noto Naskh Arabic';font-weight:700;font-display:swap;src:url(aset/fon/NotoNaskhArabic-500.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFC,U+200C-200F}
 @font-face{font-family:'Noto Kufi Arabic';font-weight:500;font-display:swap;src:url(aset/fon/NotoKufiArabic-500.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFC,U+200C-200F}
 @font-face{font-family:'Noto Kufi Arabic';font-weight:800;font-display:swap;src:url(aset/fon/NotoKufiArabic-500.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFC,U+200C-200F}
+@font-face{font-family:'Poppins';font-style:normal;font-weight:400;font-display:swap;src:url(aset/fon/Poppins-400.woff2) format('woff2');}
+@font-face{font-family:'No Poppins';font-style:normal;font-weight:400;font-display:swap;src:url(aset/fon/Poppins-400.woff2) format('woff2');unicode-range:U+0030-0039,U+0025;}
+@font-face{font-family:'Poppins';font-style:italic;font-weight:400;font-display:swap;src:url(aset/fon/Poppins-400i.woff2) format('woff2');}
+@font-face{font-family:'No Poppins';font-style:italic;font-weight:400;font-display:swap;src:url(aset/fon/Poppins-400i.woff2) format('woff2');unicode-range:U+0030-0039,U+0025;}
+@font-face{font-family:'Poppins';font-style:normal;font-weight:700;font-display:swap;src:url(aset/fon/Poppins-700.woff2) format('woff2');}
+@font-face{font-family:'No Poppins';font-style:normal;font-weight:700;font-display:swap;src:url(aset/fon/Poppins-700.woff2) format('woff2');unicode-range:U+0030-0039,U+0025;}
+@font-face{font-family:'Poppins';font-style:italic;font-weight:700;font-display:swap;src:url(aset/fon/Poppins-700i.woff2) format('woff2');}
+@font-face{font-family:'No Poppins';font-style:italic;font-weight:700;font-display:swap;src:url(aset/fon/Poppins-700i.woff2) format('woff2');unicode-range:U+0030-0039,U+0025;}
+@font-face{font-family:'Poppins SemiBold';font-style:normal;font-weight:400 700;font-display:swap;src:url(aset/fon/Poppins-600.woff2) format('woff2');}
+@font-face{font-family:'No Poppins SemiBold';font-style:normal;font-weight:400 700;font-display:swap;src:url(aset/fon/Poppins-600.woff2) format('woff2');unicode-range:U+0030-0039,U+0025;}
+@font-face{font-family:'Poppins SemiBold';font-style:italic;font-weight:400 700;font-display:swap;src:url(aset/fon/Poppins-600i.woff2) format('woff2');}
+@font-face{font-family:'No Poppins SemiBold';font-style:italic;font-weight:400 700;font-display:swap;src:url(aset/fon/Poppins-600i.woff2) format('woff2');unicode-range:U+0030-0039,U+0025;}
+@font-face{font-family:'Lora';font-style:normal;font-weight:400;font-display:swap;src:url(aset/fon/Lora-400.woff2) format('woff2');}
+@font-face{font-family:'No Lora';font-style:normal;font-weight:400;font-display:swap;src:url(aset/fon/Lora-400.woff2) format('woff2');unicode-range:U+0030-0039,U+0025;}
+@font-face{font-family:'Lora';font-style:italic;font-weight:400;font-display:swap;src:url(aset/fon/Lora-400i.woff2) format('woff2');}
+@font-face{font-family:'No Lora';font-style:italic;font-weight:400;font-display:swap;src:url(aset/fon/Lora-400i.woff2) format('woff2');unicode-range:U+0030-0039,U+0025;}
+@font-face{font-family:'Lora';font-style:normal;font-weight:700;font-display:swap;src:url(aset/fon/Lora-700.woff2) format('woff2');}
+@font-face{font-family:'No Lora';font-style:normal;font-weight:700;font-display:swap;src:url(aset/fon/Lora-700.woff2) format('woff2');unicode-range:U+0030-0039,U+0025;}
+@font-face{font-family:'Lora';font-style:italic;font-weight:700;font-display:swap;src:url(aset/fon/Lora-700i.woff2) format('woff2');}
+@font-face{font-family:'No Lora';font-style:italic;font-weight:700;font-display:swap;src:url(aset/fon/Lora-700i.woff2) format('woff2');unicode-range:U+0030-0039,U+0025;}
+@font-face{font-family:'Lora Bold';font-style:normal;font-weight:400 700;font-display:swap;src:url(aset/fon/Lora-700.woff2) format('woff2');}
+@font-face{font-family:'No Lora Bold';font-style:normal;font-weight:400 700;font-display:swap;src:url(aset/fon/Lora-700.woff2) format('woff2');unicode-range:U+0030-0039,U+0025;}
+@font-face{font-family:'Lora Bold';font-style:italic;font-weight:400 700;font-display:swap;src:url(aset/fon/Lora-700i.woff2) format('woff2');}
+@font-face{font-family:'No Lora Bold';font-style:italic;font-weight:400 700;font-display:swap;src:url(aset/fon/Lora-700i.woff2) format('woff2');unicode-range:U+0030-0039,U+0025;}

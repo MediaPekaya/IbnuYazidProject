@@ -2,7 +2,8 @@
 import { D, dengar, simpan } from './awan.js';
 import { h, helaian, butang, ikon, toast, gerak } from './ui.js';
 import { BUNYI } from './konfig.js';
-import { keTarikh, drTarikh, teksTarikh, hariIni, tambahHari } from './lokasi.js';
+import { _t } from './bahasa.js';
+import { keTarikh, drTarikh, teksTarikh, hariIni, tambahHari, teksMasa } from './lokasi.js';
 /* ---------- bunyi ---------- */
 let ctx, sumber; const buf = new Map();
 const bukaAudio = () => { ctx ||= new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === 'suspended') ctx.resume().catch(() => {}); };
@@ -23,10 +24,10 @@ export async function kesan(jenis) {
 }
 
 /* ---------- ulangan ---------- */
-export const ULANG = [['tiada', 'Tidak berulang'], ['harian', 'Setiap hari'], ['mingguan', 'Setiap minggu'], ['bulanan', 'Setiap bulan'], ['tahunan', 'Setiap tahun']];
+export const ULANG = [['tiada', _t('Tidak berulang')], ['harian', _t('Setiap hari')], ['mingguan', _t('Setiap minggu')], ['bulanan', _t('Setiap bulan')], ['tahunan', _t('Setiap tahun')]];
 export function jatuh(e, t) { if (!e.tarikh || t < e.tarikh) return false; if (t === e.tarikh) return true; if (!e.ulang || e.ulang === 'tiada') return false; if (e.ulang === 'harian') return true; const a = keTarikh(e.tarikh), b = keTarikh(t); if (e.ulang === 'mingguan') return a.getDay() === b.getDay(); const akhir = new Date(b.getFullYear(), b.getMonth() + 1, 0).getDate(), hr = Math.min(a.getDate(), akhir); if (e.ulang === 'bulanan') return b.getDate() === hr; return a.getMonth() === b.getMonth() && b.getDate() === hr; }
 export const pada = (t) => [...D.events.values()].filter((e) => jatuh(e, t)).sort((a, b) => (a.masa || '').localeCompare(b.masa || '') || (a.dicipta || 0) - (b.dicipta || 0));
-export const INGAT = [['-1', 'Tiada peringatan'], ['0', 'Tepat pada masanya'], ['5', '5 minit sebelum'], ['15', '15 minit sebelum'], ['30', '30 minit sebelum'], ['60', '1 jam sebelum'], ['1440', '1 hari sebelum'], ['10080', '1 minggu sebelum']];
+export const INGAT = [['-1', _t('Tiada peringatan')], ['0', _t('Tepat pada masanya')], ['5', _t('5 minit sebelum')], ['15', _t('15 minit sebelum')], ['30', _t('30 minit sebelum')], ['60', _t('1 jam sebelum')], ['1440', _t('1 hari sebelum')], ['10080', _t('1 minggu sebelum')]];
 const saat = (e, t) => { const d = keTarikh(t), [j, m] = (e.masa || '08:00').split(':').map(Number); d.setHours(j, m, 0, 0); return d.getTime() - (e.ingat ?? 0) * 6e4; };
 export function akanDatang(dari, hingga, maks = 60) { const L = []; for (const e of D.events.values()) { if (e.siap && (!e.ulang || e.ulang === 'tiada') || (e.ingat ?? 0) < 0) continue; const jarak = Math.ceil((e.ingat ?? 0) / 1440) + 1; let t = drTarikh(new Date(dari - 864e5)); const akhir = drTarikh(new Date(hingga + jarak * 864e5)); if (!e.ulang || e.ulang === 'tiada') { const s = saat(e, e.tarikh); if (s >= dari && s <= hingga) L.push({ e, t: e.tarikh, s }); continue; } for (let i = 0; t <= akhir && i < 500; t = tambahHari(t, 1), i++) if (jatuh(e, t)) { const s = saat(e, t); if (s >= dari && s <= hingga) L.push({ e, t, s }); } } return L.sort((a, b) => a.s - b.s).slice(0, maks); }
 
@@ -41,15 +42,18 @@ function semak() {
 async function dering() {
   if (papar || !giliran.length) return; const x = giliran.shift(), e = x.e; main(e.bunyi || D.profil?.bunyi, true); notif(e, x.t);
   const tutup = (f) => () => { f?.(); papar?.tutup(); };
-  papar = helaian({ lebar: 400, kelas: '.dering', isi: [h('div.loceng', { html: ikon('loceng', 46) }), h('p.lembut', x.lewat ? 'Terlepas semasa aplikasi ditutup' : e.masa ? 'Peringatan ' + e.masa : 'Peringatan hari ini'), h('h2', e.tajuk), e.butiran && h('p', e.butiran), h('p.lembut', teksTarikh(x.t)), h('div.baris', butang('jam', 'Tangguh 5 minit', tutup(() => tangguh.push({ e, t: x.t, s: Date.now() + 3e5 }))), butang('semak', 'Selesai', tutup(() => { if (!e.ulang || e.ulang === 'tiada') simpan('events', e.id, { siap: true }); }), '.utama'))], onTutup: () => { berhenti(); papar = null; setTimeout(dering, 500); } });
+  papar = helaian({ lebar: 400, kelas: '.dering', isi: [h('div.loceng', { html: ikon('loceng', 46) }), h('p.lembut', x.lewat ? _t('Terlepas semasa aplikasi ditutup') : e.masa ? _t('Peringatan ') + teksMasa(e.masa) : _t('Peringatan hari ini')), h('h2', e.tajuk), e.butiran && h('p', e.butiran), h('p.lembut', teksTarikh(x.t)), h('div.baris', butang('jam', _t('Tangguh 5 minit'), tutup(() => tangguh.push({ e, t: x.t, s: Date.now() + 3e5 }))), butang('semak', _t('Selesai'), tutup(() => { if (!e.ulang || e.ulang === 'tiada') simpan('events', e.id, { siap: true }); }), '.utama'))], onTutup: () => { berhenti(); papar = null; setTimeout(dering, 500); } });
   gerak(papar.el.querySelector('.loceng'), Array.from({ length: 9 }, (_, i) => ({ transform: `rotate(${i === 0 || i === 8 ? 0 : i % 2 ? 16 : -16}deg)` })), 900, 'ease-in-out');
 }
 export const sedangDering = () => !!papar;
-async function notif(e, t) { if (window.KNApp || !document.hidden || !('Notification' in window) || Notification.permission !== 'granted') return; const o = { body: (e.masa ? e.masa + ' · ' : '') + (e.butiran || teksTarikh(t)), icon: 'aset/ikon/ikon-192.png', badge: 'aset/ikon/favicon-64.png', tag: e.id + t, renotify: true, requireInteraction: true, vibrate: [200, 90, 200, 90, 400], data: { t } }; try { const r = await navigator.serviceWorker?.ready; if (r) await r.showNotification(e.tajuk, o); else new Notification(e.tajuk, o); } catch (x) { console.warn(x); } }
+/* keluar di bar notifikasi peranti. APK: dibuat oleh penggera asli. Jika laman sedang dibuka, laman sendiri yang berbunyi, jadi notifikasi senyap. */
+async function notif(e, t) { if (window.KNApp || !('Notification' in window) || Notification.permission !== 'granted') return; const nampak = !document.hidden, o = { body: (e.masa ? teksMasa(e.masa) + ' · ' : '') + (e.butiran || teksTarikh(t)), icon: 'aset/ikon/ikon-192.png', badge: 'aset/ikon/favicon-64.png', tag: e.id + t, renotify: true, requireInteraction: true, ...(nampak ? { silent: true } : { vibrate: [200, 90, 200, 90, 400] }), data: { t } }; try { const r = await navigator.serviceWorker?.ready; if (r) await r.showNotification(e.tajuk, o); else new Notification(e.tajuk, o); } catch (x) { console.warn(x); } }
 export const izin = () => (window.KNApp ? (window.KNApp.statusNotif() ? 'granted' : 'default') : 'Notification' in window ? Notification.permission : 'tiada');
-export async function mintaIzin() { if (window.KNApp) { window.KNApp.izinNotif(); return; } if (!('Notification' in window)) { toast(/iphone|ipad/i.test(navigator.userAgent) ? 'Pasang aplikasi ke skrin utama dahulu untuk notifikasi pada iPhone/iPad' : 'Pelayar ini tidak menyokong notifikasi', { ik: 'amaran' }); return; } const r = await Notification.requestPermission(); toast(r === 'granted' ? 'Notifikasi dihidupkan' : 'Notifikasi disekat. Benarkan dalam tetapan pelayar.', { ik: r === 'granted' ? 'loceng' : 'amaran' }); return r; }
-let tj; function jadualAsli() { if (!window.KNApp?.jadual) return; clearTimeout(tj); tj = setTimeout(() => { const n = Date.now(); window.KNApp.jadual(JSON.stringify(akanDatang(n, n + 90 * 864e5, 100).map((x) => ({ id: `${x.e.id}|${x.t}`, masa: x.s, tajuk: x.e.tajuk, isi: (x.e.masa ? x.e.masa + ' · ' : '') + teksTarikh(x.t), bunyi: x.e.bunyi || D.profil?.bunyi || 'kotak_muzik' })))); }, 800); }
+export async function mintaIzin() { if (window.KNApp) { window.KNApp.izinNotif(); return; } if (!('Notification' in window)) { toast(/iphone|ipad/i.test(navigator.userAgent) ? _t('Pasang aplikasi ke skrin utama dahulu untuk notifikasi pada iPhone/iPad') : _t('Pelayar ini tidak menyokong notifikasi'), { ik: 'amaran' }); return; } const r = await Notification.requestPermission(); toast(r === 'granted' ? _t('Notifikasi dihidupkan') : _t('Notifikasi disekat. Benarkan dalam tetapan pelayar.'), { ik: r === 'granted' ? 'loceng' : 'amaran' }); return r; }
+let tj; function jadualAsli() { if (!window.KNApp?.jadual) return; clearTimeout(tj); tj = setTimeout(() => { const n = Date.now(); window.KNApp.jadual(JSON.stringify(akanDatang(n, n + 90 * 864e5, 100).map((x) => ({ id: `${x.e.id}|${x.t}`, masa: x.s, tajuk: x.e.tajuk, isi: (x.e.masa ? teksMasa(x.e.masa) + ' · ' : '') + teksTarikh(x.t), bunyi: x.e.bunyi || D.profil?.bunyi || 'kotak_muzik' })))); }, 800); }
 dengar('events', () => { jadualAsli(); setTimeout(semak, 300); }); dengar('profil', jadualAsli);
+/** Uji pada peranti ini: notifikasi keluar 5 saat selepas ditekan. */
+export function cubaNotif() { if (window.KNApp) window.KNApp.cubaNotif(D.profil?.bunyi || 'kotak_muzik'); else setTimeout(() => { main(D.profil?.bunyi); notif({ id: 'cuba', tajuk: 'Kalendar Nota', butiran: _t('Notifikasi berfungsi pada peranti ini.') }, hariIni()); }, 5000); toast(_t('Notifikasi akan keluar dalam 5 saat'), { ik: 'loceng' }); }
 export const kosongkanJadual = () => window.KNApp?.jadual?.('[]');
 setInterval(semak, 4000); document.addEventListener('visibilitychange', () => { if (!document.hidden) { semak(); jadualAsli(); } });
 

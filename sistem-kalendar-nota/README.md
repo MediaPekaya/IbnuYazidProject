@@ -1,6 +1,6 @@
 # Kalendar Nota
 
-Kalendar Malaysia/dunia, peringatan berbunyi, nota peribadi dengan 18 reka bentuk, dan panel admin.
+Kalendar Malaysia/dunia, peringatan berbunyi, nota peribadi dengan 29 reka bentuk (termasuk kumpulan **Lelaki** dan **Kerja**), dua bahasa, dan panel admin.
 
 - **Laman/aplikasi:** https://kalendar-nota-bayu.firebaseapp.com
 - **APK Android (Huawei, Honor, dll.):** https://mediapekaya.github.io/IbnuYazidProject/kalendar-nota/KalendarNota.apk
@@ -14,6 +14,8 @@ Kalendar Malaysia/dunia, peringatan berbunyi, nota peribadi dengan 18 reka bentu
 | `public/js/kalendar.js`, `lokasi.js`, `peringatan.js` | Kalendar, cuti/zon/cuaca/solat, penggera |
 | `public/js/nota.js`, `dokumen.js` | Senarai, editor, PDF & cetak |
 | `public/js/adegan.js`, `reka-seni.js` | 18 reka bentuk beranimasi (canvas) |
+| `public/js/reka-gambar.js`, `public/aset/reka/` | 11 reka bentuk 3D (Lelaki, Kerja): gambar dirender dengan Blender, gerakan halus dilukis di atasnya. Sumber: `alat/render3d/` |
+| `public/js/bahasa.js`, `kamus.js` | Bahasa Inggeris (asal) / Melayu |
 | `public/js/tetapan.js`, `admin.js`, `masuk.js`, `pasang.js` | Tetapan/profil, admin, log masuk, pemasangan |
 | `firestore.rules` | Pemilik sahaja boleh baca nota; admin baca profil |
 | `android/` | Bingkai APK (Java, Gradle): `bina.sh`; pop-up akaun Google asli telefon |
@@ -23,6 +25,15 @@ Kalendar Malaysia/dunia, peringatan berbunyi, nota peribadi dengan 18 reka bentu
 2. Deploy `hosting` (dan `firestore` jika rules berubah) ke `kalendar-nota-bayu`.
 
 Aplikasi yang terbuka semak `version.json` setiap 30 saat dan memuat versi baharu sendiri apabila pengguna tidak menyentuh skrin 7 saat. APK memuat laman yang sama, jadi APK hanya perlu dibina semula jika folder `android/` berubah (naikkan `versionCode` dalam `android/build.gradle`, guna kunci tandatangan yang sama; kunci TIDAK disimpan dalam repo).
+
+## Bahasa
+Asal **Inggeris**. Pengguna tukar di Tetapan → *App language* atau di skrin log masuk; pilihan disimpan dalam `users/{uid}.bahasa`, jadi ia ikut akaun ke semua peranti. Dalam kod, tulis teks dalam Bahasa Melayu dan balut `_t('…')` atau ``_t`… ${x} …` ``, kemudian tambah versi Inggeris dalam `kamus.js` (`{}` = pemboleh ubah). Aplikasi Android: `Aplikasi.t(c, "ms", "en")`. Kandungan nota pengguna tidak diterjemah.
+
+## Notifikasi
+APK 1.3+: `Penggera.java` memasang penggera jam (`setAlarmClock`) dan notifikasi keluar di bar telefon dengan bunyi walaupun aplikasi ditutup. iPhone dan komputer: notifikasi keluar semasa aplikasi terbuka sahaja (tiada pelayan push); alternatif ialah *Masukkan semua ke kalendar telefon* (.ics). Ujian: Tetapan → Bunyi & notifikasi → *Cuba notifikasi*.
+
+## Reka bentuk 3D
+`cd alat/render3d && python render.py <nama> lp akhir` (perlu pakej `bpy` 5.x), kemudian `python webp.py`. Daftar reka dalam `REKA` (`adegan.js`), `GAMBAR`, `GERAK` dan `JALUR` (`reka-gambar.js`), serta fon dan warna dalam `dokumen.js`. Fail webp disimpan kekal oleh service worker, jadi guna nama baharu jika gambar ditukar.
 
 ## Log masuk Google
 Web: pop-up pilih akaun. APK 1.1+: pop-up akaun Google dalam telefon (Credential Manager; perlu SHA-1 kunci tandatangan berdaftar pada aplikasi Android dalam Firebase). Telefon tanpa perkhidmatan Google: pelayar terus ke senarai akaun, kemudian kembali ke aplikasi.
