@@ -60,3 +60,6 @@ MyCal (jadual cuti kabinet.gov.my & cuti sekolah KPM), waktusolat.app (JAKIM), a
 
 ## Jika APK ranap ("keeps stopping")
 `android/.../Aplikasi.java` menyimpan punca ranap dan menaikkan tahap sendiri: 0 biasa → 1 ringan (`html.ringan`: latar pegun, tetap tajam) → 2 ringan tanpa GPU → 3 skrin pemulihan. Punca boleh dibaca di skrin pemulihan atau Tetapan → Aplikasi → *Maklumat teknikal* (`KNApp.diagnos()`). APK sebelum 1.2 tiada pengesan, jadi laman sentiasa memberi mod ringan kepadanya.
+
+## Logo "Calendar Note"
+Logo 3D dijana dengan Blender: `alat/render3d/fon_logo.py` (fon) → `logo.py penuh|objek 2048 keluar.png` → `ikon_logo.py logo-penuh.png logo-objek.png` (semua ikon web, PWA dan Android). Ikon PNG disimpan 30 hari dalam pelayar, jadi jika logo berubah lagi, **tukar nama fail ikon** (`aset/ikon/logo-*.png`) dan naikkan `versionCode` APK.
