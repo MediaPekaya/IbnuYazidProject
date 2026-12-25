@@ -13,7 +13,10 @@ Kalendar Malaysia/dunia, peringatan berbunyi, nota peribadi dengan 29 reka bentu
 | `public/js/awan.js` | Firebase, log masuk, peti kata laluan (peranti sahaja) |
 | `public/js/kalendar.js`, `lokasi.js`, `peringatan.js` | Kalendar, cuti/zon/cuaca/solat, penggera |
 | `public/js/nota.js`, `dokumen.js` | Senarai, editor, PDF & cetak |
-| `public/js/adegan.js`, `reka-seni.js` | 18 reka bentuk beranimasi (canvas) |
+| `public/js/adegan.js`, `reka-seni.js`, `reka-senarai.js` | 18 reka bentuk beranimasi (canvas) dan senarai nama semua reka |
+| `public/js/latar-skrin.js`, `latar-kerja.js`, `irama.js` | Latar dilukis dalam pekerja (Web Worker) pada resolusi penuh skrin; berehat semasa animasi laman |
+| `public/js/lakaran.js`, `public/aset/kertas/`, `public/aset/lakaran/` | Gambar kertas nota dan gambar kecil siap jana: `node alat/lakaran.mjs [id …]` |
+| `public/js/peristiwa.js`, `data-peristiwa.js` | Tarikh Hijrah, hari penting Hijrah & Masihi, jadual notifikasinya |
 | `public/js/reka-gambar.js`, `public/aset/reka/` | 11 reka bentuk 3D (Lelaki, Kerja): gambar dirender dengan Blender, gerakan halus dilukis di atasnya. Sumber: `alat/render3d/` |
 | `public/js/bahasa.js`, `kamus.js` | Bahasa Inggeris (asal) / Melayu |
 | `public/js/tetapan.js`, `admin.js`, `masuk.js`, `pasang.js` | Tetapan/profil, admin, log masuk, pemasangan |
@@ -33,7 +36,18 @@ Asal **Inggeris**. Pengguna tukar di Tetapan → *App language* atau di skrin lo
 APK 1.3+: `Penggera.java` memasang penggera jam (`setAlarmClock`) dan notifikasi keluar di bar telefon dengan bunyi walaupun aplikasi ditutup. iPhone dan komputer: notifikasi keluar semasa aplikasi terbuka sahaja (tiada pelayan push); alternatif ialah *Masukkan semua ke kalendar telefon* (.ics). Ujian: Tetapan → Bunyi & notifikasi → *Cuba notifikasi*.
 
 ## Reka bentuk 3D
-`cd alat/render3d && python render.py <nama> lp akhir` (perlu pakej `bpy` 5.x), kemudian `python webp.py`. Daftar reka dalam `REKA` (`adegan.js`), `GAMBAR`, `GERAK` dan `JALUR` (`reka-gambar.js`), serta fon dan warna dalam `dokumen.js`. Fail webp disimpan kekal oleh service worker, jadi naikkan `VG` dalam `reka-gambar.js` jika gambar ditukar.
+`cd alat/render3d && python render.py <nama> lp akhir` (perlu pakej `bpy` 5.x), kemudian `python webp.py`. Daftar reka dalam `REKA` (`reka-senarai.js`), `GAMBAR`, `GERAK` dan `JALUR` (`reka-gambar.js`), serta fon dan warna dalam `dokumen.js`. Fail webp disimpan kekal oleh service worker, jadi naikkan `VG` dalam `reka-gambar.js` jika gambar ditukar.
+
+Kelancaran: jangan kecilkan resolusi latar; jika peranti perlahan, `latar-skrin.js` hanya menurunkan kadar bingkai (60 → 30 → 20 → pegun). Animasi laman guna `transform`/`opacity` sahaja. Gambar dalam `aset/kertas` dan `aset/lakaran` juga disimpan kekal: naikkan `VL` dalam `lakaran.js` jika ditukar.
+
+## Hijrah & hari penting
+Awal bulan Hijrah: data JAKIM langsung (waktusolat.app) → jadual JAKIM dalam `data-peristiwa.js` (tambah tahun baharu apabila JAKIM terbitkan) → anggaran Umm al-Qura. Setiap hari penting memberi satu notifikasi ringkas berbunyi (lalai 8:00 pagi; Tetapan → *Hari penting & Hijrah*). APK memasang sehingga 100 penggera, sekurang-kurangnya 25 untuk hari penting.
+
+## Keselamatan data
+- `firestore.rules`: semua ditutup melainkan dibenarkan. Orang luar tidak dapat apa-apa; pengguna nampak data sendiri sahaja; admin nampak profil, bukan nota. Medan, jenis dan saiz disemak. Medan profil baharu mesti ditambah dalam `medanProfil()` dan `profilSah()`, jika tidak simpanan ditolak.
+- `firebase.json`: Content-Security-Policy (skrip dari laman sendiri dan Google sahaja, tiada skrip sisipan dalam HTML), tidak boleh dibingkaikan laman lain. API luar baharu mesti ditambah dalam `connect-src`.
+- Log keluar membuang salinan nota, profil dan kata laluan dari peranti. Kod panel admin dimuat hanya untuk admin.
+- Kunci dalam `konfig.js` memang awam (pengenal projek Firebase), bukan kata laluan pangkalan data.
 
 ## Log masuk Google
 Web: pop-up pilih akaun. APK 1.1+: pop-up akaun Google dalam telefon (Credential Manager; perlu SHA-1 kunci tandatangan berdaftar pada aplikasi Android dalam Firebase). Telefon tanpa perkhidmatan Google: pelayar terus ke senarai akaun, kemudian kembali ke aplikasi.
@@ -45,4 +59,4 @@ Seorang sahaja: UID `QoIrQblrRYRa1SpZYeALsVRVG6K2`, dikunci dalam `firestore.rul
 MyCal (jadual cuti kabinet.gov.my & cuti sekolah KPM), waktusolat.app (JAKIM), api.data.gov.my (MET Malaysia), date.nager.at (cuti dunia), open-meteo.com. Fon: Google Fonts (OFL). Ikon: Lucide (ISC). Bunyi: disintesis sendiri.
 
 ## Jika APK ranap ("keeps stopping")
-`android/.../Aplikasi.java` menyimpan punca ranap dan menaikkan tahap sendiri: 0 biasa → 1 ringan (`html.ringan`: tiada kabur kaca, kanvas kecil, 15 fps) → 2 ringan tanpa GPU → 3 skrin pemulihan. Punca boleh dibaca di skrin pemulihan atau Tetapan → Aplikasi → *Maklumat teknikal* (`KNApp.diagnos()`). APK sebelum 1.2 tiada pengesan, jadi laman sentiasa memberi mod ringan kepadanya.
+`android/.../Aplikasi.java` menyimpan punca ranap dan menaikkan tahap sendiri: 0 biasa → 1 ringan (`html.ringan`: latar pegun, tetap tajam) → 2 ringan tanpa GPU → 3 skrin pemulihan. Punca boleh dibaca di skrin pemulihan atau Tetapan → Aplikasi → *Maklumat teknikal* (`KNApp.diagnos()`). APK sebelum 1.2 tiada pengesan, jadi laman sentiasa memberi mod ringan kepadanya.

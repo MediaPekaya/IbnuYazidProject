@@ -21,7 +21,7 @@ export function paparMasuk() {
   let tadi = 0; kad.addEventListener('invalid', () => { if (Date.now() - tadi > 300) kesan('ralat'); tadi = Date.now(); }, true);
   const bhs = h('div.bahasa-suis', { role: 'group', 'aria-label': _t('Bahasa') }, BAHASA.map(([v, n]) => h('button', { type: 'button', lang: v, 'aria-pressed': v === KOD, onclick: () => { if (v !== KOD) { sessionStorage.kn_pilih_bahasa = v; tetapkan(v); } } }, n)));
   lukis(); const el = h('div.skrin-masuk', bhs, kad, !window.KNApp && !matchMedia('(display-mode: standalone)').matches && butang('muatturun', _t('Muat turun aplikasi'), bukaPasang, '.pasang-luar'), window.KNApp && !(window.KNApp.versi?.() >= VERSI_APK) && butang('muatturun', _t('Kemas kini aplikasi'), () => window.KNApp.bukaLuar(APK), '.pasang-luar'));
-  gerak(kad, [{ opacity: 0, transform: 'translateY(50px) scale(.9)', filter: 'blur(12px)' }, { opacity: 1, transform: 'none', filter: 'blur(0)' }], 760); return el;
+  gerak(kad, [{ opacity: 0, transform: 'translateY(36px) scale(.95)' }, { opacity: 1, transform: 'none' }], 560); return el;
 }
 /* hanya untuk yang masuk dengan Google dan belum ada kata laluan */
 export function popupKata(user) {

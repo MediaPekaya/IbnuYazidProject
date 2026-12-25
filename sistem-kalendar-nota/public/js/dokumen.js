@@ -1,6 +1,7 @@
 /* Kertas nota: struktur, fon, sanitasi, susun atur halaman, PDF & cetak. Editor dan PDF guna kertas yang SAMA. */
-import { REKA, cariReka, pegun, GAMBAR, sediaGambar } from './latar.js';
-import { h, $$, muatImej } from './ui.js';
+import { REKA, cariReka } from './reka-senarai.js';
+import { kertasSedia } from './lakaran.js';
+import { h, $$, muatImej, gerak } from './ui.js';
 import { media } from './awan.js';
 import { _t } from './bahasa.js';
 import { simpanFail } from './fail.js';
@@ -31,7 +32,9 @@ export const tajukNota = (n) => teksNota(n).split('\n')[0].trim().slice(0, 90) |
 /* ---------- kertas ---------- */
 export function gayaPeranan(el, p) { for (const k of ['tajuk', 'sub', 'isi']) { const o = p[k]; el.style.setProperty(`--f-${k}`, `"${o.f}"`); el.style.setProperty(`--s-${k}`, (o.s * PT).toFixed(2) + 'px'); el.style.setProperty(`--c-${k}`, o.w); } el.style.setProperty('--no', p.no?.f ? `"No ${p.no.f}"` : '"kn-tiada"'); }
 export async function muatFon(n) { const f = new Set([n.peranan.tajuk.f, n.peranan.sub.f, n.peranan.isi.f]); for (const m of (n.html || '').matchAll(/data-f="([^"]+)"/g)) f.add(m[1]); const t = 'Aa'; const L = []; for (const x of f) for (const w of ['400', '700', 'italic 400']) L.push(document.fonts.load(`${w} 20px "${x}"`, t)); if (n.peranan.no?.f) L.push(document.fonts.load(`400 20px "No ${n.peranan.no.f}"`, '0123')); if (/[\u0600-\u06ff]/.test(n.html)) L.push(document.fonts.load('500 20px "Noto Naskh Arabic"', 'سلام')); await Promise.race([Promise.allSettled(L), new Promise((r) => setTimeout(r, 6000))]); }
-export const sediaReka = (id, kecil = false) => (GAMBAR.has(id) ? sediaGambar(id, kecil) : ['khat', 'kufi'].includes(id) ? Promise.allSettled([document.fonts.load('700 40px "Noto Naskh Arabic"', 'سلام'), document.fonts.load('800 40px "Noto Kufi Arabic"', 'سلام'), document.fonts.load('500 40px "Noto Kufi Arabic"', 'سلام')]) : Promise.resolve());
+/* reka bentuk bergambar 3D (senarai sama dengan reka-gambar.js) */
+const GAMBAR = new Set(REKA.filter((r) => ['Lelaki', 'Kerja'].includes(r.kat)).map((r) => r.id));
+export const sediaReka = (id) => (GAMBAR.has(id) ? import('./latar.js').then((m) => m.sediaGambar(id)) : ['khat', 'kufi'].includes(id) ? Promise.allSettled([document.fonts.load('700 40px "Noto Naskh Arabic"', 'سلام'), document.fonts.load('800 40px "Noto Kufi Arabic"', 'سلام'), document.fonts.load('500 40px "Noto Kufi Arabic"', 'سلام')]) : Promise.resolve());
 const PITCH = KH + JURANG;
 /* jalur antara halaman: teks melompat sendiri ke halaman berikut */
 /* reka bentuk bergambar: tulisan berhenti sebelum gambar di kaki halaman */
@@ -40,10 +43,10 @@ function jalur(el, n, reka) { const BAWAH = kaki(reka); const p = ['0 0'], L = '
 export function buatKertas(n, { edit = false } = {}) {
   const teks = h('div.teks', { lang: 'ms', spellcheck: false }); teks.innerHTML = bersih(n.html) || '<h1><br></h1>'; if (edit) { teks.contentEditable = 'true'; teks.setAttribute('role', 'textbox'); teks.setAttribute('aria-multiline', 'true'); teks.setAttribute('aria-label', _t('Isi nota')); }
   const band = h('div.jalur', { 'aria-hidden': 'true' }), helai = h('div.helaian'), blk = h('div.lapis.belakang'), dpn = h('div.lapis.depan'), alir = h('div.alir', band, teks), el = h('div.kertas', helai, blk, alir, dpn);
-  let hal = 0, reka = null, bw0 = kaki(n.reka), dpr = Math.min(2, (window.devicePixelRatio || 1) * 1.1);
+  let hal = 0, bw0 = kaki(n.reka); const helaiBaru = (i) => h('i', { style: { top: i * PITCH + 'px' } });
   const o = { el, teks, blk, dpn, get hal() { return hal; }, n,
-    async latar() { const id = n.reka; if (kaki(id) !== bw0) { bw0 = kaki(id); jalur(band, hal + 2, id); hal = -1; o.ukur(); } await sediaReka(id); if (id !== n.reka) return; reka = id; const src = pegun(id, Math.round(KW * dpr), Math.round(KH * dpr)); [...helai.children].forEach((c) => c.getContext('2d').drawImage(src, 0, 0, c.width, c.height)); },
-    ukur() { const akhir = teks.lastElementChild || teks, k = el.getBoundingClientRect(), z = k.width / KW || 1; let bw = (akhir.getBoundingClientRect().bottom - k.top) / z; for (const g of n.gambar) bw = Math.max(bw, g.y + g.h - 40); const m = Math.min(60, Math.max(1, Math.ceil((bw + bw0 - 4) / PITCH))); if (m !== hal) { hal = m; el.style.height = m * PITCH - JURANG + 'px'; jalur(band, m + 2, n.reka); while (helai.children.length > m) helai.lastChild.remove(); while (helai.children.length < m) { const c = h('canvas'); c.width = Math.round(KW * dpr); c.height = Math.round(KH * dpr); c.style.top = helai.children.length * PITCH + 'px'; helai.append(c); if (reka === n.reka) c.getContext('2d').drawImage(pegun(reka, c.width, c.height), 0, 0); } teks.style.minHeight = Math.max(KH, el.offsetHeight) - 4 + 'px'; o.onhal?.(m); } },
+    async latar(tukar) { const id = n.reka; if (kaki(id) !== bw0) { bw0 = kaki(id); jalur(band, hal + 2, id); hal = -1; o.ukur(); } const { src } = await kertasSedia(id); if (id !== n.reka) return; const u = `url("${src}")`; if (tukar && helai.style.getPropertyValue('--kertas')) { const lama = helai.cloneNode(true); helai.before(lama); helai.style.setProperty('--kertas', u); await gerak(helai, [{ opacity: 0 }, { opacity: 1 }], 420, 'ease').finished; lama.remove(); } else helai.style.setProperty('--kertas', u); },
+    ukur() { const akhir = teks.lastElementChild || teks, k = el.getBoundingClientRect(), z = k.width / KW || 1; let bw = (akhir.getBoundingClientRect().bottom - k.top) / z; for (const g of n.gambar) bw = Math.max(bw, g.y + g.h - 40); const m = Math.min(60, Math.max(1, Math.ceil((bw + bw0 - 4) / PITCH))); if (m !== hal) { hal = m; el.style.height = m * PITCH - JURANG + 'px'; jalur(band, m + 2, n.reka); while (helai.children.length > m) helai.lastChild.remove(); while (helai.children.length < m) helai.append(helaiBaru(helai.children.length)); teks.style.minHeight = Math.max(KH, el.offsetHeight) - 4 + 'px'; o.onhal?.(m); } },
     async gambar() { for (const i of $$('img[data-m]', teks)) if (!i.src) media(i.dataset.m).then((d) => { if (d) { i.src = d.d; i.onload = () => o.ukur(); } }); const ada = new Set(); for (const g of n.gambar) { ada.add(g.id); let e = el.querySelector(`.gbr[data-id="${g.id}"]`); if (!e) { e = h('div.gbr', { 'data-id': g.id }, h('img', { alt: _t('Gambar nota'), draggable: false })); media(g.m).then((d) => { if (d) e.firstChild.src = d.d; }); } const ibu = g.b ? blk : dpn; if (e.parentNode !== ibu) ibu.append(e); Object.assign(e.style, { left: g.x + 'px', top: g.y + 'px', width: g.w + 'px', height: g.h + 'px', transform: `rotate(${g.r || 0}deg)` }); e.classList.toggle('ada-pautan', !!g.l); } $$('.gbr', el).forEach((e) => { if (!ada.has(e.dataset.id)) e.remove(); }); },
     gaya() { gayaPeranan(el, n.peranan); } };
   o.gaya(); hal = 0; jalur(band, 4, n.reka); o.gambar(); return o;
@@ -52,14 +55,14 @@ export function buatKertas(n, { edit = false } = {}) {
 /* ---------- eksport: setiap halaman = imej resolusi tinggi, sama untuk PDF & cetak ---------- */
 const skrip = (src) => new Promise((ok, x) => { if (document.querySelector(`script[src="${src}"]`)?.dataset.ok) return ok(); const s = h('script', { src }); s.onload = () => { s.dataset.ok = 1; ok(); }; s.onerror = () => x(new Error(_t('Gagal memuat ') + src)); document.head.append(s); });
 export async function halamanImej(n, kemajuan) {
-  await Promise.all([skrip('aset/lib/html2canvas-pro.min.js'), muatFon(n), sediaReka(n.reka)]);
+  const [kertas] = await Promise.all([kertasSedia(n.reka), skrip('aset/lib/html2canvas-pro.min.js'), muatFon(n)]);
   const pentas = h('div.pentas'), k = buatKertas(n); pentas.append(k.el); document.body.append(pentas);
   try {
     await Promise.all($$('img[data-m]', k.teks).map(async (i) => { const d = await media(i.dataset.m); if (d) { i.src = d.d; await i.decode().catch(() => {}); } })); await Promise.all($$('.gbr img', k.el).map(async (i, ix) => { const g = n.gambar.find((x) => x.id === i.parentNode.dataset.id), d = await media(g.m); if (d) { i.src = d.d; await i.decode().catch(() => {}); } }));
     k.ukur(); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); k.ukur(); k.el.querySelector('.helaian').remove();
     const kr = k.el.getBoundingClientRect(), PL = [], tambah = (r, u) => { if (u && r.width > 1) PL.push({ x: r.left - kr.left, y: r.top - kr.top, w: r.width, h: r.height, u }); }; $$('a[href]', k.teks).forEach((a) => [...a.getClientRects()].forEach((r) => tambah(r, a.getAttribute('href')))); $$('img[data-l]', k.teks).forEach((i) => tambah(i.getBoundingClientRect(), i.dataset.l)); for (const g of n.gambar) if (g.l) { const e = k.el.querySelector(`.gbr[data-id="${g.id}"]`); if (e) tambah(e.getBoundingClientRect(), pautanSah(g.l)); }
     const S = matchMedia('(pointer:coarse)').matches && k.hal > 6 ? 2.2 : 3, w = Math.round(KW * S), t = Math.round(KH * S), hasil = [];
-    for (let i = 0; i < k.hal; i++) { kemajuan?.(i + 1, k.hal); const teks = await window.html2canvas(k.el, { x: 0, y: i * PITCH, width: KW, height: KH, scale: S, backgroundColor: null, logging: false, useCORS: true, windowWidth: 1200 }); const c = document.createElement('canvas'); c.width = w; c.height = t; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, w, t); g.drawImage(pegun(n.reka, w, t), 0, 0, w, t); g.drawImage(teks, 0, 0, w, t); c.pautan = PL.filter((p) => p.y + p.h > i * PITCH && p.y < i * PITCH + KH).map((p) => ({ ...p, y: p.y - i * PITCH })); hasil.push(c); }
+    for (let i = 0; i < k.hal; i++) { kemajuan?.(i + 1, k.hal); const teks = await window.html2canvas(k.el, { x: 0, y: i * PITCH, width: KW, height: KH, scale: S, backgroundColor: null, logging: false, useCORS: true, windowWidth: 1200 }); const c = document.createElement('canvas'); c.width = w; c.height = t; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, w, t); g.imageSmoothingQuality = 'high'; g.drawImage(kertas.i, 0, 0, w, t); g.drawImage(teks, 0, 0, w, t); c.pautan = PL.filter((p) => p.y + p.h > i * PITCH && p.y < i * PITCH + KH).map((p) => ({ ...p, y: p.y - i * PITCH })); hasil.push(c); }
     return hasil;
   } finally { pentas.remove(); }
 }
@@ -69,4 +72,4 @@ export async function cetak(L, kemajuan) {
   if (window.KNApp?.failCetak) { const b = await keBlobPdf(L, kemajuan), id = 'c' + Date.now(), u = await new Promise((ok) => { const r = new FileReader(); r.onload = () => ok(r.result.split(',')[1]); r.readAsDataURL(b); }); window.KNApp.failMula(id, tajukNota(L[0]).slice(0, 60) + '.pdf', 'application/pdf'); for (let i = 0; i < u.length; i += 4e5) window.KNApp.failIsi(id, u.slice(i, i + 4e5)); window.KNApp.failCetak(id); return; }
   const imej = []; for (const n of L) for (const c of await halamanImej(n, kemajuan)) imej.push(c.toDataURL('image/jpeg', .94)); document.getElementById('cetak')?.remove(); const d = h('div#cetak', imej.map((s) => h('img', { src: s, alt: '' }))); document.body.append(d); await Promise.all($$('img', d).map((i) => i.decode().catch(() => {}))); const tj = document.title; document.title = tajukNota(L[0]); addEventListener('afterprint', () => { document.title = tj; setTimeout(() => d.remove(), 500); }, { once: true }); window.print();
 }
-export { REKA, cariReka, pegun };
+export { REKA, cariReka };

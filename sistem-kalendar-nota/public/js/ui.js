@@ -1,5 +1,6 @@
 import { _t } from './bahasa.js';
 import { ikon, googleG } from './ikon.js';
+import { jeda } from './irama.js';
 export { ikon, googleG };
 export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -17,7 +18,9 @@ export const bulatBtn = (ik, label, onclick, kelas = '') => h('button.bulat' + k
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const tenang = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const LENTUR = 'cubic-bezier(.22,1.18,.36,1)', LICIN = 'cubic-bezier(.32,.72,0,1)';
-export const gerak = (el, kf, ms = 420, easing = LENTUR) => (tenang() || !el.animate ? { finished: Promise.resolve() } : el.animate(kf, { duration: ms, easing, fill: 'both' }));
+/* Animasi hanya guna transform & opacity (digerakkan terus oleh cip grafik). Latar berehat semasa ia berjalan.
+   Animasi masuk dilepaskan sebaik tamat (fill 'backwards') supaya tiada lapisan grafik tertinggal; animasi keluar kekal sehingga elemen dibuang. */
+export const gerak = (el, kf, ms = 420, easing = LENTUR) => { if (tenang() || !el.animate) return { finished: Promise.resolve() }; jeda(ms + 60); const z = kf.at(-1), masuk = (z.opacity ?? 1) === 1 && (z.transform ?? 'none') === 'none'; return el.animate(kf, { duration: ms, easing, fill: masuk ? 'backwards' : 'both' }); };
 
 /* seperti replaceChildren tetapi terima senarai & abaikan nilai kosong */
 export const isikan = (e, ...a) => e.replaceChildren(...a.flat(3).filter((x) => x || x === ''));
@@ -31,8 +34,8 @@ export function helaian({ tajuk, isi, lebar = 520, wajib = false, kelas = '', on
   let habis = false;
   const tutup = async (nilai) => { if (habis) return; habis = true; tindan.splice(tindan.indexOf(o), 1); onTutup?.(nilai); gerak(tabir, [{ opacity: 1 }, { opacity: 0 }], 240, 'ease'); const m = innerWidth < 640; await gerak(kotak, [{ transform: 'none', opacity: 1 }, m ? { transform: 'translateY(100%)', opacity: 1 } : { transform: 'scale(.92)', opacity: 0 }], 260, LICIN).finished; tabir.remove(); fokus?.focus?.({ preventScroll: true }); };
   const o = { el: kotak, tutup, wajib }; tindan.push(o); document.body.append(tabir);
-  gerak(tabir, [{ opacity: 0 }, { opacity: 1 }], 260, 'ease');
-  gerak(kotak, innerWidth < 640 && !wajib ? [{ transform: 'translateY(100%)' }, { transform: 'none' }] : [{ transform: 'translateY(26px) scale(.86)', opacity: 0, filter: 'blur(10px)' }, { transform: 'none', opacity: 1, filter: 'blur(0)' }], 560, innerWidth < 640 && !wajib ? LICIN : LENTUR);
+  gerak(tabir, [{ opacity: 0 }, { opacity: 1 }], 220, 'ease');
+  gerak(kotak, innerWidth < 640 && !wajib ? [{ transform: 'translateY(100%)' }, { transform: 'none' }] : [{ transform: 'translateY(18px) scale(.93)', opacity: 0 }, { transform: 'none', opacity: 1 }], innerWidth < 640 ? 440 : 400, innerWidth < 640 && !wajib ? LICIN : LENTUR);
   /* tarik ke bawah untuk tutup (telefon) */
   const pg = $('.pemegang', kotak); if (pg) { let y0 = null; const atas = [pg, $('header', kotak)].filter(Boolean); atas.forEach((a) => { a.addEventListener('pointerdown', (e) => { if (innerWidth >= 640 || e.target.closest('button')) return; y0 = e.clientY; a.setPointerCapture(e.pointerId); }); a.addEventListener('pointermove', (e) => { if (y0 != null) kotak.style.transform = `translateY(${Math.max(0, e.clientY - y0)}px)`; }); const lepas = (e) => { if (y0 == null) return; const d = e.clientY - y0; y0 = null; if (d > 110) tutup(); else { gerak(kotak, [{ transform: `translateY(${Math.max(0, d)}px)` }, { transform: 'none' }], 320); kotak.style.transform = ''; } }; a.addEventListener('pointerup', lepas); a.addEventListener('pointercancel', lepas); }); }
   setTimeout(() => ($('[autofocus]', kotak) || kotak).focus({ preventScroll: true }), 80);

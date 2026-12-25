@@ -33,7 +33,10 @@ const gantiHari = (tarikh) => { const w = negeriKini().rehat; return (w.find((x)
 export function hariMula(tarikh = hariIni()) { const r = new Set(rehat(tarikh)); let b = 1, pj = -1; for (let d = 0; d < 7; d++) { if (r.has(d) || !r.has((d + 6) % 7)) continue; let n = 0; while (n < 7 && !r.has((d + n) % 7)) n++; if (n > pj) { pj = n; b = d; } } return b; }
 
 /* ---------- simpanan sementara ---------- */
-const sim = { baca(k, jam) { try { const o = JSON.parse(localStorage['kn_' + k]); return !jam || Date.now() - o.t < jam * 36e5 ? o.d : null; } catch { return null; } }, tulis(k, d) { try { localStorage['kn_' + k] = JSON.stringify({ t: Date.now(), d }); } catch { for (const x of Object.keys(localStorage)) if (/^kn_(cuti|solat|cuaca|sek)/.test(x)) localStorage.removeItem(x); } } };
+const ingatan = new Map(); let versiSim = 0; addEventListener('storage', (e) => { if (!e.key || e.key.startsWith('kn_')) { ingatan.clear(); versiSim++; } });
+/** berubah setiap kali data luar atau lokasi berubah */
+export const versiData = () => `${versiSim}|${lok().negara}|${lok().negeri}|${lok().daerah}`;
+const sim = { baca(k, jam) { let o = ingatan.get(k); if (o === undefined) { try { o = JSON.parse(localStorage['kn_' + k]); } catch { o = null; } ingatan.set(k, o); } return o && (!jam || Date.now() - o.t < jam * 36e5) ? o.d : null; }, tulis(k, d) { ingatan.set(k, { t: Date.now(), d }); versiSim++; try { localStorage['kn_' + k] = JSON.stringify({ t: Date.now(), d }); } catch { for (const x of Object.keys(localStorage)) if (/^kn_(cuti|solat|cuaca|sek)/.test(x)) localStorage.removeItem(x); } } };
 const ambil = async (u) => { const c = new AbortController(), t = setTimeout(() => c.abort(), 15000); try { const r = await fetch(u, { signal: c.signal }); if (!r.ok) throw new Error(r.status); return r.status === 204 ? [] : await r.json(); } finally { clearTimeout(t); } };
 const sedang = new Map(), sekali = (k, f) => { if (!sedang.has(k)) sedang.set(k, f().finally(() => sedang.delete(k))); return sedang.get(k); };
 
@@ -51,7 +54,7 @@ export function cutiTahun(y) { /* Map tarikh → [{nama, ganti, tentatif}] mengi
   if (my()) for (const [d, n] of L.map((x) => [...x]).sort((a, b) => a[0].localeCompare(b[0]))) { if (keTarikh(d).getDay() !== gantiHari(d)) continue; let g = tambahHari(d, 1); for (let i = 0; i < 9 && (M.has(g) || rehat(g).includes(keTarikh(g).getDay())); i++) g = tambahHari(g, 1); if (![...(M.get(g) || [])].some((x) => x.ganti)) t(g, { nama: _t('Cuti ganti ') + cutiT(n), ganti: true }); }
   return M;
 }
-const cc = new Map(); export function cuti(tarikh) { const y = +tarikh.slice(0, 4), k = [y, lok().negara, lok().negeri, localStorage['kn_' + kunciCuti(y)]?.length].join(); if (!cc.has(k)) { if (cc.size > 12) cc.clear(); cc.set(k, cutiTahun(y)); } return cc.get(k).get(tarikh) || []; }
+const cc = new Map(); export function cuti(tarikh) { const y = +tarikh.slice(0, 4), k = y + versiData(); if (!cc.has(k)) { if (cc.size > 12) cc.clear(); cc.set(k, cutiTahun(y)); } return cc.get(k).get(tarikh) || []; }
 export function segarSekolah(y) { if (!my() || sim.baca('sek' + y, 24)) return; return sekali('sek' + y, async () => { try { const L = []; for (const g of ['A', 'B']) for (const h of (await ambil(`${API.cuti}/school/holidays?year=${y}&group=${g}`)).data || []) L.push([g, h.startDate, h.endDate, h.name.ms]); if (L.length || y !== 2026) sim.tulis('sek' + y, L); siar('lokasi'); } catch {} }); }
 export const cutiSekolah = (t) => { if (!my()) return null; const y = +t.slice(0, 4), L = sim.baca('sek' + y) || (y === 2026 ? SEKOLAH_ASAS : []), g = negeriKini().kum, r = L.find((h) => h[0] === g && t >= h[1] && t <= h[2])?.[3]; return r ? cutiT(r) : null; };
 
@@ -76,7 +79,7 @@ export function segarCuaca(paksa) { const k = kc(); if (!paksa && sim.baca(k, 1)
 /* ---------- GPS & carian bandar ---------- */
 export async function kesanGPS(senyap) {
   if (!navigator.geolocation) throw new Error(_t('Peranti ini tiada GPS'));
-  const p = await new Promise((ok, x) => navigator.geolocation.getCurrentPosition(ok, (e) => x(new Error(e.code === 1 ? _t('Kebenaran lokasi ditolak. Benarkan lokasi dalam tetapan peranti.') : _t('Lokasi tidak dapat dikesan'))), { enableHighAccuracy: false, timeout: 20000, maximumAge: 6e5 })), la = p.coords.latitude.toFixed(3), lo = p.coords.longitude.toFixed(3);
+  const p = await new Promise((ok, x) => navigator.geolocation.getCurrentPosition(ok, (e) => x(new Error(e.code === 1 ? _t('Kebenaran lokasi ditolak. Benarkan lokasi dalam tetapan peranti.') : _t('Lokasi tidak dapat dikesan'))), { enableHighAccuracy: false, timeout: 20000, maximumAge: 6e5 })), la = p.coords.latitude.toFixed(2), lo = p.coords.longitude.toFixed(2); /* dibundarkan kira-kira 1 km: cukup untuk zon, tidak mendedahkan alamat rumah */
   let r; try { r = await ambil(`${API.solat}/zones/${la}/${lo}`); } catch { r = null; } if (!r?.zone) { if (senyap) return false; throw new Error(_t('Lokasi di luar Malaysia atau zon tidak dijumpai. Pilih secara manual.')); }
   const semua = NEGERI.flatMap((n) => n.daerah.filter((d) => d[1] === r.zone).map((d) => [n, d])), nm = (r.district || '').toLowerCase(); const [n, d] = semua.find(([, d]) => nm && (d[0].toLowerCase().includes(nm) || nm.includes(d[0].toLowerCase().split(' (')[0]))) || semua[0];
   const l = lok(); if (l.negara === 'MY' && l.negeri === n.id && l.daerah === d[0]) return false; tukarLokasi({ negara: 'MY', negeri: n.id, daerah: d[0] }); return `${d[0]}, ${n.nama}`;
@@ -84,6 +87,6 @@ export async function kesanGPS(senyap) {
 export const cariBandar = async (q) => (await ambil(`${API.geo}?name=${encodeURIComponent(q)}&count=8&language=en`)).results || [];
 export const senaraiNegara = async () => { let L = sim.baca('negara', 720); if (!L) try { L = (await ambil(`${API.dunia}/AvailableCountries`)).map((x) => x.countryCode); sim.tulis('negara', L); } catch { L = Object.keys(REHAT_DUNIA).concat(['SG', 'ID', 'TH', 'US', 'GB', 'AU', 'JP', 'KR', 'CN', 'TR', 'DE', 'FR', 'NZ', 'CA']); } L = [...new Set([...L, ...Object.keys(REHAT_DUNIA)])].filter((x) => x !== 'MY').map((c) => [c, namaNegara(c)]).sort((a, b) => a[1].localeCompare(b[1], KOD)); return [['MY', 'Malaysia'], ...L]; };
 export function tukarLokasi(u) { const l = { ...lok(), ...u }; simpanProfil({ lokasi: l }); siar('lokasi'); segar(true); }
-export function segar(paksa) { const [y, m] = hariIni().split('-').map(Number); segarCuti(y, paksa); segarCuti(y + 1); segarSekolah(y); segarSolat(y, m - 1); segarCuaca(paksa); }
+export function segar(paksa) { const [y, m] = hariIni().split('-').map(Number); segarCuti(y, paksa); segarCuti(y + 1); segarSekolah(y); segarSolat(y, m - 1); segarSolat(m === 12 ? y + 1 : y, m % 12); segarCuaca(paksa); }
 setInterval(() => { if (!document.hidden && D.sedia) segar(); }, 3e5);
 let gpsAkhir = 0; export async function autoGPS() { if (!lok().auto || Date.now() - gpsAkhir < 6e5) return; gpsAkhir = Date.now(); try { return await kesanGPS(true); } catch { return false; } }

@@ -1,14 +1,16 @@
 /* 11 reka bentuk 3D: Lelaki (kembara, sukan, teknikal) dan Kerja (formal). Gambar dirender sendiri dengan Blender (sumber: alat/render3d), disimpan dalam aset/reka/.
-   <id>-l.webp melintang · <id>-p.webp menegak · <id>-k.webp kecil untuk lakaran. Gerakan halus dilukis di atasnya. */
-import { TAU, rgba } from './adegan.js';
+   <id>-l.webp melintang · <id>-p.webp menegak. Gerakan halus dilukis di atasnya. */
+import { TAU, rgba, kanvas } from './adegan.js';
 import { P, bulat } from './reka-seni.js';
 /* naikkan VG setiap kali gambar ditukar: webp disimpan kekal oleh service worker */
-const VG = 1;
-const RINGAN = document.documentElement.classList.contains('ringan'), im = new Map();
+const VG = 2, KERJA = typeof document === 'undefined', im = new Map();
 export const GAMBAR = new Set(['gunung', 'lumba', 'pelan', 'bola', 'angkasa', 'geo', 'korporat', 'rasmi', 'minit', 'laporan', 'pejabat']);
-const muat = (k) => { if (!im.has(k)) { const i = new Image(); i.src = `aset/reka/${k}.webp?${VG}`; im.set(k, { i, sedia: false, janji: i.decode().then(() => { im.get(k).sedia = true; }).catch(() => { im.delete(k); }) }); } return im.get(k).janji; };
-/** muat gambar satu reka: kecil (lakaran) atau penuh */
-export const sediaGambar = (id, kecil = false) => (GAMBAR.has(id) ? Promise.race([Promise.all((kecil ? ['k'] : ['l', 'p']).map((x) => muat(`${id}-${x}`))), new Promise((r) => setTimeout(r, 20000))]) : Promise.resolve());
+const ambil = async (k) => { const u = new URL(`../aset/reka/${k}.webp?${VG}`, import.meta.url).href; if (KERJA) { const r = await fetch(u); if (!r.ok) throw new Error(r.status); return createImageBitmap(await r.blob()); } const i = new Image(); i.src = u; await i.decode(); return i; };
+const muat = (k) => { if (!im.has(k)) { const o = { sedia: false }; im.set(k, o); o.janji = ambil(k).then((i) => { o.i = i; o.sedia = true; }).catch(() => { im.delete(k); }); } return im.get(k).janji; };
+/** buang gambar reka lain daripada memori */
+export const lepasGambar = (id) => { for (const [k, o] of im) if (o.sedia && !k.startsWith(id + '-')) { o.i.close?.(); im.delete(k); } };
+/** muat gambar satu reka (melintang dan/atau menegak) */
+export const sediaGambar = (id, L = ['l', 'p']) => (GAMBAR.has(id) ? Promise.race([Promise.all(L.map((x) => muat(`${id}-${x}`))), new Promise((r) => setTimeout(r, 20000))]) : Promise.resolve());
 const cari = (id, L) => { for (const x of L) { const o = im.get(`${id}-${x}`); if (o?.sedia) return [o.i, x === 'p' ? 'p' : 'l']; } return null; };
 /* kilau empat bucu */
 const kilau = (g, x, y, r, w) => { g.fillStyle = w; g.beginPath(); g.moveTo(x, y - r); g.quadraticCurveTo(x, y, x + r, y); g.quadraticCurveTo(x, y, x, y + r); g.quadraticCurveTo(x, y, x - r, y); g.quadraticCurveTo(x, y, x, y - r); g.fill(); };
@@ -35,16 +37,16 @@ const TITIK = { gunung: { l: [.455, .865], p: [.61, .765] }, pejabat: { l: [.855
 /* kertas: jalur gambar di kaki halaman, luntur ke atas. fy = bahagian gambar yang diambil (0 atas, 1 bawah) */
 const KAKI = { laporan: .5, minit: .62, angkasa: .9 };
 for (const id of GAMBAR) P['r_' + id] = function (B) {
-  const { W, s, K, tegak } = B, kecil = this.c.width < 520, w = cari(id, kecil ? ['k', 'l', 'p'] : W < 850 && !K ? ['p', 'l', 'k'] : ['l', 'k', 'p']); this.lut = 0; this.belum = !w; s.fillStyle = '#ffffff'; s.fillRect(0, 0, W, 1000); if (!w) return;
-  const [i, o] = w, iw = i.naturalWidth, ih = i.naturalHeight; s.imageSmoothingQuality = 'high';
+  const { W, s, K, tegak } = B, w = cari(id, W < 850 && !K ? ['p', 'l'] : ['l', 'p']); this.lut = 0; this.belum = !w; s.fillStyle = '#ffffff'; s.fillRect(0, 0, W, 1000); if (!w) return;
+  const [i, o] = w, iw = i.naturalWidth || i.width, ih = i.naturalHeight || i.height; s.imageSmoothingQuality = 'high';
   if (K) {
-    const H = 300, sh = Math.min(ih, iw * H / W), sy = (ih - sh) * (KAKI[id] ?? 1), c = document.createElement('canvas'); c.width = Math.ceil(W * this.px); c.height = Math.ceil(H * this.px); const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(i, 0, sy, iw, sh, 0, 0, c.width, c.height);
+    const H = 300, sh = Math.min(ih, iw * H / W), sy = (ih - sh) * (KAKI[id] ?? 1), c = kanvas(W * this.px, H * this.px), g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(i, 0, sy, iw, sh, 0, 0, c.width, c.height);
     g.globalCompositeOperation = 'destination-in'; const q = g.createLinearGradient(0, 0, 0, c.height); [[0, 0], [.1, .08], [.22, .42], [.34, .86], [.44, 1], [1, 1]].forEach(([p, a]) => q.addColorStop(p, `rgba(0,0,0,${a})`)); g.fillStyle = q; g.fillRect(0, 0, c.width, c.height); s.drawImage(c, 0, 1000 - H, W, H);
     const [a, b] = JALUR[id]; s.fillStyle = a; s.fillRect(0, 0, W, 9); s.fillStyle = b; s.fillRect(0, 9, W, 3); return;
   }
   const z = Math.max(W / iw, 1000 / ih), dw = iw * z, dh = ih * z, dx = (W - dw) / 2, dy = (1000 - dh) * .72; s.drawImage(i, dx, dy, dw, dh);
   const k = Math.min(1.25, dw / (o === 'l' ? 1600 : 562)), m = (u, v) => [dx + u * dw, dy + v * dh, k];
-  this.goyang = !RINGAN && !kecil; if (!kecil) this.hidup = (g, t) => GERAK[id](g, t, m, o, W, tegak);
+  this.hidup = (g, t) => GERAK[id](g, t, m, o, W, tegak);
 };
 /* jalur warna di kepala kertas */
 const JALUR = { gunung: ['#e8792b', '#6fae3d'], lumba: ['#e2392b', '#1c2433'], pelan: ['#2f74bd', '#f27a2a'], bola: ['#2f9a3f', '#1f2a3d'], angkasa: ['#5b8fe8', '#f0502f'], geo: ['#2a62ab', '#f5803a'], korporat: ['#1f5fb4', '#8fc0f2'], rasmi: ['#25497f', '#e8b84c'], minit: ['#1f9488', '#f59a3c'], laporan: ['#3f7fe0', '#ff7f56'], pejabat: ['#2f6fd0', '#f28a3c'] };

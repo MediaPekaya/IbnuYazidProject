@@ -1,46 +1,14 @@
-import { _t } from './bahasa.js';
 /* Enjin latar 2D (canvas) — 18 reka bentuk pelbagai gaya, semua warna cerah dan beranimasi.
    Satu enjin untuk latar kalendar, kertas nota, lakaran kecil DAN PDF/cetak, supaya hasil sentiasa sama.
-   Sistem unit: tinggi kanvas = 1000 unit, lebar = nisbah skrin × 1000. */
-export const REKA = [
-  { id: 'kosong', nama: _t('Kosong Lembut'), kat: 'Kosong', aksen: '#d9578c', tinta: '#4a3550' },
-  { id: 'cataair', nama: _t('Cat Air'), kat: 'Kosong', aksen: '#2b8fb8', tinta: '#2c4358' },
-  { id: 'khat', nama: _t('Khat Naskh'), kat: 'Kaligrafi', aksen: '#0b8580', tinta: '#174a48' },
-  { id: 'kufi', nama: _t('Kufi Geometri'), kat: 'Kaligrafi', aksen: '#c2542d', tinta: '#4b2f33' },
-  { id: 'taman', nama: _t('Taman Bunga'), kat: 'Taman', aksen: '#d63f7c', tinta: '#3e3a2c' },
-  { id: 'sakura', nama: _t('Bukit Sakura'), kat: 'Taman', aksen: '#d9487f', tinta: '#5b2440' },
-  { id: 'padang', nama: _t('Padang Angin'), kat: 'Taman', aksen: '#1f8a4c', tinta: '#1d4a33' },
-  { id: 'lavender', nama: _t('Jakaranda Ungu'), kat: 'Taman', aksen: '#7a4fd0', tinta: '#3d2a6b' },
-  { id: 'luruh', nama: _t('Mapel Emas'), kat: 'Taman', aksen: '#c65d0a', tinta: '#5e2c10' },
-  { id: 'pantai', nama: _t('Pantai Kelapa'), kat: 'Laut', aksen: '#0a7f96', tinta: '#0f4557' },
-  { id: 'dasarlaut', nama: _t('Dasar Laut'), kat: 'Laut', aksen: '#0c78b0', tinta: '#0f3f5c' },
-  { id: 'ombak', nama: _t('Ombak Seni'), kat: 'Seni', aksen: '#d0503f', tinta: '#23405f' },
-  { id: 'boho', nama: _t('Boho Art'), kat: 'Seni', aksen: '#bf5b36', tinta: '#5a3a2c' },
-  { id: 'retro', nama: _t('Retro Ceria'), kat: 'Seni', aksen: '#d8427a', tinta: '#2f3357' },
-  { id: 'jurnal', nama: _t('Jurnal Comel'), kat: 'Comel', aksen: '#d9578c', tinta: '#3d3a4f' },
-  { id: 'pastel', nama: _t('Langit Pastel'), kat: 'Comel', aksen: '#8456cf', tinta: '#4a3a70' },
-  { id: 'belon', nama: _t('Belon Udara'), kat: 'Comel', aksen: '#d1553f', tinta: '#3d3a5c' },
-  { id: 'bandar', nama: _t('Bandar Pastel'), kat: 'Seni', aksen: '#2f74c9', tinta: '#2e3b63' },
-  { id: 'gunung', nama: _t('Gunung & Khemah'), kat: 'Lelaki', aksen: '#d8621b', tinta: '#22405c' },
-  { id: 'lumba', nama: _t('Litar Lumba'), kat: 'Lelaki', aksen: '#d5412a', tinta: '#263b5c' },
-  { id: 'pelan', nama: _t('Pelan Jurutera'), kat: 'Lelaki', aksen: '#2a6db8', tinta: '#22405f' },
-  { id: 'bola', nama: _t('Padang Bola'), kat: 'Lelaki', aksen: '#18803f', tinta: '#1f4030' },
-  { id: 'angkasa', nama: _t('Roket Angkasa'), kat: 'Lelaki', aksen: '#d5412a', tinta: '#2b3a66' },
-  { id: 'geo', nama: _t('Geometri Sport'), kat: 'Lelaki', aksen: '#2a66ad', tinta: '#24364f' },
-  { id: 'korporat', nama: _t('Korporat Biru'), kat: 'Kerja', aksen: '#255fa8', tinta: '#263448' },
-  { id: 'rasmi', nama: _t('Rasmi Klasik'), kat: 'Kerja', aksen: '#365d8d', tinta: '#2f3440' },
-  { id: 'minit', nama: _t('Minit Mesyuarat'), kat: 'Kerja', aksen: '#1c7f77', tinta: '#26393f' },
-  { id: 'laporan', nama: _t('Laporan & Carta'), kat: 'Kerja', aksen: '#3c62ab', tinta: '#2a3550' },
-  { id: 'pejabat', nama: _t('Meja Pejabat'), kat: 'Kerja', aksen: '#2c6aa8', tinta: '#2c3a4c' },
-];
-export const cariReka = (id) => REKA.find((r) => r.id === id) || REKA[0];
+   Sistem unit: tinggi kanvas = 1000 unit, lebar = nisbah skrin × 1000.
+   Fail ini tidak menyentuh laman (DOM), jadi ia boleh berjalan dalam pekerja (latar-kerja.js) supaya butang dan animasi laman tidak tersekat. */
 
 export const TAU = Math.PI * 2;
 export const rawak = (s) => () => { s |= 0; s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 export const adun = (a, b, k) => { const x = hex(a), y = hex(b); return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * k).toString(16).padStart(2, '0')).join(''); };
 export const rgba = (h, a) => `rgba(${hex(h).join(',')},${a})`;
-export const kanvas = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(w)); c.height = Math.max(1, Math.ceil(h)); return c; };
+export const kanvas = (w, h) => { w = Math.max(1, Math.ceil(w)); h = Math.max(1, Math.ceil(h)); if (typeof document === 'undefined') return new OffscreenCanvas(w, h); const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 
 /* ---------- daun / bunga ---------- */
 export function daun(g, jenis, x, y, r, a, warna, tua) {
@@ -226,19 +194,14 @@ function taburBunga(g, W, f, y1, n, warna, rnd, jenis = 'bulat') { for (let i = 
 function bayang(g, x, y, s, warna) { g.fillStyle = warna; g.beginPath(); g.ellipse(x + s * .1, y + s * .012, s * .46, s * .05, 0, 0, TAU); g.fill(); g.beginPath(); g.ellipse(x + s * .26, y + s * .035, s * .32, s * .04, 0, 0, TAU); g.fill(); }
 
 /* ================= ADEGAN ================= */
-const had2 = (o, dt) => (o.had ? 0 : dt * 1000 > 27 && dt < .06 ? 16 : 0);
-const RINGAN = document.documentElement.classList.contains('ringan');
 export class Adegan {
   /* mod: 'latar' (skrin penuh) | 'kertas' (A4 nota, kawasan teks cerah) | 'lakaran' (thumbnail) */
-  constructor(canvas, id, { mod = 'latar', dpr = null } = {}) { this.c = canvas; this.g = canvas.getContext('2d'); this.id = id; this.mod = mod; this.dprTetap = dpr; this.mutu = 1; this.angin = (x, t) => Math.sin(t * .8 + x * .004) * .55 + Math.sin(t * 1.43 + x * .009 + 1.3) * .3 + Math.max(0, Math.sin(t * .33 + x * .0016)) ** 3 * .95 + .15; this.gelung = this.gelung.bind(this); }
-  saiz(w, h) { /* w,h dalam CSS px */
-    const dpr = this.dprTetap || Math.min(window.devicePixelRatio || 1, 2) * this.mutu, had = Math.sqrt((RINGAN ? 1.1e6 : window.KNApp ? 3.6e6 : 8.3e6) / (w * h)); const d = Math.min(dpr, this.dprTetap ? dpr : had);
-    this.cw = w; this.ch = h; this.c.width = Math.round(w * d); this.c.height = Math.round(h * d); this.px = this.c.height / 1000; this.W = this.c.width / this.px; this.bina(); return this;
-  }
-  set(id) { if (id === this.id) return; this.id = id; if (this.cw) { this.bina(); this.bingkai(this.t || 3); } }
+  constructor(canvas, id, { mod = 'latar' } = {}) { this.c = canvas; this.g = canvas.getContext('2d', { alpha: false }); this.id = id; this.mod = mod; this.angin = (x, t) => Math.sin(t * .8 + x * .004) * .55 + Math.sin(t * 1.43 + x * .009 + 1.3) * .3 + Math.max(0, Math.sin(t * .33 + x * .0016)) ** 3 * .95 + .15; }
+  /* w,h dalam piksel sebenar kanvas. Resolusi tidak pernah diturunkan: peranti perlahan dapat kurang bingkai, bukan gambar kabur. */
+  saiz(w, h) { this.c.width = w; this.c.height = h; this.px = h / 1000; this.W = w / this.px; this.bina(); return this; }
   lapis() { const c = kanvas(this.c.width, this.c.height), g = c.getContext('2d'); g.scale(this.px, this.px); return [c, g]; }
   bina() {
-    const W = this.W, px = this.px, rnd = rawak(42), K = this.mod === 'kertas', tegak = W < 760; this.rnd = rnd; this.obj = []; this.aw = []; this.rumput = this.rama = this.kincir = this.hidup = null; this.goyang = this.belum = false; this.lut = 1;
+    const W = this.W, px = this.px, rnd = rawak(42), K = this.mod === 'kertas', tegak = W < 760; this.rnd = rnd; this.obj = []; this.aw = []; this.rumput = this.rama = this.kincir = this.hidup = null; this.belum = false; this.lut = 1;
     const [cs, s] = this.lapis(), [cl, l] = this.lapis(); this.langit = cs; this.darat = cl;
     const B = { W, px, rnd, K, tegak, s, l };
     this['r_' + this.id](B);
@@ -333,13 +296,13 @@ export class Adegan {
 
   burung(g, t, x, y, s, f, warna) { const k = Math.sin(t * 6 + f) * .5 + .25; g.strokeStyle = warna; g.lineWidth = s * .16; g.lineCap = 'round'; g.beginPath(); g.moveTo(x - s, y - s * k); g.quadraticCurveTo(x - s * .45, y - s * .55 * k - s * .2, x, y); g.quadraticCurveTo(x + s * .45, y - s * .55 * k - s * .2, x + s, y - s * k); g.stroke(); }
   bingkai(t) {
-    const g = this.g, W = this.W, K = this.mod === 'kertas'; this.t = t; /* gambar 3D: kamera bergerak sangat perlahan */ const cw = this.c.width, ch = this.c.height, gy = this.goyang ? [1.03, 0, 0, 1.03, cw * (.013 * Math.sin(t * .13) - .015), ch * (.013 * Math.cos(t * .1) - .015)] : [1, 0, 0, 1, 0, 0]; g.setTransform(...gy); g.drawImage(this.langit, 0, 0); g.setTransform(this.px, 0, 0, this.px, 0, 0);
+    const g = this.g, W = this.W, K = this.mod === 'kertas'; this.t = t; g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(this.langit, 0, 0); g.setTransform(this.px, 0, 0, this.px, 0, 0);
     for (const a of this.aw) { const L = W + a.w + 80; const x = ((a.x + t * a.v + a.w) % L + L) % L - a.w; g.drawImage(a.c, x, a.y - a.h * .5, a.w, a.h); }
     if (!K && this.unggas) for (let i = 0; i < 4; i++) { const x = ((W * .2 + i * 46 + t * 21) % (W + 300)) - 120; this.burung(g, t, x, 215 + i * 19 * (i % 2 ? 1 : -1) + Math.sin(t * .7 + i) * 9, 13 - i, i * 1.3, this.id === 'pantai' ? '#ffffff' : 'rgba(255,255,255,.95)'); }
     g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(this.darat, 0, 0); g.setTransform(this.px, 0, 0, this.px, 0, 0);
     if (this.id === 'padang' && this.kincir) { const k = this.kincir; g.save(); g.translate(k.x, k.y); g.rotate(t * .55); for (let i = 0; i < 4; i++) { g.rotate(Math.PI / 2); g.fillStyle = '#a87850'; g.fillRect(-k.r * .025, 0, k.r * .05, k.r); g.fillStyle = '#ffffff'; g.fillRect(k.r * .025, k.r * .2, k.r * .22, k.r * .78); g.fillStyle = '#cfe4f2'; for (let j = 1; j < 5; j++) g.fillRect(k.r * .025, k.r * (.2 + j * .156), k.r * .22, k.r * .02); } g.fillStyle = '#8a5b3c'; g.beginPath(); g.arc(0, 0, k.r * .08, 0, TAU); g.fill(); g.restore(); }
     if (this.id === 'pantai') this.ombak(g, t);
-    if (this.hidup) { g.save(); if (this.goyang) g.setTransform(gy[0] * this.px, 0, 0, gy[3] * this.px, gy[4], gy[5]); this.hidup(g, t); g.restore(); }
+    if (this.hidup) { g.save(); this.hidup(g, t); g.restore(); }
     for (const o of this.obj) o.lukis(g, t, this.angin);
     if (this.id === 'lavender' && this.rama) for (const r of this.rama) { const x = ((r.x + t * 12 + Math.sin(t * .9 + r.f) * 34) % (W + 80) + W + 80) % (W + 80) - 40, y = r.y + Math.sin(t * 1.6 + r.f) * 22, k = Math.abs(Math.sin(t * 9 + r.f)) * .85 + .15, s = 11 * r.s; g.save(); g.translate(x, y); g.rotate(-.25); for (const q of [-1, 1]) { g.fillStyle = r.w; g.beginPath(); g.ellipse(q * s * .55 * k, -s * .3, s * .6 * k, s * .62, q * .5, 0, TAU); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.ellipse(q * s * .55 * k, -s * .35, s * .25 * k, s * .26, q * .5, 0, TAU); g.fill(); g.fillStyle = r.w; g.beginPath(); g.ellipse(q * s * .42 * k, s * .4, s * .4 * k, s * .42, -q * .4, 0, TAU); g.fill(); } g.fillStyle = '#6a4a5a'; g.fillRect(-s * .06, -s * .6, s * .12, s * 1.2); g.restore(); }
     if (this.rumput) for (const r of this.rumput) { const w = this.angin(r.x * 1.3, t) * .22 + Math.sin(t * 2.3 + r.f) * .045; g.save(); g.transform(r.z, 0, -w, r.z, r.x, r.y); g.drawImage(r.s.c, -r.s.w / 2, -r.s.h, r.s.w, r.s.h); g.restore(); }
@@ -353,13 +316,7 @@ export class Adegan {
     g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(this.pasir, 0, 0); g.setTransform(this.px, 0, 0, this.px, 0, 0);
     const m = Math.sin(t * .75) * (K ? 7 : 15), jalur = (o, warna, tebal) => { g.beginPath(); for (let x = -5; x <= W + 10; x += 10) g.lineTo(x, ft(x) + m + o + Math.sin(x * .03 + t * .9) * 3.5); for (let x = W + 10; x >= -5; x -= 10) g.lineTo(x, ft(x) + m + o - tebal + Math.sin(x * .021 + t * .6) * 5); g.closePath(); g.fillStyle = warna; g.fill(); };
     const z = K ? .5 : 1; jalur(15 * z, 'rgba(226,176,112,.45)', 40 * z); jalur(4 * z, '#a9f3ea', 46 * z); jalur(6 * z, '#ffffff', 11 * z); jalur(-20 * z, 'rgba(255,255,255,.75)', 6 * z); }
-  gelung(ms) { if (!this.jalan) return; this.id_raf = requestAnimationFrame(this.gelung); if (this.had && ms - this.akhir < 1000 / this.had - 3) return; const dt = Math.min(.06, (ms - (this.akhir || ms)) / 1000); this.akhir = ms; const a = performance.now(); this.bingkai((this.t || 3) + dt);
-    /* turunkan mutu automatik pada peranti perlahan supaya kekal lancar */
-    const kos = Math.max(performance.now() - a, had2(this, dt)); this.pur = (this.pur || kos) * .95 + kos * .05; this.bil = (this.bil || 0) + 1; if (!this.dprTetap && this.bil > 80 && this.pur > 15 && this.mutu > .5) { this.mutu *= .78; this.bil = 0; this.pur = 0; this.saiz(this.cw, this.ch); } }
-  mula(had = 0) { this.had = RINGAN ? 15 : had; if (this.jalan) return this; if (matchMedia('(prefers-reduced-motion: reduce)').matches) { this.bingkai(this.t || 3); return this; } this.jalan = true; this.akhir = 0; this.id_raf = requestAnimationFrame(this.gelung); return this; }
-  henti() { this.jalan = false; cancelAnimationFrame(this.id_raf); return this; }
 }
 
-/* lukisan pegun, contohnya lakaran kecil atau latar PDF resolusi tinggi */
-const simpan = new Map();
-export function pegun(id, w, h, mod = 'kertas', t = 3) { const kunci = [id, w, h, mod, t].join(); if (simpan.has(kunci)) return simpan.get(kunci); const c = document.createElement('canvas'), a = new Adegan(c, id, { mod, dpr: 1 }); a.saiz(w, h); a.bingkai(t); if (w * h < 4e5 && !a.belum) simpan.set(kunci, c); return c; }
+/* lukisan pegun: gambar kertas siap jana (alat/lakaran.mjs) dan sandaran apabila gambar itu tidak dapat dimuat */
+export function pegun(id, w, h, mod = 'kertas', t = 3) { const c = kanvas(w, h), a = new Adegan(c, id, { mod }); a.saiz(w, h); a.bingkai(t); return c; }

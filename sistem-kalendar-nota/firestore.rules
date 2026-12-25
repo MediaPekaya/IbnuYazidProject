@@ -1,37 +1,83 @@
 rules_version = '2';
+// Prinsip: semuanya DITUTUP melainkan dibenarkan di bawah. Orang luar (tanpa akaun) tidak boleh membaca atau menulis apa-apa,
+// dan pengguna biasa hanya nampak data sendiri. Peraturan ini berjalan di pelayan Google, jadi melihat atau mengubah kod laman tidak dapat melepasinya.
 service cloud.firestore {
   match /databases/{database}/documents {
-    function masuk() { return request.auth != null; }
+    function masuk() { return request.auth != null && request.auth.uid != null && request.auth.token.email is string; }
     function pemilik(uid) { return masuk() && request.auth.uid == uid; }
     // SATU admin sahaja, dikunci pada UID ini. Tiada cara dalam aplikasi untuk melantik admin lain.
     function admin() { return pemilik('QoIrQblrRYRa1SpZYeALsVRVG6K2'); }
     function disekat(uid) { return exists(/databases/$(database)/documents/sekatan/$(uid)); }
+    // medan teks: tiada, kosong (null) atau teks yang tidak melebihi had
+    function teks(d, k, had) { return !(k in d) || d[k] == null || (d[k] is string && d[k].size() <= had); }
+    function nombor(d, k) { return !(k in d) || d[k] == null || d[k] is number; }
+    function suis(d, k) { return !(k in d) || d[k] == null || d[k] is bool; }
 
-    // Profil: pemilik sendiri; admin boleh lihat senarai (email, telefon, dll).
+    /* ---------- profil ---------- */
+    function medanProfil() { return ['email', 'nama', 'telefon', 'foto', 'crop', 'dicipta', 'aktif', 'cara', 'tema', 'latar', 'gerak', 'bunyi', 'kuat', 'lokasi', 'jam24', 'bahasa', 'penting', 'pentingMasa', 'pentingBunyi']; }
+    function profilSah(d) {
+      return d.email == request.auth.token.email
+        && teks(d, 'nama', 80) && teks(d, 'telefon', 20) && teks(d, 'cara', 10)
+        && teks(d, 'tema', 30) && teks(d, 'latar', 30) && teks(d, 'bunyi', 30) && teks(d, 'bahasa', 5)
+        && teks(d, 'pentingMasa', 5) && teks(d, 'pentingBunyi', 30)
+        && nombor(d, 'dicipta') && nombor(d, 'aktif') && nombor(d, 'kuat')
+        && suis(d, 'gerak') && suis(d, 'jam24') && suis(d, 'penting')
+        && (!('lokasi' in d) || d.lokasi == null || (d.lokasi is map && d.lokasi.size() <= 14))
+        && (!('crop' in d) || d.crop == null || (d.crop is map && d.crop.size() <= 8));
+    }
+    // gambar profil: gambar terbenam atau gambar akaun Google sahaja, supaya pautan luar tidak boleh digunakan untuk menjejak admin
+    function fotoSah(d) {
+      return !('foto' in d) || d.foto == null || d.foto == ''
+        || (d.foto is string && d.foto.size() <= 400000 && (d.foto.matches('^data:image/(jpeg|png|webp);base64,.*') || d.foto.matches('^https://[a-z0-9-]+[.]googleusercontent[.]com/.*')));
+    }
     match /users/{uid} {
       allow get: if pemilik(uid) || admin();
       allow list: if admin();
-      allow create, update: if pemilik(uid) && !disekat(uid)
-        && request.resource.data.email == request.auth.token.email
-        && request.resource.data.get('telefon', '').size() <= 20
-        && request.resource.data.get('nama', '').size() <= 80;
+      allow create: if pemilik(uid) && !disekat(uid)
+        && request.resource.data.keys().hasOnly(medanProfil()) && profilSah(request.resource.data) && fotoSah(request.resource.data);
+      allow update: if pemilik(uid) && !disekat(uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(medanProfil()) && profilSah(request.resource.data)
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['foto']) || fotoSah(request.resource.data))
+        // tarikh daftar tidak boleh dipalsukan selepas ditulis
+        && (!('dicipta' in resource.data) || request.resource.data.get('dicipta', 0) == resource.data.dicipta);
       allow delete: if pemilik(uid);
 
-      // Nota kalendar, nota peribadi & gambar: pemilik SAHAJA (admin pun tidak boleh baca).
-      match /{koleksi}/{id} {
-        allow read, delete: if pemilik(uid) && koleksi in ['events', 'notes', 'media'];
-        allow create, update: if pemilik(uid) && !disekat(uid)
-          && koleksi in ['events', 'notes', 'media']
-          && request.resource.data.keys().size() <= 40;
+      /* ---------- nota kalendar, nota peribadi & gambar: pemilik SAHAJA (admin pun tidak boleh baca) ---------- */
+      function idSah(id) { return id.size() <= 64; }
+      match /events/{id} {
+        allow read, delete: if pemilik(uid);
+        allow create, update: if pemilik(uid) && !disekat(uid) && idSah(id)
+          && request.resource.data.keys().size() <= 20
+          && teks(request.resource.data, 'tajuk', 300) && teks(request.resource.data, 'butiran', 5000)
+          && teks(request.resource.data, 'tarikh', 10) && teks(request.resource.data, 'masa', 5);
+      }
+      match /notes/{id} {
+        allow read, delete: if pemilik(uid);
+        allow create, update: if pemilik(uid) && !disekat(uid) && idSah(id)
+          && request.resource.data.keys().size() <= 40
+          && teks(request.resource.data, 'html', 900000) && teks(request.resource.data, 'reka', 30);
+      }
+      match /media/{id} {
+        allow read, delete: if pemilik(uid);
+        allow create, update: if pemilik(uid) && !disekat(uid) && idSah(id)
+          && request.resource.data.keys().size() <= 12
+          && request.resource.data.d is string && request.resource.data.d.matches('^data:image/(jpeg|png|webp|gif);base64,.*');
       }
     }
+
+    /* ---------- sekatan & siaran: ditulis oleh admin sahaja ---------- */
     match /sekatan/{uid} {
       allow get: if pemilik(uid) || admin();
-      allow list, write: if admin();
+      allow list, delete: if admin();
+      allow create, update: if admin() && request.resource.data.keys().hasOnly(['masa']) && request.resource.data.masa is number;
     }
-    match /umum/{id} {
-      allow read: if masuk();
-      allow write: if admin();
+    match /umum/siaran {
+      allow get: if masuk();
+      allow delete: if admin();
+      allow create, update: if admin() && request.resource.data.keys().hasOnly(['teks', 'masa']) && teks(request.resource.data, 'teks', 400);
     }
+
+    // apa-apa laluan lain: tiada sesiapa
+    match /{laluan=**} { allow read, write: if false; }
   }
 }
