@@ -103,4 +103,28 @@ P.r_bandar = function (B) { const { W, s, l, px, rnd, K, tegak } = B, hz = K ? 9
   const d2 = 1000 - (1000 - hz) * 1; l.fillStyle = '#9fe0a4'; l.fillRect(0, d2 + 10 * k, W, 200); l.fillStyle = '#c4efb0'; l.fillRect(0, d2 + 10 * k, W, 8 * k); for (let i = 0; i < W / (46 * k); i++) { const x = rnd() * W, r = (16 + rnd() * 18) * k; bulat(l, x, d2 + 14 * k, r, '#74cb84'); bulat(l, x - r * .2, d2 + 14 * k - r * .25, r * .66, '#9be39a'); if (i % 2) bulat(l, x + r * .2, d2 + 6 * k, 4 * k, ['#ff8fb0', '#fff', '#ffd45e'][i % 3]); } baris;
   const kr = sprit(px, 560 * k, 66 * k, (g, w, h) => { for (let i = 0; i < 4; i++) { const x = i * 140 * k, q = 134 * k, hd = i === 3; g.fillStyle = '#ffffff'; g.beginPath(); g.roundRect(x, 4 * k, q, h - 12 * k, hd ? [10 * k, 34 * k, 10 * k, 10 * k] : 9 * k); g.fill(); g.fillStyle = '#ff7f97'; g.fillRect(x, h - 27 * k, q - (hd ? 3 * k : 0), 9 * k); for (let j = 0; j < 4; j++) kotak(g, x + (12 + j * 30) * k, 14 * k, 22 * k, 17 * k, 4 * k, '#8fd3f5'); for (const j of [28, 104]) bulat(g, x + j * k, h - 8 * k, 6 * k, '#6f7aa8'); } });
   this.hidup = (g, t) => { const L = W + 1500 * k, x = (t * 95 * k + W * .25) % L - 600 * k; g.drawImage(kr.c, x, ry - 60 * k, kr.w, kr.h); }; };
+
+/* Sutera: khas skrin log masuk (tiada dalam senarai reka bentuk). Kain sutera berombak + serbuk emas. */
+P.r_sutera = function ({ W, s, rnd, tegak }) {
+  latar(s, W, ['#fffaf3', '#ffeef0', '#f6ecff', '#e9f3ff'], 1);
+  for (const [x, y, r, w] of [[.12, .1, 620, '#ffffff'], [.9, .85, 600, '#fff3dc'], [.62, .3, 480, '#ffffff']]) { const m = s.createRadialGradient(W * x, y * 1000, 0, W * x, y * 1000, r); m.addColorStop(0, rgba(w, .9)); m.addColorStop(1, rgba(w, 0)); s.fillStyle = m; s.fillRect(0, 0, W, 1000); }
+  const n = 24, seg = 24, k = tegak ? .8 : 1;
+  /* [y kiri, y kanan, lebar, laju, fasa, gelap, tengah, cerah] */
+  const K = [[60, 330, 300, .11, 0, '#f3a9bf', '#ffd3dd', '#fff6f7'], [980, 560, 330, .09, 2.1, '#a9b8f0', '#d3dcff', '#f8faff'], [1010, 760, 300, .12, 4.4, '#efb98f', '#ffdcbf', '#fff8ee'], [-20, 90, 210, .1, 3.2, '#bda3ee', '#e2d3ff', '#fbf8ff']];
+  const Z = K.map((q) => { const L = kanvas(256, 1).getContext('2d'), g = L.createLinearGradient(0, 0, 256, 0); g.addColorStop(0, q[5]); g.addColorStop(.5, q[6]); g.addColorStop(1, q[7]); L.fillStyle = g; L.fillRect(0, 0, 256, 1); const d = L.getImageData(0, 0, 256, 1).data; return (v) => { const i = Math.max(0, Math.min(255, v * 255 | 0)) * 4; return `rgb(${d[i]},${d[i + 1]},${d[i + 2]})`; }; });
+  const titik = (q, u, j, t) => { const x = -60 + u * (W + 120), v = j / n, a = u * 5.2 * (tegak ? .62 : 1) + q[4] + t * q[3] * 2; const teng = q[0] + (q[1] - q[0]) * u + Math.sin(a) * 85 * k + Math.sin(a * 1.9 + t * .13) * 26, lebar = q[2] * k * (.62 + .38 * Math.sin(a * .8 + 1.1)); return [x, teng + (v - .5) * lebar + Math.sin(v * 7 + a * 1.4 + t * .22) * 24 * k]; };
+  const emas = Array.from({ length: tegak ? 34 : 60 }, () => [rnd() * W, rnd() * 1000, 1 + rnd() * 2.4, rnd() * TAU, 4 + rnd() * 9]);
+  this.hidup = (g, t) => {
+    K.forEach((q, i) => {
+      g.save(); g.globalAlpha = .82;
+      for (let j = 0; j < n; j++) { const v = j / n, A = [], C = [], gr = g.createLinearGradient(0, 0, W, 0);
+        for (let m = 0; m <= seg; m++) { const u = m / seg; A.push(titik(q, u, j, t)); C.unshift(titik(q, u, j + 1.25, t)); }
+        for (let m = 0; m <= 6; m++) { const u = m / 6, a = u * 5.2 + q[4] + t * q[3] * 2; gr.addColorStop(u, Z[i](.52 + .3 * Math.sin(v * 7 + a * 1.4 + t * .22 + 1.2) + .2 * Math.sin(v * 15 - a * 1.1))); }
+        g.fillStyle = gr; g.beginPath(); A.forEach((p) => g.lineTo(p[0], p[1])); C.forEach((p) => g.lineTo(p[0], p[1])); g.fill(); }
+      g.globalAlpha = 1; g.lineWidth = 1.6; g.strokeStyle = 'rgba(255,255,255,.95)'; for (const j of [0, n + .25]) { g.beginPath(); for (let m = 0; m <= seg; m++) g.lineTo(...titik(q, m / seg, j, t)); g.stroke(); }
+      g.strokeStyle = 'rgba(214,170,92,.55)'; g.lineWidth = 1.3; for (const j of [-1.6, -2.6]) { g.beginPath(); for (let m = 0; m <= seg; m++) g.lineTo(...titik(q, m / seg, j, t)); g.stroke(); }
+      g.restore(); });
+    for (const [x, y, r, f, v] of emas) { const Y = 1010 - ((1010 - y + t * v) % 1020), a = .25 + .6 * Math.abs(Math.sin(t * .7 + f)); g.fillStyle = `rgba(226,178,92,${a})`; g.beginPath(); g.arc(x + Math.sin(t * .4 + f) * 14, Y, r, 0, TAU); g.fill(); }
+  };
+};
 export { Adegan };

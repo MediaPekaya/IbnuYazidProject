@@ -28,7 +28,7 @@ Aplikasi yang terbuka semak `version.json` setiap 30 saat dan memuat versi bahar
 Firebase Console → projek `kalendar-nota-bayu` → Authentication → Sign-in method → Google → Enable → pilih email sokongan → Save.
 
 ## Admin
-Dilantik dengan kod rahsia sekali guna (`config/kod` dalam Firestore, field `kod`): log masuk, buka `/#tuntut/<kod>`. Kod terpadam selepas digunakan. Untuk admin tambahan, cipta semula dokumen itu dengan kod baharu.
+Seorang sahaja: UID `QoIrQblrRYRa1SpZYeALsVRVG6K2`, dikunci dalam `firestore.rules` (fungsi `admin()`) dan `public/js/konfig.js` (`ADMIN`, untuk paparan). Tiada cara melantik admin lain dari aplikasi. Jika akaun bertukar, ubah kedua-duanya dan deploy `firestore,hosting`.
 
 ## Sumber data
 MyCal (jadual cuti kabinet.gov.my & cuti sekolah KPM), waktusolat.app (JAKIM), api.data.gov.my (MET Malaysia), date.nager.at (cuti dunia), open-meteo.com. Fon: Google Fonts (OFL). Ikon: Lucide (ISC). Bunyi: disintesis sendiri.

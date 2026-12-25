@@ -6,10 +6,21 @@ import { keTarikh, drTarikh, teksTarikh, hariIni, tambahHari } from './lokasi.js
 /* ---------- bunyi ---------- */
 let ctx, sumber; const buf = new Map();
 const bukaAudio = () => { ctx ||= new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === 'suspended') ctx.resume().catch(() => {}); };
-['pointerdown', 'keydown'].forEach((n) => addEventListener(n, bukaAudio, { capture: true, passive: true }));
+['pointerdown', 'pointerup', 'click', 'keydown'].forEach((n) => addEventListener(n, bukaAudio, { capture: true, passive: true }));
 const muat = (id) => { if (!buf.has(id)) buf.set(id, fetch(`aset/bunyi/${id}.mp3`).then((r) => r.arrayBuffer()).then((a) => ctx.decodeAudioData(a)).catch((e) => { buf.delete(id); throw e; })); return buf.get(id); };
 export async function main(id = 'kotak_muzik', ulang = false) { try { bukaAudio(); const b = await muat(BUNYI.some((x) => x[0] === id) ? id : 'kotak_muzik'); berhenti(); sumber = ctx.createBufferSource(); sumber.buffer = b; sumber.loop = ulang; const g = ctx.createGain(); g.gain.value = D.profil?.kuat ?? .9; sumber.connect(g).connect(ctx.destination); sumber.start(); if (ulang) sumber.stop(ctx.currentTime + 45); } catch (e) { console.warn('bunyi', e.message); } }
 export const berhenti = () => { try { sumber?.stop(); } catch {} sumber = null; };
+
+/* kesan pendek log masuk: 'berjaya' (loceng menaik ceria) | 'ralat' (dua nada rendah lembut). Dijana terus, tiada fail. */
+const NADA = { berjaya: [[659.25, 0, .5], [830.61, .09, .5], [987.77, .18, .6], [1318.51, .29, 1.3], [1661.22, .31, 1]], ralat: [[311.13, 0, .24], [233.08, .17, .5]] };
+export async function kesan(jenis) {
+  try {
+    bukaAudio(); if (ctx.state !== 'running') await Promise.race([ctx.resume(), new Promise((r) => setTimeout(r, 400))]); if (ctx.state !== 'running') return false;
+    const t0 = ctx.currentTime + .02, induk = ctx.createGain(), baik = jenis === 'berjaya'; induk.gain.value = (D.profil?.kuat ?? .9) * (baik ? .3 : .42); induk.connect(ctx.destination);
+    for (const [f, d, lama] of NADA[jenis]) for (const [kali, k] of baik ? [[1, 1], [2, .28], [3.01, .1]] : [[1, 1], [2, .35], [3, .16]]) { const o = ctx.createOscillator(), g = ctx.createGain(), t = t0 + d; o.type = 'sine'; o.frequency.setValueAtTime(f * kali, t); if (!baik) o.frequency.exponentialRampToValueAtTime(f * kali * .94, t + lama); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(k, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + lama / Math.sqrt(kali)); o.connect(g).connect(induk); o.start(t); o.stop(t + lama + .05); }
+    dispatchEvent(new CustomEvent('kn-kesan', { detail: jenis })); return true;
+  } catch (e) { console.warn('kesan', e.message); return false; }
+}
 
 /* ---------- ulangan ---------- */
 export const ULANG = [['tiada', 'Tidak berulang'], ['harian', 'Setiap hari'], ['mingguan', 'Setiap minggu'], ['bulanan', 'Setiap bulan'], ['tahunan', 'Setiap tahun']];

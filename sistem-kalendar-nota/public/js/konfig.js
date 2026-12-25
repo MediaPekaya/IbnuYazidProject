@@ -1,5 +1,7 @@
 /* Konfigurasi awam Firebase (bukan rahsia — keselamatan dikawal oleh firestore.rules). */
 export const FIREBASE = { apiKey: 'AIzaSyD2ufgr88KnGT0FD1X8byN0p0ItKIxIaKY', authDomain: 'kalendar-nota-bayu.firebaseapp.com', projectId: 'kalendar-nota-bayu', storageBucket: 'kalendar-nota-bayu.firebasestorage.app', messagingSenderId: '635813719046', appId: '1:635813719046:web:b9bb9b04405ba9056fa787' };
+/* Satu-satunya admin. Kuasa sebenar dikawal oleh firestore.rules; nilai ini hanya untuk papar tab Admin. */
+export const ADMIN = 'QoIrQblrRYRa1SpZYeALsVRVG6K2';
 export const HOS = 'https://kalendar-nota-bayu.firebaseapp.com/';
 export const APK = 'https://mediapekaya.github.io/IbnuYazidProject/kalendar-nota/KalendarNota.apk';
 export const NAMA = 'Kalendar Nota';

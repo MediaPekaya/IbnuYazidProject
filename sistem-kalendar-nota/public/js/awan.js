@@ -2,7 +2,7 @@
 import { initializeApp } from '../aset/lib/firebase-app.js';
 import * as A from '../aset/lib/firebase-auth.js';
 import * as F from '../aset/lib/firebase-firestore.js';
-import { FIREBASE } from './konfig.js';
+import { FIREBASE, ADMIN } from './konfig.js';
 export const EMU = ['localhost', '127.0.0.1'].includes(location.hostname) && localStorage.emu === '1';
 const app = initializeApp(EMU ? { ...FIREBASE, authDomain: location.host } : FIREBASE);
 export const auth = A.initializeAuth(app, { persistence: [A.indexedDBLocalPersistence, A.browserLocalPersistence], popupRedirectResolver: A.browserPopupRedirectResolver });
@@ -57,19 +57,16 @@ let lepas = [];
 export const dok = (...p) => F.doc(db, ...p), kol = (...p) => F.collection(db, ...p);
 export function tutupData() { lepas.forEach((f) => f()); lepas = []; Object.assign(D, { uid: null, user: null, profil: null, siaran: null, admin: false, sedia: false }); D.events = new Map(); D.notes = new Map(); }
 export async function bukaData(user, asas) {
-  tutupData(); D.user = user; D.uid = user.uid; const rp = dok('users', user.uid); let s; try { s = await F.getDoc(rp); } catch { try { s = await F.getDocFromCache(rp); } catch { s = null; } }
+  tutupData(); D.user = user; D.uid = user.uid; D.admin = user.uid === ADMIN; const rp = dok('users', user.uid); let s; try { s = await F.getDoc(rp); } catch { try { s = await F.getDocFromCache(rp); } catch { s = null; } }
   if (s && !s.exists() && !s.metadata?.fromCache) { D.profil = { ...asas, email: user.email, nama: user.displayName || user.email.split('@')[0], telefon: '', foto: user.photoURL || '', dicipta: Date.now(), aktif: Date.now(), cara: adaGoogle(user) ? 'google' : 'email' }; await F.setDoc(rp, D.profil); } else D.profil = { ...asas, email: user.email, nama: user.displayName || user.email.split('@')[0], ...(s?.data() || {}) };
   const tapis = (e) => { console.warn(e.code); if (e.code === 'permission-denied') siar('sekat'); };
   lepas.push(F.onSnapshot(rp, (d) => { if (d.exists()) { D.profil = { ...asas, ...d.data() }; siar('profil'); } }, tapis));
   for (const [n, k] of [['events', 'events'], ['notes', 'notes']]) lepas.push(F.onSnapshot(kol('users', user.uid, k), (q) => { q.docChanges().forEach((c) => (c.type === 'removed' ? D[n].delete(c.doc.id) : D[n].set(c.doc.id, { id: c.doc.id, ...c.doc.data() }))); D['sedia_' + n] = true; siar(n); }, tapis));
   lepas.push(F.onSnapshot(dok('umum', 'siaran'), (d) => { D.siaran = d.exists() ? d.data() : null; siar('siaran'); }, () => {}));
   lepas.push(F.onSnapshot(dok('sekatan', user.uid), (d) => { if (d.exists()) siar('sekat'); else siar('taksekat'); }, () => {}));
-  lepas.push(F.onSnapshot(dok('pentadbir', user.uid), (d) => { if (D.admin === d.exists()) return; D.admin = d.exists(); siar('admin'); }, () => {}));
   if (Date.now() - (D.profil.aktif || 0) > 6e5) simpanProfil({ aktif: Date.now() });
   D.sedia = true;
 }
-/* jadi admin dengan kod sekali guna */
-export async function tuntutAdmin(kod) { const b = F.writeBatch(db); b.set(dok('pentadbir', D.uid), { kod, masa: Date.now() }); b.delete(dok('config', 'kod')); await b.commit(); }
 export const simpanProfil = (u) => { Object.assign(D.profil, u); siar('profil'); return F.setDoc(dok('users', D.uid), { email: D.user.email, ...u }, { merge: true }).catch((e) => console.warn(e.code)); };
 /* tulis serta-merta ke cache tempatan; penyegerakan ke awan berjalan sendiri walaupun baru pulih talian */
 export const simpan = (k, id, data, gabung = true) => F.setDoc(dok('users', D.uid, k, id), data, { merge: gabung }).catch((e) => { console.warn(e); siar('gagal', e); });
