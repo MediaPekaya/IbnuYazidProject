@@ -2,6 +2,7 @@
 import * as T from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { VRMLoaderPlugin, VRMUtils } from '@pixiv/three-vrm';
+import { GELAP, gelapkan } from './pejabat.js';
 
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), Q = () => new T.Quaternion();
 const TINGGI_PINGGANG = 0.86; // semua watak diskala supaya kerusi & meja muat
@@ -68,7 +69,7 @@ function hiasKain(m, kibar, stokin, warna, pinggang, labuh, selimut) {
   if (/HairBack/.test(n)) m.side = T.DoubleSide; if (/HAIR/.test(n) && m.color?.getHexString() === '7e3ab2') { m.color.set('#e8a48e'); m.shadeColorFactor?.set('#8d6a98'); } // bahagian dalam rambut sama warna rambut
   if (warna?.baju && /Tops|Onepiece/.test(n)) { m.color?.multiply(new T.Color(warna.baju)); m.shadeColorFactor?.multiply(new T.Color(warna.baju)); }
   if (warna?.rambut && /HAIR|Hair/.test(n)) { m.color?.multiply(new T.Color(warna.rambut)); m.shadeColorFactor?.multiply(new T.Color(warna.rambut)); }
-  m.needsUpdate = true;
+  const asal = m.onBeforeCompile; m.uniforms.uGl = GELAP.uGl; m.onBeforeCompile = (...a) => { gelapkan(a[0]); asal.apply(m, a); }; m.needsUpdate = true;
 }
 
 // jam tangan kiri: tali ikut ukuran pergelangan sebenar (kulit atau lengan baju), muka jam di atas tangan
