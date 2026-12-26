@@ -8,7 +8,7 @@ Live: https://genius-digital-hq.web.app
 - Uji: buka `?uji=1` melalui pelayan tempatan, objek `window.HQ` tersedia.
 - Auto kemas kini: `terbit.sh` tulis `version.json`, aplikasi semak dan muat semula sendiri.
 - Imej: 4K, 2K atau 1080p. Auto uji kad grafik dan pilih yang paling tajam yang masih muat 60 fps.
-- OpenBot menolak permintaan terus dari pelayar (tiada CORS), jadi mesej sebenar perlukan penghantar kecil. Belum dipasang; aplikasi berjalan sebagai simulasi. Kunci pengguna disimpan dalam pelayar sahaja, jangan commit.
+- Mesej sebenar: OpenBot tiada CORS, jadi pelayar bercakap dengan program kecil di PC pengguna, `pc/hq.ps1` (localhost:47821, baca sahaja, laman ini sahaja). `pc/pasang.ps1` pasang dan hidupkan bersama Windows, `pc/buang.ps1` buang. Uji dengan `-Hulu http://localhost:PORT/`. Fail .ps1 mesti ASCII. Kunci pengguna disimpan dalam pelayar sahaja, jangan commit.
 
 ## Lesen bahan
 
