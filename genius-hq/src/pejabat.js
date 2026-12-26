@@ -124,9 +124,9 @@ export class Pejabat {
     this.silinder(.014, .014, .3, .68, .63, .16, '#5a5378', G); this.silinder(.05, .09, .1, .64, .9, .12, '#ffe7b0', G); this.silinder(.06, .065, .015, .68, .63, .16, '#5a5378', G); this.silinder(.04, .035, .09, -.8, .63, .18, '#fff', G); for (let n = 0; n < 4; n++) this.silinder(.005, .005, .13, -.8 + Math.cos(n * 1.7) * .018, .68, .18 + Math.sin(n * 1.7) * .018, ['#ff5f7a', '#3d8bfd', '#ffd166', '#2fc49a'][n], G, 6);
   }
   skrinMeja(M, warna) { const logo = new T.Mesh(new T.CircleGeometry(.03, 20), new T.MeshBasicMaterial({ color: warna })); logo.position.set(0, .755, .004); logo.rotation.x = .32; const sk = new T.Mesh(new T.PlaneGeometry(.33, .205), new T.MeshBasicMaterial({ color: '#8fe3ff' })); sk.position.set(0, .75, -.014); sk.rotation.set(-.32, PI, 0); M.add(logo, sk); }
-  papanMeja(t, nama, warna) {
+  papanMeja(t, nama, warna, jaw = '') {
     if (t.tanda) { t.meja.remove(t.tanda); t.tanda.material.map.dispose(); } const [x, y, z, w, h] = t.plak;
-    const k = kanvas(1024, Math.round(1024 * h / w), (c, W, H) => { c.fillStyle = warna; c.beginPath(); c.roundRect(4, 4, W - 8, H - 8, 44); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 9; c.beginPath(); c.roundRect(17, 17, W - 34, H - 34, 34); c.stroke(); c.fillStyle = '#fff'; c.font = `${H * .62}px Bangers`; c.letterSpacing = '7px'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(nama.toUpperCase().slice(0, 26), W / 2, H / 2 + 8, W - 90); });
+    const k = kanvas(1024, Math.round(1024 * h / w), (c, W, H) => { c.fillStyle = warna; c.beginPath(); c.roundRect(4, 4, W - 8, H - 8, 44); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 9; c.beginPath(); c.roundRect(17, 17, W - 34, H - 34, 34); c.stroke(); c.fillStyle = '#fff'; c.font = `${H * (jaw ? .5 : .62)}px Bangers`; c.letterSpacing = '7px'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(nama.toUpperCase().slice(0, 26), W / 2, H * (jaw ? .39 : .5) + 8, W - 90); if (jaw) { c.letterSpacing = '1px'; c.font = `700 ${H * .235}px "Comic Neue"`; c.fillText(jaw.slice(0, 40), W / 2, H * .77, W - 90); } });
     t.tanda = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map: k, transparent: true })); t.tanda.position.set(x, y, z); t.meja.add(t.tanda);
   }
   // ---- bilik khas Ketua Pejabat

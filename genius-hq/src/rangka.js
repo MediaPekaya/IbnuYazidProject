@@ -65,10 +65,15 @@ function hiasKain(m, kibar, stokin, warna, pinggang, labuh, selimut) {
     m.fragmentShader = m.fragmentShader.replace('void main() {', 'varying float vTinggi; uniform vec3 uStokin; uniform float uPinggang, uLabuh;\nvoid main() {\n if (vTinggi > uLabuh && vTinggi < uPinggang) discard;')
       .replace('material.shadingShift = shadingShiftFactor;', 'material.shadingShift = shadingShiftFactor;\n if (vTinggi < uPinggang) { material.diffuseColor = uStokin; material.shadeColor = uStokin * .72; }');
   }
+  if (/HairBack/.test(n)) m.side = T.DoubleSide; if (/HAIR/.test(n) && m.color?.getHexString() === '7e3ab2') { m.color.set('#e8a48e'); m.shadeColorFactor?.set('#8d6a98'); } // bahagian dalam rambut sama warna rambut
   if (warna?.baju && /Tops|Onepiece/.test(n)) { m.color?.multiply(new T.Color(warna.baju)); m.shadeColorFactor?.multiply(new T.Color(warna.baju)); }
   if (warna?.rambut && /HAIR|Hair/.test(n)) { m.color?.multiply(new T.Color(warna.rambut)); m.shadeColorFactor?.multiply(new T.Color(warna.rambut)); }
   m.needsUpdate = true;
 }
+
+// jam tangan kiri: tali ikut ukuran pergelangan sebenar (kulit atau lengan baju), muka jam di atas tangan
+const TALI = [['#2a2438', '#f0c766'], ['#7a4326', '#f3e3c2'], ['#e8b4a0', '#fff4ee'], ['#c9ced9', '#22304d'], ['#1f5b52', '#f6e7b8'], ['#8f2f45', '#ffe9ef']]; let noJam = 0, jamTek = null;
+function mukaJam() { if (jamTek) return jamTek; const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 128, 128); x.translate(64, 64); x.strokeStyle = '#3a3454'; x.lineCap = 'round'; for (let i = 0; i < 12; i++) { x.lineWidth = i % 3 ? 4 : 8; const a = i * Math.PI / 6; x.beginPath(); x.moveTo(Math.cos(a) * 44, Math.sin(a) * 44); x.lineTo(Math.cos(a) * 54, Math.sin(a) * 54); x.stroke(); } for (const [a, l, w, k] of [[-2.6, 26, 9, '#221d38'], [-.55, 40, 6, '#221d38'], [1.4, 44, 3, '#e0526a']]) { x.strokeStyle = k; x.lineWidth = w; x.beginPath(); x.moveTo(0, 0); x.lineTo(Math.cos(a) * l, Math.sin(a) * l); x.stroke(); } jamTek = new T.CanvasTexture(c); jamTek.colorSpace = T.SRGBColorSpace; jamTek.anisotropy = 8; return jamTek; }
 
 export class Watak {
   static async cipta(url, op = {}) {
@@ -96,8 +101,17 @@ export class Watak {
     this.cakap = 0; this._mulut = 0; this.kunyah = 0; this.buka = 0; this.emosi = 'relaxed'; this.kelip = 2; this._em = {}; this.goyang = Math.random() * 99;
     // tudung, rambut dan telekung ialah mesh berasingan supaya boleh ditukar
     this.ada = {}; for (const n of ['Tudung', 'Rambut', 'Telekung']) { const o = vrm.scene.getObjectByName(n); if (o) this.ada[n] = o; } this.tinggiBadan = h.getNormalizedBoneNode('head').getWorldPosition(V()).y - TINGGI_PINGGANG; this.kasutM = []; vrm.scene.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) { if (/Shoes/.test(m.name)) this.kasutM.push([o, m]); if (/Telekung/.test(m.name) && !m._tl) { m._tl = 1; m.color?.setRGB(.86, .85, .9); m.shadeColorFactor?.setRGB(.62, .6, .74); } } }); this.kakiY = h.getNormalizedBoneNode('leftFoot').getWorldPosition(V()).y;
-    if (op.kopiah) this.binaKopiah(op.kopiah); this.pakai(this.ada.Tudung ? 'tudung' : this.kopiah ? 'kopiah' : 'rambut'); this.gw = 0; this.gk = 0; this.toleh = 0; this._toleh = 0;
+    this.ukurMulut(); this.binaJam(op.jam); if (op.kopiah) this.binaKopiah(op.kopiah); this.pakai(this.ada.Tudung ? 'tudung' : this.kopiah ? 'kopiah' : 'rambut'); this.gw = 0; this.gk = 0; this.toleh = 0; this._toleh = 0;
     this.maju(0);
+  }
+  // tempat bibir sebenar model ini (ruang tulang kepala)
+  ukurMulut() { this.mL = V(0, .033, -.09); let q = null; const H = this.h.getRawBoneNode('head'); this.vrm.scene.traverse(o => { if (q || !o.isSkinnedMesh || !/FaceMouth/.test([].concat(o.material)[0].name)) return; const i = o.skeleton.bones.indexOf(H); if (i < 0) return; const A = o.geometry.attributes.position, S = new Set(o.geometry.index.array); let y = 0, n = 0, z = 9; for (const k of S) { y += A.getY(k); n++; z = Math.min(z, A.getZ(k)); } q = V(0, y / n, z).applyMatrix4(o.skeleton.boneInverses[i]); }); if (q && Math.abs(q.y) < .08) this.mL.copy(q); }
+  binaJam(no) {
+    const H = this.h.getRawBoneNode('leftHand'), Lw = this.h.getRawBoneNode('leftLowerArm'), kulit = [], kain = []; let hx = null, sk = null, iH = -1; this.vrm.scene.traverse(o => { if (!o.isSkinnedMesh) return; const nm = [].concat(o.material)[0].name, i = o.skeleton.bones.indexOf(H); if (i < 0 || !/Body|Tops|Onepiece/.test(nm) || /Telekung|Tudung/.test(nm)) return; if (!hx) { hx = V().setFromMatrixPosition(o.skeleton.boneInverses[i].clone().invert()); sk = o.skeleton; iH = i; } const A = o.geometry.attributes.position, s = Math.sign(hx.x), L = /Body/.test(nm) ? kulit : kain, dah = new Set(); for (const k of o.geometry.index.array) { if (dah.has(k)) continue; dah.add(k); const d = (A.getX(k) - hx.x) * s; if (d > -.08 && d < .06) L.push([d, A.getY(k) - hx.y, A.getZ(k) - hx.z]); } }); if (!hx) return;
+    const jalur = (L, d, w = .013) => { const q = L.filter(v => Math.abs(v[0] - d) < w); if (q.length < 4) return null; const y = q.map(v => v[1]), z = q.map(v => v[2]); return [Math.min(...y), Math.max(...y), Math.min(...z), Math.max(...z)]; }, hujung = Math.max(-1, ...kain.map(v => v[0])); let d, B; if (hujung < -.03) { d = -.022; B = jalur(kulit, d); } else if (hujung < .012) { d = .012; B = jalur(kulit, d, .016); if (B) B[2] = Math.max(B[2], -.032); } else { let best = 9; for (const e of [-.05, -.04, -.03, -.02, -.01]) { const q = jalur(kain, e); if (q) { const u = q[1] - q[0] + q[3] - q[2]; if (u < best) { best = u; d = e; B = q; } } } } if (!B) return;
+    const [w1, w2] = TALI[(no ?? noJam++) % TALI.length], sx = Math.sign(hx.x), k = 1 / this.skala, cy = (B[0] + B[1]) / 2, cz = (B[2] + B[3]) / 2, ry = (B[1] - B[0]) / 2 + .0018, rz = (B[3] - B[2]) / 2 + .0018, n = 40, lb = .0085 * k, tb = .0032 * k, P = [], I = []; for (let i = 0; i <= n; i++) { const a = i / n * Math.PI * 2, c = Math.cos(a), s = Math.sin(a); for (const [r, x] of [[0, -lb], [tb, -lb * .86], [tb, lb * .86], [0, lb]]) P.push(x, c * (ry + r), s * (rz + r)); if (i < n) for (let j = 0; j < 3; j++) { const a0 = i * 4 + j, b0 = a0 + 4; I.push(a0, a0 + 1, b0, b0, a0 + 1, b0 + 1); } }
+    const G = new T.BufferGeometry(); G.setAttribute('position', new T.Float32BufferAttribute(P, 3)); G.setIndex(I); G.computeVertexNormals(); const g = new T.Group(), mt = new T.MeshToonMaterial({ color: w1, side: T.DoubleSide }), me = new T.MeshToonMaterial({ color: w2 }), R = .0175 * k, tg = .0062 * k, y = ry + tb * .4; g.add(new T.Mesh(G, mt)); const c = new T.Mesh(new T.CylinderGeometry(R, R * 1.06, tg, 28), me), m = new T.Mesh(new T.CircleGeometry(R * .86, 28), new T.MeshBasicMaterial({ map: mukaJam() })), t = new T.Mesh(new T.CylinderGeometry(R * .16, R * .16, R * .3, 10), me); c.position.y = y + tg / 2; m.rotation.x = -Math.PI / 2; m.position.y = y + tg * 1.04; t.rotation.x = Math.PI / 2; t.position.set(0, y + tg * .5, R * 1.12); g.add(c, m, t); for (const x of g.children) x.castShadow = true;
+    const tl = d > 0 ? H : Lw, iv = sk.boneInverses[sk.bones.indexOf(tl)]; if (!iv) return; g.position.set(hx.x + d * sx, hx.y + cy, hx.z + cz).applyMatrix4(iv); g.quaternion.setFromRotationMatrix(new T.Matrix4().extractRotation(iv)); tl.add(g); this.jamT = g;
   }
   kasut(ada) { for (const [o] of this.kasutM) o.visible = ada; }
   get bolehTanggal() { return !!(this.ada.Tudung || this.kopiah); }
@@ -145,17 +159,25 @@ export class Watak {
   }
   pinggang() { const hh = this.hy * this.skala, w = V(this.pp.x * hh, 0, this.pp.z * hh).applyAxisAngle(V(0, 1, 0), this.akar.rotation.y); return w.add(this.akar.position); }
   yawBadan() { const d = V(0, 0, 1).applyQuaternion(this.pose.hips); return this.akar.rotation.y + Math.atan2(d.x, d.z); }
-  mulut(o = V()) { const k = this.tulang.head; k.updateWorldMatrix(true, false); return o.set(0, .033, -.09).applyMatrix4(k.matrixWorld); }
+  mulut(o = V()) { const k = this.tulang.head; k.updateWorldMatrix(true, false); return o.copy(this.mL).applyMatrix4(k.matrixWorld); }
   kepala(o = V()) { return this.tulang.head.getWorldPosition(o); }
   // titik ruang badan (x kiri, y atas, z depan) kepada dunia
   titik(x, y, z, o = V()) { return this.akar.localToWorld(o.set(x, y, z)); }
   arah(x, y, z, o = V()) { return o.set(x, y, z).applyQuaternion(this.akar.quaternion).normalize(); }
   capai(sisi, pos, jari, tapak, siku) { const k = this.ik[sisi]; k.tuju = 1; k.pos.copy(pos); if (jari) k.jari.copy(jari); if (tapak) k.tapak.copy(tapak); k.siku.copy(siku || this.arah(sisi === 'left' ? .5 : -.5, -1, -.35, _e)); }
+  // pegang cawan: jari membalut silinder berjejari r, paksi cawan = arah ibu jari
+  genggamBulat(r) {
+    if (!r) { this.bulat = null; return null; } const s = this.skala, rr = r / s, T0 = .0085 / s * .9, hd = this.h.getNormalizedBoneNode('rightHand'), J = {}; const cx = .066, cy = -(.026 + rr); for (const [n, j, q] of this.jari.right) (J[j] ??= []).push(n); const O = { cx: cx * s, cy: -cy * s, cz: -.004 * s, sudut: new Map(), ibu: [] };
+    for (const j in J) { let x = 0, y = 0, a = 0; const U = J[j]; for (let i = 0; i < U.length; i++) { const p = U[i].position; const ca = Math.cos(a), sa = Math.sin(a); x += p.x * ca - p.y * sa; y += p.x * sa + p.y * ca; const l = i < 2 ? U[i + 1].position.length() : .02, d0 = i < 2 ? Math.atan2(U[i + 1].position.y, U[i + 1].position.x) : 0; let b = 0; for (; b > -1.35; b -= .02) { const e = a + b + d0, t = .55, dx = x + Math.cos(e) * l - cx, dy = y + Math.sin(e) * l - cy, mx = x + Math.cos(e) * l * t - cx, my = y + Math.sin(e) * l * t - cy; if (Math.min(Math.hypot(dx, dy), Math.hypot(mx, my)) < rr + T0) break; } a += b; O.sudut.set(U[i], b); } }
+    const I = this.jari.right.ibu, arah = [V(.42, -.62, -.52), V(.02, -.95, -.2), V(.42, -.88, .12)]; let w = Q(); I.forEach((n, i) => { const d = (I[i + 1] ? I[i + 1].position.clone() : I[i].position.clone()).normalize(), t = arah[i].clone().normalize().applyQuaternion(w.clone().invert()), q = Q().setFromUnitVectors(d, t); O.ibu.push(q); w.multiply(q); }); this.bulat = O; return O;
+  }
+  // letak tangan supaya pusat cawan tepat di C, paksi atas cawan = u, tapak tangan menghala t
+  capaiCawan(C, u, t, siku) { const O = this.bulat, up = u.clone().normalize(), p = t.clone().addScaledVector(up, -t.dot(up)).normalize(), f = V().crossVectors(p, up); this.capai('right', C.clone().addScaledVector(f, -O.cx).addScaledVector(p, -O.cy).addScaledVector(up, O.cz), f, p, siku); }
   lepas(sisi) { if (sisi) this.ik[sisi].tuju = 0; else this.ik.left.tuju = this.ik.right.tuju = 0; }
   pegang(obj, sisi = 'right') { const n = this.h.getRawBoneNode(sisi + 'Hand'); n.add(obj); return obj; }
 
   maju(dt) {
-    if (this.katil) { const k = this.katil; this.selimutX.value = k.tarik > .55 ? k.tidurPada.x - .1 + (1 - k.tarik) * 1.4 : 1e6; if (!this.lena && k.tarik < .5) { this.katil = null; this.selimutX.value = 1e6; } const by = this.selimutX.value > 1e5; if (this._by !== by) { this._by = by; this.vrm.scene.traverse(o => { if (o.isMesh) o.castShadow = by; }); } }
+    if (this.katil) { const k = this.katil; this.selimutX.value = k.tarik > .55 ? k.tidurPada.x - .1 + (1 - k.tarik) * 1.4 : 1e6; if (!this.lena && k.tarik < .5) { this.katil = null; this.selimutX.value = 1e6; } const by = this.selimutX.value > 1e5; if (this._by !== by) { this._by = by; this.vrm.scene.traverse(o => { if (o.isMesh) o.castShadow = by; }); if (this.jamT) this.jamT.visible = by; } }
     const k = KLIP[this.klip]; this.t += dt * this.kadar; if (k.ulang) this.t %= k.lama; else this.t = Math.min(this.t, k.lama - .001);
     const f = this.t * 30, i = Math.min(k.n - 1, Math.floor(f)), j = k.ulang ? (i + 1) % k.n : Math.min(k.n - 1, i + 1), s = f - i;
     this.pudar = Math.min(1, this.pudar + dt / this.lamaPudar); const w = this.pudar * this.pudar * (3 - 2 * this.pudar);
@@ -202,10 +224,11 @@ export class Watak {
     L.getWorldQuaternion(_q).invert(); H.quaternion.slerp(_q.multiply(qw), K.w); H.updateWorldMatrix(false, true);
   }
   _jari(dt) {
+    if (this.bulat) this._O = this.bulat; this._bl = (this._bl || 0) + ((this.bulat ? 1 : 0) - (this._bl || 0)) * Math.min(1, dt * 9);
     for (const s of ['left', 'right']) {
       this._g[s] += (this.genggam[s] - this._g[s]) * Math.min(1, dt * 8); const g = this._g[s], tn = s === 'left' ? 1 : -1; let i = 0;
-      for (const [n, j, r] of this.jari[s]) { let c = (this.tunjuk && s === 'right' && j === 'Index' ? .1 : g) * (r === 'Distal' ? .8 : 1.15); if (this.taip) c = .35 + (r === 'Proximal' ? Math.max(0, Math.sin(kedut.value * (9 + (i % 4) * 1.7) + i * 2.1 + (s === 'left' ? 0 : 1.3))) * .38 : .1); n.rotation.set(0, 0, tn * (c + (j === 'Little' ? .06 : 0))); i++; }
-      this.jari[s].ibu.forEach((n, q) => n.rotation.set(0, -tn * g * (q ? .55 : .35), 0));
+      for (const [n, j, r] of this.jari[s]) { let c = (this.tunjuk && s === 'right' && j === 'Index' ? .1 : g) * (r === 'Distal' ? .8 : 1.15); if (this.taip) c = .35 + (r === 'Proximal' ? Math.max(0, Math.sin(kedut.value * (9 + (i % 4) * 1.7) + i * 2.1 + (s === 'left' ? 0 : 1.3))) * .38 : .1); n.rotation.set(0, 0, tn * (c + (j === 'Little' ? .06 : 0))); if (s === 'right' && this._bl > .01) n.rotation.z += (this._O.sudut.get(n) - n.rotation.z) * this._bl; i++; }
+      this.jari[s].ibu.forEach((n, q) => { n.rotation.set(0, -tn * g * (q ? .55 : .35), 0); if (s === 'right' && this._bl > .01) n.quaternion.slerp(this._O.ibu[q], this._bl); });
     }
   }
   _muka(dt) {
