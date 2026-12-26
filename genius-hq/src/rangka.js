@@ -127,7 +127,7 @@ export class Watak {
       m.fragmentShader = m.fragmentShader.replace('void main() {', 'varying vec3 vKp; uniform float uKopiah;\nvoid main() {\n if (uKopiah > .5 && (vKp.y > .002 || length(vKp.xz) > ' + (R - .004).toFixed(4) + ' + vKp.y * .14 || abs(vKp.x) > ' + (R * .9).toFixed(4) + ' + vKp.y * .1 || vKp.z > ' + (R * .5).toFixed(4) + ' + vKp.y * .35 || vKp.y < (vKp.z < 0. ? -.125 : -.07))) discard;'); m.needsUpdate = true; } });
   }
   // ---- sikap badan (solat, membongkok, melutut): pinggang dan kaki dikawal terus, kaki ikut IK
-  sikap(P, s = 1) { if (this.gw < .001 || !this.G) this.G = { y: this.pp.y * TINGGI_PINGGANG, z: 0, p: 0, s: 0, c: 0, n: 0, h: 0, ay: this.kakiY, az: -.025, ax: .07, t: 0, ly: 0, lz: 1 }; this.G0 = { ...this.G }; this.G1 = P; this.gq = 0; this.gl = Math.max(.01, s); this.gk = 1; }
+  sikap(P, s = 1) { if (this.gw < .001 || !this.G) this.G = { y: this.pp.y * TINGGI_PINGGANG, z: 0, p: 0, s: 0, c: 0, n: 0, h: 0, ay: this.kakiY, az: -.025, ax: .07, t: 0, ly: 0, lz: 1, lx: 0 }; this.G0 = { ...this.G }; this.G1 = { lx: 0, ...P }; this.gq = 0; this.gl = Math.max(.01, s); this.gk = 1; }
   *tamatSikap(a) { this.gk = 0; yield* a.tunggu(.5); }
   gayaMati() { this.gk = 0; this.toleh = 0; }
   _sikapMaju(dt) {
@@ -136,7 +136,7 @@ export class Watak {
   }
   _kaki(sisi, w) {
     const G = this.G, q = sisi === 'left' ? 1 : -1, U = this.tulang[sisi + 'UpperLeg'], L = this.tulang[sisi + 'LowerLeg'], F = this.tulang[sisi + 'Foot']; U.updateWorldMatrix(true, true); const S = U.getWorldPosition(V()), E = L.getWorldPosition(V()), W = F.getWorldPosition(V()), a = S.distanceTo(E), b = E.distanceTo(W);
-    const d0 = this.titik(q * G.ax, G.ay, G.az, V()).sub(S), d = T.MathUtils.clamp(d0.length(), .08, a + b - .002), n = d0.normalize(), l = this.arah(q * .06, G.ly, G.lz, V()), p = l.addScaledVector(n, -l.dot(n)).normalize(), cs = T.MathUtils.clamp((a * a + d * d - b * b) / (2 * a * d), -1, 1);
+    const d0 = this.titik(q * G.ax, G.ay, G.az, V()).sub(S), d = T.MathUtils.clamp(d0.length(), .08, a + b - .002), n = d0.normalize(), l = this.arah(q * (.06 + G.lx), G.ly, G.lz, V()), p = l.addScaledVector(n, -l.dot(n)).normalize(), cs = T.MathUtils.clamp((a * a + d * d - b * b) / (2 * a * d), -1, 1);
     const E2 = S.clone().addScaledVector(n, a * cs).addScaledVector(p, a * Math.sqrt(1 - cs * cs)), T2 = S.clone().addScaledVector(n, d); this._putar(U, E.clone().sub(S), E2.sub(S), w); L.getWorldPosition(E); F.getWorldPosition(W); this._putar(L, W.sub(E), T2.sub(E), w);
     const qw = Q().copy(this.akar.quaternion).multiply(_q.setFromAxisAngle(_a.set(1, 0, 0), G.t)).multiply(this.vrm.scene.quaternion); L.getWorldQuaternion(_q2).invert(); F.quaternion.slerp(_q2.multiply(qw), w); F.updateWorldMatrix(false, true);
   }

@@ -96,6 +96,7 @@ export const SIKAP = {
   lutut: () => ({ y: .42, z: .27, p: .35, s: .1, c: .1, n: .1, h: .15, ay: .11, az: -.02, ax: .08, t: 1.15, ly: -.3, lz: 1 }),
   sujud: b => ({ y: .43, z: .28, p: Math.acos(T.MathUtils.clamp(-.27 / b.tinggiBadan, -.9, 0)) - .3, s: .28, c: .22, n: -.3, h: -.35, ay: .11, az: -.02, ax: .08, t: 1.15, ly: -.6, lz: 1 }),
   duduk: () => ({ y: .235, z: .06, p: .06, s: .02, c: .02, n: .12, h: .16, ay: .075, az: -.03, ax: .075, t: 2.5, ly: .1, lz: 1 }),
+  motor: b => ({ y: .79 / b.skala, z: -.31, p: .6, s: .16, c: .1, n: -.22, h: -.42, ay: .44, az: -.36, ax: .17, t: .55, ly: .15, lz: 1, lx: .42 }),
   bentang: b => ({ y: .50, z: -.13, p: .85, s: .25, c: .2, n: -.1, h: -.05, ay: KY(b), az: -.025, ax: .11, t: 0, ly: .2, lz: 1 }),
 };
 const E = V(), sisi2 = [['left', 1], ['right', -1]];

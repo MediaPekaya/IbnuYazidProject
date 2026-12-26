@@ -89,7 +89,7 @@ function motorAsas(jenis, { warna, w2, rim, gp }) {
   if (gp) { cat(L, CY(.03, .045, .34, 16), '#b9a7c9', .13, .5, -.5, PI / 2 - .25); cat(L, CY(.03, .04, .3, 16), '#b9a7c9', 0, .86, -.92, PI / 2 - .2); } else { cat(L, CY(.045, .05, .36, 18), '#8f94a8', .13, .27, -.32, PI / 2 - .12); cat(L, CY(.036, .036, .365, 18), '#16161d', .13, .27, -.325, PI / 2 - .12); cat(L, RB(.14, .025, .03, .008), MR, 0, .955, -.985); cat(L, RB(.02, .14, .02, .005), HT, 0, .8, -.94, -.5); plat(L, 0, .7, -.99, -.3); }
   const sp = (z, a, b, c) => { const G = new T.TorusGeometry(R + .025, .05, 8, 20, 1.5); G.scale(1, 1, 1.5); cat(K, G, c, 0, R, z, 0, PI / 2 * -1, a); }; sp(zd, 1.0, 0, warna); sp(zb, .5, 0, w2);
   g.add(mesh(L), mesh(K, kilat())); if (gp) { const G = new T.PlaneGeometry(.17, .17); for (const [x, y, z, ry, rx] of [[.196, .7, .46, PI / 2, 0], [-.196, .7, .46, -PI / 2, 0]]) { const m = new T.Mesh(G, nombor(gp, '#ffffff', '#1d1d28')); m.position.set(x, y, z); m.rotation.set(rx, ry, 0); g.add(m); } }
-  g.roda = []; for (const [z, w] of [[zd, .11], [zb, .16]]) { const r = roda(R, w, { rim, jari: gp ? 7 : 5, belah: !gp, tayar: .72 }); r.position.set(0, R, z); g.add(r); g.roda.push(r); } g.R = R; g.jenis = 'motor'; g.model = jenis; g.pintu = V(.5, 0, 0); g.duduk = [.285, -.3]; g.tangan = [.25, 1.02, .3]; return g;
+  g.roda = []; for (const [z, w] of [[zd, .11], [zb, .16]]) { const r = roda(R, w, { rim, jari: gp ? 7 : 5, belah: !gp, tayar: .72 }); r.position.set(0, R, z); g.add(r); g.roda.push(r); } g.R = R; g.jenis = 'motor'; g.model = jenis; g.pintu = V(.5, 0, 0); g.tangan = [.285, 1.0, .275]; return g;
 }
 export const MOTOR = {
   ducati: ['Ducati', '#d5121e', w => motorAsas('ducati', { warna: w, w2: '#ffffff', rim: '#26262f' })],
