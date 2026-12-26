@@ -1,3 +1,4 @@
+import { SIKAP } from './solat.js';
 import * as T from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { muatGerak, Watak, detikKain } from './rangka.js';
@@ -24,14 +25,15 @@ const WARNA = ['#7c5cff', '#ff5f9e', '#ff9f1c', '#1fb6a6', '#3d8bfd', '#e0526a',
 const RUPA = { 'ketua pejabat': ['rompi', '#7c5cff'], admin: ['malam', '#3d6bfd', { stokin: '#2a2140' }], marketing: ['manis', '#ff5f9e', { stokin: '#6b4763' }], penyelidik: ['hud', '#1fa6b6', { warna: { baju: '#bfe6ff' } }], media: ['putih', '#ff8a3d', { stokin: '#3a3454', warna: { baju: '#ffd9b8' } }], thalhah: ['muslimah-sakura', '#b03a63', { stokin: '#ffffff' }] };
 // lima watak muslimah (alat/muslimah.py). Agent muslimah guna yang ini sahaja; boleh dipilih untuk mana-mana agent.
 const MUSLIMAH = { 'muslimah-sakura': ['Sakura', '#ffffff'], 'muslimah-salju': ['Salju', '#3a3842'], 'muslimah-puteri': ['Puteri', '#ffffff'], 'muslimah-biru': ['Biru', '#e8eef8'], 'muslimah-raya': ['Raya', '#ffffff'] };
-const LELAKI = new Set(['rompi', 'hud']);
+const BIASA = { 'lelaki-langit': ['Langit', 'lelaki-langit', {}] }; // watak pilihan lain, bukan Muslim
+const LELAKI = new Set(['rompi', 'hud', 'lelaki-langit', 'lelaki-serban', 'lelaki-kafiyeh', 'lelaki-jubah', 'lelaki-ridak']);
 // watak lelaki Muslim: berkopiah. Yang bertudung dan berkopiah sahaja solat; watak lain tidak.
-const KOPIAH = { 'lelaki-adam': ['Adam', 'rompi', { kopiah: '#ffffff', warna: { rambut: '#5b4a48' } }], 'lelaki-hakim': ['Hakim', 'hud', { kopiah: '#2b2a36', warna: { baju: '#cfe9dc', rambut: '#6a5a58' } }] };
-const PILIHAN = { ...MUSLIMAH, ...KOPIAH }, rupaWatak = (m, warna) => KOPIAH[m] ? { model: m, fail: KOPIAH[m][1], op: KOPIAH[m][2], warna } : { model: m, op: { stokin: MUSLIMAH[m]?.[1] }, warna }, rupaDia = a => a.rumah ? rupaWatak(a.watak, a.warna) : rupa(a.nama);
+const KOPIAH = { 'lelaki-serban': ['Hamzah', 'lelaki-serban', {}], 'lelaki-kafiyeh': ['Zayn', 'lelaki-kafiyeh', {}], 'lelaki-jubah': ['Faris', 'lelaki-jubah', {}], 'lelaki-ridak': ['Idris', 'lelaki-ridak', {}], 'lelaki-adam': ['Adam', 'rompi', { kopiah: '#ffffff', warna: { rambut: '#5b4a48' } }], 'lelaki-hakim': ['Hakim', 'hud', { kopiah: '#2b2a36', warna: { baju: '#cfe9dc', rambut: '#6a5a58' } }] };
+const PILIHAN = { ...MUSLIMAH, ...KOPIAH, ...BIASA }, JANTAN = { ...KOPIAH, ...BIASA }, rupaWatak = (m, warna) => JANTAN[m] ? { model: m, fail: JANTAN[m][1], op: JANTAN[m][2], warna } : { model: m, op: { stokin: MUSLIMAH[m]?.[1] }, warna }, rupaDia = a => a.rumah ? rupaWatak(a.watak, a.warna) : rupa(a.nama);
 const LAIN = [['hijau', { stokin: '#5a4a3c' }], ['hud', { warna: { baju: '#ffc3cf' } }], ['putih', { stokin: '#2f3a5c', warna: { baju: '#c9d8ff' } }], ['rompi', { warna: { baju: '#c8a0ff', rambut: '#8a7bb5' } }], ['hud', { warna: { baju: '#c6f0cf' } }], ['manis', { stokin: '#5b4a6e', warna: { rambut: '#ffc9a8' } }], ['putih', { stokin: '#4a3354', warna: { baju: '#e3c8ff' } }], ['malam', { stokin: '#2a2140', warna: { rambut: '#b59cff' } }]];
 const cincang = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return (h ^ (h >>> 13)) >>> 0; };
 const rupaAsal = n => { const k = n.trim().toLowerCase(), a = RUPA[k] || (/thalhah/.test(k) ? RUPA.thalhah : null); if (a) return { model: a[0], warna: a[1], op: a[2] || {} }; const h = cincang(n), l = LAIN[h % LAIN.length], w = WARNA[(h >>> 5) % WARNA.length], M = Object.keys(MUSLIMAH); if (/muslimah|ustazah/.test(k)) { const m = M[h % 5]; return { model: m, warna: w, op: { stokin: MUSLIMAH[m][1] } }; } return { model: l[0], warna: w, op: l[1] }; };
-const rupa = n => { const r = rupaAsal(n), m = (LS('watak') || {})[n.trim().toLowerCase()]; return KOPIAH[m] ? { ...r, model: m, fail: KOPIAH[m][1], op: KOPIAH[m][2] } : MUSLIMAH[m] ? { ...r, model: m, op: { stokin: MUSLIMAH[m][1] } } : r; }, jantan = r => LELAKI.has(r.fail || r.model);
+const rupa = n => { const r = rupaAsal(n), m = (LS('watak') || {})[n.trim().toLowerCase()]; return JANTAN[m] ? { ...r, model: m, fail: JANTAN[m][1], op: JANTAN[m][2] } : MUSLIMAH[m] ? { ...r, model: m, op: { stokin: MUSLIMAH[m][1] } } : r; }, jantan = r => LELAKI.has(r.fail || r.model);
 
 // ---- paparan
 const kv = $('#kanvas'), pr = new T.WebGLRenderer({ canvas: kv, antialias: true, powerPreference: 'high-performance' });
@@ -252,4 +254,4 @@ let versi; const semak = async () => { try { const v = (await (await fetch('vers
   setInterval(() => { if (W.live) SS('ahli', W.agents.filter(a => !a.rumah).map(({ id, nama, tugas }) => ({ id, nama, tugas }))); }, 15000);
   window.siap = true;
 })().catch(e => { console.error(e); $('#muat p').textContent = 'Pejabat gagal dibuka: ' + e.message + '. Cuba muat semula.'; });
-if (uji) window.HQ = { binaKend, KEND, tukarKend, jawatan, setNama, tulisLaporan, gambarLaporan, bilikDi, pr, sc, W, tukarWatak, simpanWatak, pergi, BILIK, TEMBUS, waktuKini, T, cam, kw, maju, mulaTemu, senarai, data, log, ASAL, catat, giliran, render() { pr.render(sc, cam); W.belon.maju(0, papar); }, langkah(s, dt = 1 / 30) { for (let t = 0; t < s; t += dt) { maju(dt); W.belon.maju(dt, papar); } }, ikut, M, aturKeluarga, simpanBos, tetapBos, zumTV, zumJam, zumPapan, majuZum, aturTV, get zum() { return zum; }, balikZum, buka, set: Set2, suruh, lihat(p, t) { kw.target.set(...t); cam.position.set(...p); kw.update(); }, kamera };
+if (uji) window.HQ = { SIKAP, binaKend, KEND, tukarKend, jawatan, setNama, tulisLaporan, gambarLaporan, bilikDi, pr, sc, W, tukarWatak, simpanWatak, pergi, BILIK, TEMBUS, waktuKini, T, cam, kw, maju, mulaTemu, senarai, data, log, ASAL, catat, giliran, render() { pr.render(sc, cam); W.belon.maju(0, papar); }, langkah(s, dt = 1 / 30) { for (let t = 0; t < s; t += dt) { maju(dt); W.belon.maju(dt, papar); } }, ikut, M, aturKeluarga, simpanBos, tetapBos, zumTV, zumJam, zumPapan, majuZum, aturTV, get zum() { return zum; }, balikZum, buka, set: Set2, suruh, lihat(p, t) { kw.target.set(...t); cam.position.set(...p); kw.update(); }, kamera };
