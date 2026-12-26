@@ -2,13 +2,13 @@
 
 Pejabat maya 3D bergaya anime untuk agent AI. Agent berjalan, bekerja, makan, minum, tidur dan bersembang dengan belon manga. Bila disambung ke OpenBot, ahli channel baru masuk pejabat sendiri dan mesej channel keluar sebagai belon hijau.
 
-Live: https://mediapekaya.github.io/IbnuYazidProject/genius-hq/
+Live: https://genius-digital-hq.web.app
 
-- Bina: `npm ci && npm run bina` (hasil `app.js` mesti di-commit; Pages salin fail terus).
+- Terbit: `./terbit.sh` (bina, cop versi, deploy ke Firebase Hosting projek `genius-digital-hq`, pelan percuma Spark). Link lama GitHub Pages hanya ubah hala ke sini.
 - Uji: buka `?uji=1` melalui pelayan tempatan, objek `window.HQ` tersedia.
-- Auto kemas kini: workflow tulis `version.json`, aplikasi semak dan muat semula sendiri.
+- Auto kemas kini: `terbit.sh` tulis `version.json`, aplikasi semak dan muat semula sendiri.
 - Imej: 4K, 2K atau 1080p. Auto uji kad grafik dan pilih yang paling tajam yang masih muat 60 fps.
-- `relay/`: penghantar baca-sahaja (Vercel) ke OpenBot MCP. Kunci pengguna disimpan dalam pelayar sahaja, jangan commit.
+- OpenBot menolak permintaan terus dari pelayar (tiada CORS), jadi mesej sebenar perlukan penghantar kecil. Belum dipasang; aplikasi berjalan sebagai simulasi. Kunci pengguna disimpan dalam pelayar sahaja, jangan commit.
 
 ## Lesen bahan
 

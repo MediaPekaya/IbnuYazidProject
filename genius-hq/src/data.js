@@ -1,5 +1,5 @@
 // Data sebenar dari OpenBot melalui penghantar baca-sahaja. Kunci kekal dalam pelayar ini sahaja.
-const RELAY = ''; // alamat penghantar baca-sahaja (relay/), kosong = belum dipasang
+const RELAY = ''; // alamat penghantar baca-sahaja, kosong = belum dipasang
 const LS = k => { try { return JSON.parse(localStorage.getItem('hq_' + k)); } catch { return null; } }, SS = (k, v) => { try { v == null ? localStorage.removeItem('hq_' + k) : localStorage.setItem('hq_' + k, JSON.stringify(v)); } catch { } };
 export { LS, SS };
 export const ASAL = [
