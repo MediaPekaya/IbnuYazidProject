@@ -1,29 +1,20 @@
 rules_version = '2';
-// Satu pejabat sahaja, tanpa log masuk. Setiap peranti pengguna memegang satu kod rawak 256-bit; di sini hanya cap SHA-256 kod itu disimpan.
-// Peranti baru meminta kod melalui 'minta' dan menerimanya (disulitkan untuk peranti itu sahaja) selepas pengguna menekan Benarkan.
+// Keputusan pengguna: sesiapa yang buka link office terus dapat office yang sama, tanpa log masuk dan tanpa kebenaran.
+// Sebab itu JANGAN simpan kunci OpenBot di sini: ia kekal dalam PC pengguna sahaja (medan 'kunci' ditolak).
 service cloud.firestore {
   match /databases/{database}/documents {
-    // peranti pertama menetapkan cap sekali sahaja; tidak boleh ditukar atau dibuang dari aplikasi
-    match /pemilik/utama {
-      allow get: if true;
-      allow create: if request.resource.data.keys().hasOnly(['cap']) && request.resource.data.cap is string && request.resource.data.cap.matches('^[0-9a-f]{64}$');
+    match /office/{id} {
+      function d() { return request.resource.data; }
+      function ok(k, n) { return !(k in d().d) || d().d[k] == null || (d().d[k] is string && d().d[k].size() <= n); }
+      function tetapan() { return d().keys().hasOnly(['d', 't']) && d().d is map && d().t is map && d().t.size() <= 9
+        && d().d.keys().hasOnly(['bos', 'label', 'jawatan', 'watak', 'kend', 'jantina', 'tambah', 'masa', 'solatApi'])
+        && ok('bos', 4000) && ok('label', 6000) && ok('jawatan', 6000) && ok('watak', 6000) && ok('kend', 6000) && ok('jantina', 6000) && ok('tambah', 9000) && ok('masa', 3000) && ok('solatApi', 3000); }
+      function langsung() { return d().keys().hasOnly(['ahli', 'mesej', 'pada']) && d().ahli is list && d().ahli.size() <= 60 && d().mesej is list && d().mesej.size() <= 40 && d().pada is number; }
+      allow get: if id in ['tetapan', 'langsung'];
+      allow create, update: if (id == 'tetapan' && tetapan()) || (id == 'langsung' && langsung());
     }
-    match /pejabat/{kod}/office/{id} {
-      function betul() { return hashing.sha256(kod).toHexString().lower() == get(/databases/$(database)/documents/pemilik/utama).data.cap; }
-      allow get: if betul();
-      allow create, update: if betul()
-        && ((id == 'tetapan' && request.resource.data.keys().hasOnly(['d', 't']) && request.resource.data.d is map && request.resource.data.d.size() <= 20 && request.resource.data.t is map && request.resource.data.t.size() <= 20)
-         || (id == 'langsung' && request.resource.data.keys().hasOnly(['ahli', 'mesej', 'pada']) && request.resource.data.ahli is list && request.resource.data.ahli.size() <= 60 && request.resource.data.mesej is list && request.resource.data.mesej.size() <= 40 && request.resource.data.pada is number));
-    }
-    // hanya kunci awam dan nama jenis peranti; jawapan disulitkan
-    match /minta/{r} {
-      function teks(v, n) { return v is string && v.size() > 0 && v.size() <= n; }
-      allow get, delete: if true;
-      allow list: if request.query.limit <= 5;
-      allow create: if r.size() == 22 && request.resource.data.keys().hasOnly(['pub', 'nama', 'masa']) && teks(request.resource.data.pub, 120) && teks(request.resource.data.nama, 30) && request.resource.data.masa == request.time;
-      allow update: if !('jawab' in resource.data) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['jawab']) && request.resource.data.jawab.keys().hasOnly(['pub', 'iv', 'c'])
-        && teks(request.resource.data.jawab.pub, 120) && teks(request.resource.data.jawab.iv, 24) && teks(request.resource.data.jawab.c, 200);
-    }
+    // salinan lama: hanya boleh dibuang oleh peranti yang memegang kodnya
+    match /pejabat/{kod}/office/{id} { allow delete: if hashing.sha256(kod).toHexString().lower() == get(/databases/$(database)/documents/pemilik/utama).data.cap; }
     match /{laluan=**} { allow read, write: if false; }
   }
 }
