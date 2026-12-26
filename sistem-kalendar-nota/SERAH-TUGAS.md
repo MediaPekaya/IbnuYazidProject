@@ -1,0 +1,66 @@
+# Serah tugas: Kalendar Nota (Calendar Note)
+
+Untuk Claude atau pembangun baharu yang menyambung kerja ini. Baca fail ini dahulu, kemudian `README.md` dan bahagian "Sistem Kalendar Nota" dalam `CLAUDE.md` di akar repo.
+
+**Sistem ini sedang digunakan oleh pengguna sebenar. Yang bertukar hanya siapa yang mengedit kod. Link, projek Firebase, akaun dan data pengguna mesti kekal.**
+
+## Jangan sekali-kali
+1. Jangan cipta projek Firebase baharu, tukar `projectId`, atau pindah hosting. Link `https://kalendar-nota-bayu.firebaseapp.com` terikat pada projek `kalendar-nota-bayu`.
+2. Jangan padam, kosongkan atau import semula pangkalan data Firestore atau senarai pengguna Auth. Perlindungan padam pangkalan data sudah hidup; jangan matikan. Tiada salinan sandaran automatik.
+3. Jangan tukar nama atau struktur medan sedia ada dalam Firestore. Tambah medan baharu sahaja, dan jadikan ia pilihan, supaya nota lama masih boleh dibuka. Medan baharu perlu ditambah dalam `firestore.rules`.
+4. Jangan longgarkan `firestore.rules` atau CSP dalam `firebase.json`. Pengguna hanya boleh baca data sendiri. Admin seorang sahaja (UID dalam `firestore.rules`).
+5. Jangan ubah cara log masuk tanpa diminta.
+6. Jangan tukar `applicationId` (`org.pekaya.kalendarnota`) atau kunci tandatangan APK. APK dengan kunci lain tidak boleh dipasang atas yang lama.
+7. Jangan sentuh projek Firebase lain milik pemilik.
+8. Repo ini **terbuka kepada umum**. Jangan commit token, kunci APK, kata laluan, atau data pengguna.
+
+## Akses yang diperlukan
+| Perkara | Untuk apa | Cara |
+|---|---|---|
+| GitHub `MediaPekaya/IbnuYazidProject` (boleh push) | Kod, APK, GitHub Pages | Sambungkan GitHub pada akaun Claude, pilih repo ini semasa mula sesi |
+| `FIREBASE_TOKEN` | Terbitkan laman dan rules | Pemboleh ubah persekitaran dalam tetapan persekitaran awan Claude. Jana dengan `npx firebase-tools login:ci` pada komputer, log masuk akaun Google pemilik projek. Jangan tampal token dalam sembang |
+| Rangkaian | Terbit dan uji laman | Akses rangkaian penuh, atau sekurang-kurangnya `*.googleapis.com`, `*.firebaseapp.com`, `*.github.io` dan pendaftar pakej |
+| `kalendar-nota.jks` dan kata laluannya | Hanya bila APK perlu dibina semula | Disimpan oleh pemilik. Minta hanya apabila perlu, letak di luar repo |
+
+Semak akses Firebase tanpa mengubah apa-apa:
+```bash
+cd sistem-kalendar-nota && npx -y firebase-tools@14 hosting:channel:list --project kalendar-nota-bayu
+```
+
+## Terbitkan kemas kini
+Perubahan laman sampai ke semua aplikasi (web, PWA dan APK) dalam lebih kurang 30 saat. Pengguna tidak perlu tekan apa-apa dan tidak terkeluar dari akaun.
+```bash
+cd sistem-kalendar-nota
+./terbit.sh                                                                   # cop versi baharu, catat nombor versi
+npx -y firebase-tools@14 deploy --only hosting --project kalendar-nota-bayu    # tambah ",firestore:rules" hanya jika rules berubah
+ujian/sah.sh <versi>                                                          # laman live mesti sama dengan kod
+```
+Kemudian commit dan push `main`. APK dibina dengan `android/bina.sh` (naikkan `versionCode` dahulu) hanya jika folder `android/` atau ikon APK berubah; push `main` akan menyalinnya ke GitHub Pages.
+
+## Uji sebelum terbit
+Ujian guna emulator dengan data palsu, bukan data pengguna. Perlu Node, Java 21, Python 3 dan Playwright.
+```bash
+cd sistem-kalendar-nota/ujian
+./mula.sh                             # emulator + pelayan 5056
+./semua.sh u1 u2 u4 u8 u9 u10 jam     # fungsi utama
+./semua.sh keselamatan peraturan2     # data pengguna tidak boleh dibaca orang lain
+./statik.sh                           # kalendar muat satu skrin pada 12 saiz ke atas
+./henti.sh
+node live6.mjs                        # laman sebenar, dengan akaun ujian yang dipadam sendiri
+```
+
+## Kehendak tetap pemilik
+- Setiap kemas kini terus diterbitkan ke semua aplikasi, commit, dan push `main`.
+- Hujung setiap balasan, beri 3 link:
+  1. Buka aplikasi: https://kalendar-nota-bayu.firebaseapp.com
+  2. APK Android: https://mediapekaya.github.io/IbnuYazidProject/kalendar-nota/KalendarNota.apk
+  3. Pasang di iPhone, iPad, Mac dan PC: https://kalendar-nota-bayu.firebaseapp.com/#pasang
+- Bahasa asal Inggeris, boleh tukar ke Melayu. Setiap teks baharu ada dalam `public/js/kamus.js`.
+- Jam asal 12 jam. Warna cerah sahaja. Gambar mesti tajam dan nampak 3D siap, bukan lukisan 2D. Animasi licin.
+- Kalendar pada tablet, laptop dan PC muat satu skrin tanpa scroll. Telefon boleh scroll.
+- Link produk untuk promosi dan QR: `https://geniusdigital.space/products/calendar-note`.
+
+## Keadaan semasa (26 Disember 2026)
+- Web versi `20261225150218`, APK 1.4 (`versionCode` 5), logo 3D "Calendar Note", carousel pelancaran dalam `promosi/`.
+- Belum disahkan pada telefon sebenar: notifikasi di bar telefon semasa aplikasi ditutup, ikon APK 1.4, dan kalendar satu skrin pada tablet Huawei.
+- Cadangan pengerasan akaun: pemilik hidupkan pengesahan 2 langkah pada akaun Google admin.

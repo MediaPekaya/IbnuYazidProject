@@ -1,0 +1,11 @@
+import {mula,ctx,hal,daftar,ok,G,U} from './asas.mjs';
+const b=await mula(),c=await ctx(b),p=await hal(c);await daftar(p,`t${Date.now()}${Math.random()*99|0}@uji.my`,'kucing77');
+await p.click('[data-t=tetapan]');await p.waitForTimeout(1600);await p.screenshot({path:G+'tetapan.png',fullPage:true});
+await p.click('#set-kata .mata');await p.waitForTimeout(500);ok('lihat kata',(await p.textContent('#kata-kini'))==='kucing77',await p.textContent('#kata-kini'));
+await p.click('#set-kata .btn');await p.waitForTimeout(500);await p.fill('#r-kata','arnab999');await p.fill('#r-sah','arnab999');await p.click('.helai [type=submit]');await p.waitForTimeout(1500);await p.click('#set-kata .mata');await p.waitForTimeout(400);ok('reset kata',(await p.textContent('#kata-kini'))==='arnab999',await p.textContent('#kata-kini'));
+await p.fill('#pf-tel','012-345 6789');await p.waitForTimeout(1200);
+// lokasi
+for(const [n,h] of [['kelantan','Ahad'],['kedah','Ahad'],['terengganu','Ahad'],['johor','Isnin'],['selangor','Isnin'],['perlis','Isnin'],['sabah','Isnin']]){await p.selectOption('#lk-negeri',n);await p.waitForTimeout(350);const m=await p.textContent('.fakta dd');ok('minggu '+n+' = '+h,m===h,m);}
+await p.selectOption('#lk-negeri','kelantan');await p.waitForTimeout(500);await p.click('[data-t=kalendar]');await p.waitForTimeout(2500);ok('grid mula Ahad',(await p.textContent('.nama-hari span'))?.startsWith('Ahad'));await p.screenshot({path:G+'kelantan.png'});
+await p.goto(U+'#tetapan/lokasi');await p.waitForTimeout(900);await p.selectOption('#lk-negara','SA');await p.waitForTimeout(1200);ok('Saudi Ahad',(await p.textContent('.fakta dd'))==='Ahad',await p.textContent('.fakta dd'));await p.selectOption('#lk-negara','GB');await p.waitForTimeout(1500);ok('UK Isnin',(await p.textContent('.fakta dd'))==='Isnin');await p.fill('#lk-bandar','London');await p.waitForTimeout(2500);console.log('bandar:',(await p.textContent('.hasil')).slice(0,80));await p.selectOption('#lk-negara','MY');await p.waitForTimeout(500);ok('balik MY',(await p.inputValue('#lk-negeri'))==='kelantan');
+console.log(p.ralat.filter(x=>!/readback/.test(x)).slice(0,10));await b.close();

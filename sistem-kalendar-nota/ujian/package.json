@@ -1,0 +1,6 @@
+{
+  "name": "ujian-kalendar-nota",
+  "private": true,
+  "description": "Alat ujian sahaja (emulator Firebase). Playwright diambil daripada pemasangan sedia ada.",
+  "devDependencies": { "firebase-tools": "^14.27.0" }
+}

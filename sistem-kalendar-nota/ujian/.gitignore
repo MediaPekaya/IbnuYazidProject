@@ -1,0 +1,6 @@
+keluar/
+node_modules/
+*.log
+.pid-*
+package-lock.json
+firestore.rules

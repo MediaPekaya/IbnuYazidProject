@@ -6,6 +6,8 @@ Kalendar Malaysia/dunia, peringatan berbunyi, nota peribadi dengan 29 reka bentu
 - **APK Android (Huawei, Honor, dll.):** https://mediapekaya.github.io/IbnuYazidProject/kalendar-nota/KalendarNota.apk
 - **Projek Firebase:** `kalendar-nota-bayu` (Auth, Firestore, Hosting; pelan percuma Spark)
 
+
+> Menyambung kerja ini dari akaun Claude atau komputer lain? Baca [`SERAH-TUGAS.md`](SERAH-TUGAS.md) dahulu. Ujian ada dalam `ujian/`.
 ## Susunan
 | Fail | Fungsi |
 |---|---|
