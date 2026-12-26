@@ -1,7 +1,7 @@
 /* GENIUS DIGITAL HQ: rangkaian dahulu, jadi aplikasi yang dipasang sentiasa dapat versi terkini.
    Simpanan cache hanya untuk bila tiada internet. */
 const CACHE = 'genius-hq';
-const TERAS = ['./', './index.html', './app.js', './gaya.css', './manifest.webmanifest', './ikon-192.png'];
+const TERAS = ['./', './index.html', './app.js', './gaya.css', './manifest.webmanifest', './logo-192.png'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(TERAS)).catch(() => {})); });
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {

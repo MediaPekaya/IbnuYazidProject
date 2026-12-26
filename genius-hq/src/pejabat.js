@@ -6,6 +6,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { Bandar } from './bandar.js';
 import { TV } from './tv.js';
 import { pasangLangsir, majuLangsir } from './langsir.js';
+import { pasangAircon, majuAircon } from './aircon.js';
 import { binaRumahBos, majuRumahBos, ZPB } from './rumahbos.js';
 import { jamDinding, teksJam, teksTarikh } from './masa.js';
 import { binaSolat, binaAlmari, majuSolat, XS, ZB, ZD, ZP, ZPW } from './solat.js';
@@ -13,11 +14,18 @@ export const W = 12, D = 8;
 const TW = 3.5, PI = Math.PI;
 const kanvas = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t; };
 let grad; const gradasi = () => { if (grad) return grad; grad = new T.DataTexture(new Uint8Array([120, 176, 222, 255]), 4, 1, T.RedFormat); grad.minFilter = grad.magFilter = T.NearestFilter; grad.needsUpdate = true; return grad; };
+// Gelap setempat: bila lampu bilik bos padam, semua benda dalam bilik itu (dinding, katil, orang) jadi gelap berona cahaya bulan. uGl 0 = lampu hidup.
+export const GELAP = { uGl: { value: 0 } };
+export const gelapkan = s => { if (!s.vertexShader.includes('#include <project_vertex>') || !s.fragmentShader.includes('#include <colorspace_fragment>')) return; Object.assign(s.uniforms, GELAP);
+  s.vertexShader = s.vertexShader.replace('void main() {', 'varying vec3 vGl;\nvoid main() {').replace('#include <project_vertex>', '#include <project_vertex>\n vGl = transpose(mat3(viewMatrix)) * (mvPosition.xyz - viewMatrix[3].xyz);');
+  s.fragmentShader = 'varying vec3 vGl; uniform float uGl;\n' + s.fragmentShader.replace('#include <colorspace_fragment>', `if (uGl > .004) { float g = uGl * smoothstep(12.02, 12.2, vGl.x) * (1. - smoothstep(18.76, 18.84, vGl.x)) * step(-8.26, vGl.z) * (1. - smoothstep(-2.3, -2.1, vGl.z)) * (1. - step(3.62, vGl.y));
+ float l = dot(gl_FragColor.rgb, vec3(.3, .59, .11)), bl = .55 + .45 * smoothstep(-3., -7.6, vGl.z); gl_FragColor.rgb = mix(gl_FragColor.rgb, (l * vec3(.055, .085, .21) + gl_FragColor.rgb * .03) * bl, g); }\n#include <colorspace_fragment>`); };
+T.Material.prototype.onBeforeCompile = gelapkan;
 export const toon = o => new T.MeshToonMaterial({ gradientMap: gradasi(), ...o });
 
 // Dinding lutsinar: apa-apa yang menghalang antara kamera dan orang/bilik yang dilihat dibuka lembut (macam rumah anak patung).
 export const TEMBUS = { uKam: { value: new T.Vector3() }, uFok: { value: new T.Vector3() }, uJr: { value: 2 }, uPtg: { value: 0 } };
-export const tembus = (m, lain) => { m.onBeforeCompile = s => { Object.assign(s.uniforms, TEMBUS, lain); s.vertexShader = s.vertexShader.replace('void main() {', 'attribute float aras; varying float vAras; varying vec3 vDn;\nvoid main() {').replace('#include <begin_vertex>', '#include <begin_vertex>\n vAras = aras; vDn = (modelMatrix * vec4(transformed, 1.)).xyz;');
+export const tembus = (m, lain) => { m.onBeforeCompile = s => { gelapkan(s); Object.assign(s.uniforms, TEMBUS, lain); s.vertexShader = s.vertexShader.replace('void main() {', 'attribute float aras; varying float vAras; varying vec3 vDn;\nvoid main() {').replace('#include <begin_vertex>', '#include <begin_vertex>\n vAras = aras; vDn = (modelMatrix * vec4(transformed, 1.)).xyz;');
   s.fragmentShader = s.fragmentShader.replace('void main() {', `varying float vAras; varying vec3 vDn; uniform vec3 uKam, uFok; uniform float uJr, uPtg;
 void main() { if (uPtg > .01) { vec3 d = uFok - uKam; float L = length(d); d /= L; vec3 q = vDn - uKam; float t = dot(q, d), j = length(q - d * t), R = uJr * max(.25, t / L);
  float k = (1. - smoothstep(R * .72, R, j)) * (1. - smoothstep(L - .75, L - .4, t)) * smoothstep(vAras, vAras + .1, vDn.y) * uPtg;
@@ -26,7 +34,7 @@ void main() { if (uPtg > .01) { vec3 d = uFok - uKam; float L = length(d); d /= 
 export class Pejabat {
   constructor(scene) {
     this.s = scene; this.g = []; this.halang = []; this.meja = []; this.lampu = []; this.kerusi = []; this.pintu = []; this.t = 0;
-    this.cahaya(); this.kulit(); this.bilikKetua(); this.dapur(); this.santai(); this.katil(); this.hiasan(); binaSolat(this); binaRumahBos(this); this.gabung(); this.lukisLangit();
+    this.cahaya(); this.kulit(); this.bilikKetua(); this.dapur(); this.santai(); this.katil(); this.hiasan(); binaSolat(this); binaRumahBos(this); for (const [x, s] of [[-8.6, 23], [-2.6, 23], [6.6, 22]]) pasangAircon(this, x, 3.34, -D, s); pasangAircon(this, 14.2, 3.3, -D, 20, true); this.gabung(); this.lukisLangit();
   }
   // ---- alat binaan (semua perabot statik digabung jadi satu mesh supaya laju)
   tambah(geo, warna, x, y, z, ry = 0, rx = 0, rz = 0, ke = this.g) {
@@ -89,22 +97,21 @@ export class Pejabat {
     const k = new T.Mesh(new T.PlaneGeometry(L, h - bawah), this.kaca()); k.position.set(x, bawah + (h - bawah) / 2, z); k.rotation.y = ry; this.s.add(k); if (halang) this.blok(x, z, Math.abs(x2 - x1) + .14, Math.abs(z2 - z1) + .14);
   }
   plak(teks, w, h, x, y, z, ry, w1, w2 = '#fff', px = 74) { const t = kanvas(Math.round(512 * w / h / 4) * 2, 256, (c, W, H) => { c.fillStyle = w1; c.beginPath(); c.roundRect(4, 4, W - 8, H - 8, 40); c.fill(); c.strokeStyle = '#ffd98a'; c.lineWidth = 9; c.beginPath(); c.roundRect(14, 14, W - 28, H - 28, 32); c.stroke(); c.fillStyle = w2; c.font = `${px * 1.7}px Bangers`; c.letterSpacing = '5px'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(teks, W / 2, H / 2 + 8, W - 70); }); const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map: t, transparent: true })); m.position.set(x, y, z); m.rotation.y = ry; this.s.add(m); this.plakK ??= []; this.plakK.push(m); tembus(m.material); return m; }
-  papanNama() {
-    const t = kanvas(2048, 420, (c, w, h) => { c.textAlign = 'center'; c.textBaseline = 'middle';
-      const tulis = (s, y, sz, w1, w2) => { c.font = `${sz}px Bangers`; c.lineJoin = 'round'; for (const [b, l] of [[70, 26], [34, 16]]) { c.shadowColor = w1; c.shadowBlur = b; c.strokeStyle = w1; c.lineWidth = l; c.globalAlpha = .55; c.strokeText(s, w / 2, y); } c.globalAlpha = 1; c.shadowBlur = 18; c.strokeStyle = w2; c.lineWidth = 9; c.strokeText(s, w / 2, y); c.shadowBlur = 0; c.fillStyle = '#fff'; c.fillText(s, w / 2, y); };
-      c.letterSpacing = '14px'; tulis('GENIUS DIGITAL HQ', h / 2, 215, '#ff4fa3', '#ff9fd0'); });
-    const alas = new T.Mesh(new RoundedBoxGeometry(7.2, 1.3, .14, 3, .06), toon({ color: '#2c2158' })); alas.position.set(-1.5, 4.3, -D - .1); this.s.add(alas);
-    this.neon = new T.Mesh(new T.PlaneGeometry(6.3, 1.292), new T.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false })); this.neon.position.set(-1.5, 4.3, -D - .02); this.s.add(this.neon);
-    this.cahayaNeon = new T.PointLight('#ff5fae', 3, 7, 1.6); for (const q of [-3.6, .6]) this.kotak(.1, .4, .1, q, TW, -D - .1, '#5b4b9a', .01); this.cahayaNeon.position.set(-1.5, 3.6, -6.4); this.s.add(this.cahayaNeon);
+  papanNama() { // papan nama rasmi: logo syarikat + tulisan formal, cahaya tetap (tidak berkelip)
+    const t = kanvas(2048, 370, (c, w, h) => { const g = c.createLinearGradient(0, 0, w, 0); g.addColorStop(0, '#0d2f7a'); g.addColorStop(1, '#0a1f55'); c.fillStyle = g; c.fillRect(0, 0, w, h); c.strokeStyle = '#2fc3ff'; c.lineWidth = 8; c.strokeRect(20, 20, w - 40, h - 40); c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillStyle = '#ffffff'; c.letterSpacing = '8px'; c.font = '800 142px Montserrat'; c.fillText('GENIUS DIGITAL HQ', 398, h / 2 + 8, w - 398 - 70); });
+    const alas = new T.Mesh(new RoundedBoxGeometry(7.4, 1.38, .14, 3, .05), toon({ color: '#dfe9ff' })); alas.position.set(-1.5, 4.3, -D - .1); this.s.add(alas);
+    const pn = new T.Mesh(new T.PlaneGeometry(7.2, 1.3), new T.MeshBasicMaterial({ map: t })); pn.position.set(-1.5, 4.3, -D - .024); this.s.add(pn);
+    const lg = new T.TextureLoader().load('aset/logo.webp'); lg.colorSpace = T.SRGBColorSpace; lg.anisotropy = 8; const L = new T.Mesh(new T.PlaneGeometry(1.06, 1.06), new T.MeshBasicMaterial({ map: lg, transparent: true })); L.position.set(-4.36, 4.3, -D - .012); this.s.add(L);
+    this.cahayaPapan = new T.PointLight('#bfe0ff', 3, 7, 1.6); for (const q of [-3.6, .6]) this.kotak(.1, .4, .1, q, TW, -D - .1, '#5b4b9a', .01); this.cahayaPapan.position.set(-1.5, 3.6, -6.4); this.s.add(this.cahayaPapan);
   }
   lukisLangit() {
     const w = jamDinding(), j = w.j + w.m / 60; this.jam = j;
     const malam = j < 6.4 || j >= 19.6, senja = (j >= 18 && j < 19.6) || (j >= 6.4 && j < 7.6); this.suasana = malam ? 'malam' : senja ? 'senja' : 'siang';
     this.bandar.suasana(this.suasana);
     const S = { siang: [2.0, 2.0, '#fff4e2', '#ffffff', '#d9c4e6', '#cfe6ff'], senja: [1.55, 1.9, '#ffb98f', '#ffe3e6', '#b493c8', '#f6b8c4'], malam: [1.25, 1.15, '#c9c6ff', '#cfc8ff', '#7d62a8', '#231c4d'] }[this.suasana];
-    this.hemi.intensity = S[0]; this.matahari.intensity = S[1]; this.matahari.color.set(S[2]); this.hemi.color.set(S[3]); this.hemi.groundColor.set(S[4]); this.s.background = new T.Color(S[5]); this.malam = malam; this.lampu.forEach(l => l.intensity = malam ? l.userData.m : l.userData.m * .25);
+    this.hemi.intensity = S[0]; this.matahari.intensity = S[1]; this.matahari.color.set(S[2]); this.hemi.color.set(S[3]); this.hemi.groundColor.set(S[4]); this.s.background = new T.Color(S[5]); this.malam = malam; this.lampu.forEach(l => l.intensity = (malam ? l.userData.m : l.userData.m * .25) * (l.userData.k ?? 1));
   }
-  lampuTitik(x, y, z, warna, m, jauh = 5) { const l = new T.PointLight(warna, m, jauh, 1.5); l.position.set(x, y, z); l.userData.m = m; l.intensity = this.malam ? m : m * .25; this.lampu.push(l); this.s.add(l); }
+  lampuTitik(x, y, z, warna, m, jauh = 5) { const l = new T.PointLight(warna, m, jauh, 1.5); l.position.set(x, y, z); l.userData.m = m; l.intensity = this.malam ? m : m * .25; this.lampu.push(l); this.s.add(l); return l; }
 
   // ---- meja kerja: ditambah sendiri bila ada agent baru. Setiap meja ada panel dan papan nama.
   tambahMeja(warna = '#7c5cff', ketua) {
@@ -242,11 +249,11 @@ export class Pejabat {
     L.slice(0, 6).forEach((b, i) => { const y = 176 + i * 104; c.fillStyle = b.warna; c.font = '44px Bangers'; c.fillText(b.nama, 46, y, 700); c.fillStyle = '#8c83a8'; c.font = '700 28px "Comic Neue"'; c.fillText(b.masa, 1080, y); c.fillStyle = '#2a2146'; c.font = '700 34px "Comic Neue"'; let t = b.teks; while (c.measureText(t).width > 1180) t = t.slice(0, -4).trimEnd() + '…'; c.fillText(t, 46, y + 42); }); this.papanT.needsUpdate = true;
   }
   maju(dt) {
-    this.t += dt; const b = 1 + Math.sin(this.t * 2.2) * .05 + (Math.sin(this.t * 31) > .985 ? -.35 : 0); this.neon.material.opacity = Math.min(1, b); this.cahayaNeon.intensity = (this.malam ? 9 : 2.5) * b;
+    this.t += dt; this.cahayaPapan.intensity = this.malam ? 7 : 2;
     this.led.forEach((m, i) => m.visible = Math.sin(this.t * (3 + i % 5) + i * 1.9) > -.35); const d = jamDinding(), mn = d.m + d.s / 60; this.jarum[0].rotation.z = -(d.j % 12 + mn / 60) / 12 * 6.2832; this.jarum[1].rotation.z = -mn / 60 * 6.2832; this.jarum[2].rotation.z = -d.s / 60 * 6.2832; if (this._jd !== d.s) { this._jd = d.s; this.lukisDigital(d); }
     this.tl = (this.tl || 0) + dt; if (this.tl > 120) { this.tl = 0; this.lukisLangit(); } this.tidur.forEach(k => { if (k.tuju || k.tarik > .01) this.selimut(k, dt); });
     for (const p of this.pintu) { p.paksa -= dt; const b = p.paksa > 0 || this.orang?.some(o => Math.hypot(o.x - p.x, o.z - p.z) < 1.25); p.q += ((b ? 1 : 0) - p.q) * Math.min(1, dt * 5); p.m.position.x = p.x + p.dx * p.w * .96 * p.q; p.m.position.z = p.z + p.dz * p.w * .96 * p.q; }
-    this.bandar.maju(dt); majuSolat(this, dt); majuRumahBos(this, dt); majuLangsir(this, dt); this.almariBos.maju(dt); this.almari.maju(dt); const tv = this.tv; tv.maju(dt); this.cahayaTV.intensity = (tv.hidup || tv.main ? 1 : .25) * (this.malam ? 7 : 1.6) * (.85 + Math.sin(this.t * 7) * .1 + Math.sin(this.t * 2.3) * .08);
+    this.bandar.maju(dt); majuSolat(this, dt); majuRumahBos(this, dt); majuLangsir(this, dt); majuAircon(this, dt); this.almariBos.maju(dt); this.almari.maju(dt); const tv = this.tv; tv.maju(dt); this.cahayaTV.intensity = (tv.hidup || tv.main ? 1 : .25) * (this.malam ? 7 : 1.6) * (.85 + Math.sin(this.t * 7) * .1 + Math.sin(this.t * 2.3) * .08);
     if (this.buih.visible) { const m = this._m ??= new T.Matrix4(); for (let i = 0; i < 16; i++) { const k = .5 + .5 * Math.sin(this.t * 3 + i * 2.1); m.makeScale(k, k, k).setPosition(11.46 + Math.cos(i * 2.4) * .16, .955 + (i % 3) * .015, this.sinki.z + Math.sin(i * 2.4) * .2); this.buih.setMatrixAt(i, m); } this.buih.instanceMatrix.needsUpdate = true; this.pancut.scale.x = this.pancut.scale.z = 1 + Math.sin(this.t * 40) * .12; }
   }
 }

@@ -252,7 +252,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.se
 let versi; const semak = async () => { try { const v = (await (await fetch('version.json?' + Date.now(), { cache: 'no-store' })).json()).v; if (versi && v !== versi) { SS('tahap', null); const isi = document.activeElement?.matches('input'); if (isi) return; location.reload(); } versi = v; } catch { } }; semak(); setInterval(semak, 60000); document.addEventListener('visibilitychange', () => { if (!document.hidden) { akhir = performance.now(); semak(); } });
 
 (async () => {
-  try { await Promise.all([document.fonts.load('60px Bangers'), document.fonts.load('700 40px "Comic Neue"')]); } catch { }
+  try { await Promise.all([document.fonts.load('60px Bangers'), document.fonts.load('800 60px Montserrat'), document.fonts.load('700 40px "Comic Neue"')]); } catch { }
   W.pj = new Pejabat(sc); W.luarM = binaLuar(W.pj); W.peta = new Peta(W.pj); await muatGerak('aset/gerak.json'); $('#bar i').style.width = '20%'; requestAnimationFrame(bingkai);
   const ingat = data.kunci && LS('ahli'), L = ingat || tempatan(); jumlah = L.length; await senarai(L, true); await aturKeluarga(); $('#bar i').style.width = '100%'; if (uji) setTahap(2); else ukur(); sedia = true; akhir = performance.now(); $('#muat').classList.add('siap'); data.mula();
   setInterval(() => { if (W.live) SS('ahli', W.agents.filter(a => !a.rumah).map(({ id, nama, tugas }) => ({ id, nama, tugas }))); }, 15000);
