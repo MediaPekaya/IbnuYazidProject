@@ -10,7 +10,6 @@ on:
       - 'sistem-sumbangan-iftar/**'
       - 'templates/carousel-permata-camar/**'
       - 'sistem-kalendar-nota/apk/**'
-      - 'genius-hq/**'
       - '.github/workflows/iftar-camar-web.yml'
 
 permissions:
@@ -46,10 +45,10 @@ jobs:
           echo "{\"v\":\"${GITHUB_SHA}\"}" > pages/docs/medsocpermatacamar/version.json
           # Aplikasi Android Kalendar Nota (muat turun terus, tanpa Play Store)
           mkdir -p pages/docs/kalendar-nota && cp src/sistem-kalendar-nota/apk/KalendarNota.apk pages/docs/kalendar-nota/
-          # GENIUS DIGITAL HQ (pejabat maya agent AI) -> /genius-hq/
-          mkdir -p pages/docs/genius-hq
-          rsync -a --delete --exclude node_modules --exclude src --exclude relay --exclude alat --exclude 'package*.json' --exclude README.md --exclude .gitignore src/genius-hq/ pages/docs/genius-hq/
-          echo "{\"v\":\"${GITHUB_SHA}\"}" > pages/docs/genius-hq/version.json
+          # GENIUS DIGITAL HQ kini di Firebase Hosting; link lama ubah hala sahaja
+          rm -rf pages/docs/genius-hq && mkdir -p pages/docs/genius-hq
+          printf '<!DOCTYPE html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=%s"><script>navigator.serviceWorker&&navigator.serviceWorker.getRegistrations().then(function(r){r.forEach(function(x){if(x.scope.indexOf("/genius-hq/")>0)x.unregister()})});location.replace("%s")</script><a href="%s">GENIUS DIGITAL HQ</a>' https://genius-digital-hq.web.app/ https://genius-digital-hq.web.app/ https://genius-digital-hq.web.app/ > pages/docs/genius-hq/index.html
+          echo "{\"v\":\"pindah\"}" > pages/docs/genius-hq/version.json
           # link lama -> link baharu
           rm -rf pages/docs/carousel-camar && mkdir -p pages/docs/carousel-camar
           printf '<!DOCTYPE html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=../medsocpermatacamar/"><link rel="canonical" href="../medsocpermatacamar/"><script>location.replace("../medsocpermatacamar/")</script><a href="../medsocpermatacamar/">MedSoc Permata Camar</a>' > pages/docs/carousel-camar/index.html
