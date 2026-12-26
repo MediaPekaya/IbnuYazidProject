@@ -1,0 +1,36 @@
+// Data sebenar dari OpenBot melalui penghantar baca-sahaja. Kunci kekal dalam pelayar ini sahaja.
+const RELAY = ''; // alamat penghantar baca-sahaja (relay/), kosong = belum dipasang
+const LS = k => { try { return JSON.parse(localStorage.getItem('hq_' + k)); } catch { return null; } }, SS = (k, v) => { try { v == null ? localStorage.removeItem('hq_' + k) : localStorage.setItem('hq_' + k, JSON.stringify(v)); } catch { } };
+export { LS, SS };
+export const ASAL = [
+  { id: 'ketua', nama: 'Ketua Pejabat', tugas: 'Agih kerja dan gabung laporan' }, { id: 'admin', nama: 'Admin', tugas: 'Jadual, fail dan dokumen' }, { id: 'marketing', nama: 'Marketing', tugas: 'Ayat jualan dan kempen' },
+  { id: 'penyelidik', nama: 'Penyelidik', tugas: 'Cari maklumat dan sumber' }, { id: 'media', nama: 'Media', tugas: 'Poster, video dan suara' },
+];
+export const bersih = s => String(s || '').replace(/```[\s\S]*?```/g, ' (kod) ').replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[*_`#>|]+/g, '').replace(/^\s*[-•]\s*/gm, '').replace(/[A-Z]:\\\S+/g, '(fail)').replace(/\s+/g, ' ').trim();
+
+export class Sambungan {
+  constructor(cb) { this.cb = cb; this.siri = 0; this.nama = LS('nama') || {}; this.gagal = 0; }
+  get kunci() { return LS('kunci'); }
+  static urai(url, kunci) { const m = String(url).match(/(mcp-[A-Za-z0-9_-]{10,80})/); const k = String(kunci).trim().replace(/^(Authorization:\s*)?Bearer\s+/i, ''); if (!m) throw Error('Alamat MCP tak betul. Ia bermula dengan https://signal.openbot.run/v1/mcp/mcp-…'); if (k.length < 12 || /\s/.test(k)) throw Error('Kunci tak lengkap.'); return { id: m[1], k }; }
+  async panggil(alat, arg = {}, c = this.kunci) {
+    if (!RELAY) throw Error('Sambungan mesej sebenar belum dibuka. Aplikasi akan kemas kini sendiri bila siap.');
+    const r = await fetch(RELAY, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + c.k, 'X-Hq-Mcp': c.id }, body: JSON.stringify({ alat, arg }), signal: AbortSignal.timeout?.(20000), referrerPolicy: 'no-referrer', cache: 'no-store' });
+    if (r.status === 401 || r.status === 403) throw Object.assign(Error('Kunci ditolak oleh OpenBot.'), { tolak: 1 }); if (!r.ok) throw Error('OpenBot tak menjawab (' + r.status + ').'); const j = await r.json(); if (j.error || j.result?.isError) throw Error(j.error?.message || j.result?.content?.[0]?.text || 'Ralat OpenBot'); return j.result.structuredContent || {};
+  }
+  async uji(c) { const s = await this.panggil('list_channels', {}, c); if (!s.channels?.length) throw Error('Kunci betul, tapi tiada channel yang dikongsi. Tick channel Genius Digital HQ semasa buat sambungan.'); return s.channels; }
+  mula() { this.henti(); if (!this.kunci) { this.cb.status('sim'); return; } this.cb.status('sambung'); this.hidup = true; this.pusing(); }
+  henti() { this.hidup = false; clearTimeout(this.tm); }
+  async pusing() {
+    if (!this.hidup) return; try { await this.ambil(); this.gagal = 0; if (this.hidup) this.cb.status('live'); } catch (e) { this.gagal++; this.cb.status(e.tolak ? 'tolak' : 'putus', e.message); }
+    if (this.hidup) this.tm = setTimeout(() => this.pusing(), Math.min(120000, (document.hidden ? 45000 : 6000) * Math.pow(1.7, Math.min(5, this.gagal))));
+  }
+  async ambil() {
+    const n = this.kali = (this.kali || 0) + 1;
+    if (n % 5 === 1) { const [c, a] = await Promise.all([this.panggil('list_channels'), this.panggil('list_agents').catch(() => ({ agents: [] }))]); const ch = c.channels?.find(x => /genius/i.test(x.name)) || c.channels?.[0]; if (!ch) throw Error('Tiada channel dikongsi.'); this.ch = ch; for (const x of a.agents || []) this.nama[x.id] = { nama: x.name, tugas: x.title || '' }; }
+    const m = await this.panggil('read_channel', { channelId: this.ch.id, limit: 30 }), ms = (m.messages || []).sort((a, b) => a.sequence - b.sequence);
+    // ahli yang kunci tak nampak namanya: padankan dengan nama penulis mesej
+    const ahli = this.ch.members.map(x => x.agentId), tahu = new Set(ahli.map(i => this.nama[i]?.nama).filter(Boolean)), tiada = ahli.filter(i => !this.nama[i]), penulis = [...new Set(ms.map(x => x.author))].filter(x => x && !tahu.has(x) && !/^(you|owner|user|anda|bos)$/i.test(x) && !/^MCP/i.test(x)); if (tiada.length === 1 && penulis.length === 1) this.nama[tiada[0]] = { nama: penulis[0], tugas: '' }; SS('nama', this.nama);
+    this.cb.ahli(ahli.map(i => ({ id: i, nama: this.nama[i]?.nama || 'Agent ' + i.slice(-4).toUpperCase(), tugas: this.nama[i]?.tugas || 'Ahli baru', ketua: i === this.ch.leadAgentId })));
+    const baru = ms.filter(x => x.sequence > this.siri && x.text?.trim()).map(x => ({ siri: x.sequence, siapa: x.author, teks: bersih(x.text), masa: x.createdAt })), awal = !this.siri; if (ms.length) this.siri = Math.max(this.siri, ms[ms.length - 1].sequence); if (baru.length) this.cb.mesej(baru, awal);
+  }
+}
