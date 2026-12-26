@@ -9,7 +9,7 @@ Live: https://genius-digital-hq.web.app
 - Auto kemas kini: `terbit.sh` tulis `version.json`, aplikasi semak dan muat semula sendiri.
 - Imej: 4K, 2K atau 1080p. Auto uji kad grafik dan pilih yang paling tajam yang masih muat 60 fps.
 - Bilik: butang Bilik bawa kamera ke 9 ruang (`BILIK` dalam `src/main.js`). Dinding antara kamera dan watak lut sendiri (`tembus` dalam `src/pejabat.js`).
-- Watak: `PILIHAN` dalam `src/main.js`, pengguna tukar pada kad agent. Lima watak muslimah dibina oleh `alat/muslimah.py` (Blender) dan ada mesh `Rambut`, `Tudung`, `Telekung`. Lima watak lelaki (serban, kafiyeh, jubah, ridak, langit) dibina oleh `alat/muslimin.py`, penutup kepala dalam mesh `Kopiah`, pelitup muka dalam `Pelitup` (dibuka masa makan minum). Adam dan Hakim guna model asas + `binaKopiah`.
+- Watak: `PILIHAN` dalam `src/main.js`, pengguna tukar pada kad agent. Enam watak muslimah dibina oleh `alat/muslimah.py` (Blender; `muslimah-salwani` khas untuk isteri bos) dan ada mesh `Rambut`, `Tudung`, `Telekung`. Lima watak lelaki (serban, kafiyeh, jubah, ridak, langit) dibina oleh `alat/muslimin.py`, penutup kepala dalam mesh `Kopiah`, pelitup muka dalam `Pelitup` (dibuka masa makan minum). Adam dan Hakim guna model asas + `binaKopiah`.
 - Muslim = watak bertudung atau berkopiah (`Agent.muslim`). Hanya mereka solat: buka kasut, wuduk, telekung, ambil dan bentang sejadah, solat ikut rakaat (jemaah jika lebih seorang), doa, lipat, simpan. Semua dalam `src/solat.js`. Waktu solat ialah anggaran kiraan untuk Kuala Lumpur.
 - Sebelum tidur, tudung atau kopiah disimpan dalam almari dan dipakai semula selepas bangun.
 - Nama dan jawatan: Tetapan > Nama & jawatan (`setNama`, `jawatan`), keluar pada meja, kad dan papan. Kenderaan setiap orang dipilih di situ juga.
@@ -25,3 +25,9 @@ Live: https://genius-digital-hq.web.app
 - Watak: model contoh VRoid, CC0 (melalui github.com/madjin/vrm-samples).
 - Gerakan: CMU Graphics Lab Motion Capture Database, mocap.cs.cmu.edu (dana NSF EIA-0196217).
 - three.js dan @pixiv/three-vrm: MIT. Fon Bangers dan Comic Neue: SIL OFL.
+
+## Bos dan isteri
+- Lalai: bos `Izzul` (`lelaki-serban`) dan isteri `Salwani` (`muslimah-salwani`: tudung navy labuh, niqab hitam, abaya belah tengah). Tukar di Tetapan > Bos & keluarga.
+- Agent OpenBot yang senama dengan bos atau isteri memakai watak rumah itu (`perananRumah` dalam `src/main.js`), jadi mesejnya keluar dari mulut watak tersebut dan tiada watak berganda.
+- `src/keluarga.js`: `roundStaf` (tanya setiap staf), `mesyuarat` (kumpul depan papan kerja), `ikutSuami` dan `bawaMinum` (Salwani teman suami). Jawapan staf datang dari `W.laporKerja`: mesej channel terakhir dia atau aktiviti sebenar dalam pejabat, tiada rekaan.
+- `src/langsir.js`: semua langsir tutup sendiri waktu malam (`pj.malam`) dan buka semula waktu pagi.

@@ -5,6 +5,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 
 import { Bandar } from './bandar.js';
 import { TV } from './tv.js';
+import { pasangLangsir, majuLangsir } from './langsir.js';
 import { binaRumahBos, majuRumahBos, ZPB } from './rumahbos.js';
 import { jamDinding, teksJam, teksTarikh } from './masa.js';
 import { binaSolat, binaAlmari, majuSolat, XS, ZB, ZD, ZP, ZPW } from './solat.js';
@@ -16,7 +17,7 @@ export const toon = o => new T.MeshToonMaterial({ gradientMap: gradasi(), ...o }
 
 // Dinding lutsinar: apa-apa yang menghalang antara kamera dan orang/bilik yang dilihat dibuka lembut (macam rumah anak patung).
 export const TEMBUS = { uKam: { value: new T.Vector3() }, uFok: { value: new T.Vector3() }, uJr: { value: 2 }, uPtg: { value: 0 } };
-export const tembus = m => { m.onBeforeCompile = s => { Object.assign(s.uniforms, TEMBUS); s.vertexShader = s.vertexShader.replace('void main() {', 'attribute float aras; varying float vAras; varying vec3 vDn;\nvoid main() {').replace('#include <begin_vertex>', '#include <begin_vertex>\n vAras = aras; vDn = (modelMatrix * vec4(transformed, 1.)).xyz;');
+export const tembus = (m, lain) => { m.onBeforeCompile = s => { Object.assign(s.uniforms, TEMBUS, lain); s.vertexShader = s.vertexShader.replace('void main() {', 'attribute float aras; varying float vAras; varying vec3 vDn;\nvoid main() {').replace('#include <begin_vertex>', '#include <begin_vertex>\n vAras = aras; vDn = (modelMatrix * vec4(transformed, 1.)).xyz;');
   s.fragmentShader = s.fragmentShader.replace('void main() {', `varying float vAras; varying vec3 vDn; uniform vec3 uKam, uFok; uniform float uJr, uPtg;
 void main() { if (uPtg > .01) { vec3 d = uFok - uKam; float L = length(d); d /= L; vec3 q = vDn - uKam; float t = dot(q, d), j = length(q - d * t), R = uJr * max(.25, t / L);
  float k = (1. - smoothstep(R * .72, R, j)) * (1. - smoothstep(L - .75, L - .4, t)) * smoothstep(vAras, vAras + .1, vDn.y) * uPtg;
@@ -63,7 +64,7 @@ export class Pejabat {
     this.kotak(W * 2 + .5, .72, bw, 0, 0, zb, dw, .01); this.kotak(W * 2 + .5, .42, bw, 0, TW - .42, zb, dw, .01); this.kotak(W * 2 + .5, .1, bw + .06, 0, 0, zb + .02, dk, .01); this.kotak(W * 2 + .56, .1, bw + .1, 0, TW, zb, dk, .02);
     for (const [a, b] of [[-W, -11.7], [1.35, 4.7], [11.7, W]]) this.kotak(b - a, TW, bw, (a + b) / 2, 0, zb, dw, .005);
     for (const [a, b] of tingkap) { const n = Math.round((b - a) / 2.2); for (let i = 0; i <= n; i++) this.kotak(.08, 2.4, .14, a + (b - a) * i / n, .7, -D - .06, '#ffffff', .01); this.kotak(b - a + .1, .07, .24, (a + b) / 2, .7, -D + .02, '#ffffff', .02); this.kotak(b - a, .05, .1, (a + b) / 2, 2.35, -D - .06, '#ffffff', .01);
-      for (const q of [a + .16, b - .16]) for (let k = 0; k < 5; k++) this.silinder(.06, .075, 2.5, q + (q < (a + b) / 2 ? 1 : -1) * k * .1, .62, -D + .16, k % 2 ? '#ffd3e2' : '#ffe6ef', undefined, 8); this.silinder(.025, .025, 0, 0, 0, 0, '#fff'); }
+      pasangLangsir(this, a, b, { z: -D + .22, atas: 3.12, bawah: .5, tepi: '#ff9fc0', buka: .8 }); this.tambah(new T.CylinderGeometry(.028, .028, b - a + .3, 10), '#d9a94a', (a + b) / 2, 3.15, -D + .2, 0, 0, PI / 2); for (const q of [a - .15, b + .15]) this.bola(.055, q, 3.15, -D + .2, '#d9a94a'); }
     const kc = new T.MeshBasicMaterial({ color: '#dff3ff', transparent: true, opacity: .10, depthWrite: false }); for (const [a, b] of tingkap) { const m = new T.Mesh(new T.PlaneGeometry(b - a, 2.4), kc); m.position.set((a + b) / 2, 1.9, -D - .1); this.s.add(m); }
     this.bandar = new Bandar(this.s);
     // dinding kiri & kanan (depan rendah supaya nampak dari kamera)
@@ -231,7 +232,7 @@ export class Pejabat {
     this.jamG.add(new T.Mesh(new T.CircleGeometry(.3, 40), new T.MeshBasicMaterial({ map: jt }))); const jr = (l, w, c) => { const g = new T.PlaneGeometry(w, l); g.translate(0, l / 2 - .02, .01); const m = new T.Mesh(g, new T.MeshBasicMaterial({ color: c })); this.jamG.add(m); return m; }; this.jarum = [jr(.14, .028, '#3a3166'), jr(.2, .018, '#ff5f9e')]; this.jarum.push(jr(.23, .009, '#2fc49a')); this.jamG.position.set(1.98, 3.0, -D + .05); this.jamG.scale.setScalar(1.05); this.s.add(this.jamG);
     this.kotak(1.24, .56, .07, 3.36, 2.72, -D + .03, '#2a2146', .06); this.jdC = document.createElement('canvas'); this.jdC.width = 768; this.jdC.height = 320; this.jdT = new T.CanvasTexture(this.jdC); this.jdT.colorSpace = T.SRGBColorSpace; this.jamD = new T.Mesh(new T.PlaneGeometry(1.14, .475), new T.MeshBasicMaterial({ map: this.jdT })); this.jamD.position.set(3.36, 3.0, -D + .072); this.s.add(this.jamD);
     // tali lampu kecil di tingkap
-    const n = 34, G = new T.SphereGeometry(.035, 8, 6), im = new T.InstancedMesh(G, new T.MeshBasicMaterial(), n), m4 = new T.Matrix4(); for (let i = 0; i < n; i++) { const u = i / (n - 1), x = -11.6 + u * 12.9; m4.setPosition(x, 3.02 - Math.abs(Math.sin(u * PI * 5)) * .22, -D + .1); im.setMatrixAt(i, m4); im.setColorAt(i, new T.Color(['#ffd98a', '#ff9fd0', '#9fe0ff'][i % 3])); } this.s.add(im);
+    const n = 34, G = new T.SphereGeometry(.035, 8, 6), im = new T.InstancedMesh(G, new T.MeshBasicMaterial(), n), m4 = new T.Matrix4(); for (let i = 0; i < n; i++) { const u = i / (n - 1), x = -11.6 + u * 12.9; m4.setPosition(x, 3.02 - Math.abs(Math.sin(u * PI * 5)) * .22, -D + .33); im.setMatrixAt(i, m4); im.setColorAt(i, new T.Color(['#ffd98a', '#ff9fd0', '#9fe0ff'][i % 3])); } this.s.add(im);
     this.lampuTitik(-7, 2.7, -3, '#ffe0b8', 5, 8); this.lampuTitik(-1, 2.7, -3, '#ffe0b8', 5, 8);
   }
   lukisDigital(d) { const c = this.jdC.getContext('2d'), t = teksJam().split(' '); c.fillStyle = '#0d1f1c'; c.fillRect(0, 0, 768, 320); c.textBaseline = 'middle'; c.font = '700 176px Bangers'; c.letterSpacing = '8px'; c.shadowColor = '#4dffc3'; c.shadowBlur = 26; c.fillStyle = '#8affdc'; const w = c.measureText(t[0]).width, u = t[1] ? 118 : 0; let x = 384 - (w + u) / 2; c.textAlign = 'left'; const [a, b] = t[0].split(':'); c.fillText(a, x, 128); x += c.measureText(a).width; c.globalAlpha = d.s % 2 ? .3 : 1; c.fillText(':', x, 122); c.globalAlpha = 1; x += c.measureText(':').width; c.fillText(b, x, 128); x += c.measureText(b).width + 14; c.shadowBlur = 0; if (t[1]) { c.font = '700 54px "Comic Neue"'; c.letterSpacing = '0px'; c.fillText(t[1], x, 156); } c.font = '700 44px "Comic Neue"'; c.letterSpacing = '0px'; c.textAlign = 'center'; c.fillStyle = '#7fb8a8'; c.fillText(teksTarikh(), 384, 266, 720); this.jdT.needsUpdate = true; }
@@ -245,7 +246,7 @@ export class Pejabat {
     this.led.forEach((m, i) => m.visible = Math.sin(this.t * (3 + i % 5) + i * 1.9) > -.35); const d = jamDinding(), mn = d.m + d.s / 60; this.jarum[0].rotation.z = -(d.j % 12 + mn / 60) / 12 * 6.2832; this.jarum[1].rotation.z = -mn / 60 * 6.2832; this.jarum[2].rotation.z = -d.s / 60 * 6.2832; if (this._jd !== d.s) { this._jd = d.s; this.lukisDigital(d); }
     this.tl = (this.tl || 0) + dt; if (this.tl > 120) { this.tl = 0; this.lukisLangit(); } this.tidur.forEach(k => { if (k.tuju || k.tarik > .01) this.selimut(k, dt); });
     for (const p of this.pintu) { p.paksa -= dt; const b = p.paksa > 0 || this.orang?.some(o => Math.hypot(o.x - p.x, o.z - p.z) < 1.25); p.q += ((b ? 1 : 0) - p.q) * Math.min(1, dt * 5); p.m.position.x = p.x + p.dx * p.w * .96 * p.q; p.m.position.z = p.z + p.dz * p.w * .96 * p.q; }
-    this.bandar.maju(dt); majuSolat(this, dt); majuRumahBos(this, dt); this.almariBos.maju(dt); this.almari.maju(dt); const tv = this.tv; tv.maju(dt); this.cahayaTV.intensity = (tv.hidup || tv.main ? 1 : .25) * (this.malam ? 7 : 1.6) * (.85 + Math.sin(this.t * 7) * .1 + Math.sin(this.t * 2.3) * .08);
+    this.bandar.maju(dt); majuSolat(this, dt); majuRumahBos(this, dt); majuLangsir(this, dt); this.almariBos.maju(dt); this.almari.maju(dt); const tv = this.tv; tv.maju(dt); this.cahayaTV.intensity = (tv.hidup || tv.main ? 1 : .25) * (this.malam ? 7 : 1.6) * (.85 + Math.sin(this.t * 7) * .1 + Math.sin(this.t * 2.3) * .08);
     if (this.buih.visible) { const m = this._m ??= new T.Matrix4(); for (let i = 0; i < 16; i++) { const k = .5 + .5 * Math.sin(this.t * 3 + i * 2.1); m.makeScale(k, k, k).setPosition(11.46 + Math.cos(i * 2.4) * .16, .955 + (i % 3) * .015, this.sinki.z + Math.sin(i * 2.4) * .2); this.buih.setMatrixAt(i, m); } this.buih.instanceMatrix.needsUpdate = true; this.pancut.scale.x = this.pancut.scale.z = 1 + Math.sin(this.t * 40) * .12; }
   }
 }
