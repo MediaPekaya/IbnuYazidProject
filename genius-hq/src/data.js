@@ -4,7 +4,7 @@ const LS = k => { try { return JSON.parse(localStorage.getItem('hq_' + k)); } ca
 export { LS, SS };
 export const ASAL = [
   { id: 'ketua', nama: 'Ketua Pejabat', tugas: 'Agih kerja dan gabung laporan' }, { id: 'admin', nama: 'Admin', tugas: 'Jadual, fail dan dokumen' }, { id: 'marketing', nama: 'Marketing', tugas: 'Ayat jualan dan kempen' },
-  { id: 'penyelidik', nama: 'Penyelidik', tugas: 'Cari maklumat dan sumber' }, { id: 'media', nama: 'Media', tugas: 'Poster, video dan suara' },
+  { id: 'penyelidik', nama: 'Penyelidik', tugas: 'Cari maklumat dan sumber' }, { id: 'media', nama: 'Media', tugas: 'Poster, video dan suara' }, { id: 'thalhah', nama: 'Thalhah', tugas: 'Ahli pasukan' },
 ];
 export const bersih = s => String(s || '').replace(/```[\s\S]*?```/g, ' (kod) ').replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[*_`#>|]+/g, '').replace(/^\s*[-•]\s*/gm, '').replace(/[A-Z]:\\\S+/g, '(fail)').replace(/\s+/g, ' ').trim();
 
@@ -13,11 +13,11 @@ export class Sambungan {
   get kunci() { return LS('kunci'); }
   static urai(url, kunci) { const m = String(url).match(/(mcp-[A-Za-z0-9_-]{10,80})/); const k = String(kunci).trim().replace(/^(Authorization:\s*)?Bearer\s+/i, ''); if (!m) throw Error('Alamat MCP tak betul. Ia bermula dengan https://signal.openbot.run/v1/mcp/mcp-…'); if (k.length < 12 || /\s/.test(k)) throw Error('Kunci tak lengkap.'); return { id: m[1], k }; }
   async panggil(alat, arg = {}, c = this.kunci) {
-    let r; try { r = await fetch(RELAY, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + c.k, 'X-Hq-Mcp': c.id }, body: JSON.stringify({ alat, arg }), signal: AbortSignal.timeout?.(20000), referrerPolicy: 'no-referrer', cache: 'no-store' }); } catch { throw Error('Program Genius HQ di PC ni tak dijumpai. Pasang dulu, dan tekan Benarkan kalau pelayar minta akses rangkaian tempatan. Di telefon, office jalan sebagai simulasi.'); }
+    let r; try { r = await fetch(RELAY, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + c.k, 'X-Hq-Mcp': c.id }, body: JSON.stringify({ alat, arg }), signal: AbortSignal.timeout?.(20000), referrerPolicy: 'no-referrer', cache: 'no-store' }); } catch { throw Error('Program Genius HQ di PC ni tak dijumpai. Pasang dulu, dan tekan Benarkan kalau pelayar minta akses rangkaian tempatan. Mesej sebenar hanya keluar di PC yang ada program tu.'); }
     if (r.status === 401 || r.status === 403) throw Object.assign(Error('Kunci ditolak oleh OpenBot.'), { tolak: 1 }); if (!r.ok) throw Error('OpenBot tak menjawab (' + r.status + ').'); const j = await r.json(); if (j.error || j.result?.isError) throw Error(j.error?.message || j.result?.content?.[0]?.text || 'Ralat OpenBot'); return j.result.structuredContent || {};
   }
   async uji(c) { const s = await this.panggil('list_channels', {}, c); if (!s.channels?.length) throw Error('Kunci betul, tapi tiada channel yang dikongsi. Tick channel Genius Digital HQ semasa buat sambungan.'); return s.channels; }
-  mula() { this.henti(); if (!this.kunci) { this.cb.status('sim'); return; } this.cb.status('sambung'); this.hidup = true; this.pusing(); }
+  mula() { this.henti(); if (!this.kunci) { this.cb.status('tiada'); return; } this.cb.status('sambung'); this.hidup = true; this.pusing(); }
   henti() { this.hidup = false; clearTimeout(this.tm); }
   async pusing() {
     if (!this.hidup) return; try { await this.ambil(); this.gagal = 0; if (this.hidup) this.cb.status('live'); } catch (e) { this.gagal++; this.cb.status(e.tolak ? 'tolak' : 'putus', e.message); }

@@ -35,6 +35,7 @@ while ($l.IsListening) {
   $c = $l.GetContext(); $q = $c.Request; $r = $c.Response
   try {
     $r.Headers.Add('Cache-Control', 'no-store'); $r.Headers.Add('Vary', 'Origin'); $r.Headers.Add('X-Content-Type-Options', 'nosniff')
+    if (-not [Net.IPAddress]::IsLoopback($q.RemoteEndPoint.Address)) { Balas $r 403 (Ralat 'Komputer ini sahaja'); continue }
     if ($q.Headers['Origin'] -cne $Asal) { Balas $r 403 (Ralat 'Asal tidak dibenarkan'); continue }
     $r.Headers.Add('Access-Control-Allow-Origin', $Asal)
     if ($q.HttpMethod -eq 'OPTIONS') {

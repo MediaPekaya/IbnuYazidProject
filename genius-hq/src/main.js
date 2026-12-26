@@ -1,10 +1,12 @@
 import * as T from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { muatGerak, Watak, detikKain } from './rangka.js';
-import { Pejabat } from './pejabat.js';
+import { Pejabat, TEMBUS } from './pejabat.js';
+import { waktuKini } from './solat.js';
 import { Agent, Peta } from './hidup.js';
-import { Belon, SEMBANG, KATA, pilih } from './dialog.js';
+import { Belon, pilih } from './dialog.js';
 import { Sambungan, ASAL, LS, SS } from './data.js';
+import { Suara } from './suara.js';
 
 const $ = s => document.querySelector(s), el = (k, c, t) => { const e = document.createElement(k); if (c) e.className = c; if (t != null) e.textContent = t; return e; };
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
@@ -12,10 +14,17 @@ const ringan = matchMedia('(pointer:coarse)').matches || (navigator.deviceMemory
 
 // ---- rupa: agent asal tetap, agent baru dapat rupa sendiri ikut nama
 const WARNA = ['#7c5cff', '#ff5f9e', '#ff9f1c', '#1fb6a6', '#3d8bfd', '#e0526a', '#5fae3c', '#b04fd6'];
-const RUPA = { 'ketua pejabat': ['rompi', '#7c5cff'], admin: ['malam', '#3d6bfd', { stokin: '#2a2140' }], marketing: ['manis', '#ff5f9e', { stokin: '#6b4763' }], penyelidik: ['hud', '#1fa6b6', { warna: { baju: '#bfe6ff' } }], media: ['putih', '#ff8a3d', { stokin: '#3a3454', warna: { baju: '#ffd9b8' } }] };
+const RUPA = { 'ketua pejabat': ['rompi', '#7c5cff'], admin: ['malam', '#3d6bfd', { stokin: '#2a2140' }], marketing: ['manis', '#ff5f9e', { stokin: '#6b4763' }], penyelidik: ['hud', '#1fa6b6', { warna: { baju: '#bfe6ff' } }], media: ['putih', '#ff8a3d', { stokin: '#3a3454', warna: { baju: '#ffd9b8' } }], thalhah: ['muslimah-sakura', '#b03a63', { stokin: '#ffffff' }] };
+// lima watak muslimah (alat/muslimah.py). Agent muslimah guna yang ini sahaja; boleh dipilih untuk mana-mana agent.
+const MUSLIMAH = { 'muslimah-sakura': ['Sakura', '#ffffff'], 'muslimah-salju': ['Salju', '#3a3842'], 'muslimah-puteri': ['Puteri', '#ffffff'], 'muslimah-biru': ['Biru', '#e8eef8'], 'muslimah-raya': ['Raya', '#ffffff'] };
+const LELAKI = new Set(['rompi', 'hud']);
+// watak lelaki Muslim: berkopiah. Yang bertudung dan berkopiah sahaja solat; watak lain tidak.
+const KOPIAH = { 'lelaki-adam': ['Adam', 'rompi', { kopiah: '#ffffff', warna: { rambut: '#5b4a48' } }], 'lelaki-hakim': ['Hakim', 'hud', { kopiah: '#2b2a36', warna: { baju: '#cfe9dc', rambut: '#6a5a58' } }] };
+const PILIHAN = { ...MUSLIMAH, ...KOPIAH };
 const LAIN = [['hijau', { stokin: '#5a4a3c' }], ['hud', { warna: { baju: '#ffc3cf' } }], ['putih', { stokin: '#2f3a5c', warna: { baju: '#c9d8ff' } }], ['rompi', { warna: { baju: '#c8a0ff', rambut: '#8a7bb5' } }], ['hud', { warna: { baju: '#c6f0cf' } }], ['manis', { stokin: '#5b4a6e', warna: { rambut: '#ffc9a8' } }], ['putih', { stokin: '#4a3354', warna: { baju: '#e3c8ff' } }], ['malam', { stokin: '#2a2140', warna: { rambut: '#b59cff' } }]];
 const cincang = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return (h ^ (h >>> 13)) >>> 0; };
-const rupa = n => { const a = RUPA[n.trim().toLowerCase()]; if (a) return { model: a[0], warna: a[1], op: a[2] || {} }; const h = cincang(n), l = LAIN[h % LAIN.length]; return { model: l[0], warna: WARNA[(h >>> 5) % WARNA.length], op: l[1] }; };
+const rupaAsal = n => { const k = n.trim().toLowerCase(), a = RUPA[k] || (/thalhah/.test(k) ? RUPA.thalhah : null); if (a) return { model: a[0], warna: a[1], op: a[2] || {} }; const h = cincang(n), l = LAIN[h % LAIN.length], w = WARNA[(h >>> 5) % WARNA.length], M = Object.keys(MUSLIMAH); if (/muslimah|ustazah/.test(k)) { const m = M[h % 5]; return { model: m, warna: w, op: { stokin: MUSLIMAH[m][1] } }; } return { model: l[0], warna: w, op: l[1] }; };
+const rupa = n => { const r = rupaAsal(n), m = (LS('watak') || {})[n.trim().toLowerCase()]; return KOPIAH[m] ? { ...r, model: m, fail: KOPIAH[m][1], op: KOPIAH[m][2] } : MUSLIMAH[m] ? { ...r, model: m, op: { stokin: MUSLIMAH[m][1] } } : r; }, jantan = r => LELAKI.has(r.fail || r.model);
 
 // ---- paparan
 const kv = $('#kanvas'), pr = new T.WebGLRenderer({ canvas: kv, antialias: true, powerPreference: 'high-performance' });
@@ -24,51 +33,85 @@ const TAHAP = [['4K', 3840], ['2K', 2560], ['1080p', 1920], ['Ringan', 1920]]; l
 const kiraHad = () => Math.min(3, Math.max(.75, TAHAP[tahap][1] / Math.max(innerWidth, innerHeight)) * (tahap === 3 ? .8 : 1));
 pr.shadowMap.enabled = true; pr.shadowMap.type = T.PCFSoftShadowMap; pr.info.autoReset = true;
 const sc = new T.Scene(), cam = new T.PerspectiveCamera(30, 1, .1, 80), kw = new OrbitControls(cam, kv);
-Object.assign(kw, { enableDamping: true, dampingFactor: .07, minDistance: 2.6, maxDistance: 26, minPolarAngle: .35, maxPolarAngle: 1.42, minAzimuthAngle: -1.05, maxAzimuthAngle: 1.05, screenSpacePanning: false, rotateSpeed: .55, panSpeed: .9 });
-const rumah = () => { const s = innerWidth / innerHeight; if (s < .8) { kw.target.set(-1, .2, -.6); cam.position.set(.8, 12, 20.5); } else { kw.target.set(0, .5, -.5); const j = Math.max(1, 1.72 / s); cam.position.set(0, 8.3 * j, 15.4 * j); } kw.update(); };
+Object.assign(kw, { enableDamping: true, dampingFactor: .07, minDistance: 2.6, maxDistance: 42, minPolarAngle: .35, maxPolarAngle: 1.42, minAzimuthAngle: -1.05, maxAzimuthAngle: 1.05, screenSpacePanning: false, rotateSpeed: .55, panSpeed: .9 });
+const PENUH = () => { const s = innerWidth / innerHeight, j = Math.max(1, 1.72 / s); return s < .8 ? [[-1.6, 15.4, 31], [-2.6, .2, -.4]] : [[-3.05, 16.4 * j, 28.6 * j], [-3.05, .7, -.6]]; };
+const rumah = () => { const [p, t] = PENUH(); cam.position.set(...p); kw.target.set(...t); kw.update(); };
 const saiz = () => { had = kiraHad(); pr.setPixelRatio(had); pr.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); }; addEventListener('resize', saiz); saiz(); rumah();
 
-const W = { agents: [], mula: 5, belon: new Belon($('#belon')), kejar: null };
+const W = { agents: [], mula: 5, belon: new Belon($('#belon')), kejar: null, suara: new Suara(), sisi: [] };
 const v1 = V(), v2 = V();
 const papar = (ag, naik) => { ag.badan.kepala(v1); v1.y += naik; v1.project(cam); return v1.z > 1 || Math.abs(v1.x) > 1.25 || v1.y < -1.2 || v1.y > 1.6 ? null : { x: (v1.x * .5 + .5) * innerWidth, y: (-v1.y * .5 + .5) * innerHeight }; };
 
-W.sambut = baru => { W.agents.filter(a => a !== baru && !a.badan.lena).slice(0, 4).forEach((a, i) => setTimeout(() => { a.ucap(KATA.sambut[i % 3], i ? 'biasa' : 'jerit'); a.badan.angguk = 1.2; a.badan.pandang = v => baru.badan.kepala(v); setTimeout(() => { if (!a.sibuk) a.badan.pandang = null; }, 3500); }, 300 + i * 500)); };
+W.sambut = baru => { W.agents.filter(a => a !== baru && !a.badan.lena).slice(0, 4).forEach((a, i) => setTimeout(() => { if (a.sibuk) return; a.badan.angguk = 1.2; a.badan.pandang = v => baru.badan.kepala(v); setTimeout(() => { if (!a.sibuk) a.badan.pandang = null; }, 3500); }, 300 + i * 500)); };
+// nama pada panel meja: ikut channel, atau nama yang ditulis sendiri oleh pengguna
+const label = a => (LS('label') || {})[a.nama.toLowerCase()] || a.nama, pasangLabel = a => { a.label = label(a); if (a.mejaKu) W.pj.papanMeja(a.mejaKu, a.label, a.warna); };
+// tukar watak di tempat: tunggu dia lapang, kemudian badan baharu ambil alih kedudukan yang sama
+const simpanWatak = (n, m) => { const L = LS('watak') || {}; if (m) L[n.trim().toLowerCase()] = m; else delete L[n.trim().toLowerCase()]; SS('watak', L); };
+async function tukarWatak(a) {
+  const no = a.tukarKe = (a.tukarKe || 0) + 1, r = rupa(a.nama); if (r.model === a.model) return; let b; try { b = await Watak.cipta(`aset/${r.fail || r.model}.vrm`, r.op); } catch { nota('Watak tak dapat dimuatkan. Semak internet dan cuba lagi.'); return; }
+  while (!a.bolehGanggu && !a.pergi && no === a.tukarKe) await new Promise(z => setTimeout(z, 400)); if (a.pergi || no !== a.tukarKe) { b.buang(); return; }
+  const l = a.badan; b.posisi.copy(l.posisi); b.akar.rotation.y = l.akar.rotation.y; b.main(a.duduk ? 'dudukdiam' : 'dengar', { pudar: .01 }); a.badan = b; a.berjalan = false; a.model = r.model; a.lelaki = jantan(r); sc.add(b.akar); l.buang(); a.mulaKan(a.kerja());
+  b.maju(.02); b.vrm.springBoneManager?.reset(); for (let i = 0; i < 45; i++) b.maju(1 / 30); a.potret = potret(a); lukisSenarai(); nota((a.label || a.nama) + ' dah tukar watak.');
+}
+function lukisWatak(kotak, kini, cb) { kotak.replaceChildren(...[['', ['Asal']], ...Object.entries(PILIHAN)].map(([m, [n]]) => { const b = el('button', 'wtk' + (m === kini ? ' pilih' : '')); b.type = 'button'; b.setAttribute('aria-pressed', m === kini); if (m) { const i = el('img'); i.src = `aset/${m}.webp`; i.alt = ''; i.loading = 'lazy'; b.append(i); } else b.append(el('i', '', '★')); b.append(el('span', '', n)); b.onclick = () => { lukisWatak(kotak, m, cb); cb(m); }; return b; })); }
+const bekas = [];
 const antri = []; let sedangMuat = false;
 async function tambah(d, terus) {
-  const r = rupa(d.nama), b = await Watak.cipta(`aset/${r.model}.vrm`, r.op); if (d.batal) { b.buang(); return; }
-  const a = new Agent({ ...d, warna: r.warna }, b, W); sc.add(b.akar); a.mejaKu = W.pj.tambahMeja(r.warna); if (a.mejaKu) { W.pj.papanMeja(a.mejaKu, d.nama, r.warna); }
+  const r = rupa(d.nama), b = await Watak.cipta(`aset/${r.fail || r.model}.vrm`, r.op); if (d.batal) { b.buang(); return; }
+  const a = new Agent({ ...d, warna: r.warna }, b, W); sc.add(b.akar); const ketua = /ketua/i.test(d.nama) || (d.ketua && !W.agents.some(x => /ketua/i.test(x.nama)) && !antri.some(x => /ketua/i.test(x[0].nama))); a.model = r.model; a.lelaki = jantan(r); a.mejaKu = (!ketua && bekas.pop()) || W.pj.tambahMeja(r.warna, ketua); if (a.mejaKu) { a.mejaKu.guna = null; a.mejaKu.meja.visible = a.mejaKu.kerusi.visible = true; } pasangLabel(a);
   W.peta.binaSemula(); W.agents.push(a);
-  if (terus) { const n = W.agents.length - 1, t = a.mejaKu; if (t && n % 5 !== 4) { t.guna = a; a.duduk = t; b.posisi.set(t.x, 0, t.z); b.akar.rotation.y = t.yaw; b.main('dudukdiam', { pudar: .01 }); a.mulaKan(a.kerja()); } else b.posisi.set(3 + n * .3, 0, 3.9); }
-  else { b.posisi.set(8.9, 0, .1); b.akar.rotation.y = -1.57; a.mulaKan(a.masuk()); }
-  b.maju(.02); a.potret = potret(a); lukisSenarai(); papanTulis();
+  if (terus) { const n = W.agents.length - 1, t = a.mejaKu; if (t && n % 5 !== 3) { t.guna = a; a.duduk = t; b.posisi.set(t.x, 0, t.z); b.akar.rotation.y = t.yaw; b.main('dudukdiam', { pudar: .01 }); a.mulaKan(a.kerja()); } else b.posisi.set(-2 + n * .5, 0, 1); }
+  else { b.posisi.set(11.5, 0, -1.3); b.akar.rotation.y = -1.57; a.mulaKan(a.masuk()); }
+  b.maju(.02); b.vrm.springBoneManager?.reset(); for (let i = 0; i < 45; i++) b.maju(1 / 30); a.potret = potret(a); lukisSenarai(); papanTulis(); lukisPapan();
 }
 async function muatBerjujukan() { if (sedangMuat) return; sedangMuat = true; while (antri.length) { const [d, t] = antri.shift(); try { await tambah(d, t); } catch (e) { console.warn('Watak gagal', e); } kemajuan(); } sedangMuat = false; }
 function senarai(L, terus) { // samakan orang dalam pejabat dengan ahli channel
   const ada = [...W.agents.filter(a => !a.pergi), ...antri.map(x => x[0])];
-  for (const d of L) { const a = ada.find(x => x.id === d.id) || ada.find(x => x.nama.toLowerCase() === d.nama.toLowerCase()); if (a) { a.id = d.id; a.tugas = d.tugas || a.tugas; a.ketua = d.ketua; if (a.nama !== d.nama) { a.nama = d.nama; if (a.mejaKu) W.pj.papanMeja(a.mejaKu, a.nama, a.warna); } } else antri.push([d, terus]); }
+  for (const d of L) { const a = ada.find(x => x.id === d.id) || ada.find(x => x.nama.toLowerCase() === d.nama.toLowerCase()); if (a) { a.id = d.id; a.tugas = d.tugas || a.tugas; a.ketua = d.ketua; if (a.nama !== d.nama) { a.nama = d.nama; pasangLabel(a); } } else antri.push([d, terus]); }
   for (const a of ada) if (!L.some(d => d.id === a.id || d.nama.toLowerCase() === a.nama.toLowerCase())) { if (a.badan) { if (!a.sedangPergi) { a.sedangPergi = true; a.arah = a.keluar; } } else { a.batal = true; } }
   lukisSenarai(); return muatBerjujukan();
 }
 const tempatan = () => [...ASAL, ...(LS('tambah') || [])];
-function buangPergi() { for (const a of W.agents) if (a.pergi) { W.belon.buang(a); a.badan.buang(); const t = a.mejaKu; if (t) { t.guna = 'kosong'; t.meja.visible = t.kerusi.visible = false; } } if (W.agents.some(a => a.pergi)) { W.agents = W.agents.filter(a => !a.pergi); lukisSenarai(); } }
+function buangPergi() { for (const a of W.agents) if (a.pergi) { W.belon.buang(a); a.badan.buang(); const t = a.mejaKu; if (t) { if (t.ketua) { t.guna = null; t.pemilik = 0; W.pj.meja = W.pj.meja.filter(x => x !== t); } else { t.guna = 'kosong'; t.meja.visible = t.kerusi.visible = false; bekas.push(t); } } } if (W.agents.some(a => a.pergi)) { W.agents = W.agents.filter(a => !a.pergi); lukisSenarai(); } }
 
-// ---- sembang & mesej channel
-const TEMPAT = [{ x: 2.35, z: .75 }, { x: 2.2, z: 3.6 }, { x: 2.5, z: -2.3 }, { x: -.4, z: 3 }]; let jeda = 9; const giliran = [];
-function aturSembang(dt) {
-  jeda -= dt; if (jeda > 0) return; jeda = 20 + Math.random() * 25; const sedia = W.agents.filter(a => a.bolehGanggu && !a.sembangDgn); if (sedia.length < 2) return; sedia.sort((a, b) => a.sosial - b.sosial + (Math.random() - .5) * .5); const [a, b] = sedia, t = kosong(); if (!t) return; mulaSembang(a, b, pilih(SEMBANG), t);
+// ---- perbualan: hanya mesej sebenar dari channel. Agent cari kawan yang disebut di mana pun dia berada.
+const giliran = [], jam = m => new Date(m).toLocaleTimeString('ms-MY', { hour: 'numeric', minute: '2-digit' }), orang = n => W.agents.find(x => !x.pergi && x.nama.toLowerCase() === String(n).toLowerCase());
+const disebut = (teks, a) => W.agents.find(x => x !== a && new RegExp('(^|[^\\p{L}])' + x.nama.replace(/[^\p{L}\p{N} ]/gu, '.') + '([^\\p{L}]|$)', 'iu').test(teks.slice(0, 160)));
+const berbual = () => W.sisi.length || W.agents.some(a => a.temuDgn || a.umumkan);
+function mulaTemu(a, b, baris) { if (!a || !b || a === b || !a.bolehGanggu || !b.bolehGanggu) return false; a.temuDgn = b; b.temuDgn = a; a.sampai = b.sampai = a.sedia = b.sedia = false; a.mulaKan(a.temu(b, baris)); b.mulaKan(b.layan(a)); return true; }
+let jm = 2, tunggu = 0, ulang = 40, lepak = 25;
+function aturMesej(dt) {
+  jm -= dt; if (jm > 0 || berbual()) return; jm = .8; if (giliran.length > 12) giliran.splice(0, giliran.length - 12);
+  const q = giliran.findIndex(m => !orang(m.siapa)?.solatKini); if (q < 0) return; if (q) giliran.unshift(...giliran.splice(q, 1)); const m = giliran[0]; const a = orang(m.siapa); if (!a) { giliran.shift(); return; }
+  if (!a.bolehGanggu && tunggu < 25) { tunggu++; return; } // tunggu dia siap makan atau bangun tidur
+  tunggu = 0; giliran.shift(); const tanda = 'CHANNEL ' + jam(m.masa), baris = [[a, m.teks, tanda]]; let ke = disebut(m.teks, a); const s = giliran[0], sa = s && orang(s.siapa); if (!ke && sa && sa !== a) ke = sa; if (!ke && !a.mejaKu?.ketua) ke = W.agents.find(x => x.mejaKu?.ketua);
+  while (ke && giliran.length && baris.length < 6) { const n = giliran[0], o = orang(n.siapa), q = o && disebut(n.teks, o); if ((o !== a && o !== ke) || (q && q !== a && q !== ke)) break; giliran.shift(); baris.push([o, n.teks, 'CHANNEL ' + jam(n.masa)]); }
+  if (ke && mulaTemu(a, ke, baris)) return; for (const [o, t, k] of baris) W.sisi.push(o.cakap(t, { tanda: k }));
 }
-const kosong = () => TEMPAT.find(t => !W.agents.some(o => o.tempat === t && o.sembangDgn));
-function mulaSembang(a, b, skrip, t = kosong()) { if (!t) return; a.sembangDgn = b; b.sembangDgn = a; a.tempat = b.tempat = t; a.peranan = 'a'; b.peranan = 'b'; a.sampai = b.sampai = false; a.skripHabis = b.skripHabis = false; a.mulaKan(a.sembang(b, skrip, t)); b.mulaKan(b.sembang(a, skrip, t)); }
-let jm = 0; function aturMesej(dt) {
-  jm -= dt; if (jm > 0 || !giliran.length) return; const m = giliran.shift(), a = W.agents.find(x => x.nama.toLowerCase() === m.siapa.toLowerCase()); if (!a) { jm = .3; return; }
-  const ke = W.agents.find(x => x !== a && new RegExp('(^|[^\\p{L}])' + x.nama.replace(/[^\p{L}\p{N} ]/gu, '.') + '([^\\p{L}]|$)', 'iu').test(m.teks.slice(0, 160))); if (a.bolehGanggu) { a.mulaKan(a.lapor(m.teks, ke)); jm = 5; } else { a.ucap(m.teks, 'live'); jm = 4; }
+// Bila channel senyap: sesekali agent jumpa kawan. Kalau ada mesej lama hari ini, itu yang dibincangkan, bertanda TADI.
+function aturJumpa(dt) {
+  if (giliran.length || berbual()) return; ulang -= dt; lepak -= dt; if (ulang <= 0 && W.live) { ulang = 60 + Math.random() * 50; const L = log.filter(m => !m.ulang && Date.now() - new Date(m.masa) < 864e5 && orang(m.siapa)), m = L.length && pilih(L.slice(-20)); if (m) { const a = orang(m.siapa), k = disebut(m.teks, a) || pilih(W.agents.filter(x => x !== a && x.bolehGanggu)); if (mulaTemu(a, k, [[a, m.teks, 'TADI ' + jam(m.masa), 1]])) { m.ulang = 1; return; } } }
+  if (lepak <= 0) { lepak = 30 + Math.random() * 35; const L = W.agents.filter(a => a.bolehGanggu).sort((a, b) => a.sosial - b.sosial + (Math.random() - .5) * .6); if (L.length > 1) mulaTemu(L[0], L[1], []); }
 }
-const log = []; function catat(ms) { log.push(...ms); if (log.length > 200) log.splice(0, log.length - 200); const w = $('#log'); w.replaceChildren(...log.slice(-60).reverse().map(m => { const a = W.agents.find(x => x.nama === m.siapa), d = el('div', 'baris'), k = el('b', '', m.siapa); k.style.color = a?.warna || '#7c5cff'; const p = el('p', '', m.teks.length > 700 ? m.teks.slice(0, 700) + '…' : m.teks), t = el('time', '', new Date(m.masa).toLocaleTimeString('ms-MY', { hour: 'numeric', minute: '2-digit' })); d.append(k, t, p); return d; })); }
+// Solat fardu: setiap agent Muslim solat sekali setiap waktu, berjemaah dengan yang ada.
+const dahSolat = LS('solat') || {}; let js = 20; W.selesaiSolat = (a, s) => { if (!s.kunci) return; for (const k in dahSolat) if (k !== s.kunci) delete dahSolat[k]; (dahSolat[s.kunci] ??= []).push(a.nama.toLowerCase()); SS('solat', dahSolat); };
+function aturSolat(dt) {
+  js -= dt; if (js > 0) return; js = 4; const w = waktuKini(); if (!w.kunci || uji) return; const L = W.agents.filter(a => a.muslim && !a.pergi && !a.solatKini && !(dahSolat[w.kunci] || []).includes(a.nama.toLowerCase())); if (!L.length) return; let s = W.sesi; if (!s || s.kunci !== w.kunci || s.mula) s = W.sesi = { ahli: new Set(), sedia: new Set(), nama: w.nama, kunci: w.kunci };
+  for (const a of L) if (a.bolehGanggu && !a.temuDgn) { nota((a.label || a.nama) + ' pergi solat ' + w.nama + '.'); s.ahli.add(a); a.mulaKan(a.solat(s)); break; }
+}
+const log = []; const potong = (t, n) => t.length > n ? t.slice(0, n).trimEnd() + '…' : t;
+const barisMesej = m => { const d = el('div', 'baris'), k = el('b', '', orang(m.siapa)?.label || m.siapa); k.style.color = orang(m.siapa)?.warna || '#7c5cff'; d.append(k, el('time', '', jam(m.masa)), el('p', '', potong(m.teks, 900))); return d; };
+function catat(ms) { log.push(...ms); if (log.length > 300) log.splice(0, log.length - 300); lukisPapan(); }
+function lukisPapan() { // panel papan putih: kerja setiap agent, kemudian semua mesej
+  const buka = new Set([...document.querySelectorAll('#kerja details[open]')].map(d => d.dataset.n)); $('#kosong').hidden = log.length > 0;
+  $('#kerja').replaceChildren(...W.agents.map(a => { const L = log.filter(m => orang(m.siapa) === a), d = el('details'), s = el('summary'), x = L[L.length - 1]; d.dataset.n = a.nama; d.open = buka.has(a.nama); d.style.setProperty('--w', a.warna); s.append(el('b', '', a.label || a.nama), el('time', '', x ? jam(x.masa) : ''), el('p', '', x ? potong(x.teks, 130) : W.live ? 'Belum ada mesej dalam channel.' : 'Belum tersambung.')); d.append(s, ...L.slice(-8).reverse().map(barisMesej)); return d; }));
+  $('#log').replaceChildren(...log.slice(-60).reverse().map(barisMesej)); $('#semua').hidden = !log.length;
+}
 const data = new Sambungan({
-  status(s, m) { const T = { sim: ['Simulasi', 'Sambung OpenBot untuk lihat perbualan sebenar'], sambung: ['Menyambung…', ''], live: ['LIVE', 'Perbualan sebenar dari channel'], putus: ['Cuba semula…', m], tolak: ['Kunci ditolak', m] }[s]; const c = $('#status'); c.dataset.s = s; c.querySelector('span').textContent = T[0]; c.title = T[1] || ''; W.live = s === 'live'; $('#kosong').hidden = log.length > 0; },
-  ahli(L) { senarai(L, false); }, mesej(ms, awal) { catat(ms); $('#kosong').hidden = true; giliran.push(...(awal ? ms.slice(-2) : ms.slice(-8))); papanTulis(); if ($('#panelLog').hidden && !awal) $('#bLog').classList.add('baru'); },
+  status(s, m) { const T = { tiada: ['Sambung OpenBot', 'Tekan untuk sambung'], sambung: ['Menyambung…', ''], live: ['LIVE', 'Mesej sebenar dari channel'], putus: ['Cuba semula…', m], tolak: ['Kunci ditolak', m] }[s]; const c = $('#status'); c.dataset.s = s; c.querySelector('span').textContent = T[0]; c.title = T[1] || ''; const l = s === 'live'; if (W.live !== l) { W.live = l; if (W.pj) { papanTulis(); lukisPapan(); } } const r = $('#keadaan'); r.textContent = s === 'putus' || s === 'tolak' ? m : ''; $('#pandu').open = s === 'tiada' || s === 'tolak'; },
+  ahli(L) { senarai(L, false); }, mesej(ms, awal) { catat(ms); giliran.push(...(awal ? ms.slice(-2) : ms.slice(-10))); papanTulis(); if ($('#panelLog').hidden && !awal) $('#bLog').classList.add('baru'); },
 });
-const papanTulis = () => W.pj && W.pj.tulisPapan(['Genius Digital HQ', `Ahli pejabat: ${W.agents.length}`, ...(log.length ? ['Mesej akhir: ' + log[log.length - 1].siapa] : []), 'Kerja kemas, rehat cukup', 'Saling bantu']);
+const papanTulis = () => W.pj && W.pj.tulisPapan(W.agents.map(a => { const m = log.findLast(m => orang(m.siapa) === a); return m && { nama: (a.label || a.nama).toUpperCase(), warna: a.warna, teks: m.teks, masa: jam(m.masa), t: +new Date(m.masa) }; }).filter(Boolean).sort((a, b) => b.t - a.t));
 
 // ---- potret muka untuk senarai
 function potret(a) {
@@ -77,23 +120,36 @@ function potret(a) {
 }
 const PENDEK = { 'Ketua Pejabat': 'Ketua' };
 function lukisSenarai() {
-  $('#senarai').replaceChildren(...W.agents.map(a => { const b = el('button', 'org' + (W.kejar === a ? ' pilih' : '')); b.style.setProperty('--w', a.warna); if (a.potret) b.append(a.potret); b.append(el('span', '', PENDEK[a.nama] || a.nama)); b.setAttribute('aria-label', 'Lihat ' + a.nama); b.onclick = () => ikut(W.kejar === a ? null : a); a.butang = b; return b; }));
+  $('#senarai').replaceChildren(...W.agents.map(a => { const b = el('button', 'org' + (W.kejar === a ? ' pilih' : '')); b.style.setProperty('--w', a.warna); if (a.potret) b.append(a.potret); b.append(el('span', '', PENDEK[a.label] || a.label || a.nama)); b.setAttribute('aria-label', 'Lihat ' + a.nama); b.onclick = () => ikut(W.kejar === a ? null : a); a.butang = b; return b; }));
 }
-function ikut(a) { W.kejar = a; W.auto = false; $('#bAuto').classList.remove('hidup'); document.querySelectorAll('.org').forEach(x => x.classList.remove('pilih')); a?.butang?.classList.add('pilih'); $('#kad').hidden = !a; if (a) { $('#kad .nama').textContent = a.nama; $('#kad .tugas').textContent = a.tugas || ''; $('#kad').style.setProperty('--w', a.warna); isiKad(); } else pulang = 1; }
+function ikut(a) { W.kejar = a; W.auto = false; $('#bAuto').classList.remove('hidup'); document.querySelectorAll('.org').forEach(x => x.classList.remove('pilih')); a?.butang?.classList.add('pilih'); $('#kad').hidden = !a; if (a) { $('#kad .nama').textContent = a.label || a.nama; $('#ubahNama').hidden = $('#pilihWatak').hidden = true; $('#kad .tugas').textContent = a.tugas || ''; $('#kad').style.setProperty('--w', a.warna); isiKad(); } else { tuju = null; pulang = 1; } }
 let pulang = 0; const sasarR = V(), camR = V();
-function isiKad() { const a = W.kejar; if (!a) return; $('#kad .buat').textContent = a.buat; for (const k of ['tenaga', 'lapar', 'sosial']) $('#m-' + k).style.width = Math.round(a[k] * 100) + '%'; }
-document.querySelectorAll('#kad [data-buat]').forEach(b => b.onclick = () => { const a = W.kejar; if (!a) return; if (!a.bolehGanggu) { nota(a.nama + (a.badan.lena ? ' sedang tidur.' : ' sibuk sekejap. Cuba lagi.')); return; } if (b.dataset.buat === 'sembang') { const o = W.agents.filter(x => x !== a && x.bolehGanggu)[0]; if (o) mulaSembang(a, o, pilih(SEMBANG), TEMPAT[Math.floor(Math.random() * 4)]); else nota('Yang lain sibuk sekejap.'); } else a.mulaKan(a[b.dataset.buat]()); });
+function isiKad() { const a = W.kejar; if (!a) return; $('#bSolat').hidden = !a.muslim; $('#kad .buat').textContent = a.buat; for (const k of ['tenaga', 'lapar', 'sosial']) $('#m-' + k).style.width = Math.round(a[k] * 100) + '%'; }
+document.querySelectorAll('#kad [data-buat]').forEach(b => b.onclick = () => { const a = W.kejar; if (!a) return; if (!a.bolehGanggu) { nota((a.label || a.nama) + (a.badan.lena ? ' sedang tidur.' : ' sibuk sekejap. Cuba lagi.')); return; } if (b.dataset.buat === 'solat') { const w = waktuKini(); if (!w.nama) { nota('Sekarang bukan waktu solat. Tunggu masuk Dhuha atau Zohor.'); return; } a.mulaKan(a.solat({ ahli: new Set([a]), sedia: new Set(), nama: w.nama, kunci: w.kunci })); return; } if (b.dataset.buat !== 'jumpa') { a.mulaKan(a[b.dataset.buat]()); return; } const m = log.findLast(m => orang(m.siapa) === a), o = m && disebut(m.teks, a), k = o?.bolehGanggu ? o : pilih(W.agents.filter(x => x !== a && x.bolehGanggu)); if (!k || berbual() || !mulaTemu(a, k, m ? [[a, m.teks, 'TADI ' + jam(m.masa)]] : [])) nota('Yang lain sibuk sekejap.'); else if (!m) nota('Dia pergi jumpa kawan. Tiada mesej dari dia dalam channel lagi, jadi tiada ayat keluar.', 5000); });
+$('#bWatak').onclick = () => { const f = $('#pilihWatak'), a = W.kejar; f.hidden = !f.hidden; if (!f.hidden && a) lukisWatak(f, PILIHAN[a.model] ? a.model : '', m => { simpanWatak(a.nama, m || (MUSLIMAH[rupaAsal(a.nama).model] ? rupaAsal(a.nama).model : '')); nota('Menukar watak…'); tukarWatak(a); }); };
+$('#bNama').onclick = () => { const f = $('#ubahNama'); f.hidden = !f.hidden; if (!f.hidden) { $('#iLabel').value = W.kejar.label || W.kejar.nama; $('#iLabel').select(); } };
+$('#ubahNama').onsubmit = e => { e.preventDefault(); const a = W.kejar, n = $('#iLabel').value.trim().slice(0, 26), L = LS('label') || {}; if (!a) return; if (n && n !== a.nama) L[a.nama.toLowerCase()] = n; else delete L[a.nama.toLowerCase()]; SS('label', L); pasangLabel(a); $('#ubahNama').hidden = true; $('#kad .nama').textContent = a.label; lukisSenarai(); papanTulis(); lukisPapan(); };
 let tn; function nota(t, ms = 3200) { const n = $('#nota'); n.textContent = t; n.classList.add('ada'); clearTimeout(tn); tn = setTimeout(() => n.classList.remove('ada'), ms); }
 
 // ---- sentuh watak untuk ikut
-let tekan = null; kv.addEventListener('pointerdown', e => { tekan = [e.clientX, e.clientY, performance.now()]; pulang = 0; }); kv.addEventListener('pointerup', e => { if (!tekan || Math.hypot(e.clientX - tekan[0], e.clientY - tekan[1]) > 8 || performance.now() - tekan[2] > 500) return; let b = null, bd = 70; for (const a of W.agents) { const s = papar(a, -.35); if (!s) continue; const d = Math.hypot(s.x - e.clientX, s.y - e.clientY); if (d < bd) { bd = d; b = a; } } if (b) ikut(b); else if (W.kejar) ikut(null); });
-$('#bAuto').onclick = () => { W.auto = !W.auto; $('#bAuto').classList.toggle('hidup', W.auto); if (W.auto) { ta = 0; nota('Kamera ikut agent secara automatik.'); } else ikut(null); }; $('#bRumah').onclick = () => { W.auto = false; $('#bAuto').classList.remove('hidup'); ikut(null); rumah(); };
+let tekan = null; kv.addEventListener('pointerdown', e => { tekan = [e.clientX, e.clientY, performance.now()]; pulang = 0; }); kv.addEventListener('pointerup', e => { if (!tekan || Math.hypot(e.clientX - tekan[0], e.clientY - tekan[1]) > 8 || performance.now() - tekan[2] > 500) return; let b = null, bd = 70; for (const a of W.agents) { const s = papar(a, -.35); if (!s) continue; const d = Math.hypot(s.x - e.clientX, s.y - e.clientY); if (d < bd) { bd = d; b = a; } } const h = sentuh(e); if (h && bd > 34) { if (h === W.pj.papanM) bukaPapan(); else { const tv = W.pj.tv; if (!tv.hidup) tv.hidup = tv.paksa = 1; else tv.tukar(); clearTimeout(tv.tm); if (tv.paksa) tv.tm = setTimeout(() => { tv.hidup = Math.max(0, tv.hidup - 1); tv.paksa = 0; }, 60000); nota('Rancangan TV ditukar.'); } } else if (b) ikut(b); else if (W.kejar) ikut(null); });
+const rc = new T.Raycaster(), titik = new T.Vector2(), sentuh = e => { titik.set(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2); rc.setFromCamera(titik, cam); return rc.intersectObjects([W.pj.papanM, W.pj.skrinTV], false)[0]?.object; };
+let tg = 0; kv.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse' || e.buttons || !W.pj?.skrinTV || performance.now() - tg < 90) return; tg = performance.now(); kv.style.cursor = sentuh(e) ? 'pointer' : ''; });
+// bilik: tekan berulang untuk pusing dari satu bilik ke bilik lain
+const BILIK = [['Ruang kerja', [-4.6, 6.4, 6.2], [-4.6, .5, -3.6]], ['Bilik Ketua Pejabat', [8.1, 4.6, 3], [8.1, .8, -5.4]], ['Papan kerja', [2.6, 2.6, -1.6], [2.6, 1.5, -7.6]], ['Ruang TV', [-2.15, 3.7, 10.6], [-2.15, .75, 3.3]], ['Sudut baca', [2.6, 3.4, 10.2], [2.5, .6, 4]], ['Ruang makan', [6.4, 5.6, 13], [7.9, .5, 3.9]], ['Bilik tidur', [-7.6, 5.4, 13], [-8.3, .5, 4.9]], ['Bilik solat', [-13.3, 4.5, 6.4], [-15.1, .7, -2.6]], ['Tempat wuduk', [-13.9, 2.9, 5.4], [-16.9, .7, .8]]]; let tuju = null;
+const pergi = b => { ikut(null); W.auto = false; $('#bAuto').classList.remove('hidup'); tuju = b; pulang = 1.6; nota(b[0], 1800); if (/solat|wuduk/i.test(b[0]) && !W.agents.some(a => a.muslim)) nota('Belum ada agent Muslim. Tekan mana-mana agent, kemudian Tukar watak: pilih yang bertudung atau berkopiah.', 7000); };
+$('#menuBilik').replaceChildren(...BILIK.map(b => { const k = el('button', '', b[0]); k.onclick = () => { $('#menuBilik').hidden = true; pergi(b); }; return k; }));
+$('#bBilik').onclick = e => { e.stopPropagation(); $('#menuBilik').hidden = !$('#menuBilik').hidden; }; addEventListener('pointerdown', e => { if (!e.target.closest('#menuBilik,#bBilik')) $('#menuBilik').hidden = true; });
+$('#bAuto').onclick = () => { W.auto = !W.auto; $('#bAuto').classList.toggle('hidup', W.auto); if (W.auto) { ta = 0; nota('Kamera ikut agent secara automatik.'); } else ikut(null); }; $('#bRumah').onclick = () => { W.auto = false; $('#bAuto').classList.remove('hidup'); ikut(null); tuju = null; pulang = 1.6; };
 let ta = 0;
 function kamera(dt) {
   if (W.auto) { ta -= dt; if (ta <= 0 && W.agents.length) { ta = 11; const c = W.agents.filter(a => a !== W.kejar); const p = c.find(a => a.belon) || pilih(c.length ? c : W.agents); ikut(p); W.auto = true; $('#bAuto').classList.add('hidup'); $('#kad').hidden = true; } }
   const a = W.kejar; if (a) { const p = a.pusat(); sasarR.set(p.x, (a.badan.lena ? .55 : a.duduk ? .85 : 1) - (innerWidth < 760 && !$('#kad').hidden ? .55 : 0), p.z); const L = 1 - Math.exp(-dt * 3.2); camR.copy(cam.position).sub(kw.target); const j = camR.length(), mahu = Math.min(j, innerWidth < 700 ? 6.2 : 5.6); camR.setLength(j + (mahu - j) * L); if (camR.y / mahu > .5) camR.y += (mahu * .4 - camR.y) * L * .7; kw.target.lerp(sasarR, L); cam.position.copy(kw.target).add(camR); }
-  else if (pulang > 0) { const s = innerWidth / innerHeight, j = Math.max(1, 1.72 / s), L = 1 - Math.exp(-dt * 2.6); pulang -= dt * .45; v1.set(...(s < .8 ? [-1, .2, -.6] : [0, .5, -.5])); v2.set(...(s < .8 ? [.8, 12, 20.5] : [0, 8.3 * j, 15.4 * j])); kw.target.lerp(v1, L); cam.position.lerp(v2, L); }
-  kw.target.x = T.MathUtils.clamp(kw.target.x, -8, 8); kw.target.z = T.MathUtils.clamp(kw.target.z, -5, 5.5); kw.target.y = T.MathUtils.clamp(kw.target.y, -.1, 2); kw.update();
+  else if (pulang > 0) { const [p, t] = tuju ? [tuju[1], tuju[2]] : PENUH(), L = 1 - Math.exp(-dt * 2.6), k = tuju ? Math.max(1, 1.25 * innerHeight / innerWidth) : 1; pulang -= dt * .45; v1.set(...t); v2.set(...p).sub(v1).multiplyScalar(k).add(v1); kw.target.lerp(v1, L); cam.position.lerp(v2, L); }
+  kw.target.x = T.MathUtils.clamp(kw.target.x, -17.4, 11); kw.target.z = T.MathUtils.clamp(kw.target.z, -7, 7.2); kw.target.y = T.MathUtils.clamp(kw.target.y, -.1, 2);
+  // dekat: boleh pusing satu bulatan penuh, dinding yang menghalang dibuka. Jauh: kembali ke pandangan depan.
+  const jr = cam.position.distanceTo(kw.target), dkt = jr < 12.5, az = Math.abs(kw.getAzimuthalAngle()), hz = dkt ? Infinity : Math.max(1.05, az - dt * 2.4); kw.minAzimuthAngle = -hz; kw.maxAzimuthAngle = hz; kw.update();
+  const fk = TEMBUS.uFok.value; if (a) fk.set(sasarR.x, Math.max(.75, sasarR.y), sasarR.z); else fk.copy(kw.target).setY(Math.max(.7, kw.target.y)); TEMBUS.uKam.value.copy(cam.position); TEMBUS.uJr.value += ((a ? 2.1 : 3.4) - TEMBUS.uJr.value) * Math.min(1, dt * 4); TEMBUS.uPtg.value += ((dkt ? 1 : 0) - TEMBUS.uPtg.value) * Math.min(1, dt * 4);
 }
 
 // ---- gelung utama
@@ -107,7 +163,7 @@ function ukur() {
   const g = pr.getContext(), px = new Uint8Array(4), lukis = () => { const t = performance.now(); maju(1 / 60); pr.render(sc, cam); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, px); return performance.now() - t; };
   for (let t = ringan ? 1 : 0; t < 4; t++) { setTahap(t); lukis(); lukis(); const m = [0, 0, 0, 0, 0].map(lukis).sort((a, b) => a - b)[2]; if (m < 12.5 || t === 3) break; }
 }
-function maju(dt) { detikKain(dt); W.pj.maju(dt); for (const t of W.pj.meja.concat(W.pj.makan)) if (t.kembali && !t.guna) { const k = t.kerusi.position; k.x += (t.x - k.x) * Math.min(1, dt * 2); k.z += (t.z - k.z) * Math.min(1, dt * 2); if (Math.abs(k.x - t.x) + Math.abs(k.z - t.z) < .004) t.kembali = 0; } for (const a of [...W.agents]) { try { a.maju(dt); } catch (e) { console.error(a.nama, e); a.gen = null; } } aturSembang(dt); aturMesej(dt); buangPergi(); }
+function maju(dt) { detikKain(dt); W.pj.orang = W.agents.map(a => a.pos); W.pj.maju(dt); W.sisi[0]?.next(dt).done && W.sisi.shift(); for (const t of W.pj.meja.concat(W.pj.makan, W.pj.tetamu)) if (t.kembali && !t.guna) { const k = t.kerusi.position; t.kerusi.rotation.y += Math.atan2(Math.sin(t.yaw - t.kerusi.rotation.y), Math.cos(t.yaw - t.kerusi.rotation.y)) * Math.min(1, dt * 3); k.x += (t.x - k.x) * Math.min(1, dt * 2); k.z += (t.z - k.z) * Math.min(1, dt * 2); if (Math.abs(k.x - t.x) + Math.abs(k.z - t.z) < .004) t.kembali = 0; } for (const a of [...W.agents]) { try { a.maju(dt); } catch (e) { console.error(a.nama, e); a.gen = null; } } aturMesej(dt); aturSolat(dt); aturJumpa(dt); buangPergi(); }
 function bingkai(t) {
   requestAnimationFrame(bingkai); if (uji || !sedia) return; const ms = t - akhir; akhir = t; if (ms <= 0) return;
   // masa dilicinkan supaya langkah kaki tak tersentak bila satu bingkai lewat sedikit
@@ -120,11 +176,12 @@ let sedia = false;
 let sudah = 0, jumlah = 5; function kemajuan() { sudah++; $('#bar i').style.width = Math.min(100, 20 + sudah / jumlah * 80) + '%';  }
 
 // ---- panel & tetapan
-const buka = id => { for (const p of document.querySelectorAll('.panel')) p.hidden = p.id !== id || !p.hidden; }; $('#bLog').onclick = () => { buka('panelLog'); $('#bLog').classList.remove('baru'); }; $('#bSet').onclick = $('#status').onclick = () => buka('panelSet'); $('#bTambah').onclick = () => buka('panelTambah'); document.querySelectorAll('.tutup').forEach(b => b.onclick = () => { b.closest('.panel').hidden = true; });
+const buka = id => { for (const p of document.querySelectorAll('.panel')) p.hidden = p.id !== id || !p.hidden; }; const bukaPapan = () => { lukisPapan(); buka('panelLog'); $('#bLog').classList.remove('baru'); }; $('#bLog').onclick = bukaPapan;
+const paparSuara = () => { $('#bSuara').classList.toggle('hidup', W.suara.hidup); $('#bSuara').setAttribute('aria-pressed', W.suara.hidup); }; paparSuara(); $('#bSuara').onclick = () => { const h = W.suara.togol(); paparSuara(); nota(!W.suara.ada ? 'Pelayar ini tiada enjin suara.' : !h ? 'Suara ditutup.' : W.suara.melayu ? 'Suara dibuka. Agent sebut mesej sebenar dari channel.' : 'Suara dibuka, tapi peranti ini tiada suara Melayu. Buka aplikasi ini dalam Microsoft Edge untuk dapat suara Melayu percuma.', 5500); if (h && W.suara.ada) W.suara.sebut({ nama: 'Genius', lelaki: false }, 'Suara dibuka.'); }; $('#bSet').onclick = $('#status').onclick = () => buka('panelSet'); let watakBaru = ''; $('#bTambah').onclick = () => { watakBaru = ''; lukisWatak($('#watakBaru'), '', m => watakBaru = m); buka('panelTambah'); }; document.querySelectorAll('.tutup').forEach(b => b.onclick = () => { b.closest('.panel').hidden = true; });
 $('#borangKunci').onsubmit = async e => { e.preventDefault(); const u = $('#iUrl'), k = $('#iKunci'), r = $('#hasil'), b = e.target.querySelector('button'); r.className = ''; r.textContent = 'Menguji…'; b.disabled = true; try { const c = Sambungan.urai(u.value, k.value), ch = await data.uji(c); SS('kunci', c); k.value = ''; r.className = 'ok'; r.textContent = 'Siap. Tersambung ke ' + ch.map(x => x.name).join(', ') + '.'; data.siri = 0; data.kali = 0; data.mula(); paparKunci(); } catch (x) { r.className = 'ralat'; r.textContent = x.message; } b.disabled = false; };
-$('#bPutus').onclick = () => { SS('kunci', null); SS('nama', null); data.nama = {}; data.mula(); paparKunci(); log.length = 0; catat([]); $('#kosong').hidden = false; senarai(tempatan()); nota('Sambungan dibuang dari peranti ini.'); };
+$('#bPutus').onclick = () => { SS('kunci', null); SS('nama', null); data.nama = {}; data.mula(); paparKunci(); log.length = giliran.length = 0; catat([]); papanTulis(); senarai(tempatan()); nota('Sambungan dibuang dari peranti ini.'); };
 const paparKunci = () => { const a = !!data.kunci; $('#bPutus').hidden = !a; $('#adaKunci').hidden = !a; }; paparKunci();
-$('#borangTambah').onsubmit = e => { e.preventDefault(); const n = $('#iNama').value.trim().slice(0, 24), t = $('#iTugas').value.trim().slice(0, 50); if (!n) return; if (W.agents.some(a => a.nama.toLowerCase() === n.toLowerCase())) { nota('Nama itu dah ada dalam pejabat.'); return; } const L = LS('tambah') || []; L.push({ id: 'sendiri-' + Date.now(), nama: n, tugas: t }); SS('tambah', L); e.target.reset(); $('#panelTambah').hidden = true; if (W.live) nota('Pejabat sekarang ikut ahli channel. Tambah agent ini dalam OpenBot untuk dia masuk.', 6000); else { senarai(tempatan()); nota(n + ' sedang masuk pejabat!'); } };
+$('#borangTambah').onsubmit = e => { e.preventDefault(); const n = $('#iNama').value.trim().slice(0, 24), t = $('#iTugas').value.trim().slice(0, 50); if (!n) return; if (W.agents.some(a => a.nama.toLowerCase() === n.toLowerCase())) { nota('Nama itu dah ada dalam pejabat.'); return; } if (watakBaru) simpanWatak(n, watakBaru); const L = LS('tambah') || []; L.push({ id: 'sendiri-' + Date.now(), nama: n, tugas: t }); SS('tambah', L); e.target.reset(); $('#panelTambah').hidden = true; if (W.live) nota('Pejabat sekarang ikut ahli channel. Tambah agent ini dalam OpenBot untuk dia masuk.', 6000); else { senarai(tempatan()); nota(n + ' sedang masuk pejabat!'); } };
 
 // ---- pasang & kemas kini sendiri
 let pasang; addEventListener('beforeinstallprompt', e => { e.preventDefault(); pasang = e; $('#bPasang').hidden = false; }); addEventListener('appinstalled', () => { $('#bPasang').hidden = true; nota('Aplikasi dah dipasang!'); });
@@ -140,4 +197,4 @@ let versi; const semak = async () => { try { const v = (await (await fetch('vers
   setInterval(() => { if (W.live) SS('ahli', W.agents.map(({ id, nama, tugas }) => ({ id, nama, tugas }))); }, 15000);
   window.siap = true;
 })().catch(e => { console.error(e); $('#muat p').textContent = 'Pejabat gagal dibuka: ' + e.message + '. Cuba muat semula.'; });
-if (uji) window.HQ = { W, T, cam, kw, maju, mulaSembang, SEMBANG, senarai, ASAL, catat, giliran, render() { pr.render(sc, cam); W.belon.maju(0, papar); }, langkah(s, dt = 1 / 30) { for (let t = 0; t < s; t += dt) { maju(dt); W.belon.maju(dt, papar); } }, ikut, lihat(p, t) { kw.target.set(...t); cam.position.set(...p); kw.update(); }, kamera };
+if (uji) window.HQ = { W, tukarWatak, simpanWatak, pergi, BILIK, TEMBUS, waktuKini, T, cam, kw, maju, mulaTemu, senarai, data, log, ASAL, catat, giliran, render() { pr.render(sc, cam); W.belon.maju(0, papar); }, langkah(s, dt = 1 / 30) { for (let t = 0; t < s; t += dt) { maju(dt); W.belon.maju(dt, papar); } }, ikut, lihat(p, t) { kw.target.set(...t); cam.position.set(...p); kw.update(); }, kamera };
