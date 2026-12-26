@@ -56,3 +56,6 @@ nav,#senarai,header{transition:opacity .3s}body.zum nav,body.zum #senarai,body.z
 @media(max-width:760px){#kad{padding-top:0;max-height:calc(100dvh - 176px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}#kad .kpl{margin:0 -11px;padding:9px 9px 5px 11px}}
 @media(max-height:560px){#kad{z-index:4;bottom:calc(12px + env(safe-area-inset-bottom));max-height:calc(100dvh - 86px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}}
 .wataks{grid-template-columns:repeat(3,minmax(0,1fr))}.wataks .wtk{min-width:0}.wataks img,.wataks i{width:100%;height:auto;aspect-ratio:1;max-width:56px}
+
+#borangAkaun .kedua{margin-top:8px;background:#efeaff;color:#5b3fd6}#borangAkaun[hidden],#akMasuk[hidden]{display:none}#rAkaun{max-width:110px}
+#borangAkaun .nipis{background:none;color:#5b3fd6;box-shadow:none}

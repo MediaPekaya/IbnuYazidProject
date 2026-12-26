@@ -1,1 +1,1 @@
-{"name":"genius-hq","private":true,"type":"module","scripts":{"bina":"esbuild src/main.js --bundle --minify --format=esm --outfile=app.js"},"devDependencies":{"@pixiv/three-vrm":"3.7.0","esbuild":"^0.25.0","three":"0.180.0"}}
+{"name":"genius-hq","private":true,"type":"module","scripts":{"bina":"esbuild src/main.js --bundle --minify --format=esm --outfile=app.js && esbuild src/awan.js --bundle --minify --format=esm --outfile=awan.js"},"devDependencies":{"@pixiv/three-vrm":"3.7.0","esbuild":"^0.25.0","firebase":"^12.19.0","three":"0.180.0"}}

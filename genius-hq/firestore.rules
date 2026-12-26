@@ -1,0 +1,13 @@
+rules_version = '2';
+// Semuanya ditutup. Setiap akaun hanya boleh membaca dan menulis dua dokumen pejabatnya sendiri.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid}/office/{id} {
+      allow get, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && ((id == 'tetapan' && request.resource.data.keys().hasOnly(['d', 't']) && request.resource.data.d is map && request.resource.data.d.size() <= 20 && request.resource.data.t is map && request.resource.data.t.size() <= 20)
+         || (id == 'langsung' && request.resource.data.keys().hasOnly(['ahli', 'mesej', 'pada']) && request.resource.data.ahli is list && request.resource.data.ahli.size() <= 60 && request.resource.data.mesej is list && request.resource.data.mesej.size() <= 40 && request.resource.data.pada is number));
+    }
+    match /{laluan=**} { allow read, write: if false; }
+  }
+}

@@ -13,6 +13,7 @@ import * as Set2 from './tetapan.js';
 import { lapor, LAPOR, laporHidup, setLapor, tulisLaporan, gambarLaporan, bilikDi } from './laporan.js';
 import { Agent, Peta } from './hidup.js';
 import { Belon, pilih } from './dialog.js';
+import * as Segerak from './segerak.js';
 import { Sambungan, ASAL, LS, SS, kekalkan, duaKali } from './data.js';
 import { Suara } from './suara.js';
 
@@ -74,7 +75,8 @@ function beriKend(a) {
   let mt = !!MOTOR[m], S = (mt ? P.slotMotor : P.slotKereta).slice(bos || mt ? 0 : 1).find(s => !s.guna); if (!S) { mt = !mt; S = (mt ? P.slotMotor : P.slotKereta).slice(mt ? 0 : 1).find(s => !s.guna); if (!S) return; m = mt ? 'ducati' : 'gtr'; }
   S.guna = a; const sama = W.agents.filter(o => o !== a && o.kend?.model === m).length, k = binaKend(m, bos && m === 'lambo' ? '#f2b21b' : CAT[m][sama % CAT[m].length]); k.petak = S; k.position.set(S.x, 0, S.z); k.rotation.y = S.ny; sc.add(k); a.kend = k;
 }
-function tukarKend(a, m) { const L = LS('kend') || {}; if (m) L[kunciKend(a)] = m; else delete L[kunciKend(a)]; SS('kend', L); const cuba = () => { if (a.pergi) return; if (a.kend?.guna || a.kend?.memandu) return setTimeout(cuba, 1000); if (ingatKend(a) !== a.kend?.model || !m) { lepasKend(a); beriKend(a); } }; cuba(); }
+function tukarKend(a, m) { const L = LS('kend') || {}; if (m) L[kunciKend(a)] = m; else delete L[kunciKend(a)]; SS('kend', L); pakaiKend(a, m); }
+function pakaiKend(a, m) { const cuba = () => { if (a.pergi) return; if (a.kend?.guna || a.kend?.memandu) return setTimeout(cuba, 1000); if (ingatKend(a) !== a.kend?.model || !m) { lepasKend(a); beriKend(a); } }; cuba(); }
 function lepasKend(a) { const k = a.kend; if (!k) return; k.petak.guna = null; k.removeFromParent(); a.kend = null; }
 // ---- bos, isteri dan anak: ikut Tetapan dan kalendar sebenar
 const kecilkan = a => { const s = tinggiUmur(a.umur); a.badan.akar.scale.setScalar(s); a.kadarJalan = Math.min(1.5, .92 / Math.sqrt(s)); const hd = a.badan.h.getRawBoneNode('head'); hd.scale.setScalar(1 + (1 - s) * .62); };
@@ -149,8 +151,8 @@ function lukisPapan() { // panel papan putih: kerja setiap agent, kemudian semua
   $('#log').replaceChildren(...log.slice(-60).reverse().map(barisMesej)); $('#semua').hidden = !log.length;
 }
 const data = new Sambungan({
-  status(s, m) { W.keadaan = s; const T = { tiada: ['Sambung OpenBot', 'Tekan untuk sambung'], sambung: ['Menyambung…', ''], live: ['LIVE', 'Mesej sebenar dari channel'], putus: ['Cuba semula…', m], tolak: ['Kunci ditolak', m] }[s]; const c = $('#status'); c.dataset.s = s; c.querySelector('span').textContent = T[0]; c.title = T[1] || ''; const l = s === 'live'; if (W.live !== l) { W.live = l; if (W.pj) { papanTulis(); lukisPapan(); } } const r = $('#keadaan'); r.textContent = s === 'putus' ? 'Belum bersambung. ' + m : s === 'tolak' ? m : ''; $('#pandu').open = s === 'tiada' || s === 'tolak'; },
-  ahli(L) { senarai(L, false); }, mesej(ms, awal) { catat(ms); giliran.push(...(awal ? ms.slice(-2) : ms.slice(-10))); papanTulis(); if (panelBuka?.id !== 'panelLog' && !awal) $('#bLog').classList.add('baru'); },
+  status(s, m) { W.keadaan = s; const T = { tiada: ['Sambung OpenBot', 'Tekan untuk sambung'], sambung: ['Menyambung…', ''], live: ['LIVE', 'Mesej sebenar dari channel'], awan: ['LIVE', 'Mesej sebenar, sampai melalui PC kau'], lama: ['PC tutup', 'Mesej akhir dari PC kau: ' + (typeof m === 'number' ? new Date(m).toLocaleString('ms-MY', { dateStyle: 'medium', timeStyle: 'short' }) : '')], putus: ['Cuba semula…', m], tolak: ['Kunci ditolak', m] }[s]; const c = $('#status'); c.dataset.s = s === 'awan' ? 'live' : s; c.querySelector('span').textContent = T[0]; c.title = T[1] || ''; const l = s === 'live' || s === 'awan'; if (W.live !== l) { W.live = l; if (W.pj) { papanTulis(); lukisPapan(); } } const r = $('#keadaan'); r.textContent = s === 'putus' ? 'Belum bersambung. ' + m : s === 'tolak' ? m : s === 'awan' || s === 'lama' ? T[1] + '.' : ''; $('#pandu').open = s === 'tiada' || s === 'tolak'; },
+  salin: o => Segerak.salin(o), ahli(L) { senarai(L, false); }, mesej(ms, awal) { catat(ms); giliran.push(...(awal ? ms.slice(-2) : ms.slice(-10))); papanTulis(); if (panelBuka?.id !== 'panelLog' && !awal) $('#bLog').classList.add('baru'); },
 });
 const papanTulis = () => W.pj && W.pj.tulisPapan(W.agents.map(a => { const m = log.findLast(m => orang(m.siapa) === a); return m && { nama: (a.label || a.nama).toUpperCase(), warna: a.warna, teks: m.teks, masa: jam(m.masa), t: +new Date(m.masa) }; }).filter(Boolean).sort((a, b) => b.t - a.t));
 
@@ -231,7 +233,7 @@ function bingkai(t) {
   requestAnimationFrame(bingkai); if (uji || !sedia) return; const ms = t - akhir; akhir = t; if (ms <= 0) return;
   // masa dilicinkan supaya langkah kaki tak tersentak bila satu bingkai lewat sedikit
   const mentah = Math.min(.05, ms / 1000); dtLicin += (mentah - dtLicin) * (Math.abs(mentah - dtLicin) > .012 ? .5 : .12); const dt = dtLicin;
-  maju(dt); kamera(dt); aturTV(dt); aturBunyi(dt); pr.render(sc, cam); lapor(dt, W, pr, sc, jawatan); W.belon.maju(dt, papar); kd += dt; if (kd > .4) { kd = 0; isiKad(); }
+  maju(dt); kamera(dt); aturTV(dt); aturBunyi(dt); pr.render(sc, cam); if (W.keadaan === 'live') lapor(dt, W, pr, sc, jawatan); W.belon.maju(dt, papar); kd += dt; if (kd > .4) { kd = 0; isiKad(); }
   bilFps++; masaFps += ms; if (masaFps > 1000) { $('#fps').textContent = Math.round(bilFps * 1000 / masaFps) + ' fps'; bilFps = masaFps = 0; }
   if (ms < 200 && !sedangMuat) { purata += (ms - purata) * .03; if (++kira > 240 && purata > 18.6 && mod === 'auto' && tahap < 3) { setTahap(tahap + 1); SS('tahap', tahap); } }
 }
@@ -249,7 +251,7 @@ Set2.pasang({ live: () => W.live, adaKunci: () => !!data.kunci, imej: () => TAHA
 // Kunci disimpan sebaik sahaja bentuknya betul. Program PC atau internet terputus tidak membuang apa yang pengguna isi; hanya kunci yang ditolak OpenBot tidak disimpan.
 $('#borangKunci').onsubmit = async e => {
   e.preventDefault(); const u = $('#iUrl'), k = $('#iKunci'), r = $('#hasil'), b = e.target.querySelector('button'), lama = data.kunci; r.className = ''; r.textContent = 'Menguji…'; b.disabled = true;
-  const simpan = c => { SS('kunci', c); kekalkan(); k.value = ''; data.siri = 0; data.kali = 0; data.gagal = 0; data.mula(); paparKunci(); }; let c;
+  const simpan = c => { SS('kunci', c); kekalkan(); k.value = ''; log.length = giliran.length = 0; data.siri = 0; data.kali = 0; data.gagal = 0; data.mula(); paparKunci(); }; let c;
   try { if (!k.value.trim() && lama && !u.value.includes(lama.id)) throw Error('Alamat ni lain dari yang disimpan. Isi kunci untuk alamat baru.'); c = Sambungan.urai(u.value, k.value.trim() || lama?.k || ''); const ch = await data.uji(c); simpan(c); r.className = 'ok'; r.textContent = 'Siap dan disimpan. Tersambung ke ' + ch.map(x => x.name).join(', ') + '.'; }
   catch (x) { if (c && !x.tolak) { simpan(c); r.textContent = 'Alamat dan kunci dah disimpan, tak payah isi lagi. Belum bersambung: ' + x.message + ' App akan cuba sendiri sampai dapat.'; } else { r.className = 'ralat'; r.textContent = x.message + (x.tolak && lama ? ' Kunci yang lama masih disimpan.' : ''); } } b.disabled = false;
 };
@@ -264,10 +266,25 @@ $('#bPasang').onclick = async () => { if (pasang) { pasang.prompt(); await pasan
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });
 let versi; const semak = async () => { try { const v = (await (await fetch('version.json?' + Date.now(), { cache: 'no-store' })).json()).v; if (versi && v !== versi) { if (document.activeElement?.matches('input') || !$('#set').hidden) return; SS('tahap', null); location.reload(); } versi = v; } catch { } }; semak(); setInterval(semak, 60000); document.addEventListener('visibilitychange', () => { if (!document.hidden) { akhir = performance.now(); semak(); } });
 
+// ---- akaun: apa yang berubah di peranti lain dipakai terus, tanpa muat semula
+let tunggak = [];
+function terapAwan(K) {
+  if (!sedia) { tunggak.push(...K); return; } const ada = (...k) => k.some(x => K.includes(x)), org = W.agents.filter(a => !a.pergi && !a.rumah);
+  if (ada('masa')) M.muatMasa(); if (ada('solatApi')) { M.lupaApi(); M.kemasApi(true); bt = 0; } if (ada('kunci')) { log.length = giliran.length = 0; data.siri = data.kali = data.gagal = 0; paparKunci(); data.mula(); }
+  if (ada('tambah') && !W.live) senarai(tempatan()); if (ada('watak')) for (const a of org) if (rupa(a.nama).model !== a.model) tukarWatak(a); if (ada('bos')) aturKeluarga();
+  if (ada('label', 'jawatan')) { org.forEach(pasangLabel); lukisPapan(); papanTulis(); } if (ada('jantina')) W.agents.forEach(bacaSuara); if (ada('kend')) for (const a of W.agents) if (!a.anak && ingatKend(a) && ingatKend(a) !== a.kend?.model) pakaiKend(a, ingatKend(a));
+  lukisSenarai(); if (W.kejar && $('#ubahNama').hidden && $('#pilihWatak').hidden) { $('#kad .nama').textContent = W.kejar.label || W.kejar.nama; $('#kad .tugas').textContent = jawatan(W.kejar); lukisJns(W.kejar); } Set2.segarHlm();
+}
+const paparAkaun = () => { const a = Segerak.AKAUN, m = !!a.email; $('#rAkaun').textContent = !a.sedia ? '…' : m ? a.ralat ? 'Tertangguh' : 'Disegerak' : 'Log masuk'; $('#akMasuk').hidden = !m; $('#borangAkaun').hidden = m; $('#akEmail').textContent = a.email; $('#akMasa').textContent = a.ralat || (a.masa ? 'Semua peranti sama. Kali terakhir disegerak ' + new Date(a.masa).toLocaleTimeString('ms-MY', { hour: 'numeric', minute: '2-digit' }) + '.' : 'Menyegerak…'); };
+$('#borangAkaun').onsubmit = async e => { e.preventDefault(); const r = $('#akHasil'), k = $('#akKata'), em = $('#akAlamat').value.trim(), baru = e.submitter?.value === 'daftar', B = e.target.querySelectorAll('button'); r.className = 'ralat'; if (!em || !k.value) { r.textContent = 'Isi email dan kata laluan.'; return; } if (baru && k.value.length < 8) { r.textContent = 'Kata laluan mesti sekurang-kurangnya 8 aksara.'; return; } r.className = ''; r.textContent = 'Sekejap…'; B.forEach(b => b.disabled = true); try { await Segerak.buat(baru ? 'daftar' : 'masuk', em, k.value); k.value = ''; r.textContent = ''; kekalkan(); nota('Siap. Log masuk akaun yang sama di peranti lain.', 5000); } catch (x) { r.className = 'ralat'; r.textContent = x.message; } B.forEach(b => b.disabled = false); };
+$('#akLupa').onclick = async () => { const r = $('#akHasil'), em = $('#akAlamat').value.trim(); if (!em) { r.className = 'ralat'; r.textContent = 'Isi email dulu, kemudian tekan Lupa kata laluan.'; return; } try { await Segerak.buat('lupa', em); r.className = 'ok'; r.textContent = 'Kalau email tu ada akaun, link tukar kata laluan dah dihantar.'; } catch (x) { r.className = 'ralat'; r.textContent = x.message; } };
+duaKali($('#akKeluar'), () => Segerak.buat('keluar').catch(() => { })); paparAkaun();
+if (!uji || localStorage.emu === '1') Segerak.mula({ akaun: paparAkaun, terap: terapAwan, langsung: o => data.terimaAwan(o) });
+
 (async () => {
   try { await Promise.all([document.fonts.load('60px Bangers'), document.fonts.load('800 60px Montserrat'), document.fonts.load('700 40px "Comic Neue"')]); } catch { }
   W.pj = new Pejabat(sc); W.luarM = binaLuar(W.pj); W.peta = new Peta(W.pj); await muatGerak('aset/gerak.json'); $('#bar i').style.width = '20%'; requestAnimationFrame(bingkai);
-  const ingat = data.kunci && LS('ahli'), L = ingat || tempatan(); jumlah = L.length; await senarai(L, true); await aturKeluarga(); $('#bar i').style.width = '100%'; if (uji) setTahap(2); else ukur(); sedia = true; akhir = performance.now(); $('#muat').classList.add('siap'); data.mula();
+  const ingat = data.kunci && LS('ahli'), L = ingat || tempatan(); jumlah = L.length; await senarai(L, true); await aturKeluarga(); $('#bar i').style.width = '100%'; if (uji) setTahap(2); else ukur(); sedia = true; akhir = performance.now(); $('#muat').classList.add('siap'); data.mula(); if (tunggak.length) { const K = tunggak; tunggak = []; terapAwan(K); }
   setInterval(() => { if (W.live) SS('ahli', W.agents.filter(a => !a.rumah).map(({ id, nama, tugas }) => ({ id, nama, tugas }))); }, 15000);
   window.siap = true;
 })().catch(e => { console.error(e); $('#muat p').textContent = 'Pejabat gagal dibuka: ' + e.message + '. Cuba muat semula.'; });

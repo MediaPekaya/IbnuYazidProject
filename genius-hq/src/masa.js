@@ -6,6 +6,7 @@ const PI = Math.PI, ZP = 'Asia/Kuala_Lumpur', peranti = () => { try { return Int
 export const NAMA = ['Subuh', 'Syuruk', 'Zohor', 'Asar', 'Maghrib', 'Isyak'];
 const ASAL = { auto: true, negara: 'Malaysia', negeri: 'Wilayah Persekutuan', daerah: 'Kuala Lumpur', zon: '', jam24: false, anjak: 0 };
 export let T = { ...ASAL, ...(LS('masa') || {}) };
+export const muatMasa = () => { T = { ...ASAL, ...(LS('masa') || {}) }; zonKini = undefined; bezaPada = -1e15; segar(); }, lupaApi = () => { SS('solatApiData', null); for (const k in api) delete api[k]; segar(); };
 export const simpanMasa = o => { T = { ...T, ...o }; SS('masa', T); segar(); };
 let lok, zonKini, beza = 0, bezaPada = -1e15; const pendengar = new Set(); export const bilaUbah = f => pendengar.add(f);
 // lokasi -> { lat, lon, kod, zon, nama }
@@ -42,7 +43,7 @@ export function waktuDepan(d = kini()) { const w = waktuSolat(d); if (!w) return
 
 // ---- API waktu solat milik pengguna
 export const pautan = () => LS('solatApi') || {};
-export const simpanPautan = o => { SS('solatApi', o); SS('solatApiData', null); for (const k in api) delete api[k]; segar(); };
+export const simpanPautan = o => { SS('solatApi', o); lupaApi(); };
 const KATA = { Subuh: /^(subuh|fajr|fajar|shubuh)$/i, Syuruk: /^(syuruk|sunrise|shuruq|syuruq|terbit)$/i, Zohor: /^(zohor|zuhur|dhuhr|zuhr|dzuhur|duhr|jumaat)$/i, Asar: /^(asar|asr|ashar)$/i, Maghrib: /^(maghrib|magrib)$/i, Isyak: /^(isyak|isya|isha|isyaa|ishaa)$/i };
 const jam = v => { if (typeof v === 'number' || /^\d{10,13}$/.test(v)) { const n = +v, d = new Date(n < 2e10 ? n * 1000 : n), x = new Date(+d + offs(d)); return { hari: x.toISOString().slice(0, 10), t: x.toISOString().slice(11, 16) }; } const s = String(v).trim(); if (/^\d{4}-\d\d-\d\dT.*(Z|[+-]\d\d:?\d\d)$/.test(s)) { const d = new Date(s); return +d ? jam(+d) : null; } const m = s.match(/(?:^|[T\s])(\d{1,2})[:.](\d{2})(?::\d{2})?\s*(am|pm|pagi|ptg|petang|mlm|malam|tgh)?/i); if (!m) return null; let h = +m[1]; const p = (m[3] || '').toLowerCase(); if (/pm|ptg|petang|mlm|malam/.test(p) && h < 12) h += 12; if (/am|pagi/.test(p) && h === 12) h = 0; return h < 24 && +m[2] < 60 ? { t: String(h).padStart(2, '0') + ':' + m[2] } : null; };
 const BL3 = { jan: 0, feb: 1, mar: 2, mac: 2, apr: 3, may: 4, mei: 4, jun: 5, jul: 6, aug: 7, ogo: 7, sep: 8, oct: 9, okt: 9, nov: 10, dec: 11, dis: 11 };
