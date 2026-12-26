@@ -1,18 +1,24 @@
-# GENIUS DIGITAL HQ - penghantar baca-sahaja di PC ini.
+# GENIUS DIGITAL HQ - penghantar di PC ini.
 # Dengar di localhost sahaja, terima permintaan dari laman office sahaja, dan hanya 3 alat bacaan OpenBot dibenarkan.
 # Kunci tidak disimpan dan tidak direkod.
+# Ia juga menyimpan keadaan pejabat (pejabat.md dan pejabat.jpg) dalam folder program ini supaya agent di PC ini boleh membacanya.
 param([int]$Port = 47821, [string]$Hulu = 'https://signal.openbot.run/v1/mcp/')
 $ErrorActionPreference = 'Stop'
 $Asal = 'https://genius-digital-hq.web.app'
 $Alat = @('list_channels', 'list_agents', 'read_channel')
 [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
 $utf8 = New-Object Text.UTF8Encoding($false)
+$Folder = if ($PSScriptRoot) { $PSScriptRoot } else { (Get-Location).Path }
 
 function Balas($r, [int]$kod, [string]$teks) {
   $b = $utf8.GetBytes($teks); $r.StatusCode = $kod; $r.ContentType = 'application/json; charset=utf-8'
   $r.ContentLength64 = $b.Length; $r.OutputStream.Write($b, 0, $b.Length); $r.OutputStream.Close()
 }
 function Ralat([string]$m) { return '{"error":{"message":"' + $m + '"}}' }
+
+function Simpan([string]$nama, [byte[]]$b) {   # tulis penuh dahulu, kemudian tukar nama
+  $f = Join-Path $Folder $nama; $s = $f + '.baru'; [IO.File]::WriteAllBytes($s, $b); Move-Item -LiteralPath $s -Destination $f -Force
+}
 
 function Tanya([string]$id, [string]$auth, [string]$isi) {
   $q = [Net.HttpWebRequest][Net.WebRequest]::Create($Hulu + $id)
@@ -35,11 +41,20 @@ while ($l.IsListening) {
   $c = $l.GetContext(); $q = $c.Request; $r = $c.Response
   try {
     $r.Headers.Add('Cache-Control', 'no-store'); $r.Headers.Add('Vary', 'Origin'); $r.Headers.Add('X-Content-Type-Options', 'nosniff')
+    if (-not [Net.IPAddress]::IsLoopback($q.RemoteEndPoint.Address)) { Balas $r 403 (Ralat 'Komputer ini sahaja'); continue }
     if ($q.Headers['Origin'] -cne $Asal) { Balas $r 403 (Ralat 'Asal tidak dibenarkan'); continue }
     $r.Headers.Add('Access-Control-Allow-Origin', $Asal)
     if ($q.HttpMethod -eq 'OPTIONS') {
       $r.Headers.Add('Access-Control-Allow-Methods', 'POST'); $r.Headers.Add('Access-Control-Allow-Headers', 'authorization, content-type, x-hq-mcp')
       $r.Headers.Add('Access-Control-Allow-Private-Network', 'true'); $r.Headers.Add('Access-Control-Max-Age', '600'); $r.StatusCode = 204; $r.Close(); continue
+    }
+    if ($q.HttpMethod -eq 'POST' -and $q.Url.AbsolutePath -ceq '/pejabat') {
+      if ($q.ContentLength64 -lt 2 -or $q.ContentLength64 -gt 900000) { Balas $r 400 (Ralat 'Permintaan tidak sah'); continue }
+      $d = (New-Object IO.StreamReader($q.InputStream, $utf8)).ReadToEnd() | ConvertFrom-Json; $t = "$($d.teks)"
+      if ($t.Length -lt 10 -or $t.Length -gt 30000 -or -not $t.StartsWith('# GENIUS DIGITAL HQ')) { Balas $r 400 (Ralat 'Permintaan tidak sah'); continue }
+      Simpan 'pejabat.md' $utf8.GetBytes($t)
+      if ($d.gambar) { $g = [Convert]::FromBase64String("$($d.gambar)"); if ($g.Length -gt 1000 -and $g[0] -eq 255 -and $g[1] -eq 216) { Simpan 'pejabat.jpg' $g } }
+      Balas $r 200 '{"ok":true}'; continue
     }
     if ($q.HttpMethod -ne 'POST' -or $q.ContentLength64 -lt 2 -or $q.ContentLength64 -gt 4096) { Balas $r 400 (Ralat 'Permintaan tidak sah'); continue }
     $id = "$($q.Headers['X-Hq-Mcp'])"; $auth = "$($q.Headers['Authorization'])"
