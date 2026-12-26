@@ -3,7 +3,7 @@ import * as T from 'three';
 import { SS, LS } from './data.js';
 const KE = 'http://localhost:47821/pejabat';
 export function bilikDi(x, z) {
-  if (x < -12.1) return z > -.6 && z < 2.4 && x > -18.4 ? 'Tempat wuduk lelaki' : x > -15.6 && z < -6.2 ? 'Tempat wuduk wanita' : 'Bilik solat';
+  if (x < -12.1) return x > -17.3 && z > 6.2 ? 'Tempat wuduk wanita' : x > -15.6 && z < -6.2 ? 'Tempat wuduk lelaki' : 'Bilik solat';
   if (x > 12.2) { if (z < -2.2 && x < 22.8 && z > -8.3) return x < 18.8 ? 'Bilik bos' : 'Bilik mandi bos'; if (x < 20.3 && z > -2.4 && z < 9) return 'Laman dan kolam'; if (x < 32 && z > -8 && z < 11) return 'Tempat letak kenderaan'; return 'Jalan di luar rumah'; }
   if (x > 4.2 && x < 9.3 && z < -2.6) return 'Bilik Ketua Pejabat'; if (x >= 9.3 && z < 1.2) return 'Ruang masuk'; if (x < -4.5 && z > 2) return 'Bilik tidur'; if (z > 1.2 && x >= -4.5 && x < .3) return 'Ruang TV'; if (z > 1.6 && x >= .3 && x < 4.4) return 'Sudut baca'; if (z > 1.2 && x >= 4.4) return 'Ruang makan'; return z < -1.6 ? 'Ruang kerja' : 'Laluan tengah';
 }

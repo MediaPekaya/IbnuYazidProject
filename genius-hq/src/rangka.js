@@ -69,7 +69,7 @@ function hiasKain(m, kibar, stokin, warna, pinggang, labuh, selimut) {
   if (/HairBack/.test(n)) m.side = T.DoubleSide; if (/HAIR/.test(n) && m.color?.getHexString() === '7e3ab2') { m.color.set('#e8a48e'); m.shadeColorFactor?.set('#8d6a98'); } // bahagian dalam rambut sama warna rambut
   if (warna?.baju && /Tops|Onepiece/.test(n)) { m.color?.multiply(new T.Color(warna.baju)); m.shadeColorFactor?.multiply(new T.Color(warna.baju)); }
   if (warna?.rambut && /HAIR|Hair/.test(n)) { m.color?.multiply(new T.Color(warna.rambut)); m.shadeColorFactor?.multiply(new T.Color(warna.rambut)); }
-  const asal = m.onBeforeCompile; m.uniforms.uGl = GELAP.uGl; m.onBeforeCompile = (...a) => { gelapkan(a[0]); asal.apply(m, a); }; m.needsUpdate = true;
+  const asal = m.onBeforeCompile; m.uniforms.uGl = GELAP.uGl; m.uniforms.uGm = GELAP.uGm; m.onBeforeCompile = (...a) => { gelapkan(a[0]); asal.apply(m, a); }; m.needsUpdate = true;
 }
 
 // jam tangan kiri: tali ikut ukuran pergelangan sebenar (kulit atau lengan baju), muka jam di atas tangan
