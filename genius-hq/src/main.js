@@ -142,7 +142,7 @@ function aturSolat(dt) {
   if (L.length) { let s = W.sesi; if (!s || s.kunci !== w.kunci || s.mula || !s.ahli.size) { s = W.sesi = { ahli: new Set(), sedia: new Set(), nama: w.nama, kunci: w.kunci }; nota('Masuk waktu ' + w.nama + ', ' + teksJam(w.mula) + '. Semua pergi solat berjemaah.', 6000); } for (const a of L) { s.ahli.add(a); a.seru = s; } }
   for (const a of W.agents) if (a.seru && !a.solatKini && a.bebas && !a.temuDgn && !a.tidurKini) a.mulaKan(a.solat(a.seru));
 }
-const log = []; const potong = (t, n) => t.length > n ? t.slice(0, n).trimEnd() + '…' : t;
+const diPC = /Windows/i.test(navigator.userAgent), log = []; const potong = (t, n) => t.length > n ? t.slice(0, n).trimEnd() + '…' : t;
 const barisMesej = m => { const d = el('div', 'baris'), k = el('b', '', orang(m.siapa)?.label || m.siapa); k.style.color = orang(m.siapa)?.warna || '#7c5cff'; d.append(k, el('time', '', jam(m.masa)), el('p', '', potong(m.teks, 900))); return d; };
 function catat(ms) { log.push(...ms); if (log.length > 300) log.splice(0, log.length - 300); lukisPapan(); }
 function lukisPapan() { // panel papan putih: kerja setiap agent, kemudian semua mesej
@@ -151,8 +151,12 @@ function lukisPapan() { // panel papan putih: kerja setiap agent, kemudian semua
   $('#log').replaceChildren(...log.slice(-60).reverse().map(barisMesej)); $('#semua').hidden = !log.length;
 }
 const data = new Sambungan({
-  status(s, m) { W.keadaan = s; const T = { tiada: ['Sambung OpenBot', 'Tekan untuk sambung'], sambung: ['Menyambung…', ''], live: ['LIVE', 'Mesej sebenar dari channel'], awan: ['LIVE', 'Mesej sebenar, sampai melalui PC kau'], lama: ['PC tutup', 'Mesej akhir dari PC kau: ' + (typeof m === 'number' ? new Date(m).toLocaleString('ms-MY', { dateStyle: 'medium', timeStyle: 'short' }) : '')], putus: ['Cuba semula…', m], tolak: ['Kunci ditolak', m] }[s]; const c = $('#status'); c.dataset.s = s === 'awan' ? 'live' : s; c.querySelector('span').textContent = T[0]; c.title = T[1] || ''; const l = s === 'live' || s === 'awan'; if (W.live !== l) { W.live = l; if (W.pj) { papanTulis(); lukisPapan(); } } const r = $('#keadaan'); r.textContent = s === 'putus' ? 'Belum bersambung. ' + m : s === 'tolak' ? m : s === 'awan' || s === 'lama' ? T[1] + '.' : ''; $('#pandu').open = s === 'tiada' || s === 'tolak'; },
-  salin: o => Segerak.salin(o), ahli(L) { senarai(L, false); }, mesej(ms, awal) { catat(ms); giliran.push(...(awal ? ms.slice(-2) : ms.slice(-10))); papanTulis(); if (panelBuka?.id !== 'panelLog' && !awal) $('#bLog').classList.add('baru'); },
+  status(s, m) {
+    W.keadaan = s; const bila = m && typeof m === 'number' ? new Date(m).toLocaleString('ms-MY', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : '', T = { tiada: ['Sambung OpenBot', 'Tekan untuk sambung'], sambung: ['Menyambung…', ''], live: ['LIVE', 'Mesej sebenar dari channel'], lama: ['OpenBot tutup', bila ? 'Mesej akhir diambil ' + bila + '. Mesej baru masuk sendiri bila OpenBot dibuka.' : 'Kunci dah disimpan. Mesej masuk sendiri bila OpenBot dibuka.'], putus: ['Cuba semula…', m], tolak: ['Kunci ditolak', 'Kunci ditolak oleh OpenBot. Buat sambungan baru dan isi di sini sekali.'] }[s];
+    const c = $('#status'); c.dataset.s = s; c.querySelector('span').textContent = T[0]; c.title = T[1] || ''; const l = s === 'live' || s === 'lama' && !!data.v; if (W.live !== l) { W.live = l; if (W.pj) { papanTulis(); lukisPapan(); } }
+    const r = $('#keadaan'); r.className = s === 'live' ? 'ok' : s === 'lama' ? '' : 'ralat'; r.textContent = s === 'live' ? 'Tersambung. Semua peranti kau guna sambungan yang sama.' : s === 'tiada' || s === 'sambung' ? '' : T[1]; paparKunci();
+  },
+  ahli(L) { senarai(L, false); }, mesej(ms, awal) { catat(ms); giliran.push(...(awal ? ms.slice(-2) : ms.slice(-10))); papanTulis(); if (panelBuka?.id !== 'panelLog' && !awal) $('#bLog').classList.add('baru'); },
 });
 const papanTulis = () => W.pj && W.pj.tulisPapan(W.agents.map(a => { const m = log.findLast(m => orang(m.siapa) === a); return m && { nama: (a.label || a.nama).toUpperCase(), warna: a.warna, teks: m.teks, masa: jam(m.masa), t: +new Date(m.masa) }; }).filter(Boolean).sort((a, b) => b.t - a.t));
 
@@ -236,7 +240,7 @@ function bingkai(t) {
   requestAnimationFrame(bingkai); if (uji || !sedia) return; const ms = t - akhir; akhir = t; if (ms <= 0) return;
   // masa dilicinkan supaya langkah kaki tak tersentak bila satu bingkai lewat sedikit
   const mentah = Math.min(.05, ms / 1000); dtLicin += (mentah - dtLicin) * (Math.abs(mentah - dtLicin) > .012 ? .5 : .12); const dt = dtLicin;
-  maju(dt); kamera(dt); aturNear(); aturTV(dt); aturBunyi(dt); pr.render(sc, cam); if (W.keadaan === 'live') lapor(dt, W, pr, sc, jawatan); W.belon.maju(dt, papar); kd += dt; if (kd > .4) { kd = 0; isiKad(); }
+  maju(dt); kamera(dt); aturNear(); aturTV(dt); aturBunyi(dt); pr.render(sc, cam); if (W.keadaan === 'live' && diPC) lapor(dt, W, pr, sc, jawatan); W.belon.maju(dt, papar); kd += dt; if (kd > .4) { kd = 0; isiKad(); }
   bilFps++; masaFps += ms; if (masaFps > 1000) { $('#fps').textContent = Math.round(bilFps * 1000 / masaFps) + ' fps'; bilFps = masaFps = 0; }
   if (ms < 200 && !sedangMuat) { purata += (ms - purata) * .03; if (++kira > 240 && purata > 18.6 && mod === 'auto' && tahap < 3) { setTahap(tahap + 1); SS('tahap', tahap); } }
 }
@@ -251,15 +255,14 @@ const bukaPapan = () => { lukisPapan(); buka('panelLog'); $('#bLog').classList.r
 const paparSuara = () => { $('#bSuara').classList.toggle('hidup', W.suara.hidup); $('#bSuara').setAttribute('aria-pressed', W.suara.hidup); }; paparSuara(); $('#bSuara').onclick = () => { const h = W.suara.togol(); paparSuara(); nota(!W.suara.ada ? 'Pelayar ini tiada enjin suara.' : !h ? 'Suara ditutup.' : W.suara.melayu ? 'Suara dibuka. Agent sebut mesej sebenar dari channel.' : 'Suara dibuka, tapi peranti ini tiada suara Melayu. Buka aplikasi ini dalam Microsoft Edge untuk dapat suara Melayu percuma.', 5500); if (h && W.suara.ada) W.suara.sebut({ nama: 'Genius', lelaki: false }, 'Suara dibuka.'); }; $('#bSet').onclick = () => { Set2.hlm('utama'); buka('set'); }; $('#status').onclick = () => { Set2.hlm('openbot'); buka('set'); }; let watakBaru = ''; $('#bTambah').onclick = () => { watakBaru = ''; lukisWatak($('#watakBaru'), '', m => watakBaru = m); buka('panelTambah'); }; document.querySelectorAll('.tutup').forEach(b => b.onclick = () => { const p = b.closest('.panel'); if (p) p.hidden = true; else tutupPanel(); });
 const watakRumah = (k, kini, lelaki, cb) => { lukisWatak(k, kini, m => m && cb(m)); [...k.children].forEach((x, i) => { const m = Object.keys(PILIHAN)[i - 1]; x.hidden = !m || (m in KOPIAH || LELAKI.has(m)) !== lelaki; }); };
 Set2.pasang({ live: () => W.live, papar: () => paparAwan(), imej: () => TAHAP[tahap][0], watak: watakRumah, keluarga: () => aturKeluarga(), agent: () => W.agents.filter(a => !a.pergi && !a.anak), jawatan, setNama, KEND, ingatKend, tukarKend, lapor: LAPOR, laporHidup, setLapor, tv: () => { bt = 0; }, nota });
-// Kunci disimpan sebaik sahaja bentuknya betul. Program PC atau internet terputus tidak membuang apa yang pengguna isi; hanya kunci yang ditolak OpenBot tidak disimpan.
+// Isi sekali di mana-mana peranti. Pelayan yang menyimpan kunci dan membaca OpenBot, jadi semua peranti terus dapat.
 $('#borangKunci').onsubmit = async e => {
-  e.preventDefault(); const u = $('#iUrl'), k = $('#iKunci'), r = $('#hasil'), b = e.target.querySelector('button'), lama = data.kunci; r.className = ''; r.textContent = 'Menguji…'; b.disabled = true;
-  const simpan = c => { SS('kunci', c); kekalkan(); k.value = ''; log.length = giliran.length = 0; data.siri = 0; data.kali = 0; data.gagal = 0; data.mula(); paparKunci(); }; let c;
-  try { if (!k.value.trim() && lama && !u.value.includes(lama.id)) throw Error('Alamat ni lain dari yang disimpan. Isi kunci untuk alamat baru.'); c = Sambungan.urai(u.value, k.value.trim() || lama?.k || ''); const ch = await data.uji(c); simpan(c); r.className = 'ok'; r.textContent = 'Siap dan disimpan. Tersambung ke ' + ch.map(x => x.name).join(', ') + '.'; }
-  catch (x) { if (c && !x.tolak) { simpan(c); r.textContent = 'Alamat dan kunci dah disimpan, tak payah isi lagi. Belum bersambung: ' + x.message + ' App akan cuba sendiri sampai dapat.'; } else { r.className = 'ralat'; r.textContent = x.message + (x.tolak && lama ? ' Kunci yang lama masih disimpan.' : ''); } } b.disabled = false;
+  e.preventDefault(); const k = $('#iKunci'), r = $('#hasil'), b = e.target.querySelector('button'); r.className = ''; r.textContent = 'Menguji…'; b.disabled = true;
+  try { const j = await data.simpan(Sambungan.urai($('#iUrl').value, k.value)); kekalkan(); k.value = ''; $('#iUrl').value = ''; log.length = giliran.length = 0; catat([]); r.className = 'ok'; r.textContent = j.tutup ? 'Dah disimpan untuk semua peranti. OpenBot tak menjawab sekarang, dan ia bersambung sendiri bila OpenBot dibuka.' : 'Siap. Semua peranti dah tersambung ke ' + j.channel + '.'; }
+  catch (x) { r.className = 'ralat'; r.textContent = x.message + (data.ada ? ' Sambungan yang ada tak berubah.' : ''); } b.disabled = false;
 };
-duaKali($('#bPutus'), () => { SS('kunci', null); SS('nama', null); data.nama = {}; data.mula(); paparKunci(); $('#iUrl').value = ''; log.length = giliran.length = 0; catat([]); papanTulis(); senarai(tempatan()); nota('Sambungan dibuang dari peranti ini.'); });
-const paparKunci = () => { const c = data.kunci, a = !!c; $('#bPutus').hidden = !a; $('#adaKunci').hidden = !a; if (a) $('#iUrl').value = 'https://signal.openbot.run/v1/mcp/' + c.id; $('#iKunci').required = !a; $('#iKunci').placeholder = a ? 'Kunci dah disimpan. Isi untuk tukar.' : 'Tampal kunci'; }; paparKunci(); if (data.kunci || LS('solatApi')?.url) kekalkan();
+let adaDulu; function paparKunci() { const a = data.ada, t = W.keadaan === 'tolak'; $('#tukar summary').textContent = a ? 'Tukar alamat dan kunci' : 'Isi alamat dan kunci'; if (adaDulu !== a + '' + t) { adaDulu = a + '' + t; if (W.keadaan !== 'sambung') $('#tukar').open = !a || t; } $('#rOpen').textContent = { live: 'Tersambung', lama: 'OpenBot tutup', tolak: 'Ditolak', tiada: 'Belum' }[W.keadaan] || 'Menyambung…'; } paparKunci(); if (LS('kunci') || LS('solatApi')?.url) kekalkan();
+document.addEventListener('visibilitychange', () => { if (!document.hidden) data.segera(); });
 $('#borangTambah').onsubmit = e => { e.preventDefault(); const n = $('#iNama').value.trim().slice(0, 24), t = $('#iTugas').value.trim().slice(0, 50); if (!n) return; if (W.agents.some(a => a.nama.toLowerCase() === n.toLowerCase())) { nota('Nama itu dah ada dalam pejabat.'); return; } if (watakBaru) simpanWatak(n, watakBaru); const L = LS('tambah') || []; L.push({ id: 'sendiri-' + Date.now(), nama: n, tugas: t }); SS('tambah', L); e.target.reset(); $('#panelTambah').hidden = true; if (W.live) nota('Pejabat sekarang ikut ahli channel. Tambah agent ini dalam OpenBot untuk dia masuk.', 6000); else { senarai(tempatan()); nota(n + ' sedang masuk pejabat!'); } };
 
 // ---- pasang & kemas kini sendiri
@@ -279,16 +282,15 @@ function terapAwan(K) {
   lukisSenarai(); if (W.kejar && $('#ubahNama').hidden && $('#pilihWatak').hidden) { $('#kad .nama').textContent = W.kejar.label || W.kejar.nama; $('#kad .tugas').textContent = jawatan(W.kejar); lukisJns(W.kejar); } Set2.segarHlm();
 }
 function paparAwan() {
-  const diPC = /Windows/i.test(navigator.userAgent), a = Segerak.AWAN, p = $('#pMasa'); $('#rAkaun').textContent = a.ralat ? 'Tertangguh' : a.masa ? 'Sama' : 'Menyegerak…'; p.className = a.ralat ? 'ralat' : 'ok'; p.textContent = a.ralat || (a.masa ? 'Peranti ini dah sama dengan yang lain. Kali terakhir disegerak ' + new Date(a.masa).toLocaleTimeString('ms-MY', { hour: 'numeric', minute: '2-digit' }) + '.' : 'Menyegerak…');
-  // OpenBot dibaca oleh PC Windows sahaja; peranti lain tidak perlu isi apa-apa
-  const ada = !!data.awan; $('#rOpen').textContent = W.live ? 'Tersambung' : diPC ? data.kunci ? 'Disimpan' : 'Belum' : ada ? 'Dari PC' : 'Di PC'; for (const q of ['#borangKunci', '#pandu', '#notaKunci']) $(q).hidden = !diPC; const d = $('#dariPC'); d.hidden = diPC; $('#keadaan').hidden = !diPC; if (!diPC) d.replaceChildren(el('b', '', 'Tak perlu isi apa-apa di sini'), el('p', '', ada ? 'Mesej agent sampai sendiri dari PC kau. Kali terakhir ' + new Date(data.awan.pada).toLocaleString('ms-MY', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) + '.' : 'Alamat dan kunci OpenBot duduk di PC kau. Bila office terbuka di PC, mesej keluar di sini sendiri.'));
+  const a = Segerak.AWAN, p = $('#pMasa'); $('#rAkaun').textContent = a.ralat ? 'Tertangguh' : a.masa ? 'Sama' : 'Menyegerak…'; p.className = a.ralat ? 'ralat' : 'ok'; p.textContent = a.ralat || (a.masa ? 'Peranti ini dah sama dengan yang lain. Kali terakhir disegerak ' + new Date(a.masa).toLocaleTimeString('ms-MY', { hour: 'numeric', minute: '2-digit' }) + '.' : 'Menyegerak…');
+  paparKunci();
 }
-if (!navigator.webdriver && !uji || localStorage.emu === '1') Segerak.mula({ papar: paparAwan, terap: terapAwan, langsung: o => { data.terimaAwan(o); paparAwan(); } }); else paparAwan();
+if (!navigator.webdriver && !uji || localStorage.emu === '1') Segerak.mula({ papar: paparAwan, terap: terapAwan }); else paparAwan();
 
 (async () => {
   try { await Promise.all([document.fonts.load('60px Bangers'), document.fonts.load('800 60px Montserrat'), document.fonts.load('700 40px "Comic Neue"')]); } catch { }
   W.pj = new Pejabat(sc); W.luarM = binaLuar(W.pj); W.peta = new Peta(W.pj); await muatGerak('aset/gerak.json'); $('#bar i').style.width = '20%'; requestAnimationFrame(bingkai);
-  const ingat = data.kunci && LS('ahli'), L = ingat || tempatan(); jumlah = L.length; await senarai(L, true); await aturKeluarga(); $('#bar i').style.width = '100%'; if (uji) setTahap(2); else ukur(); sedia = true; akhir = performance.now(); $('#muat').classList.add('siap'); data.mula(); if (tunggak.length) { const K = tunggak; tunggak = []; terapAwan(K); }
+  const ingat = data.ada && LS('ahli'), L = ingat || tempatan(); jumlah = L.length; await senarai(L, true); await aturKeluarga(); $('#bar i').style.width = '100%'; if (uji) setTahap(2); else ukur(); sedia = true; akhir = performance.now(); $('#muat').classList.add('siap'); data.mula(); if (tunggak.length) { const K = tunggak; tunggak = []; terapAwan(K); }
   setInterval(() => { if (W.live) SS('ahli', W.agents.filter(a => !a.rumah).map(({ id, nama, tugas }) => ({ id, nama, tugas }))); }, 15000);
   window.siap = true;
 })().catch(e => { console.error(e); $('#muat p').textContent = 'Pejabat gagal dibuka: ' + e.message + '. Cuba muat semula.'; });

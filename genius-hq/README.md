@@ -24,10 +24,10 @@ Live: https://genius-digital-hq.web.app
 - Mesej sebenar: OpenBot tiada CORS, jadi pelayar bercakap dengan program kecil di PC pengguna, `pc/hq.ps1` (localhost:47821, baca sahaja, laman ini sahaja). `pc/pasang.ps1` pasang dan hidupkan bersama Windows, `pc/buang.ps1` buang. Uji dengan `-Hulu http://localhost:PORT/`. Fail .ps1 mesti ASCII. Kunci pengguna disimpan dalam pelayar sahaja, jangan commit.
 
 ## Semua peranti sama (tanpa log masuk)
-- `src/segerak.js` + `src/awan.js` (Firestore `office/tetapan` dan `office/langsung`, bundel berasingan `awan.js`): nama, jawatan, watak, suara, kenderaan, bos, masa, URL/key Smart Solat TV dan 30 mesej terakhir. Yang terbaru menang.
+- `src/segerak.js` + `src/awan.js` (Firestore `office/tetapan`, bundel berasingan `awan.js`): nama, jawatan, watak, suara, kenderaan, bos, masa, URL/key Smart Solat TV serta masa. Yang terbaru menang.
 - Buka link sahaja, terus sama. Tiada log masuk dan tiada butang kebenaran (keputusan pengguna, 27 Dis 2026). Maknanya sesiapa yang ada alamat boleh tengok dan ubah data itu.
-- **Kunci OpenBot tidak dihantar ke awan** (rules menolaknya). Ia kekal di PC Windows, satu-satunya peranti yang memerlukannya.
-- Mesej hidup datang dari PC Windows (`pc/hq.ps1`). Bila PC tutup, peranti lain papar mesej terakhir.
+- **Mesej OpenBot** dibaca oleh Cloud Function `fungsi/index.js` (`/api/hq`), dan semua peranti ambil dari situ. Tiada peranti utama. Kunci diisi sekali di mana-mana peranti, disimpan dalam `rahsia/hq` yang ditutup kepada pelayar, dan tidak pernah dipulangkan. Perlu pelan Blaze (Cloud Functions); `maxInstances` kecil supaya kekal dalam kuota percuma.
+- OpenBot sendiri berjalan di PC pengguna. Bila OpenBot ditutup, mesej terakhir kekal keluar di semua peranti. Program PC (`pc/hq.ps1`) kini hanya untuk `pejabat.md`.
 - **Jangan padam atau tukar nama** `hq_kunci`, `hq_solatApi`, `hq_pejabat` dalam mana-mana kemas kini.
 
 ## Kelip pada tablet
