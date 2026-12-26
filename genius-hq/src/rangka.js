@@ -46,10 +46,10 @@ export const detikKain = d => { kedut.value += d; };
 function hiasKain(m, kibar, stokin, warna, pinggang, labuh, selimut) {
   if (!m.isMToonMaterial) return;
   const n = m.name;
-  if (/Tops|Onepiece|Bottoms|Body|Shoes|Aksesori/.test(n)) { // bawah selimut: kain tidak tertembus keluar
+  if (/Tops|Onepiece|Bottoms|Body|Shoes|Aksesori|Abaya|Bisht/.test(n)) { // bawah selimut: kain tidak tertembus keluar
     m.uniforms.uSelimut = selimut; m.vertexShader = m.vertexShader.replace('void main() {', 'varying float vWx;\nvoid main() {').replace('#include <project_vertex>', 'vWx = (modelMatrix * vec4(transformed, 1.)).x;\n#include <project_vertex>'); m.fragmentShader = m.fragmentShader.replace('void main() {', 'varying float vWx; uniform float uSelimut;\nvoid main() {\n if (vWx > uSelimut) discard;');
   }
-  if (/Tops|Onepiece|Bottoms/.test(n)) {
+  if (/Tops|Onepiece|Bottoms|Abaya|Bisht/.test(n)) {
     m.uniforms.uT = kedut; m.uniforms.uKibar = kibar;
     m.vertexShader = m.vertexShader.replace('void main() {', 'uniform float uT; uniform float uKibar;\nvoid main() {').replace('#include <begin_vertex>', `#include <begin_vertex>
       { float g1 = sin(position.y*19.0 + uT*4.3 + position.x*8.0)*.5+.5; float g2 = sin(position.x*17.0 - uT*3.1 + position.z*13.0 + position.y*7.0)*.5+.5;
@@ -100,7 +100,7 @@ export class Watak {
     this.pandang = null; this._yaw = 0; this._pit = 0; this.condong = 0; this._condong = 0; this.angguk = 0; this.nafas = Math.random() * 6; this.lena = 0;
     this.cakap = 0; this._mulut = 0; this.kunyah = 0; this.buka = 0; this.emosi = 'relaxed'; this.kelip = 2; this._em = {}; this.goyang = Math.random() * 99;
     // tudung, rambut dan telekung ialah mesh berasingan supaya boleh ditukar
-    this.ada = {}; for (const n of ['Tudung', 'Rambut', 'Telekung', 'Kopiah', 'Pelitup']) { const o = vrm.scene.getObjectByName(n); if (o) this.ada[n] = o; } this.tinggiBadan = h.getNormalizedBoneNode('head').getWorldPosition(V()).y - TINGGI_PINGGANG; this.kasutM = []; vrm.scene.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) { if (/Shoes/.test(m.name)) this.kasutM.push([o, m]); if (/Telekung/.test(m.name) && !m._tl) { m._tl = 1; m.color?.setRGB(.86, .85, .9); m.shadeColorFactor?.setRGB(.62, .6, .74); } } }); this.kakiY = h.getNormalizedBoneNode('leftFoot').getWorldPosition(V()).y;
+    this.ada = {}; for (const n of ['Tudung', 'Rambut', 'Telekung', 'Kopiah', 'Pelitup', 'Abaya', 'Bisht']) { const o = vrm.scene.getObjectByName(n); if (o) this.ada[n] = o; } this.tinggiBadan = h.getNormalizedBoneNode('head').getWorldPosition(V()).y - TINGGI_PINGGANG; this.kasutM = []; vrm.scene.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) { if (/Shoes/.test(m.name)) this.kasutM.push([o, m]); if (/Telekung/.test(m.name) && !m._tl) { m._tl = 1; m.color?.setRGB(.86, .85, .9); m.shadeColorFactor?.setRGB(.62, .6, .74); } } }); this.kakiY = h.getNormalizedBoneNode('leftFoot').getWorldPosition(V()).y;
     this.ukurMulut(); this.binaJam(op.jam); if (op.kopiah) this.binaKopiah(op.kopiah); else if (this.ada.Kopiah) { this.kopiah = this.ada.Kopiah; this.uKopiah = { value: 1 }; } this.pakai(this.ada.Tudung ? 'tudung' : this.kopiah ? 'kopiah' : 'rambut'); this.gw = 0; this.gk = 0; this.toleh = 0; this._toleh = 0;
     this.maju(0);
   }
@@ -115,9 +115,9 @@ export class Watak {
   }
   kasut(ada) { for (const [o] of this.kasutM) o.visible = ada; }
   get bolehTanggal() { return !!(this.ada.Tudung || this.kopiah); }
-  pakai(k) { this.kepalaKini = k; const a = this.ada; if (a.Tudung) { this.uBahu.value = k === 'telekung' ? .34 : k === 'tudung' ? .2 : 0; a.Tudung.visible = k === 'tudung'; a.Telekung && (a.Telekung.visible = k === 'telekung'); a.Rambut && (a.Rambut.visible = k === 'rambut'); } if (this.kopiah) { this.kopiah.visible = k !== 'rambut'; if (a.Kopiah && a.Rambut) a.Rambut.visible = k === 'rambut'; if (a.Pelitup) a.Pelitup.visible = k !== 'rambut' && !this.minum; this.uKopiah.value = k === 'rambut' ? 0 : 1; } }
+  pakai(k) { this.kepalaKini = k; const a = this.ada; if (a.Tudung) { this.uBahu.value = k === 'telekung' ? .34 : k === 'tudung' ? .2 : 0; a.Tudung.visible = k === 'tudung'; a.Telekung && (a.Telekung.visible = k === 'telekung'); a.Rambut && (a.Rambut.visible = k === 'rambut'); if (a.Abaya) a.Abaya.visible = k === 'tudung'; if (a.Pelitup) a.Pelitup.visible = k === 'tudung' && !this.minum; } if (this.kopiah) { this.kopiah.visible = k !== 'rambut'; if (a.Kopiah && a.Rambut) a.Rambut.visible = k === 'rambut'; if (a.Pelitup) a.Pelitup.visible = k !== 'rambut' && !this.minum; this.uKopiah.value = k === 'rambut' ? 0 : 1; if (a.Bisht) a.Bisht.visible = k !== 'rambut'; } }
   // kopiah: ukur kepala dan rambut sebenar, rambut di bawah kopiah dipotong supaya duduk kemas
-  set suap(v) { this.minum = v; if (this.ada.Pelitup) this.ada.Pelitup.visible = this.kepalaKini !== 'rambut' && !v; } // pelitup muka dibuka masa makan minum
+  set suap(v) { this.minum = v; if (this.ada.Pelitup) this.ada.Pelitup.visible = this.kepalaKini !== 'rambut' && this.kepalaKini !== 'telekung' && !v; } // pelitup muka dibuka masa makan minum
   binaKopiah(warna) {
     const hd = this.h.getRawBoneNode('head'), s = this.skala, p = V(), P = []; this.vrm.scene.updateWorldMatrix(true, true); const H = hd.getWorldPosition(V()); this.vrm.scene.traverse(o => { if (!o.isMesh || !/HAIR|Hair/.test([].concat(o.material)[0].name)) return; const a = o.geometry.attributes.position, ix = o.geometry.index.array; for (let i = 0; i < ix.length; i++) { p.fromBufferAttribute(a, ix[i]).applyMatrix4(o.matrixWorld).sub(H); if (p.y > .1) P.push([p.x, p.y, p.z]); } });
     const atas = P.map(q => q[1]).sort((a, b) => a - b)[Math.floor(P.length * .985)] || .26, putih = warna === '#ffffff', y0 = atas - (putih ? .092 : .094), cz = P.filter(q => q[1] > y0).reduce((a, q, i, A) => a + q[2] / A.length, 0), jr = P.filter(q => q[1] > y0 - .01 && q[1] < y0 + .02).map(q => Math.hypot(q[0], q[2] - cz)).sort((a, b) => a - b), R = .104;
