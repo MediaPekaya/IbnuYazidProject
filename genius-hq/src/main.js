@@ -43,7 +43,7 @@ const kiraHad = () => Math.min(3, Math.max(.75, TAHAP[tahap][1] / Math.max(inner
 pr.shadowMap.enabled = true; pr.shadowMap.type = T.PCFSoftShadowMap; pr.info.autoReset = true;
 const sc = new T.Scene(), cam = new T.PerspectiveCamera(30, 1, .1, 420), kw = new OrbitControls(cam, kv);
 Object.assign(kw, { enableDamping: true, dampingFactor: .07, minDistance: 2.6, maxDistance: 60, minPolarAngle: .35, maxPolarAngle: 1.42, minAzimuthAngle: -1.05, maxAzimuthAngle: 1.05, screenSpacePanning: false, rotateSpeed: .55, panSpeed: .9 });
-const PENUH = () => { const s = innerWidth / innerHeight, j = Math.max(1, 1.72 / s); return s < .8 ? [[-1.6, 15.4, 31], [-2.6, .2, -.4]] : [[4.8, 27 * j, 43.5 * j], [4.8, .7, -1.8]]; };
+const PENUH = () => { const s = innerWidth / innerHeight, j = Math.max(1, 1.72 / s); return s < .8 ? [[-1.6, 15.4, 31], [-2.6, .2, -.4]] : [[2.6, 30 * j, 48.6 * j], [2.6, .7, -1.8]]; };
 const rumah = () => { const [p, t] = PENUH(); cam.position.set(...p); kw.target.set(...t); kw.update(); };
 const saiz = () => { had = kiraHad(); pr.setPixelRatio(had); pr.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); }; addEventListener('resize', saiz); saiz(); rumah();
 
