@@ -27,7 +27,7 @@ Live: https://genius-digital-hq.web.app
 - three.js dan @pixiv/three-vrm: MIT. Fon Bangers dan Comic Neue: SIL OFL.
 
 ## Bos dan isteri
-- Lalai: bos `Izzul` (`lelaki-serban`) dan isteri `Salwani` (`muslimah-salwani`: tudung navy labuh, niqab hitam, abaya belah tengah). Tukar di Tetapan > Bos & keluarga.
+- Lalai: bos `Izzul` (`lelaki-serban`) dan isteri `Salwani` (`muslimah-salwani`: khimar navy labuh sampai peha dan runcing di depan, niqab hitam dua lapis sampai bawah dada, abaya biru belah tengah, tiada mahkota). Tukar di Tetapan > Bos & keluarga.
 - Agent OpenBot yang senama dengan bos atau isteri memakai watak rumah itu (`perananRumah` dalam `src/main.js`), jadi mesejnya keluar dari mulut watak tersebut dan tiada watak berganda.
 - `src/keluarga.js`: `roundStaf` (tanya setiap staf), `mesyuarat` (kumpul depan papan kerja), `ikutSuami` dan `bawaMinum` (Salwani teman suami). Jawapan staf datang dari `W.laporKerja`: mesej channel terakhir dia atau aktiviti sebenar dalam pejabat, tiada rekaan.
 - `src/langsir.js`: semua langsir tutup sendiri waktu malam (`pj.malam`) dan buka semula waktu pagi.
