@@ -4,12 +4,16 @@ import * as T from 'three';
 import { KLIP } from './rangka.js';
 import { pilih, pecah } from './dialog.js';
 import { toon, W, D } from './pejabat.js';
-import { GERAK, XS, ZB, ZD, ZP } from './solat.js';
+import { GERAK, XS, ZB, ZD, ZP, ZPW, XW } from './solat.js';
+import { X0, X1, Z1, ZPB } from './rumahbos.js';
+import { BOS } from './keluarga.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), HH = .86, r = (a, b) => a + Math.random() * (b - a);
 const beza = (a, b) => { let d = (b - a) % 6.28319; if (d > Math.PI) d -= 6.28319; if (d < -Math.PI) d += 6.28319; return d; };
 
 // ---- cari laluan (A* dengan timbunan binari) supaya tak redah perabot
-const XO = 18.5, GW = (XO + W) * 4, GH = D * 8, dalamLantai = (x, z, m = 0) => (Math.abs(x) < W - .35 - m && Math.abs(z) < D - .3 - m) || (x > XS + .35 + m && x < -W - .55 - m && z > ZB + .3 + m && z < ZD - .3 - m) || (x <= -W + .4 && x >= -W - .7 && Math.abs(z - ZP) < .45), ki = x => Math.floor((x + XO) * 4), kj = z => Math.floor((z + D) * 4), px = i => (i + .5) / 4 - XO, pz = j => (j + .5) / 4 - D;
+const XO = 18.5, XT = 32, GW = (XO + XT) * 4, GH = D * 8;
+const dalamLantai = (x, z, m = 0) => { const k = (a, b, c, d) => x > a + m && x < b - m && z > c + m && z < d - m, p = (X, Z, w = .45) => Math.abs(x - X) < .56 && Math.abs(z - Z) < w;
+  return k(-W + .35, W - .35, -D + .3, D - .3) || k(XS + .35, -W - .55, ZB + .3, ZD - .3) || k(XW + .3, -W - .55, -D + .3, ZB - .5) || (Math.abs(x + 12.76) < .3 && z > ZB - .7 && z < ZB + .5) || k(X0 + .3, X1 - .3, -D + .3, Z1 - .3) || k(W + .55, 31.2, -1.9, 7.8) || p(-W - .1, ZP) || p(-W - .1, ZPW, .4) || p(W + .1, ZPB) || p(W + .1, -1.3); }; const ki = x => Math.floor((x + XO) * 4), kj = z => Math.floor((z + D) * 4), px = i => (i + .5) / 4 - XO, pz = j => (j + .5) / 4 - D;
 export class Peta {
   constructor(pj) { this.pj = pj; this.binaSemula(); }
   binaSemula() { const n = this.pj.halang.length, g = this.g = new Uint8Array(GW * GH); if (this.n !== n) { const d = this.d = new Uint8Array(GW * GH); for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) { const x = px(i), z = pz(j); if (!dalamLantai(x, z)) d[j * GW + i] = 1; } for (const [a, b, c, e] of this.pj.halang) for (let j = Math.max(0, kj(c - .2)); j <= Math.min(GH - 1, kj(e + .2)); j++) for (let i = Math.max(0, ki(a - .2)); i <= Math.min(GW - 1, ki(b + .2)); i++) { const x = px(i), z = pz(j); if (x > a - .2 && x < b + .2 && z > c - .2 && z < e + .2) d[j * GW + i] = 1; } this.n = n; } g.set(this.d);
@@ -162,11 +166,11 @@ export class Agent {
   *umum(teks, tanda) { const b = this.badan, d = !this.duduk && !b.lena; if (d) b.main('cakap2', { pudar: .4 }); yield* this.cakap(teks, { tanda }); if (d) b.main('dengar', { pudar: .5 }); }
   *masuk() { this.sibuk = true; const P = this.w.pj.pintu.find(p => p.x > W); if (P) P.paksa = 4; yield* this.jalan({ x: 9.9, z: -1.3 }, -.3); this.sfx('HAI!', '#ff4fa3'); this.w.sambut(this); yield* this.lambai(2.6); this.sibuk = false; yield* this.kerja(); }
   *lambai(s = 2) { const b = this.badan; b.emosi = 'happy'; b.genggam.right = .02; yield* this.tunggu(s, (d, q) => b.capai('right', b.titik(-.34 + Math.sin(q * 9) * .06, 1.42, .16), b.arah(Math.sin(q * 9) * .4, 1, 0), b.arah(0, 0, 1), b.arah(-1, -.6, 0))); b.lepas(); b.genggam.right = .22; b.emosi = 'relaxed'; }
-  *keluar() { this.sibuk = true; this.buat = 'Balik'; yield* this.lambai(1.6); yield* this.jalan({ x: W - .8, z: -1.3 }, 1.57); this.pergi = true; }
+  *keluar() { this.sibuk = true; this.buat = 'Balik'; yield* this.lambai(1.6); if (this.kend) yield* this.keluarJalan(); if (!this.pergi) { yield* this.jalan({ x: W - .8, z: -1.3 }, 1.57); this.pergi = true; } }
   // ---- otak: pilih apa nak buat ikut keperluan
   *fikirSeterusnya() {
-    const m = this.w.mula-- > 0; yield* this.tunggu(m ? r(0, 1) : r(.2, 1)); if (this.arah) { const a = this.arah; this.arah = null; yield* a.call(this); return; }
-    const malam = this.w.pj.malam; const s = [['kerja', (this.mejaKu?.ketua ? 1.6 : 1.35) + this.tenaga * .5], ['tidurlah', (1 - this.tenaga) * (malam ? 2.6 : 1.9) - .25], ['makan', (1 - this.lapar) * 1.9 - .15], ['minum', (1 - this.haus) * 1.5 - .1], ['santai', .7 + (1 - this.tenaga) * .5], ['jalanJalan', .5], ['regang', .42], ['papanIdea', .5], ['jumpaKetua', this.mejaKu?.ketua ? -9 : .52]]; if (this.akhir) for (const x of s) if (x[0] === this.akhir) x[1] *= .3; let b = null, bs = -1; for (const [n, v] of s) { const q = v * r(.55, 1.25); if (q > bs) { bs = q; b = n; } } this.akhir = b; yield* this[b]();
+    const m = this.w.mula-- > 0; yield* this.tunggu(m ? r(0, 1) : r(.2, 1)); if (this.arah) { const a = this.arah; this.arah = null; yield* a.call(this); return; } if (this.rumah) { yield* this.hidupRumah(); return; }
+    const malam = this.w.pj.malam; const s = [['kerja', (this.mejaKu?.ketua ? 1.6 : 1.35) + this.tenaga * .5], ['tidurlah', (1 - this.tenaga) * (malam ? 2.6 : 1.9) - .25], ['makan', (1 - this.lapar) * 1.9 - .15], ['minum', (1 - this.haus) * 1.5 - .1], ['santai', .7 + (1 - this.tenaga) * .5], ['jalanJalan', .5], ['regang', .42], ['papanIdea', .5], ['keluarJalan', malam ? .12 : .46], ['jumpaKetua', this.mejaKu?.ketua ? -9 : .52]]; if (this.akhir) for (const x of s) if (x[0] === this.akhir) x[1] *= .3; let b = null, bs = -1; for (const [n, v] of s) { const q = v * r(.55, 1.25); if (q > bs) { bs = q; b = n; } } this.akhir = b; yield* this[b]();
   }
   get muslim() { return this.badan.bolehTanggal; }
   get bolehGanggu() { return !this.transisi && !this.sibuk && !this.barang && !this.badan.lena && this.duduk?.jenis !== 'katil' && !this.pergi; }
@@ -174,4 +178,4 @@ export class Agent {
   maju(dt) { this.lapar = Math.max(0, this.lapar - dt * .0042); this.haus = Math.max(0, this.haus - dt * .005); this.tenaga = Math.max(0, this.tenaga - dt * .0022); this.sosial = Math.max(0, this.sosial - dt * .009);
     if (!this.gen) this.gen = this.fikirSeterusnya(); if (this.gen.next(dt).done) this.gen = null; this.kerusiMaju(dt); const b = this.badan; const k = this.berjalan ? .012 : b.klip === 'regang' || b.klip === 'gelak' ? .011 : .0045; b.kibar.value += (k - b.kibar.value) * Math.min(1, dt * 3); b.maju(dt); }
 }
-Object.defineProperties(Agent.prototype, Object.getOwnPropertyDescriptors(GERAK));
+Object.defineProperties(Agent.prototype, Object.getOwnPropertyDescriptors(GERAK)); Object.defineProperties(Agent.prototype, Object.getOwnPropertyDescriptors(BOS));

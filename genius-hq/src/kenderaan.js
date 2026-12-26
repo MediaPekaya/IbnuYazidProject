@@ -1,0 +1,37 @@
+// Kereta dan motor: badan melengkung, roda berpusing, keluar undur dari petak, ikut lorong ke jalan raya, kemudian balik.
+import * as T from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { toon } from './pejabat.js';
+import { JR } from './bandar.js';
+const PI = Math.PI, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), XL = 25.9;
+const cat = (L, G, c, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => { if (G.index) G = G.toNonIndexed(); G.applyMatrix4(new T.Matrix4().compose(V(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(rx, ry, rz)), V(1, 1, 1))); const k = new T.Color(c), n = G.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set([k.r, k.g, k.b], i * 3); G.setAttribute('color', new T.BufferAttribute(a, 3)); G.deleteAttribute('uv'); L.push(G); };
+const RB = (w, h, d, r = .04) => new RoundedBoxGeometry(w, h, d, 3, r), mat = () => mat.m ??= toon({ vertexColors: true });
+const mesh = L => { const m = new T.Mesh(mergeGeometries(L), mat()); m.castShadow = m.receiveShadow = true; return m; };
+const roda = (R, w, c = '#e6e9f4') => { const L = []; cat(L, new T.CylinderGeometry(R, R, w, 26), '#25233a', 0, 0, 0, 0, 0, PI / 2); cat(L, new T.CylinderGeometry(R * .62, R * .62, w + .012, 22), c, 0, 0, 0, 0, 0, PI / 2); cat(L, new T.CylinderGeometry(R * .5, R * .5, w + .018, 22), '#7d8196', 0, 0, 0, 0, 0, PI / 2); for (let i = 0; i < 5; i++) cat(L, new T.BoxGeometry(w + .03, R * 1.1, R * .16), c, 0, 0, 0, i / 5 * PI); return mesh(L); };
+// profil sisi: hadapan = +z
+const bentuk = (P, tebal, bevel) => { const s = new T.Shape(); s.moveTo(P[0][0], P[0][1]); for (const p of P.slice(1)) p.length === 2 ? s.lineTo(...p) : s.quadraticCurveTo(...p); const G = new T.ExtrudeGeometry(s, { depth: tebal - bevel * 2, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 4, curveSegments: 10 }); G.translate(0, 0, -(tebal - bevel * 2) / 2); G.rotateY(-PI / 2); return G; };
+export function kereta(warna, mewah) {
+  const g = new T.Group(), L = [], k = mewah ? 1.08 : 1, w = 1.52 * k, gelap = '#' + new T.Color(warna).multiplyScalar(.72).getHexString(), kr = mewah ? '#f0c766' : '#e8ebf5';
+  cat(L, bentuk([[-1.78 * k, .3], [-1.84 * k, .62], [-1.8 * k, .78, -1.6 * k, .8], [-1.05 * k, .83], [.82 * k, .8], [1.55 * k, .72, 1.76 * k, .58], [1.82 * k, .34], [1.7 * k, .26]], w, .09), warna);
+  const kab = mewah ? [[-1.18 * k, .78], [-.72, 1.2, -.5, 1.24], [.12, 1.25], [.34, 1.22, .98, .78]] : [[-1.34, .78], [-1.2, 1.28, -1.02, 1.32], [.1, 1.33], [.3, 1.3, .86, .78]]; cat(L, bentuk(kab, w * .86, .1), warna); const kaca = kab.map(p => p.map((v, i) => i % 2 ? Math.max(.82, v - .055) : v * .93)); cat(L, bentuk(kaca, w * .9, .04), '#4a6b8f'); cat(L, bentuk(kab.map(p => p.map((v, i) => i % 2 ? Math.max(.84, v - .09) : v * 1.03 + .02)), w * .7, .06), '#6f96bd');
+  for (const s of [-1, 1]) { cat(L, RB(.05, .5, .07, .02), warna, s * w * .452, 1.02, -.32); cat(L, RB(.34, .13, .06, .03), '#fffbe8', s * w * .33, .6, 1.79 * k); cat(L, RB(.3, .11, .05, .03), '#ff5a66', s * w * .34, .66, -1.86 * k); cat(L, RB(.16, .1, .12, .04), warna, s * (w / 2 + .05), .88, .62); cat(L, RB(.03, .03, .2, .01), kr, s * (w / 2 + .012), .7, -.02); cat(L, RB(.02, .035, 2.6, .008), gelap, s * (w / 2 + .004), .42, 0); }
+  cat(L, RB(.62, .16, .05, .03), mewah ? kr : '#3a3850', 0, .56, 1.83 * k); if (mewah) for (let i = -3; i <= 3; i++) cat(L, RB(.02, .14, .03, .006), '#2c2438', i * .08, .56, 1.85 * k); cat(L, RB(.44, .12, .02, .01), '#ffffff', 0, .46, -1.88 * k); cat(L, RB(w * .9, .06, .06, .02), '#3a3850', 0, .33, 1.84 * k);
+  g.add(mesh(L)); g.roda = []; for (const z of [-1.08 * k, 1.1 * k]) for (const s of [-1, 1]) { const r = roda(.27, .17, kr); r.position.set(s * (w / 2 - .05), .27, z); g.add(r); g.roda.push(r); } g.R = .27; g.jenis = 'kereta'; g.pintu = V(w / 2 + .42, 0, .05); return g;
+}
+export function motor(warna) {
+  const g = new T.Group(), L = [], gelap = '#2e2b44'; cat(L, bentuk([[-.62, .34], [-.66, .56], [-.5, .66, -.2, .62], [-.08, .5], [-.02, .26], [.36, .24], [.46, .42], [.5, .2], [.3, .15], [-.3, .15]], .26, .05), warna); cat(L, bentuk([[.34, .24], [.4, .55], [.26, .92], [.38, .93], [.56, .6], [.56, .3]], .34, .04), warna);
+  cat(L, RB(.27, .1, .62, .045), '#3a3148', 0, .68, -.32); cat(L, RB(.2, .025, .34, .01), '#d8d4e6', 0, .272, .16); cat(L, new T.CylinderGeometry(.02, .02, .34, 10), gelap, 0, .95, .28, -.3); cat(L, new T.CylinderGeometry(.017, .017, .6, 10), '#c9cfe0', 0, 1.06, .24, 0, 0, PI / 2); for (const s of [-1, 1]) { cat(L, new T.CylinderGeometry(.024, .024, .13, 12), gelap, s * .26, 1.06, .24, 0, 0, PI / 2); cat(L, new T.CylinderGeometry(.006, .006, .2, 6), gelap, s * .2, 1.14, .26); cat(L, RB(.11, .075, .02, .02), '#bfe2f6', s * .2, 1.25, .26); } cat(L, new T.SphereGeometry(.085, 18, 12), '#fffbe8', 0, .84, .5); cat(L, RB(.18, .07, .05, .02), '#ff5a66', 0, .56, -.71); cat(L, RB(.13, .1, .015, .006), '#ffffff', 0, .43, -.72, .2); cat(L, new T.CylinderGeometry(.03, .035, .42, 12), '#b9bdcf', .16, .25, -.52, PI / 2);
+  g.add(mesh(L)); g.roda = []; for (const z of [-.52, .62]) { const r = roda(.225, .1); r.position.set(0, .225, z); g.add(r); g.roda.push(r); } g.R = .225; g.jenis = 'motor'; g.pintu = V(.52, 0, 0); return g;
+}
+export function topi(warna) { const g = new T.Group(), m = new T.Mesh(new T.SphereGeometry(.158, 28, 16, 0, 6.284, 0, 1.72), toon({ color: warna, side: T.DoubleSide })), j = new T.Mesh(new T.TorusGeometry(.157, .009, 8, 36), toon({ color: '#ffffff' })); m.scale.set(.96, 1.02, 1.08); j.rotation.x = PI / 2; j.position.y = -.024; j.scale.set(.96, 1.08, 1); g.add(m, j); return g; }
+
+// laluan licin: { p(s) } dengan panjang L
+const laluan = P => { const c = new T.CatmullRomCurve3(P.map(p => V(p[0], 0, p[1])), false, 'centripetal'); c.arcLengthDivisions = 400; return { L: c.getLength(), p: (u, o) => c.getPointAt(Math.min(1, Math.max(0, u)), o), t: (u, o) => c.getTangentAt(Math.min(1, Math.max(0, u)), o) }; };
+const _p = V(), _t = V();
+// gerak kenderaan sepanjang laluan; undur = hidung terbalik daripada arah gerak
+export function* pandu(k, P, { undur = false, v = 6, a = 2.2, henti = true, mula = 0, tiap } = {}) {
+  const C = laluan(P); let s = 0, laju = mula; while (s < C.L - .02) { const dt = yield, sisa = C.L - s; const had = henti ? Math.sqrt(2 * a * .8 * Math.max(.004, sisa)) : 1e9; laju = Math.min(v, had, laju + a * dt); s += Math.max(.05, laju) * dt; const u = s / C.L; C.p(u, _p); C.t(u, _t); k.position.set(_p.x, 0, _p.z); k.rotation.y = Math.atan2(_t.x, _t.z) + (undur ? PI : 0); for (const r of k.roda) r.rotation.x += (undur ? -1 : 1) * laju * dt / k.R; k.laju = laju; tiap?.(dt); } k.laju = 0;
+}
+export const jalanKeluar = p => { const s = Math.sign(XL - p.x); return { undur: [[p.x, p.z], [p.x + s * 1.5, p.z], [XL - s * 1.15, p.z + .35], [XL - .1, p.z + 2.2], [XL - .1, p.z + 3]], maju: [[XL - .1, p.z + 3], [XL - .3, p.z], [XL - .6, -8], [XL - .7, -14], [XL - 1.2, JR + 4], [XL - 4, JR + 1.7], [XL - 9, JR + 1.5], [0, JR + 1.5], [-105, JR + 1.5]] }; };
+export const jalanBalik = p => { const s = Math.sign(XL - p.x); return [[125, JR + 1.5], [60, JR + 1.5], [XL + 5, JR + 1.6], [XL + 1.6, JR + 2.9], [XL + .8, JR + 6], [XL + .6, -9], [XL + .4, p.z - 4.4], [XL - .1, p.z - 1.3], [XL - s * 1.6, p.z - .1], [p.x + s * 1.2, p.z], [p.x, p.z]]; };
