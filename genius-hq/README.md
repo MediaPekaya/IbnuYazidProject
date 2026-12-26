@@ -23,6 +23,19 @@ Live: https://genius-digital-hq.web.app
 - Tiada mesej rekaan: belon dan papan kerja hanya papar mesej sebenar OpenBot.
 - Mesej sebenar: OpenBot tiada CORS, jadi pelayar bercakap dengan program kecil di PC pengguna, `pc/hq.ps1` (localhost:47821, baca sahaja, laman ini sahaja). `pc/pasang.ps1` pasang dan hidupkan bersama Windows, `pc/buang.ps1` buang. Uji dengan `-Hulu http://localhost:PORT/`. Fail .ps1 mesti ASCII. Kunci pengguna disimpan dalam pelayar sahaja, jangan commit.
 
+## Semua peranti sama (tanpa log masuk)
+- `src/segerak.js` + `src/awan.js` (Firestore, bundel berasingan `awan.js`): nama, jawatan, watak, suara, kenderaan, bos, masa, URL/key Smart Solat TV, kunci OpenBot dan 30 mesej terakhir. Yang terbaru menang.
+- Link office kekal sama. Peranti pertama yang ada kunci jadi peranti utama sendiri. Peranti lain dibenarkan sekali dari peranti yang sudah masuk (angka pada dua skrin mesti sama). Kod dihantar bersulit; `firestore.rules` hanya simpan cap SHA-256.
+- Jangan buka `firestore.rules` kepada semua: repo dan alamat laman ini awam, jadi sesiapa yang jumpa alamat boleh ambil kunci pengguna.
+- Mesej hidup datang dari PC Windows (`pc/hq.ps1`). Bila PC tutup, peranti lain papar mesej terakhir.
+- **Jangan padam atau tukar nama** `hq_kunci`, `hq_solatApi`, `hq_pejabat` dalam mana-mana kemas kini.
+
+## Kelip pada tablet
+Punca: cip grafik tablet kurang tepat membezakan jarak. `aturNear()` dalam `main.js` menjauhkan had dekat kamera ikut zoom, dengan anggapan tiada apa lebih tinggi dari 9 m di perkarangan. Lapisan lantai mesti beza ketinggian, atau guna `polygonOffset`.
+
+## Perkarangan istana
+`src/istana.js`: pagar besi berhujung emas, gerbang utama (terbuka bila kenderaan lalu), gerbang hadapan, taman, air pancut, arked parkir, lampu malam.
+
 ## Lesen bahan
 
 - Watak: model contoh VRoid, CC0 (melalui github.com/madjin/vrm-samples).

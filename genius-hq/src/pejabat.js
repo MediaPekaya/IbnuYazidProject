@@ -57,7 +57,7 @@ export class Pejabat {
 
   cahaya() {
     this.hemi = new T.HemisphereLight('#ffffff', '#cdb7d8', 1.7); this.s.add(this.hemi);
-    const m = this.matahari = new T.DirectionalLight('#fff1dc', 2.1); m.position.set(-7, 16, 10); m.castShadow = true; m.shadow.mapSize.set(4096, 3072); const c = m.shadow.camera; c.left = -27; c.right = 32; c.top = 15; c.bottom = -15; c.near = 1; c.far = 60; m.shadow.bias = -.0006; m.shadow.normalBias = .03; m.shadow.radius = 5; m.target.position.x = 5; m.position.set(-3, 20, 13); this.s.add(m, m.target);
+    const m = this.matahari = new T.DirectionalLight('#fff1dc', 2.1); m.position.set(-7, 16, 10); m.castShadow = true; m.shadow.mapSize.set(4096, 3072); const c = m.shadow.camera; c.left = -28; c.right = 36; c.top = 16; c.bottom = -19; c.near = 1; c.far = 60; m.shadow.bias = -.0006; m.shadow.normalBias = .03; m.shadow.radius = 5; m.target.position.x = 5; m.position.set(-3, 20, 13); this.s.add(m, m.target);
   }
   kulit() {
     this.aras = .4;
@@ -253,7 +253,7 @@ export class Pejabat {
     this.led.forEach((m, i) => m.visible = Math.sin(this.t * (3 + i % 5) + i * 1.9) > -.35); const d = jamDinding(), mn = d.m + d.s / 60; this.jarum[0].rotation.z = -(d.j % 12 + mn / 60) / 12 * 6.2832; this.jarum[1].rotation.z = -mn / 60 * 6.2832; this.jarum[2].rotation.z = -d.s / 60 * 6.2832; if (this._jd !== d.s) { this._jd = d.s; this.lukisDigital(d); }
     this.tl = (this.tl || 0) + dt; if (this.tl > 120) { this.tl = 0; this.lukisLangit(); } this.tidur.forEach(k => { if (k.tuju || k.tarik > .01) this.selimut(k, dt); });
     for (const p of this.pintu) { p.paksa -= dt; const b = p.paksa > 0 || this.orang?.some(o => Math.hypot(o.x - p.x, o.z - p.z) < 1.25); p.q += ((b ? 1 : 0) - p.q) * Math.min(1, dt * 5); p.m.position.x = p.x + p.dx * p.w * .96 * p.q; p.m.position.z = p.z + p.dz * p.w * .96 * p.q; }
-    this.bandar.maju(dt); majuSolat(this, dt); majuRumahBos(this, dt); majuLangsir(this, dt); majuAircon(this, dt); this.almariBos.maju(dt); this.almari.maju(dt); const tv = this.tv; tv.maju(dt); this.cahayaTV.intensity = (tv.hidup || tv.main ? 1 : .25) * (this.malam ? 7 : 1.6) * (.85 + Math.sin(this.t * 7) * .1 + Math.sin(this.t * 2.3) * .08);
+    this.bandar.maju(dt, this.kenderaan); majuSolat(this, dt); majuRumahBos(this, dt); majuLangsir(this, dt); majuAircon(this, dt); this.almariBos.maju(dt); this.almari.maju(dt); const tv = this.tv; tv.maju(dt); this.cahayaTV.intensity = (tv.hidup || tv.main ? 1 : .25) * (this.malam ? 7 : 1.6) * (.85 + Math.sin(this.t * 7) * .1 + Math.sin(this.t * 2.3) * .08);
     if (this.buih.visible) { const m = this._m ??= new T.Matrix4(); for (let i = 0; i < 16; i++) { const k = .5 + .5 * Math.sin(this.t * 3 + i * 2.1); m.makeScale(k, k, k).setPosition(11.46 + Math.cos(i * 2.4) * .16, .955 + (i % 3) * .015, this.sinki.z + Math.sin(i * 2.4) * .2); this.buih.setMatrixAt(i, m); } this.buih.instanceMatrix.needsUpdate = true; this.pancut.scale.x = this.pancut.scale.z = 1 + Math.sin(this.t * 40) * .12; }
   }
 }

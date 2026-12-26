@@ -1,12 +1,12 @@
 // Semua peranti sama, tanpa log masuk dan tanpa tukar link. Tetapan yang diubah di satu peranti sampai ke peranti lain serta-merta.
 // Setiap tetapan ada cap masa; yang terbaru menang. Peranti yang baru dibenarkan ikut apa yang sudah ada dalam awan.
-// Link office ialah alamat awam, jadi link sahaja tidak cukup untuk membuka kunci pengguna: PC yang sudah ada kunci menjadi peranti utama
+// Link office ialah alamat awam, jadi link sahaja tidak cukup untuk membuka kunci pengguna: peranti pertama yang ada kunci menjadi peranti utama
 // dengan sendirinya, dan peranti lain dibenarkan sekali dari mana-mana peranti yang sudah masuk. Kod dihantar bersulit (ECDH + AES-GCM).
 import { LS, SS, SIMPAN } from './data.js';
 export const KONGSI = ['bos', 'label', 'jawatan', 'watak', 'kend', 'jantina', 'tambah', 'masa', 'solatApi', 'kunci'];
 export const AWAN = { ada: false, masa: 0, ralat: '', tunggu: '', mula: false };
 let A, kod = '', cb, tm, dah = false, akhir = '', pada = 0; const beratur = new Set(), mentah = k => { try { return localStorage.getItem('hq_' + k); } catch { return null; } }, letak = (k, v) => { try { v == null ? localStorage.removeItem('hq_' + k) : localStorage.setItem('hq_' + k, v); } catch { } };
-SIMPAN.push(k => { if (!KONGSI.includes(k)) return; const c = LS('cap') || {}; c[k] = Math.max(Date.now(), (c[k] || 0) + 1); SS('cap', c); if (dah) { beratur.add(k); clearTimeout(tm); tm = setTimeout(hantar, 400); } });
+SIMPAN.push(k => { if (!KONGSI.includes(k)) return; if (k === 'kunci' || k === 'solatApi') { setTimeout(semak, 300); cb?.papar(); } const c = LS('cap') || {}; c[k] = Math.max(Date.now(), (c[k] || 0) + 1); SS('cap', c); if (dah) { beratur.add(k); clearTimeout(tm); tm = setTimeout(hantar, 400); } });
 async function hantar() {
   if (!kod || !beratur.size) return; const c = LS('cap') || {}, K = [...beratur], d = {}, t = {}; beratur.clear(); for (const k of K) { d[k] = mentah(k); t[k] = c[k]; }
   try { await A.tulis('tetapan', { d, t }, true); AWAN.ralat = ''; AWAN.masa = Date.now(); } catch (e) { AWAN.ralat = 'Belum dapat disegerakkan (' + (e.code || 'ralat') + '). Akan cuba lagi.'; K.forEach(k => beratur.add(k)); clearTimeout(tm); tm = setTimeout(hantar, 15000); } cb.papar();
@@ -40,7 +40,8 @@ function sambung() {
   const k = kod; A.pantau(k, { tetapan: o => k === kod && terima(o), langsung: o => cb.langsung(o), minta: L => cb.minta(L.filter(m => !m.jawab && !tolak.has(m.id) && Date.now() - m.masa < 9e5)), ralat(r) { if (k !== kod) return; if (r === 'permission-denied') { kod = ''; SS('pejabat', null); AWAN.ada = false; cuba(); } else { AWAN.ralat = 'Simpanan tak dapat dibaca. Akan cuba lagi.'; setTimeout(() => k === kod && sambung(), 20000); } cb.papar(); } });
 }
 async function cuba() {
-  try { A ??= await import(new URL('awan.js', location.href)); if (kod) { sambung(); return; } if (await A.adaPemilik()) await mintaMasuk(); else if (/Windows/.test(navigator.userAgent) && (LS('kunci') || LS('solatApi')?.url)) await jadiUtama(); else { AWAN.mula = true; clearTimeout(tmMinta); tmMinta = setTimeout(cuba, 30000); } }
+  try { A ??= await import(new URL('awan.js', location.href)); if (kod) { sambung(); return; } if (await A.adaPemilik()) await mintaMasuk(); else if (LS('kunci') || LS('solatApi')?.url) await jadiUtama(); else { AWAN.mula = true; clearTimeout(tmMinta); tmMinta = setTimeout(cuba, 30000); } }
   catch { AWAN.ralat = 'Tiada internet. Akan cuba lagi.'; clearTimeout(tmMinta); tmMinta = setTimeout(cuba, 20000); } cb.papar();
 }
+export const semak = () => { if (!kod && AWAN.mula) cuba(); };
 export function mula(x) { cb = x; kod = LS('pejabat') || ''; AWAN.ada = !!kod; cb.papar(); cuba(); addEventListener('pagehide', () => { if (rid) A.buang(rid); }); addEventListener('pageshow', e => { if (e.persisted && !kod) cuba(); }); }
