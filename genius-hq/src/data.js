@@ -17,7 +17,7 @@ export class Sambungan {
   get kunci() { return LS('kunci'); }
   static urai(url, kunci) { const m = String(url).match(/(mcp-[A-Za-z0-9_-]{10,80})/); const k = String(kunci).trim().replace(/^(Authorization:\s*)?Bearer\s+/i, ''); if (!m) throw Error('Alamat MCP tak betul. Ia bermula dengan https://signal.openbot.run/v1/mcp/mcp-…'); if (k.length < 12 || /\s/.test(k)) throw Error('Kunci tak lengkap.'); return { id: m[1], k }; }
   async panggil(alat, arg = {}, c = this.kunci) {
-    if (!/Windows/i.test(navigator.userAgent)) throw Error('Mesej sebenar dibaca oleh PC Windows kau. Benarkan peranti ini dari PC tu (Tetapan > Semua peranti), dan mesej keluar di sini juga.');
+    if (!/Windows/i.test(navigator.userAgent)) throw Error('Mesej sebenar dibaca oleh PC Windows kau. Bila office terbuka di PC tu, mesej keluar di sini juga.');
     let r; try { r = await fetch(RELAY, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + c.k, 'X-Hq-Mcp': c.id }, body: JSON.stringify({ alat, arg }), signal: AbortSignal.timeout?.(20000), referrerPolicy: 'no-referrer', cache: 'no-store' }); } catch { throw Error('Program Genius HQ di PC ni tak dijumpai. Pasang dulu, dan tekan Benarkan kalau pelayar minta akses rangkaian tempatan. Mesej sebenar hanya keluar di PC yang ada program tu.'); }
     if (r.status === 401 || r.status === 403) throw Object.assign(Error('Kunci ditolak oleh OpenBot.'), { tolak: 1 }); if (!r.ok) throw Error('OpenBot tak menjawab (' + r.status + ').'); const j = await r.json(); if (j.error || j.result?.isError) throw Error(j.error?.message || j.result?.content?.[0]?.text || 'Ralat OpenBot'); return j.result.structuredContent || {};
   }

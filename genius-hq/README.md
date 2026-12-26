@@ -24,9 +24,9 @@ Live: https://genius-digital-hq.web.app
 - Mesej sebenar: OpenBot tiada CORS, jadi pelayar bercakap dengan program kecil di PC pengguna, `pc/hq.ps1` (localhost:47821, baca sahaja, laman ini sahaja). `pc/pasang.ps1` pasang dan hidupkan bersama Windows, `pc/buang.ps1` buang. Uji dengan `-Hulu http://localhost:PORT/`. Fail .ps1 mesti ASCII. Kunci pengguna disimpan dalam pelayar sahaja, jangan commit.
 
 ## Semua peranti sama (tanpa log masuk)
-- `src/segerak.js` + `src/awan.js` (Firestore, bundel berasingan `awan.js`): nama, jawatan, watak, suara, kenderaan, bos, masa, URL/key Smart Solat TV, kunci OpenBot dan 30 mesej terakhir. Yang terbaru menang.
-- Link office kekal sama. Peranti pertama yang ada kunci jadi peranti utama sendiri. Peranti lain dibenarkan sekali dari peranti yang sudah masuk (angka pada dua skrin mesti sama). Kod dihantar bersulit; `firestore.rules` hanya simpan cap SHA-256.
-- Jangan buka `firestore.rules` kepada semua: repo dan alamat laman ini awam, jadi sesiapa yang jumpa alamat boleh ambil kunci pengguna.
+- `src/segerak.js` + `src/awan.js` (Firestore `office/tetapan` dan `office/langsung`, bundel berasingan `awan.js`): nama, jawatan, watak, suara, kenderaan, bos, masa, URL/key Smart Solat TV dan 30 mesej terakhir. Yang terbaru menang.
+- Buka link sahaja, terus sama. Tiada log masuk dan tiada butang kebenaran (keputusan pengguna, 27 Dis 2026). Maknanya sesiapa yang ada alamat boleh tengok dan ubah data itu.
+- **Kunci OpenBot tidak dihantar ke awan** (rules menolaknya). Ia kekal di PC Windows, satu-satunya peranti yang memerlukannya.
 - Mesej hidup datang dari PC Windows (`pc/hq.ps1`). Bila PC tutup, peranti lain papar mesej terakhir.
 - **Jangan padam atau tukar nama** `hq_kunci`, `hq_solatApi`, `hq_pejabat` dalam mana-mana kemas kini.
 
