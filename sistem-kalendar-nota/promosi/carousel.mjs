@@ -9,7 +9,7 @@ const ikonJs = fs.readFileSync(path.join(AWAM, 'js/ikon.js'), 'utf8'), TAMBAH = 
 const reka = (n) => n.includes('/') ? n : `../public/aset/reka/${n}-l.webp`;
 
 const SLAID = [
-  { latar: ['aset/roket.webp', '100%', '0 0'], tajuk: 'Kalendar Nota', sub: 'Kini dilancarkan', muka: true, isi: `<img class="bendaku" src="aset/logo.webp" style="left:44px;top:62px;width:560px">` },
+  { latar: ['aset/roket.webp', '100%', '0 0'], tajuk: 'Calendar Note', sub: 'Kini dilancarkan', muka: true, isi: `<img class="bendaku" src="aset/logo.webp" style="left:44px;top:62px;width:560px">` },
   { latar: ['gunung', '108%', '50% 100%'], tajuk: 'Cuti ikut negeri', label: [['kalendar', 'Cuti umum'], ['sekolah', 'Cuti sekolah'], ['nota', 'Nota harian']], isi: `<img class="bendaku" src="aset/d-tablet.webp" style="left:66px;top:46px;width:948px">` },
   { latar: ['rasmi', '118%', '100% 60%'], tajuk: 'Tarikh Hijrah', label: [['bulan', 'Setiap hari'], ['bintang', 'Hari penting'], ['loceng', 'Notifikasi']], isi: `<img class="bendaku" src="aset/d-hijrah.webp" style="left:64px;top:44px;width:952px">` },
   { latar: ['minit', '130%', '100% 100%'], tajuk: 'Peringatan berbunyi', label: [['bunyi', '5 bunyi'], ['jam', 'Ingat awal'], ['ulang', 'Berulang']], isi: `<img class="bendaku" src="aset/d-dering.webp" style="left:96px;top:-190px;width:560px">` },
