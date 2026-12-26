@@ -15,10 +15,10 @@ const TW = 3.5, PI = Math.PI;
 const kanvas = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t; };
 let grad; const gradasi = () => { if (grad) return grad; grad = new T.DataTexture(new Uint8Array([120, 176, 222, 255]), 4, 1, T.RedFormat); grad.minFilter = grad.magFilter = T.NearestFilter; grad.needsUpdate = true; return grad; };
 // Gelap setempat: bila lampu bilik bos padam, semua benda dalam bilik itu (dinding, katil, orang) jadi gelap berona cahaya bulan. uGl 0 = lampu hidup.
-export const GELAP = { uGl: { value: 0 } };
+export const GELAP = { uGl: { value: 0 }, uGm: { value: 0 } }; // uGm = bilik air bos
 export const gelapkan = s => { if (!s.vertexShader.includes('#include <project_vertex>') || !s.fragmentShader.includes('#include <colorspace_fragment>')) return; Object.assign(s.uniforms, GELAP);
   s.vertexShader = s.vertexShader.replace('void main() {', 'varying vec3 vGl;\nvoid main() {').replace('#include <project_vertex>', '#include <project_vertex>\n vGl = transpose(mat3(viewMatrix)) * (mvPosition.xyz - viewMatrix[3].xyz);');
-  s.fragmentShader = 'varying vec3 vGl; uniform float uGl;\n' + s.fragmentShader.replace('#include <colorspace_fragment>', `if (uGl > .004) { float g = uGl * smoothstep(12.02, 12.2, vGl.x) * (1. - smoothstep(18.76, 18.84, vGl.x)) * step(-8.26, vGl.z) * (1. - smoothstep(-2.3, -2.1, vGl.z)) * (1. - step(3.62, vGl.y));
+  s.fragmentShader = 'varying vec3 vGl; uniform float uGl, uGm;\n' + s.fragmentShader.replace('#include <colorspace_fragment>', `if (uGl + uGm > .004) { float g = (uGl * smoothstep(12.02, 12.2, vGl.x) * (1. - smoothstep(18.76, 18.84, vGl.x)) + uGm * smoothstep(18.76, 18.84, vGl.x) * (1. - smoothstep(22.5, 22.62, vGl.x))) * step(-8.26, vGl.z) * (1. - smoothstep(-2.3, -2.1, vGl.z)) * (1. - step(3.62, vGl.y));
  float l = dot(gl_FragColor.rgb, vec3(.3, .59, .11)), bl = .55 + .45 * smoothstep(-3., -7.6, vGl.z); gl_FragColor.rgb = mix(gl_FragColor.rgb, (l * vec3(.055, .085, .21) + gl_FragColor.rgb * .03) * bl, g); }\n#include <colorspace_fragment>`); };
 T.Material.prototype.onBeforeCompile = gelapkan;
 export const toon = o => new T.MeshToonMaterial({ gradientMap: gradasi(), ...o });
@@ -57,7 +57,7 @@ export class Pejabat {
 
   cahaya() {
     this.hemi = new T.HemisphereLight('#ffffff', '#cdb7d8', 1.7); this.s.add(this.hemi);
-    const m = this.matahari = new T.DirectionalLight('#fff1dc', 2.1); m.position.set(-7, 16, 10); m.castShadow = true; m.shadow.mapSize.set(4096, 3072); const c = m.shadow.camera; c.left = -22; c.right = 32; c.top = 15; c.bottom = -15; c.near = 1; c.far = 60; m.shadow.bias = -.0006; m.shadow.normalBias = .03; m.shadow.radius = 5; m.target.position.x = 5; m.position.set(-3, 20, 13); this.s.add(m, m.target);
+    const m = this.matahari = new T.DirectionalLight('#fff1dc', 2.1); m.position.set(-7, 16, 10); m.castShadow = true; m.shadow.mapSize.set(4096, 3072); const c = m.shadow.camera; c.left = -27; c.right = 32; c.top = 15; c.bottom = -15; c.near = 1; c.far = 60; m.shadow.bias = -.0006; m.shadow.normalBias = .03; m.shadow.radius = 5; m.target.position.x = 5; m.position.set(-3, 20, 13); this.s.add(m, m.target);
   }
   kulit() {
     this.aras = .4;
@@ -77,7 +77,7 @@ export class Pejabat {
     this.bandar = new Bandar(this.s);
     // dinding kiri & kanan (depan rendah supaya nampak dari kamera)
     const sisi = (s, a, b, c, h = TW) => { this.kotak(bw, h, b - a, s * (W + bw / 2), 0, (a + b) / 2, c, .01); this.kotak(bw + .06, .1, b - a, s * (W + bw / 2 - .02), 0, (a + b) / 2, dk, .01); this.kotak(bw + .1, .1, b - a, s * (W + bw / 2), h, (a + b) / 2, dk, .02); };
-    sisi(-1, -D, ZPW - .72, '#ebe2ff'); sisi(-1, ZPW + .72, ZB, '#ebe2ff'); this.kotak(bw, TW - 2.4, 1.44, -W - bw / 2, 2.4, ZPW, '#ebe2ff', .01); this.kotak(bw + .1, .1, 1.44, -W - bw / 2, TW, ZPW, dk, .02); this.binaPintu(-W - .1, ZPW, PI / 2, 1.2, '#f3b9cf', '#a8486f', 2.35, true); this.dinding(-W - .1, ZB, -W - .1, ZP - .68, '#ebe2ff', { bawah: .75, h: 2.35 }); this.kotak(.14, 2.35, .2, -W - .1, 0, 1.9, '#2f6b5c', .02); this.binaPintu(-W - .1, ZP, PI / 2, 1.24, '#7fc4b2', '#2f6b5c', 2.3); sisi(-1, 2, D, '#dfeaff', .5); sisi(1, -D, ZPB - .78, '#ffe9ee'); sisi(1, ZPB + .78, -2.05, '#ffe9ee'); this.kotak(bw, TW - 2.45, 1.56, W + bw / 2, 2.45, ZPB, '#ffe9ee', .01); this.kotak(bw + .1, .1, 1.56, W + bw / 2, TW, ZPB, dk, .02); sisi(1, -.55, 1.2, '#ffe9ee'); sisi(1, 1.2, D, '#ffe3d2', 1.5); this.kotak(W * 2 + .5, .3, bw, 0, 0, D + bw / 2, dw, .02); this.kotak(W * 2 + .56, .07, bw + .08, 0, .3, D + bw / 2, dk, .02);
+    sisi(-1, -D, ZPW - .72, '#ebe2ff'); sisi(-1, ZPW + .72, ZB, '#ebe2ff'); this.kotak(bw, TW - 2.4, 1.44, -W - bw / 2, 2.4, ZPW, '#ebe2ff', .01); this.kotak(bw + .1, .1, 1.44, -W - bw / 2, TW, ZPW, dk, .02); this.binaPintu(-W - .1, ZPW, PI / 2, 1.2, '#7fc4b2', '#2f6b5c', 2.35, true); this.dinding(-W - .1, ZB, -W - .1, ZP - .68, '#ebe2ff', { bawah: .75, h: 2.35 }); this.kotak(.14, 2.35, .2, -W - .1, 0, 1.9, '#2f6b5c', .02); this.binaPintu(-W - .1, ZP, PI / 2, 1.24, '#f3b9cf', '#a8486f', 2.3); this.dinding(-W - .1, 2, -W - .1, D, '#dfeaff', { bawah: 1.15, h: 2.35 }); sisi(1, -D, ZPB - .78, '#ffe9ee'); sisi(1, ZPB + .78, -2.05, '#ffe9ee'); this.kotak(bw, TW - 2.45, 1.56, W + bw / 2, 2.45, ZPB, '#ffe9ee', .01); this.kotak(bw + .1, .1, 1.56, W + bw / 2, TW, ZPB, dk, .02); sisi(1, -.55, 1.2, '#ffe9ee'); sisi(1, 1.2, D, '#ffe3d2', 1.5); this.kotak(W * 2 + .5, .3, bw, 0, 0, D + bw / 2, dw, .02); this.kotak(W * 2 + .56, .07, bw + .08, 0, .3, D + bw / 2, dk, .02);
     // pintu utama
     this.kotak(bw, TW - 2.35, 1.5, W + bw / 2, 2.35, -1.3, '#ffe9ee', .01); this.kotak(bw + .1, .1, 1.5, W + bw / 2, TW, -1.3, dk, .02); this.binaPintu(W + .1, -1.3, PI / 2, 1.24, '#ffb8cf', '#7c5cff', 2.35, true);
     this.papanNama(); this.aras = undefined;

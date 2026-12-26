@@ -10,13 +10,16 @@ Live: https://genius-digital-hq.web.app
 - Imej: 4K, 2K atau 1080p. Auto uji kad grafik dan pilih yang paling tajam yang masih muat 60 fps.
 - Bilik: butang Bilik bawa kamera ke 9 ruang (`BILIK` dalam `src/main.js`). Dinding antara kamera dan watak lut sendiri (`tembus` dalam `src/pejabat.js`).
 - Watak: `PILIHAN` dalam `src/main.js`, pengguna tukar pada kad agent. Enam watak muslimah dibina oleh `alat/muslimah.py` (Blender; `muslimah-salwani` khas untuk isteri bos) dan ada mesh `Rambut`, `Tudung`, `Telekung`. Lima watak lelaki (serban, kafiyeh, jubah, ridak, langit) dibina oleh `alat/muslimin.py`, penutup kepala dalam mesh `Kopiah`, pelitup muka dalam `Pelitup` (dibuka masa makan minum). Adam dan Hakim guna model asas + `binaKopiah`.
-- Muslim = watak bertudung atau berkopiah (`Agent.muslim`). Hanya mereka solat: buka kasut, wuduk, telekung, ambil dan bentang sejadah, solat ikut rakaat (jemaah jika lebih seorang), doa, lipat, simpan. Semua dalam `src/solat.js`. Waktu solat ialah anggaran kiraan untuk Kuala Lumpur.
+- Muslim = watak bertudung atau berkopiah (`Agent.muslim`). Hanya mereka solat, dan hanya bila masuk waktu (dalam 20 minit pertama, `TEMPOH` dalam `src/main.js`): `aturSolat` memanggil semua serentak (`a.seru`), yang tidur bangun, yang sibuk habiskan dulu (`Agent.desak`), kemudian satu jemaah. Waktu datang daripada Smart Solat TV pengguna sahaja. Gerak solat dalam `src/solat.js`.
+- Ruang solat sedalam bilik tidur. Menghadap kiblat: lelaki kanan, wanita kiri. Saf depan penuh lelaki, ruang wanita bermula saf kedua (`SAF` dalam `src/solat.js`). Pengadang mesti sekurang-kurangnya 1.3 m di depan saf supaya kepala tidak terlanggar masa sujud.
+- Jadual bos sekeluarga (`jadualTidur` dalam `src/keluarga.js`): tidur 10 malam hingga 5 pagi, qailullah 12 tengah hari hingga masuk Zohor (1 petang kalau waktu solat belum disambung). Suami isteri tidur dan jaga bersama.
+- Lampu bilik air bos menyala bila ada yang masuk mandi sahaja (`majuRumahBos`).
 - Sebelum tidur, tudung atau kopiah disimpan dalam almari dan dipakai semula selepas bangun.
 - Nama dan jawatan: Tetapan > Nama & jawatan (`setNama`, `jawatan`), keluar pada meja, kad dan papan. Kenderaan setiap orang dipilih di situ juga.
 - Laporan pejabat: bila disambung, `src/laporan.js` hantar kedudukan semua agent ke program PC, disimpan sebagai `%LOCALAPPDATA%\GeniusHQ\pejabat.md` dan `pejabat.jpg`. Agent OpenBot baca fail itu untuk tahu dia di mana. Hanya dikemas kini semasa pejabat dibuka.
 - Kenderaan: `src/bengkel.js` (rupa, tanpa logo jenama) dan `src/kenderaan.js` (pandu). Rumah bos, kolam dan tempat letak kereta: `src/rumahbos.js`.
 - Smart Solat TV: kosong sehingga pengguna isi URL dan API key. Jangan tambah waktu solat atau azan sendiri.
-- Suara: `src/suara.js` guna suara pelayar (percuma).
+- Suara: `src/suara.js` guna suara pelayar (percuma). Suara lelaki atau perempuan bagi setiap agent dipilih pada kad watak (`hq_jantina`).
 - Tiada mesej rekaan: belon dan papan kerja hanya papar mesej sebenar OpenBot.
 - Mesej sebenar: OpenBot tiada CORS, jadi pelayar bercakap dengan program kecil di PC pengguna, `pc/hq.ps1` (localhost:47821, baca sahaja, laman ini sahaja). `pc/pasang.ps1` pasang dan hidupkan bersama Windows, `pc/buang.ps1` buang. Uji dengan `-Hulu http://localhost:PORT/`. Fail .ps1 mesti ASCII. Kunci pengguna disimpan dalam pelayar sahaja, jangan commit.
 
