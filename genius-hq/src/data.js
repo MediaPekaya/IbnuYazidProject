@@ -1,7 +1,11 @@
 // Data sebenar dari OpenBot melalui penghantar baca-sahaja. Kunci kekal dalam pelayar ini sahaja.
 const RELAY = 'http://localhost:47821/'; // program kecil di PC pengguna (pc/hq.ps1), baca sahaja
 const LS = k => { try { return JSON.parse(localStorage.getItem('hq_' + k)); } catch { return null; } }, SS = (k, v) => { try { v == null ? localStorage.removeItem('hq_' + k) : localStorage.setItem('hq_' + k, JSON.stringify(v)); } catch { } };
-export { LS, SS };
+// minta pelayar jangan buang simpanan ini sendiri bila ruang peranti sempit
+const kekalkan = () => { try { navigator.storage?.persist?.().catch(() => { }); } catch { } };
+// butang buang: perlu ditekan dua kali supaya sambungan tak terpadam sebab tersilap tekan
+const duaKali = (b, f) => { const asal = b.textContent; let tm; b.onclick = () => { if (tm) { clearTimeout(tm); tm = 0; b.textContent = asal; f(); return; } b.textContent = 'Betul nak buang? Tekan sekali lagi'; tm = setTimeout(() => { tm = 0; b.textContent = asal; }, 5000); }; };
+export { LS, SS, kekalkan, duaKali };
 export const ASAL = [
   { id: 'ketua', nama: 'Ketua Pejabat', tugas: 'Agih kerja dan gabung laporan' }, { id: 'admin', nama: 'Admin', tugas: 'Jadual, fail dan dokumen' }, { id: 'marketing', nama: 'Marketing', tugas: 'Ayat jualan dan kempen' },
   { id: 'penyelidik', nama: 'Penyelidik', tugas: 'Cari maklumat dan sumber' }, { id: 'media', nama: 'Media', tugas: 'Poster, video dan suara' }, { id: 'thalhah', nama: 'Thalhah', tugas: 'Ahli pasukan' },
