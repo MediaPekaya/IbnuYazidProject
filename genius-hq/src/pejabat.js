@@ -48,6 +48,7 @@ void main() { if (uPtg > .01) { vec3 d = uFok - uKam; float L = length(d); d /= 
  float k = (1. - smoothstep(R * .72, R, j)) * (1. - smoothstep(L - .75, L - .4, t)) * smoothstep(vAras, vAras + .1, vDn.y) * uPtg;
  if (k > fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))) * .98 + .01) discard; } `); }; m.customProgramCacheKey = () => 'tembus'; return m; };
 
+const HANGAT = new T.Color('#ffe9c8'), HANGAT2 = new T.Color('#c9a888');
 export class Pejabat {
   constructor(scene) {
     this.s = scene; this.g = []; this.halang = []; this.meja = []; this.lampu = []; this.kerusi = []; this.pintu = []; this.t = 0;
@@ -57,7 +58,7 @@ export class Pejabat {
     this.zon.dewan = binaDewan(this, this.lm); this.zon.auditorium = binaAuditorium(this, this.lm); this.zon.istana = binaIstanaDigital(this, this.lm);
     this.zon.web = binaPejabat2(this, this.lm); for (const n of ['asramal', 'asramap']) this.zon[n] = binaAsrama(this, n); this.lm.siap();
     // kotak bangunan [x1, x2, z1, z2, tinggi] dan ruang dalam sebenar (dalam ukuran bumbung diangkat)
-    const KZ = { masjid: [[-26.5, 1.6, 41, 69.6, 27], [-23.6, -1.4, 41.6, 66]], dewan: [[34.4, 70, 34, 62, 13], [36, 69, 35, 61]], auditorium: [[-71.6, -20.4, 120.2, 171, 18], [-69, -23, 122, 165.6]], istana: [[74.9, 102.9, 93.2, 128.7, 19], [78.9, 102.1, 95.4, 126.5]], web: [[37.6, 71, -13, 27.2, 9], [38.2, 70.7, -12, 24.7]], asramal: kotakAsrama('asramal'), asramap: kotakAsrama('asramap') };
+    const KZ = { masjid: [[-135.8, -76.2, 23.2, 82.8, 46], [-130.4, -81.6, 28.8, 77.4]], dewan: [[34.4, 70, 34, 62, 13], [36, 69, 35, 61]], auditorium: [[-71.6, -20.4, 120.2, 171, 18], [-69, -23, 122, 165.6]], istana: [[74.9, 102.9, 93.2, 128.7, 19], [78.9, 102.1, 95.4, 126.5]], web: [[37.6, 71, -13, 27.2, 9], [38.2, 70.7, -12, 24.7]], asramal: kotakAsrama('asramal'), asramap: kotakAsrama('asramap') };
     for (const n in KZ) { const z = this.zon[n], [[x1, x2, z1, z2, y], [a, b, c, d]] = KZ[n]; z.kotakZ = { x1, x2, z1, z2, y }; z.ruang = { x1: a, x2: b, z1: c, z2: d }; const g = new T.Group(); g.name = n + '-dalam'; for (const m of [...z.s.children]) if (m !== z.bumbung) g.add(m); z.kumpulan = z.s; z.s.add(g); z.s = g; z.buka = false; pasangPudar(z);
       // lampu dalam zon mesti lampu kongsi: bilangan lampu yang berubah memaksa kad grafik menyusun semula semua bahan (sangkut)
       const PL = []; z.kumpulan.updateWorldMatrix(true, true); z.kumpulan.traverse(o => { if (o.isPointLight) PL.push(o); }); for (const l of PL) { const p = l.getWorldPosition(new T.Vector3()), t = this.lb.tempat(p.x, p.y, p.z, '#' + l.color.getHexString(), l.intensity, l.distance); t.intensity = l.intensity; for (const k in z) if (z[k] === l) z[k] = t; if (z.dapurZ?.cahayaTV === l) z.dapurZ.cahayaTV = t; l.removeFromParent(); } }
@@ -141,7 +142,7 @@ export class Pejabat {
     const w = jamDinding(), j = w.j + w.m / 60; this.jam = j;
     const malam = j < 6.4 || j >= 19.6, senja = (j >= 18 && j < 19.6) || (j >= 6.4 && j < 7.6); this.suasana = malam ? 'malam' : senja ? 'senja' : 'siang';
     this.bandar.suasana(this.suasana); this.lm.suasana(this.suasana); if (this.zon.masjid) suasanaMasjid(this.zon.masjid, this.suasana); if (this.airKoi) suasanaSayap(this, this.suasana);
-    const S = { siang: [.5, 3.1, '#fff0d8', '#ffffff', '#d8c8b4', '#cfe6ff', .72], senja: [.5, 2.5, '#ffb07c', '#ffe3e6', '#b493c8', '#f6b8c4', .7], malam: [.56, .95, '#aeb8ff', '#cfc8ff', '#7d62a8', '#231c4d', .8] }[this.suasana]; suasanaTumbuhan(this.suasana);
+    const S = { siang: [.5, 3.1, '#fff0d8', '#ffffff', '#d8c8b4', '#cfe6ff', .72], senja: [.5, 2.5, '#ffb07c', '#ffe3e6', '#b493c8', '#f6b8c4', .7], malam: [1.0, 1.15, '#bcc6ff', '#dcd8ff', '#8f86b4', '#231c4d', 1] }[this.suasana]; suasanaTumbuhan(this.suasana);
     this.s.environment = petaLangit(this.suasana); this.s.environmentIntensity = S[6]; this.hemi.intensity = S[0]; this.matahari.intensity = S[1]; this.matahari.color.set(S[2]); this.hemi.color.set(S[3]); this.hemi.groundColor.set(S[4]); this.s.background = new T.Color(S[5]); for (const z of Object.values(this.zon)) z.ikutSuasana?.(this.suasana); this.malam = malam; this.lampu.forEach(l => l.intensity = (malam ? l.userData.m : l.userData.m * .25) * (l.userData.k ?? 1));
   }
   lampuTitik(x, y, z, warna, m, jauh = 5) { const q = this.ke ? this.ke(x, z) : [x, z], l = this.lb.tempat(q[0], y + (this.dy || 0), q[1], warna, m, jauh); l.intensity = this.malam ? m : m * .25; this.lampu.push(l); return l; }
@@ -287,6 +288,8 @@ export class Pejabat {
     LUBANG.uPdF.value.copy(f); { const u = luar ? 0 : orang ? 2.6 : jauh * .42 * (1 - T.MathUtils.smoothstep(jauh, 42, 62)), r = LUBANG.uPdR; r.value += (u - r.value) * Math.min(1, dt * 5); if (u === 0 && r.value < .02) r.value = 0; }
     for (const z of Object.values(this.zon)) { const q = z.ruang, o = z.buka ? 1.2 : .1; z.buka = jauh < (z.buka ? 92 : 84) && !luar && f.x > q.x1 - o && f.x < q.x2 + o && f.z > q.z1 - o && f.z < q.z2 + o;
       const u = z.uPudar, t = z.buka ? 1 : 0; u.value += Math.sign(t - u.value) * Math.min(Math.abs(t - u.value), dt / .55); z.bumbung.visible = u.value < 1; z.s.visible = !!(z.tetap || z.sentiasa || u.value > 0); if (z.potong) tukarMasjid(z, cam); if (z.tukar) z.tukar(cam, f); }
+    // malam di dalam bangunan: lampu siling menerangi seluruh ruang
+    { const t = this.malam && (Object.values(this.zon).some(z => z.buka) || !luar && jauh < 60 && (f.x > -20.5 && f.x < 19.3 && f.z > -8.3 && f.z < 17.8 || Math.hypot(f.x - BG.x, f.z - BG.z) < 5)) ? 1 : 0, k = this.dalamT = (this.dalamT || 0) + Math.sign(t - (this.dalamT || 0)) * Math.min(Math.abs(t - (this.dalamT || 0)), dt / .55); if (this.malam) { this.hemi.intensity = 1 + k * 1.2; this.hemi.color.set('#dcd8ff').lerp(HANGAT, k); this.hemi.groundColor.set('#8f86b4').lerp(HANGAT2, k); } }
   }
   // kenderaan staf, bos dan istana: setiap petak { x, z, ny } boleh diisi
   petakKenderaan() {

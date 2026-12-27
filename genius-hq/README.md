@@ -18,7 +18,8 @@ Live: https://genius-digital-hq.web.app
 - Nama dan jawatan: Tetapan > Nama & jawatan (`setNama`, `jawatan`), keluar pada meja, kad dan papan. Kenderaan setiap orang dipilih di situ juga.
 - Laporan pejabat: bila disambung, `src/laporan.js` hantar kedudukan semua agent ke program PC, disimpan sebagai `%LOCALAPPDATA%\GeniusHQ\pejabat.md` dan `pejabat.jpg`. Agent OpenBot baca fail itu untuk tahu dia di mana. Hanya dikemas kini semasa pejabat dibuka.
 - Kenderaan: `src/bengkel.js` (rupa, tanpa logo jenama) dan `src/kenderaan.js` (pandu). Rumah bos, kolam dan tempat letak kereta: `src/rumahbos.js`.
-- Smart Solat TV: kosong sehingga pengguna isi URL dan API key. Jangan tambah waktu solat atau azan sendiri.
+- Smart Solat TV: kosong sehingga pengguna isi URL dan API key. Waktu solat dan audio azan datang daripada sistem itu sahaja; jangan ambil azan dari tempat lain.
+- Masjid gaya Taj Mahal: `src/masjid.js` (bangunan, menara, eskalator), `src/dalammasjid.js` (ruang dalam), `src/tamanmasjid.js` (taman, gerbang, koridor berbumbung, parkir), `src/gapura.js` (gerbang besar, dikongsi dengan istana).
 - Suara: `src/suara.js` guna suara pelayar (percuma). Suara lelaki atau perempuan bagi setiap agent dipilih pada kad watak (`hq_jantina`).
 - Tiada mesej rekaan: belon dan papan kerja hanya papar mesej sebenar OpenBot.
 - Mesej sebenar: OpenBot tiada CORS, jadi program kecil di PC pengguna, `pc/hq.ps1` (localhost:47821, baca sahaja, laman ini sahaja), yang membacanya. `pc/pasang.ps1` pasang dan hidupkan bersama Windows, `pc/buang.ps1` buang. Uji dengan `-Port`, `-Hulu`, `-Awan` dan `-Rumah`. Fail .ps1 mesti ASCII dan jalan pada PowerShell 5.1. Jangan commit kunci.
