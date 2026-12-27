@@ -1,6 +1,6 @@
 rules_version = '2';
 // Keputusan pengguna: sesiapa yang buka link office terus dapat office yang sama, tanpa log masuk dan tanpa kebenaran.
-// Sebab itu JANGAN simpan kunci OpenBot di sini: ia duduk dalam pelayan (fungsi/index.js), dan medan 'kunci' ditolak di sini.
+// Sebab itu JANGAN simpan kunci OpenBot di sini: ia kekal dalam program di PC pengguna (pc/hq.ps1), dan medan 'kunci' ditolak di sini.
 service cloud.firestore {
   match /databases/{database}/documents {
     match /office/{id} {
@@ -9,8 +9,10 @@ service cloud.firestore {
       function tetapan() { return d().keys().hasOnly(['d', 't']) && d().d is map && d().t is map && d().t.size() <= 9
         && d().d.keys().hasOnly(['bos', 'label', 'jawatan', 'watak', 'kend', 'jantina', 'tambah', 'masa', 'solatApi'])
         && ok('bos', 4000) && ok('label', 6000) && ok('jawatan', 6000) && ok('watak', 6000) && ok('kend', 6000) && ok('jantina', 6000) && ok('tambah', 9000) && ok('masa', 3000) && ok('solatApi', 3000); }
-      allow get: if id == 'tetapan';
-      allow create, update: if id == 'tetapan' && tetapan();
+      function saluran() { return d().keys().hasOnly(['isi', 'keadaan', 'pada', 'hidup']) && d().keys().hasAll(['keadaan', 'hidup']) && d().keadaan in ['ok', 'tutup', 'tolak', 'lain'] && d().hidup is int
+        && (!('isi' in d()) || (d().isi is string && d().isi.size() <= 300000)) && (!('pada' in d()) || d().pada is int); }
+      allow get: if id in ['tetapan', 'saluran'];
+      allow create, update: if (id == 'tetapan' && tetapan()) || (id == 'saluran' && saluran());
     }
     // salinan lama: hanya boleh dibuang oleh peranti yang memegang kodnya
     match /pejabat/{kod}/office/{id} { allow delete: if hashing.sha256(kod).toHexString().lower() == get(/databases/$(database)/documents/pemilik/utama).data.cap; }

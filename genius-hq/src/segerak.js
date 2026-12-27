@@ -1,6 +1,6 @@
 // Buka link office sahaja, semua peranti terus sama: tiada log masuk, tiada kebenaran (keputusan pengguna).
 // Setiap tetapan ada cap masa; yang terbaru menang. Kunci OpenBot tidak disimpan di sini, sebab simpanan ini
-// boleh dibuka oleh sesiapa yang ada alamat; ia duduk dalam pelayan (fungsi/index.js), dan semua peranti ambil mesej dari pelayan itu.
+// boleh dibuka oleh sesiapa yang ada alamat; ia kekal dalam program PC (pc/hq.ps1), yang menghantar mesej ke 'office/saluran' untuk semua peranti.
 import { LS, SS, SIMPAN } from './data.js';
 export const KONGSI = ['bos', 'label', 'jawatan', 'watak', 'kend', 'jantina', 'tambah', 'masa', 'solatApi'];
 export const AWAN = { masa: 0, ralat: '' };
@@ -16,7 +16,7 @@ function terima(o) {
   SS('cap', c); dah = true; AWAN.masa = Date.now(); AWAN.ralat = ''; hantar(); if (ubah.length) cb.terap(ubah); cb.papar();
 }
 function sambung() {
-  A.pantau({ tetapan: terima, ralat() { AWAN.ralat = 'Simpanan tak dapat dibaca. Akan cuba lagi.'; setTimeout(sambung, 20000); cb.papar(); } });
+  A.pantau({ tetapan: terima, langsung: o => cb.langsung(o), ralat() { AWAN.ralat = 'Simpanan tak dapat dibaca. Akan cuba lagi.'; setTimeout(sambung, 20000); cb.papar(); } });
   const lama = LS('pejabat'); if (lama) A.buangLama(lama).then(() => SS('pejabat', null)).catch(() => { });
 }
 export async function mula(x) { cb = x; cb.papar(); try { A ??= await import(new URL('awan.js', location.href)); sambung(); } catch { AWAN.ralat = 'Tiada internet. Akan cuba lagi.'; setTimeout(() => mula(x), 20000); } cb.papar(); }

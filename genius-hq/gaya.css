@@ -58,3 +58,4 @@ nav,#senarai,header{transition:opacity .3s}body.zum nav,body.zum #senarai,body.z
 .wataks{grid-template-columns:repeat(3,minmax(0,1fr))}.wataks .wtk{min-width:0}.wataks img,.wataks i{width:100%;height:auto;aspect-ratio:1;max-width:56px}
 
 #rAkaun{max-width:120px}#tukar form{margin-top:12px}
+.kotakPC{padding:14px 16px;border-radius:14px;background:#e3f6ec;color:#1d5a3f;margin-bottom:14px}.kotakPC[hidden],#pandu[hidden],#tukar[hidden]{display:none}.kotakPC b{font-size:17px}.kotakPC p{margin:6px 0 0;color:inherit}.kotakPC code{display:block;margin:10px 0;padding:10px 12px;border-radius:10px;background:#fff;font-size:13px;overflow-wrap:anywhere;user-select:all}

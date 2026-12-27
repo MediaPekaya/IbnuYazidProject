@@ -9,7 +9,6 @@
       "**/node_modules/**",
       "src/**",
       "alat/**",
-      "fungsi/**",
       "package*.json",
       "README.md",
       "terbit.sh"
@@ -45,27 +44,11 @@
           }
         ]
       }
-    ],
-    "rewrites": [
-      {
-        "source": "/api/hq",
-        "function": {
-          "functionId": "hq",
-          "region": "asia-southeast1"
-        }
-      }
     ]
   },
   "firestore": {
     "database": "(default)",
     "location": "asia-southeast1",
     "rules": "firestore.rules"
-  },
-  "functions": [
-    {
-      "source": "fungsi",
-      "codebase": "hq",
-      "runtime": "nodejs22"
-    }
-  ]
+  }
 }
