@@ -14,9 +14,11 @@ export const STAF = {
   // dalam istana: 0 = aras bawah, 1 = aras atas
   *keAras(a) { const n = this.w.nama; if (n !== 'istana' && n !== 'istana-atas') return; yield* this.keDunia(a ? 'istana-atas' : 'istana'); },
   *mengadap() { yield* this.dudukSantai(this.w.pj.tetamuRasmi || [], 'Mengadap di ruang tetamu istana', 45); },
+  // pejabat tempat dia bekerja: staf laman web di pejabat kedua
+  get pejabatKu() { return this.laman ? 'web' : 'utama'; },
   get diAsrama() { return ASRAMA(this.w?.nama); },
   // di mana staf ini patut berada sekarang
-  get patutDi() { return this.rumah ? '' : this.dibenar ? 'istana' : !this.bilik || waktuPejabat() || this.perlu > Date.now() ? 'utama' : this.bilik.nama; },
+  get patutDi() { return this.rumah ? '' : this.dibenar ? 'istana' : !this.bilik || waktuPejabat() || this.perlu > Date.now() ? this.pejabatKu : this.bilik.nama; },
   panggilKerja(minit = 10, dari = Date.now()) { if (!this.rumah && !waktuPejabat()) this.perlu = Math.max(this.perlu || 0, dari + minit * 6e4); },
   *hidupAsrama() {
     const malam = malamStaf(); if (malam && this.tenaga < .97) { this.tidurLama = true; try { yield* this.tidurlah(); } finally { this.tidurLama = false; } return; } if (malam) this.tenaga = .5;
@@ -24,7 +26,7 @@ export const STAF = {
   },
   *bacaSofa() { const k = this.w.pj.sofa.find(x => !x.guna); if (!k) { yield* this.jalanJalan(); return; } k.guna = this; this.buat = 'Lepak di sofa'; yield* this.bacaDi(k); },
   // disuruh buat sesuatu yang hanya ada di pejabat: dia berjalan ke pejabat dahulu
-  *masukKerja(buat) { this.buat = 'Pergi ke pejabat'; yield* this.keDunia('utama'); yield* this[buat](); },
+  *masukKerja(buat) { this.buat = 'Pergi ke pejabat'; yield* this.keDunia(this.pejabatKu); yield* this[buat](); },
   tidurHabis() { return !malamStaf() || this.patutDi !== this.w.nama; }
 };
 // beri setiap staf bilik sendiri ikut jantina; sama di semua peranti kerana ikut susunan ahli

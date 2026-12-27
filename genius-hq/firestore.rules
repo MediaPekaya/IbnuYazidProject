@@ -6,9 +6,9 @@ service cloud.firestore {
     match /office/{id} {
       function d() { return request.resource.data; }
       function ok(k, n) { return !(k in d().d) || d().d[k] == null || (d().d[k] is string && d().d[k].size() <= n); }
-      function tetapan() { return d().keys().hasOnly(['d', 't']) && d().d is map && d().t is map && d().t.size() <= 10
-        && d().d.keys().hasOnly(['bos', 'label', 'jawatan', 'watak', 'kend', 'jantina', 'tambah', 'masa', 'solatApi', 'izin'])
-        && ok('bos', 4000) && ok('label', 6000) && ok('jawatan', 6000) && ok('watak', 6000) && ok('kend', 6000) && ok('jantina', 6000) && ok('tambah', 9000) && ok('masa', 3000) && ok('solatApi', 3000) && ok('izin', 2000); }
+      function tetapan() { return d().keys().hasOnly(['d', 't']) && d().d is map && d().t is map && d().t.size() <= 11
+        && d().d.keys().hasOnly(['bos', 'label', 'jawatan', 'watak', 'kend', 'jantina', 'tambah', 'masa', 'solatApi', 'izin', 'laman'])
+        && ok('bos', 4000) && ok('label', 6000) && ok('jawatan', 6000) && ok('watak', 6000) && ok('kend', 6000) && ok('jantina', 6000) && ok('tambah', 9000) && ok('masa', 3000) && ok('solatApi', 3000) && ok('izin', 2000) && ok('laman', 6000); }
       function saluran() { return d().keys().hasOnly(['isi', 'keadaan', 'pada', 'hidup']) && d().keys().hasAll(['keadaan', 'hidup']) && d().keadaan in ['ok', 'tutup', 'tolak', 'lain'] && d().hidup is int
         && (!('isi' in d()) || (d().isi is string && d().isi.size() <= 300000)) && (!('pada' in d()) || d().pada is int); }
       allow get: if id in ['tetapan', 'saluran'];
