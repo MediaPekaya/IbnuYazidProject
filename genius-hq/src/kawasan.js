@@ -1,4 +1,5 @@
 // Kawasan luar yang diperluas: jalan utama lurus, parkir staf, lot pejabat laman web, bahagian kedua (dewan, auditorium, masjid), taman dan jalan diraja ke istana.
+import { tapakPengawal } from './pospengawal.js';
 import * as T from 'three';
 import { batu, licin } from './gaya.js';
 import { tumbuh } from './pokok.js';
@@ -29,7 +30,7 @@ export function binaKawasan(H) {
   const petak = (L, lebar = 2.4, pj = 4.5, m = mGaris) => { for (const [x, z] of L) { for (const s of [-1, 1]) garis(x - pj / 2, x + pj / 2, z + s * lebar / 2 - .04, z + s * lebar / 2 + .04, m); } };
   const lintas = (x1, x2, z1, z2, tegak) => { const n = Math.round((tegak ? x2 - x1 : z2 - z1) / .8); for (let i = 0; i < n; i++) tegak ? garis(x1 + (i + .2) * (x2 - x1) / n, x1 + (i + .75) * (x2 - x1) / n, z1, z2) : garis(x1, x2, z1 + (i + .2) * (z2 - z1) / n, z1 + (i + .75) * (z2 - z1) / n); };
   const pokok = (x, z, s, w = 0, y0 = TN) => tumbuh(['pokok', 'sakura', 'tua'][w] || 'pokok', x, y0, z, s);
-  const papan = (x, z, teks, anak, ry = 0) => { const m = new T.Mesh(new T.PlaneGeometry(2.7, .86), new T.MeshBasicMaterial({ map: kv(768, 244, (c, w, h) => { c.fillStyle = '#143477'; c.fillRect(0, 0, w, h); c.strokeStyle = '#f0c64f'; c.lineWidth = 9; c.strokeRect(12, 12, w - 24, h - 24); c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '800 74px Montserrat'; c.fillText(teks, w / 2, anak ? 92 : 126, w - 70); if (anak) { c.font = '600 40px Montserrat'; c.fillStyle = '#ffe7a8'; c.fillText(anak, w / 2, 176, w - 70); } }) })); const q = new T.Group(); m.position.set(0, 1.42, .08); q.add(m); { const b = new T.Mesh(m.geometry, m.material); b.position.set(0, 1.42, -.08); b.rotation.y = PI; q.add(b); } q.position.set(x, TN, z); q.rotation.y = ry; g.add(q); papanM.push(m.material); const c = Math.cos(ry), s = Math.sin(ry); for (const k of [-1.15, 1.15]) kt(.13, 1.95, .13, x + k * c, TN, z - k * s, NILA); kt(2.9, 1.02, .1, x, TN + .9, z, NILA, ry); kt(3, .09, .16, x, TN + 1.92, z, EMAS, ry); }, papanM = [];
+  const papan = (x, z, teks, anak, ry = 0) => { const m = new T.Mesh(new T.PlaneGeometry(2.7, .86), new T.MeshBasicMaterial({ map: kv(768, 244, (c, w, h) => { c.fillStyle = '#143477'; c.fillRect(0, 0, w, h); c.strokeStyle = '#f0c64f'; c.lineWidth = 9; c.strokeRect(12, 12, w - 24, h - 24); c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '800 74px Montserrat'; c.fillText(teks, w / 2, anak ? 92 : 126, w - 70); if (anak) { c.font = '800 38px Montserrat'; c.fillStyle = '#ffe7a8'; c.fillText(anak, w / 2, 176, w - 70); } }) })); const q = new T.Group(); m.position.set(0, 1.42, .08); q.add(m); { const b = new T.Mesh(m.geometry, m.material); b.position.set(0, 1.42, -.08); b.rotation.y = PI; q.add(b); } q.position.set(x, TN, z); q.rotation.y = ry; g.add(q); papanM.push(m.material); const c = Math.cos(ry), s = Math.sin(ry); for (const k of [-1.15, 1.15]) kt(.13, 1.95, .13, x + k * c, TN, z - k * s, NILA); kt(2.9, 1.02, .1, x, TN + .9, z, NILA, ry); kt(3, .09, .16, x, TN + 1.92, z, EMAS, ry); }, papanM = [];
 
   // ======== jalan utama lurus: gerbang depan -> gerbang tengah -> bahagian kedua -> istana
   const a = JT - 2, b = JT + 2;
@@ -61,13 +62,13 @@ export function binaKawasan(H) {
   for (let z = 31; z < 88; z += 7.2) { if (Math.abs(z - 53) < 10) continue; palma(20.2, z, 4.6, z | 0); tl(21.5, z + 3.6); } for (let z = 36; z < 45; z += 4.4) hijau(.6, .6, 3.4, 29, z); siram();
   // ======== sambungan jalan utama ke belakang: palma, bunga dan lampu di kiri kanan sampai ke jalan raya hadapan
   for (let z = 67; z < 192; z += 8) for (const s of [-1, 1]) { if (s < 0 && (z < 112 || Math.abs(z + 1 - 155.45) < 13) || s > 0 && z < 163) continue; const x = JT + (s < 0 ? -4.8 : 3.7); palma(x, z, 5, z); if (z < 190) { tl(JT + (s < 0 ? -4.1 : 2.75), z + (s < 0 ? 1.9 : 4)); if (s < 0 || z > 160) katil(x, z + 4.4, 1.5, 3, z); } } siram();
-  H.papan = papan; const majuKolam = tapakMasjid(H); siram(); tapakAuditorium(H); siram(); tapakIstana(H); siram(); tapakAsrama(H);
+  H.papan = papan; const majuKolam = tapakMasjid(H); siram(); tapakAuditorium(H); siram(); tapakIstana(H); siram(); tapakAsrama(H); tapakPengawal(H);
   // pokok di luar pagar
   for (let i = 0; i < 34; i++) { const s = i % 2 ? 1 : -1; const X = r(), Z = r(); if (s > 0) pokok(90 + X * 22, 8 + Z * 52, 1 + r() * .7, i % 7 === 0 ? 1 : i % 3 ? 0 : 2); } for (let i = 0; i < 26; i++) pokok(-128 + i * 6 + r() * 2, 208.5 + (i % 2) * 2.4, 1 + r() * .5, i % 5 === 0 ? 1 : i % 3 ? 0 : 2); siram();
   // garisan jalan digabung ikut warna
   for (const [m, L] of Gs) { const P = []; for (const [x1, x2, z1, z2] of L) { const y = TN + .078; P.push(x1, y, z2, x2, y, z2, x2, y, z1, x1, y, z2, x2, y, z1, x1, y, z1); } const G = new T.BufferGeometry(); G.setAttribute('position', new T.Float32BufferAttribute(P, 3)); G.computeVertexNormals(); const M = new T.Mesh(G, m); M.receiveShadow = true; g.add(M); }
   // ---- kereta pelawat yang memang diletakkan di parkir awam
-  return { bahan, papanM, petakMasjid: PM, istanaL: H.istanaL, maju: (dt, t) => { majuKolam(H.t2 = (H.t2 || 0) + dt); return H.istanaL.maju(dt, t); } };
+  return { bahan, papanM, petakMasjid: PM, istanaL: H.istanaL, maju: (dt, t) => { majuKolam(H.t2 = (H.t2 || 0) + dt); H.majuCCTV(dt); return H.istanaL.maju(dt, t); } };
 }
 const PLX = -10.1;
 // papan "PARKIR KHAS BOS"
