@@ -1,0 +1,6 @@
+// geometri 2D tulen (tiada three), dikongsi oleh aplikasi dan alat/tepi.mjs
+// bucu bulat: P = [x, z, jejari]
+export const lorek = (P, tutup = true, N = 8) => { const n = P.length, O = []; for (let i = 0; i < n; i++) { const p = P[i], r = p[2] || 0; if (!r || (!tutup && (!i || i === n - 1))) { O.push([p[0], p[1]]); continue; } const a = P[(i + n - 1) % n], b = P[(i + 1) % n], u = [a[0] - p[0], a[1] - p[1]], v = [b[0] - p[0], b[1] - p[1]], U = Math.hypot(...u), V = Math.hypot(...v), k = Math.min(r, U * .49, V * .49), A = [p[0] + u[0] / U * k, p[1] + u[1] / U * k], B = [p[0] + v[0] / V * k, p[1] + v[1] / V * k]; for (let q = 0; q <= N; q++) { const t = q / N, s = 1 - t; O.push([s * s * A[0] + 2 * s * t * p[0] + t * t * B[0], s * s * A[1] + 2 * s * t * p[1] + t * t * B[1]]); } } return O; };
+export const bujur = (x, z, a, b = a, n = 64, m = 0, t = Math.PI * 2) => Array.from({ length: Math.abs(t - m - Math.PI * 2) < .001 ? n : n + 1 }, (_, i) => { const q = m + (t - m) * i / n; return [x + Math.cos(q) * a, z + Math.sin(q) * b]; });
+export const petak4 = (x1, x2, z1, z2) => [[x1, z1], [x2, z1], [x2, z2], [x1, z2]];
+export const dalam = (P, x, z) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const a = P[i], b = P[j]; if ((a[1] > z) !== (b[1] > z) && x < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };

@@ -1,14 +1,13 @@
 // Ruang dalam istana: suite tidur, kolam dalaman, balai diraja, ruang rehat dan ruang makan. Bangunan luarnya di istanadigital.js.
 import * as T from 'three';
-import { binaRumahBos, IDX, IDZ, IDY } from './rumahbos.js';
+import { binaRumahBos, IDX, IDZ, IDY, IDR } from './rumahbos.js';
 import { pasangAircon } from './aircon.js';
 import { pasangLangsir } from './langsir.js';
 import { zonBaru, tanam, lantai, kanvas, rn, bintang } from './zon.js';
 const PI = Math.PI, EM = '#d9a94a', PT = '#fffaf0', KR = '#f3e8d3', NL = '#1d3a78', A1 = -5, A2 = 22.85, B1 = -8.25, B2 = 11.4, PX = 9; // bingkai lokal; PX = pintu besar
-export const ISTANA = { x1: A1 + IDX, x2: A2 + IDX, z1: B1 + IDZ, z2: B2 + IDZ, pintu: { x: PX + IDX, z: B2 + IDZ } };
 
 export function binaDalamSementara(pj) {
-  const z = zonBaru(pj, 'istana', IDX, IDZ, IDY); z.sofa = []; z.pusat = [PX + IDX, 1.5 + IDZ];
+  const z = zonBaru(pj, 'istana', IDX, IDZ, IDY).arah(IDR); z.s.rotation.y = 0; z.sofa = []; z.pusat = z.ke(PX, 1.5);
   binaRumahBos(z); z.dapur(); z.santai(); z.aras = .4;
   // ---- lantai marmar balai dan galeri depan
   const mr = kanvas(1024, 1024, (c, w) => { for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) { const X = i * 256, Y = j * 256; c.fillStyle = (i + j) % 2 ? '#f6ecd9' : '#fdf8ee'; c.fillRect(X, Y, 256, 256); c.save(); c.beginPath(); c.rect(X, Y, 256, 256); c.clip(); for (let k = 0; k < 4; k++) { c.strokeStyle = `rgba(196,160,104,${.12 + rn(i * 5 + j + k) * .16})`; c.lineWidth = 1 + rn(k + i) * 3; c.beginPath(); let x = X + rn(k + i * 3 + j * 7) * 256, y = Y; c.moveTo(x, y); for (let q = 0; q < 6; q++) { x += (rn(q + k * 3 + j) - .5) * 100; y += 50; c.lineTo(x, y); } c.stroke(); } c.restore(); c.strokeStyle = '#dcc190'; c.lineWidth = 4; c.strokeRect(X, Y, 256, 256); } for (let j = 0; j <= 4; j++) for (let i = 0; i <= 4; i++) { bintang(c, i * 256, j * 256, 34, '#c99a45'); bintang(c, i * 256, j * 256, 24, '#7d2238'); } });
@@ -30,6 +29,6 @@ export function binaDalamSementara(pj) {
   const pokok = (x, v, k, w) => { z.silinder(.2 * k, .15 * k, .38 * k, x, 0, v, w); z.silinder(.205 * k, .205 * k, .035, x, .33 * k, v, EM); for (let i = 0; i < 14; i++) { const a = i * 2.4, G = new T.SphereGeometry(.19 * k, 10, 8); G.scale(.34, 1.8, .12); G.translate(0, .3 * k, 0); z.tambah(G, ['#4fb477', '#6fce8e', '#3f9c69'][i % 3], x + Math.cos(a) * .08 * k, (.42 + (i % 3) * .1) * k, v + Math.sin(a) * .08 * k, -a, 0, -.34 - (i % 4) * .15); } z.blok(x, v, .45 * k, .45 * k); z.tapak(x, v, .6 * k, .6 * k); };
   for (const [x, v, k] of [[-4.3, 10.6, 1.4], [6.9, 10.8, 1.3], [11.1, 10.8, 1.3], [22.1, 10.6, 1.4], [-4.4, .4, 1.3], [21.9, 7.3, 1.2], [21.9, -1.4, 1.2], [19.9, 7.4, 1]]) pokok(x, v, k, x > 12 ? '#ffffff' : NL); for (const x of [14.2, 17.8]) { z.pasang(z.binaSofa(1.7, '#1d3a78', '#4a6fc0', 2), x, 8.75, 0); z.blok(x, 8.7, 2.2, .9); for (const q of [-.43, .43]) z.sofa.push({ jenis: 'sofa', x: x + q, z: 8.87, yaw: 0, tolak: 0, guna: null }); } z.lampuTitik(PX, 2.8, 9.6, '#ffe2b0', 5, 9); z.lampuTitik(16, 2.6, 3.6, '#bfe6ff', 6, 9);
   for (const [a, b] of [[A1, PX - 1.3], [PX + 1.3, A2]]) { D(b - a, .34, .25, (a + b) / 2, 0, B2, KR, .02); D(b - a, .07, .33, (a + b) / 2, .34, B2, EM, .02); z.blok((a + b) / 2, B2, b - a, .3); } z.binaPintu(PX, B2, 0, 1.9, '#8a4a2f', EM, 2.6, true);
-  pasangAircon(z, -3.3, 3.8, B1 + .16, 21, true); pasangAircon(z, 10.6, 3.8, B1 + .16, 21, true); pasangAircon(z, 14.2, 3.3, -8, 20, true); z.aras = undefined; z.gabung(); z.tempatJalan = [[3.6, -1.2, 3.1], [8.9, 1.2, .2], [9, 8.6, 0], [1.2, 9.4, .6], [14.6, .3, 1], [13.2, 6.6, 1.6], [16.1, -3.6, 2.6]].map(([x, v, yaw]) => ({ x, z: v, yaw })); z.tvPos = new T.Vector3(-2.15, 1.18, 2.35).add(new T.Vector3(IDX, IDY, IDZ)); const P = z.pancuran; tanam(z); P.px += IDX; for (const U of [z.airKolam.material.uniforms]) { U.uK.value.x += IDX; U.uK.value.y += IDZ; U.uJ.value.x += IDX; U.uJ.value.y += IDZ; }
+  pasangAircon(z, -3.3, 3.8, B1 + .16, 21, true); pasangAircon(z, 10.6, 3.8, B1 + .16, 21, true); pasangAircon(z, 14.2, 3.3, -8, 20, true); z.aras = undefined; z.gabung(); z.tempatJalan = [[3.6, -1.2, 3.1], [8.9, 1.2, .2], [9, 8.6, 0], [1.2, 9.4, .6], [14.6, .3, 1], [13.2, 6.6, 1.6], [16.1, -3.6, 2.6]].map(([x, v, yaw]) => ({ x, z: v, yaw })); { const q = z.ke(-2.15, 2.35); z.tvPos = new T.Vector3(q[0], 1.18 + IDY, q[1]); } { const U = z.airKolam.material.uniforms, K = U.uK.value, J = U.uJ.value, k = z.ke(K.x, K.y), j = z.ke(J.x, J.y); K.set(k[0], k[1], K.w, K.z); J.set(j[0], j[1]); } tanam(z);
   z.maju = dt => { z.tv.maju(dt); z.almariBos.maju(dt); z.cahayaTV.intensity = (z.tv.hidup ? 1 : .2) * (z.malam ? 6 : 1); }; return z;
 }

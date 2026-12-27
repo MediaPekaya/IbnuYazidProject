@@ -111,7 +111,7 @@ function muka(z, malam) {
 }
 const m4 = new T.Matrix4(), q4 = new T.Quaternion(), v3 = new T.Vector3(), sk = new T.Vector3(), up = new T.Vector3(0, 1, 0);
 export function majuPejabat2(z, dt) {
-  const t = z.t = z.induk.t; z.malam = z.induk.malam; z.tv.maju(dt); z.cahayaTV.intensity = (z.tv.hidup || z.tv.main ? 1 : .25) * (z.malam ? 7 : 1.6); if (z.buih.visible) z.dapurZ.t = t, z.induk.majuBuih(z, z.dapurZ.buihAsal ??= [11.46 + z.dapurZ.dx, z.sinki.z]); if (!z.buka) return;
+  const t = z.t = z.induk.t; z.malam = z.induk.malam; z.tv.maju(dt); z.cahayaTV.intensity = (z.tv.hidup || z.tv.main ? 1 : .25) * (z.malam ? 7 : 1.6); if (z.buih.visible) z.dapurZ.t = t, z.induk.majuBuih(z, z.dapurZ.tempatBuih ??= [11.46, z.sinki.z - z.dapurZ.dz]); if (!z.buka) return;
   const { x, z: v } = z.ikanP; z.ikanD.forEach((k, i) => { const u = t * k.v + k.f, dx = Math.cos(u) * k.a, dz = -Math.sin(u) * .14; v3.set(x + k.o * .55 + Math.sin(u) * k.a, k.y + Math.sin(u * 2.3) * .05, v + k.z * .5 + Math.cos(u) * .1); m4.compose(v3, q4.setFromAxisAngle(up, Math.atan2(-dz, dx) + Math.sin(t * 9 + i) * .12), sk.setScalar(k.s)); z.ikan.setMatrixAt(i, m4); }); z.ikan.instanceMatrix.needsUpdate = true;
   for (let i = 0; i < 24; i++) { const u = (t * (.16 + rn(i) * .1) + rn(i + 9)) % 1; m4.makeScale(1, 1, 1).setPosition(x + [-2.3, -.7, .9, 2.4][i % 4] + Math.sin(t * 3 + i) * .03, .8 + u * 1.15, v + .05); z.gelembung.setMatrixAt(i, m4); } z.gelembung.instanceMatrix.needsUpdate = true;
   for (const k of z.treadmill) if (k.laju > .01) k.tali.offset.y = (k.tali.offset.y + k.laju * dt * .62) % 1;

@@ -49,7 +49,7 @@ function hiasKain(m, kibar, stokin, warna, pinggang, labuh, selimut) {
   if (!m.isMToonMaterial) return;
   const n = m.name;
   if (/Tops|Onepiece|Bottoms|Body|Shoes|Aksesori|Abaya|Bisht/.test(n)) { // bawah selimut: kain tidak tertembus keluar
-    m.uniforms.uSelimut = selimut; m.vertexShader = m.vertexShader.replace('void main() {', 'varying float vWx;\nvoid main() {').replace('#include <project_vertex>', 'vWx = (modelMatrix * vec4(transformed, 1.)).x;\n#include <project_vertex>'); m.fragmentShader = m.fragmentShader.replace('void main() {', 'varying float vWx; uniform float uSelimut;\nvoid main() {\n if (vWx > uSelimut) discard;');
+    m.uniforms.uSelimut = selimut; m.uniforms.uSelP = selimut.paksi; m.vertexShader = m.vertexShader.replace('void main() {', 'varying float vWx; uniform vec2 uSelP;\nvoid main() {').replace('#include <project_vertex>', 'vWx = dot((modelMatrix * vec4(transformed, 1.)).xz, uSelP);\n#include <project_vertex>'); m.fragmentShader = m.fragmentShader.replace('void main() {', 'varying float vWx; uniform float uSelimut;\nvoid main() {\n if (vWx > uSelimut) discard;');
   }
   if (/Tops|Onepiece|Bottoms|Abaya|Bisht/.test(n)) {
     m.uniforms.uT = kedut; m.uniforms.uKibar = kibar;
@@ -87,7 +87,7 @@ export class Watak {
     this.vrm = vrm; this.akar = new T.Group(); VRMUtils.rotateVRM0(vrm); this.akar.add(vrm.scene);
     const h = this.h = vrm.humanoid, hy = h.getNormalizedBoneNode('hips').position.y;
     this.skala = TINGGI_PINGGANG / hy; vrm.scene.scale.setScalar(this.skala); this.hy = hy;
-    this.kibar = { value: .002 }; this.selimutX = { value: 1e6 }; const labuh = this.uBahu = vrm.scene.getObjectByName('Tudung') ? { value: 0 } : null; const siap = new Set();
+    this.kibar = { value: .002 }; this.selimutX = { value: 1e6, paksi: { value: new T.Vector2(1, 0) } }; const labuh = this.uBahu = vrm.scene.getObjectByName('Tudung') ? { value: 0 } : null; const siap = new Set();
     vrm.scene.traverse(o => { if (!o.isMesh) return; o.frustumCulled = false; o.castShadow = true; o.receiveShadow = false;
       for (const m of [].concat(o.material)) if (!siap.has(m)) { siap.add(m); hiasKain(m, this.kibar, op.stokin, op.warna, hy + .14, labuh, this.selimutX); if (m.map) m.map.anisotropy = 8; } });
     this.tulang = {}; for (const b in KLIP.jalan.q) { const n = h.getNormalizedBoneNode(b); if (n) this.tulang[b] = n; }
@@ -180,7 +180,7 @@ export class Watak {
   pegang(obj, sisi = 'right') { const n = this.h.getRawBoneNode(sisi + 'Hand'); n.add(obj); return obj; }
 
   maju(dt) {
-    if (this.katil) { const k = this.katil; this.selimutX.value = k.tarik > .55 ? k.tidurPada.x - .1 + (1 - k.tarik) * 1.4 : 1e6; if (!this.lena && k.tarik < .5) { this.katil = null; this.selimutX.value = 1e6; } const by = this.selimutX.value > 1e5; if (this._by !== by) { this._by = by; this.vrm.scene.traverse(o => { if (o.isMesh) o.castShadow = by; }); if (this.jamT) this.jamT.visible = by; } }
+    if (this.katil) { const k = this.katil; this.selimutX.value = k.tarik > .55 ? this.selimutX.paksi.value.set(Math.cos(k.yaw), -Math.sin(k.yaw)).dot({ x: k.tidurPada.x, y: k.tidurPada.z }) - .1 + (1 - k.tarik) * 1.4 : 1e6; if (!this.lena && k.tarik < .5) { this.katil = null; this.selimutX.value = 1e6; } const by = this.selimutX.value > 1e5; if (this._by !== by) { this._by = by; this.vrm.scene.traverse(o => { if (o.isMesh) o.castShadow = by; }); if (this.jamT) this.jamT.visible = by; } }
     const k = KLIP[this.klip]; this.t += dt * this.kadar; if (k.ulang) this.t %= k.lama; else this.t = Math.min(this.t, k.lama - .001);
     const f = this.t * 30, i = Math.min(k.n - 1, Math.floor(f)), j = k.ulang ? (i + 1) % k.n : Math.min(k.n - 1, i + 1), s = f - i;
     this.pudar = Math.min(1, this.pudar + dt / this.lamaPudar); const w = this.pudar * this.pudar * (3 - 2 * this.pudar);

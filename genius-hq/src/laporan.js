@@ -4,10 +4,10 @@ import { SS, LS } from './data.js';
 const KE = 'http://localhost:47821/pejabat';
 export function bilikDi(x, z) {
   const d = (a, b, c, e) => x > a && x < b && z > c && z < e;
-  // istana: x 50.2..78.4, z 72.9..93
-  if (d(50.2, 78.4, 72.9, 93)) return x > 67.6 && z < 78 ? x < 74.2 ? 'Bilik bos, Istana Digital' : 'Bilik mandi bos, Istana Digital' : x > 67.6 ? 'Kolam, Istana Digital' : z < 80 ? 'Balairung, Istana Digital' : x < 59 ? 'Ruang keluarga, Istana Digital' : 'Ruang makan, Istana Digital';
+  // istana (menghadap jalan utama): x 80.5..100.6, z 96.8..125.1
+  if (d(80.5, 100.6, 96.8, 125.1)) return z > 114.25 && x > 95.5 ? z < 120.85 ? 'Bilik bos, Istana Digital' : 'Bilik mandi bos, Istana Digital' : z > 114.25 ? 'Kolam, Istana Digital' : x > 93.5 ? 'Balairung, Istana Digital' : z < 105.65 ? 'Ruang keluarga, Istana Digital' : 'Ruang makan, Istana Digital';
   if (d(-24, -1, 41, 63.2)) return x < -15.5 && z > 52 ? 'Ruang solat wanita, masjid' : z < 52 ? 'Dewan solat, masjid' : 'Lobi masjid'; if (d(-44, 23.9, 38, 96)) return 'Kawasan masjid';
-  if (d(38, 71, -13, 25)) return 'Pejabat laman web'; if (d(36, 69, 35, 61)) return 'Dewan Utama'; if (d(30, 114, 66, 150)) return 'Laman Istana Digital'; if (d(-74, -18, 118, 172)) return 'Auditorium Jenis Digital'; if (z > 28 || x > 34 || z < -10) return 'Jalan dalam kompleks';
+  if (d(38, 71, -13, 25)) return 'Pejabat laman web'; if (d(36, 69, 35, 61)) return 'Dewan Utama'; if (d(31, 109, 72, 150)) return 'Laman Istana Digital'; if (d(-74, -18, 118, 172)) return 'Auditorium Jenis Digital'; if (z > 28 || x > 34 || z < -10) return 'Jalan dalam kompleks';
   if (x > 23.9) return x > 27.9 ? 'Parkir staf' : 'Jalan utama kompleks'; if (d(19.3, 24, 9, 19.5)) return 'Parkir staf'; if (d(19.3, 24, -8, 9)) return 'Laluan depan ruang tetamu'; if (d(12.1, 19.3, -8.1, 8.1)) return 'Ruang tetamu';
   if (x < -12.1 && z < 17.6) return 'Studio media'; if (z > 17.6) return x < -9 ? 'Wakaf' : 'Laman dan air pancut'; if (z > 8.1 && x < 12.1) return z < 10 ? 'Laluan galeri' : x < -4.8 ? 'Bilik mesyuarat' : x < 2.8 ? 'Lobi' : x < 7.3 ? 'Perpustakaan' : 'Gim'; if (x > 12.1) return 'Laman pejabat';
   if (x > 4.2 && x < 9.3 && z < -2.6) return 'Bilik Ketua Pejabat'; if (x >= 9.3 && z < 1.2) return 'Ruang masuk'; if (x < -4.5 && z > 2) return 'Bilik tidur'; if (z > 1.2 && x >= -4.5 && x < .3) return 'Ruang TV'; if (z > 1.6 && x >= .3 && x < 4.4) return 'Sudut baca'; if (z > 1.2 && x >= 4.4) return 'Ruang makan'; return z < -1.6 ? 'Ruang kerja' : 'Laluan tengah';

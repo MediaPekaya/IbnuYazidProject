@@ -2,7 +2,7 @@
 import { XP, DS, XK, ZT, TAMAN, WAKAF } from './sayap.js';
 import { IDX, IDZ, IDY } from './rumahbos.js';
 import { MJ, HB, ESK, KELAJUAN } from './masjid.js';
-import { TAPAK_IST, PX } from './istanadigital.js';
+import { ZI, DU, ISTD, LORONG } from './pelantepi.js';
 const W = 12, D = 8, ZP = 1.12;
 
 const kotak = (x, z, m) => (a, b, c, d) => x > a + m && x < b - m && z > c + m && z < d - m, pintuT = (x, z) => (X, Z, w = .45) => Math.abs(x - X) < .56 && Math.abs(z - Z) < w, pintuD = (x, z) => (X, Z, w = .5) => Math.abs(z - Z) < .6 && Math.abs(x - X) < w;
@@ -14,10 +14,10 @@ const BOLEH = {
       || (Math.abs(x - XP) < .5 && z > DS - .5 && z < TAMAN.z - 2.6) || (j > 2.35 && j < 3.2) || (j >= 3.1 && k(-10.8, 24, TAMAN.z - .65, TAMAN.z + .65)) || k(WAKAF.x - 2, WAKAF.x + 2, WAKAF.z - 2, WAKAF.z + 2) || k(24, 27.9, -6.9, 26) || k(19.5, 24, 9.3, 19.1) || k(27.9, 32.2, -6.5, 18.4);
   },
   masjid(x, z, m = 0) { const k = kotak(x, z, m), d = pintuD(x, z); return k(MJ.x - 10.7, MJ.x + 10.7, MJ.z - 12.1, MJ.z + 8.3) || d(MJ.x, MJ.z + 8.6) || d(MJ.x - 9.3, MJ.z + 8.6) || k(MJ.x - 11, MJ.x + 11, MJ.z + 8.9, MJ.z + 12); },
-  istana(x, z, m = 0) { const k = kotak(x, z, m); return k(IDX - 4.65, IDX + 22.5, IDZ - 7.95, IDZ + 11.1) || pintuD(x, z)(IDX + 9, IDZ + 11.4, .6) || k(IDX + 7, IDX + 11, IDZ + 11.7, IDZ + 13.8); },
+  istana(X, Z, m = 0) { const x = Z - IDZ, z = IDX - X, k = kotak(x, z, m); return k(-4.65, 22.5, -7.95, 11.1) || pintuD(x, z)(9, 11.4, .6) || k(7, 11, 11.7, 13.8); }, // istana berpusing menghadap jalan utama
   web(x, z, m = 0) { const k = kotak(x, z, m); return k(38.5, 70.5, -11.8, 24.4) || k(70.4, 75, 16.8, 18.6); },
 };
-const BATAS = { utama: [-20.5, -8, 53.5, 35], masjid: [-24, 41.5, 23.5, 25.5], istana: [50, 73, 29, 23], web: [38, -12.5, 37.5, 38] }, ARAS = { utama: 0, masjid: HB, istana: IDY, web: 0 };
+const BATAS = { utama: [-20.5, -8, 53.5, 35], masjid: [-24, 41.5, 23.5, 25.5], istana: [77.5, 96.5, 23.5, 29.5], web: [38, -12.5, 37.5, 38] }, ARAS = { utama: 0, masjid: HB, istana: IDY, web: 0 };
 
 export class Peta {
   constructor(pj, nama = 'utama') { this.pj = pj; const [x, z, w, h] = BATAS[nama]; this.X = x; this.Z = z; this.w = Math.ceil(w * 4); this.h = Math.ceil(h * 4); this.y = ARAS[nama]; this.boleh = BOLEH[nama]; this.binaSemula(); }
@@ -41,25 +41,32 @@ export class Peta {
   }
 }
 
-// ---- jalan kaki antara bangunan. l = separuh lebar yang boleh disimpangi (supaya tak berjalan sebaris), esk = berdiri atas eskalator
-const t = (x, z, y = 0, l = 0, esk = 0) => ({ x, z, y, l, esk }), JA = 24.7, EA = ESK.x + ESK.lorong, ET = ESK.x - ESK.lorong, IX = IDX + 9, IZ = IDZ + 11.4;
-const PINTU = { utama: () => t(18.3, 2.35), masjid: w => t(MJ.x - (w ? 9.3 : 0), MJ.z + 10.9, HB), istana: () => t(IX, IZ + 1.6, IDY), web: () => t(74, 17.7) };
-const KELUAR = {
-  utama: () => [t(20.2, 2.35), t(22.6, 2.35, 0, .4), t(JA, 3.4, 0, .5)],
-  masjid: w => [...(w ? [t(MJ.x - 8.4, 67.6, HB, .3), t(-14.6, 68.6, HB, .3)] : [t(MJ.x + .2, 67.6, HB, .3)]), t(ET, 70.3, HB), t(ET, ESK.z1, HB), t(ET, ESK.z2, 0, 0, 1), t(ET, 82.5), t(-13.4, 84.4, 0, .3), t(-14.2, 87.3, 0, .3), t(-12, 90.2, 0, .4), t(23.6, 90.2, 0, .5), t(JA, 90.2, 0, .4)],
-  istana: () => [t(IX, 98.2, IDY, .3), t(IX, 101.3, 0, .3), t(IX, 104.2, 0, .4), t(70.6, 106.6, 0, .4), t(74.4, 111.4, 0, .4), t(74.4, 118.6, 0, .4), t(70.4, 124.4, 0, .4), t(65, 128, 0, .5), t(63.6, 141, 0, .3), t(62.5, 145.4), t(62.5, 150.6), t(60, 152.6, 0, .4), t(29, 152.6, 0, .4), t(JA, 151, 0, .4)],
-  web: () => [t(77, 19, 0, .4), t(77, 29.6, 0, .4), t(30, 30, 0, .4), t(JA, 30.4, 0, .4)],
+// ---- jalan kaki antara bangunan: titik di atas kaki lima (atau tepi jalan tar kalau tiada kaki lima), disambung jadi graf.
+// Setiap titik [x, z, l, y]: l = separuh lebar lorong yang kosong di situ. Semak dengan alat/semaklaluan bila ubah.
+const t = (x, z, y = 0, l = 0, esk = 0) => ({ x, z, y, l, esk }), EA = ESK.x + ESK.lorong, ET = ESK.x - ESK.lorong, IX = 79.1, IZ = IDZ + 9, LK = 23.05, TJ = 24.4, P = (d, u, l) => [...DU(d, u), l], ark = (d, l = .35) => P(ISTD.bulat - Math.cos(d * Math.PI / 180) * 11.45, Math.sin(d * Math.PI / 180) * 11.45, l);
+const NOD = {
+  utama: [18.3, 2.35], u1: [20.3, 2.35, .3], u2: [22.7, 2.6, .3], u3: [TJ, 4.4, .15], u4: [TJ, 28.2, .15], a1: [LK, 29.6, .3], a2: [LK, 90.1, .35], a3: [LK, 149.2, .35],
+  web: [74, 17.7], w1: [75.6, 19.2, .15], w2: [75.6, 28.6, .15], w3: [74, 29.1, .2], w4: [29.4, 29.2, .2],
+  m1: [-12, 90.2, .4], m2: [-14.2, 87.3, .3], m3: [-13.4, 84.4, .3], m4: [ET, 82.5], m5: [ET, ESK.z2], m6: [ET, ESK.z1, 0, HB], m7: [ET, 70.3, 0, HB], n1: [-8.2, 90.2, .4], n2: [-6, 87.3, .3], n3: [-6.8, 84.4, .3], n4: [EA, 82.5], n5: [EA, ESK.z2], n6: [EA, ESK.z1, 0, HB], n7: [EA, 70.3, 0, HB], q1: [MJ.x + .6, 67.6, .3, HB], q2: [-14.6, 68.6, .3, HB], q3: [MJ.x - 8.4, 67.6, .3, HB], masjid: [MJ.x, MJ.z + 10.9, 0, HB], masjidw: [MJ.x - 9.3, MJ.z + 10.9, 0, HB],
+  j1: [28.9, 150.9, .3], j2: [49.4, 151.0, .25], a4: [LK, ZI, .35], a5: [LK, 73.3, .35], p1: [28.75, ZI, .4], p2: P(-1.4, -1.5, .4), p4: P(4.6, -1.5, .4), p3: P(16.4, -3.6, .35), b1: ark(-24), b2: ark(-60), b3: ark(-95), b4: ark(-130), b5: ark(-158, .3), i3: P(39.4, -2.6, .3), i2: P(40.6, 0, .3), i1: [74.9, IZ, .3, IDY], istana: [IX, IZ, 0, IDY],
+  k1: P(36, -10.6, .35), k2: P(36, -36.6, .35), k3: [67.5, 71.3, .2], k4: [31, 71.3, .2], k6: [29.2, 71.8, .15], k5: [28.75, 73.7, .2],
 };
-const MASUK = { masjid: w => [t(JA, 90.2, 0, .4), t(23.6, 90.2, 0, .5), t(-8.2, 90.2, 0, .4), t(-6, 87.3, 0, .3), t(-6.8, 84.4, 0, .3), t(EA, 82.5), t(EA, ESK.z2), t(EA, ESK.z1, HB, 0, 1), t(EA, 70.3, HB), ...(w ? [t(-14.6, 68.6, HB, .3), t(MJ.x - 8.4, 67.6, HB, .3)] : [t(MJ.x + 1, 67.6, HB, .3)])] };
-export const pintuDunia = (n, wanita) => PINTU[n](wanita);
-export function jalurDunia(dari, ke, wanita) { const A = KELUAR[dari](wanita), B = MASUK[ke]?.(wanita) || [...KELUAR[ke](wanita)].reverse(); return [...A, ...B, PINTU[ke](wanita)]; }
+const SIS = [['utama', 'u1', 'u2', 'u3', 'u4', 'a1', 'a5', 'a2', 'a4', 'a3', 'j1', 'j2'], ['a4', 'p1', 'p2', 'p4', 'p3', 'b1', 'b2', 'b3', 'b4', 'b5', 'i3', 'i2', 'i1', 'istana'], ['b5', 'k1', 'k2', 'k3', 'k4', 'k6', 'k5', 'a5'], ['web', 'w1', 'w2', 'w3', 'w4', 'a1'], ['w4', 'u4'], ['m1', 'a2'], ['n1', 'a2'], ['n1', 'm1'], ['q1', 'masjid'], ['q2', 'q3', 'masjidw']];
+const SEHALA = [['q1', 'm7'], ['q2', 'm7'], ['m7', 'm6'], ['m6', 'm5', 1], ['m5', 'm4', 0], ['m4', 'm3'], ['m3', 'm2'], ['m2', 'm1'], ['n1', 'n2'], ['n2', 'n3'], ['n3', 'n4'], ['n4', 'n5'], ['n5', 'n6', 1], ['n6', 'n7'], ['n7', 'q1'], ['n7', 'q2']]; // eskalator: turun di lorong kiri, naik di lorong kanan
+const JR = new Map(), sambung = (a, b, e = 0) => { const p = NOD[a], q = NOD[b]; (JR.get(a) || JR.set(a, []).get(a)).push([b, Math.hypot(p[0] - q[0], p[1] - q[1]), e]); };
+for (const L of SIS) for (let i = 1; i < L.length; i++) { sambung(L[i - 1], L[i]); sambung(L[i], L[i - 1]); } for (const e of SEHALA) sambung(...e);
+export function cariNod(a, b) { const d = { [a]: 0 }, dari = {}, buka = new Set([a]); while (buka.size) { let n = null; for (const k of buka) if (n == null || d[k] < d[n]) n = k; buka.delete(n); if (n === b) break; for (const [k, l, e] of JR.get(n) || []) { const v = d[n] + l; if (!(d[k] <= v)) { d[k] = v; dari[k] = [n, e]; buka.add(k); } } } const L = []; for (let k = b; k !== a;) { const [n, e] = dari[k], p = NOD[k]; L.unshift(t(p[0], p[1], p[3] || 0, p[2] || 0, e)); k = n; } return L; }
+const pintuNod = (n, wanita) => n === 'masjid' && wanita ? 'masjidw' : n;
+export const pintuDunia = (n, wanita) => { const p = NOD[pintuNod(n, wanita)]; return t(p[0], p[1], p[3] || 0); };
+export const jalurDunia = (dari, ke, wanita) => cariNod(pintuNod(dari, wanita), pintuNod(ke, wanita));
 export { KELAJUAN };
 
 // ---- kereta bos: petak istana <-> petak khas di pejabat. Pandu sebelah kiri
-const Q = (x, y) => { const p = PX(x, y); return [p[0] + TAPAK_IST.x1, p[1] + TAPAK_IST.z2]; }, AT = 24.95, BW = 26.85;
-export const kakiKeKereta = s => [t(IX, 98.2, IDY, .3), t(IX, 101.3, 0, .3), t(68.4, 104.3, 0, .3), t(73.6, 107.8, 0, .3), t(78.4, 110, 0, .3), t(86.4, 103, 0, .3), t(94, 101.6, 0, .3), t(98.6, 98.6, 0, .3), t(99.6, Math.min(97.4, s.z + 1.2), 0, .1)];
+const ZA = DU(0, 30)[1], AT = 25.05, BW = 26.85;
+export const kakiKeKereta = (P, q = P) => { const lr = Math.abs(q.x - P.x) > .2 ? Math.sign(q.x - P.x) * 1.35 : 1.35, z = DU(0, 21.3)[1]; return [t(IX - 4.2, IZ, IDY, .3), t(72.7, IZ, 0, .3), t(...DU(41.3, 8), 0, .3), t(...DU(41.8, 16), 0, .3), t(...DU(45, 19.4), 0, .3), t(...DU(52.6, 19.6), 0, .3), t(P.x + lr - .8, z, 0, 0), t(P.x + lr, z + 1.1, 0, 0)]; };
+const lurus = (a, b, n = 12) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), k = Math.max(1, Math.round(l / n)); return Array.from({ length: k + 1 }, (_, i) => [a[0] + (b[0] - a[0]) * i / k, a[1] + (b[1] - a[1]) * i / k]); }; // titik rapat supaya lengkung tidak melencong
 export const keretaDari = {
-  istana: s => ({ undur: [[s.x, s.z], [s.x - 1.7, s.z], [s.x - 3.9, s.z - .5], [s.x - 4.5, s.z - 2.6], [s.x - 4.5, s.z - 3.4]], maju: [[s.x - 4.5, s.z - 3.4], [s.x - 4.5, s.z], [99.3, Math.max(95.6, s.z + 1)], [98.6, 99.2], [96, 101.7], [92, 102.3], Q(935, 705), Q(850, 768), Q(778, 838), Q(728, 910), Q(702, 985), Q(706, 1075), Q(734, 1180), Q(720, 1290), Q(716, 1360), [73.4, 153], [71.4, 155.9], [67, 156.9], [40, 156.9], [30, 156.7], [26.7, 155.4], [25.2, 152], [AT, 147]] }),
-  utama: s => ({ undur: [[s.x, s.z], [s.x + 1.7, s.z], [s.x + 3.7, s.z - .6], [s.x + 4.7, s.z - 2.4], [s.x + 4.8, s.z - 3.3]], maju: [[s.x + 4.8, s.z - 3.3], [BW, s.z + 1], [BW, 10], [BW, 60], [BW, 146], [27.2, 150], [29.6, 152.8], [34, 153.2], [53, 153.2], [57, 152.2], [58.5, 149.4], Q(476, 1290), Q(500, 1185), Q(506, 1070), Q(480, 985), Q(425, 930), Q(409, 858), Q(440, 765), Q(500, 716), Q(565, 702), Q(640, 716), Q(712, 752), Q(780, 738), Q(850, 690), Q(893, 610), Q(886, 400), Q(868, 240), Q(900, 184), Q(960, 170), Q(1050, 172)] }),
+  istana: s => ({ undur: [[s.x, s.z], [s.x, s.z + 1.6], [s.x + .3, s.z + 3.3], [s.x + 1.6, s.z + 4.7], [s.x + 3.2, s.z + 5.05]], maju: [[s.x + 3.2, s.z + 5.05], [s.x, ZA], [92.6, ZA], [90.2, ZA + .9], [88.7, ZA + 3.2], [88.5, ZA + 5.6], [88.5, 148], [88.4, 151], [87.5, 154.2], [85.2, 156.3], [82, 157.1], ...lurus([78, 157.3], [34, 157.3]), [30.2, 157], [27.2, 155.5], [25.5, 152.8], [AT, 149], [AT, 145]] }),
+  utama: s => ({ undur: [[s.x, s.z], [s.x + 1.7, s.z], [s.x + 3.4, s.z - .5], [s.x + 4.4, s.z - 2.1], [s.x + 4.5, s.z - 3]], maju: [[s.x + 4.5, s.z - 3], [s.x + 4.6, s.z - .4], [BW, s.z + 4], ...lurus([BW, 6], [BW, 62.6]), [26.95, 64.6], [27.8, 66.3], [29.2, 67.2], [31.2, 67.5], ...lurus([35, 67.55], [104, 67.55]), [108.6, 67.8], [111.2, 69.1], [112.6, 71.6], [112.8, 74.6], ...lurus([112.8, 79], [112.8, 144]), [112.7, 149.5], [111.6, 153.6], [109, 156.3], [105.4, 157.2], [100, 157.3], [94, 157.2], [89.6, 156.4], [87, 154.2], [86, 150.8], [85.95, 147], [86, 145]] }),
 };
-export const keretaKe = { istana: s => s.z < 79 ? [[96.6, s.z - 3.6], [98.6, s.z - 2.2], [100.6, s.z - .5], [s.x, s.z]] : [[98.2, 72], [99.2, 75], [99.3, s.z - 4], [99.7, s.z - 2], [101, s.z - .4], [s.x, s.z]], utama: s => [[AT, 60], [AT, 6], [AT, s.z + 4], [24.5, s.z + 1.6], [23.6, s.z + .4], [s.x, s.z]] };
+export const keretaKe = { istana: s => [[86.4, ZA + 2.8], [87.8, ZA + .9], [90.2, ZA + .35], [s.x - 5.2, ZA + .3], [s.x - 2.6, ZA - .15], [s.x - .7, ZA - 1.7], [s.x, s.z + 1.7], [s.x, s.z]], utama: s => [...lurus([AT, 133], [AT, 6]), [AT, s.z + 4], [24.5, s.z + 1.6], [23.6, s.z + .4], [s.x, s.z]] };
