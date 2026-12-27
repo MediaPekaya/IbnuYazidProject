@@ -36,8 +36,8 @@ const petak = (w, x, z) => { return w.nama === 'istana' || w.nama === 'istana-at
 export const BOS = {
   // ---- kerja bos: round semua staf dan mesyuarat. Jawapan staf datang dari mesej sebenar atau apa yang dia sedang buat.
   get staf() { return this.w.agents.filter(a => a.w === this.w && !a.perjalanan && !a.rumah && !a.pergi && !a.sedangPergi && !a.jauh); },
-  *roundStaf() {
-    this.tRound = this.tt; const L = (this.w.nama === 'web' ? this.staf.sort(() => Math.random() - .5).slice(0, 8) : this.staf).sort((a, b) => a.pos.x - b.pos.x); // pejabat laman web ramai: lapan orang setiap pusingan if (this.pos.x > 0) L.reverse(); let n = 0; this.buat = 'Round staf'; if (!L.length) { yield* this.jalanJalan(); return; }
+  *roundStaf() { // pejabat laman web ramai: lapan orang setiap pusingan
+    this.tRound = this.tt; const L = (this.w.nama === 'web' ? this.staf.sort(() => Math.random() - .5).slice(0, 8) : this.staf).sort((a, b) => a.pos.x - b.pos.x); if (this.pos.x > 0) L.reverse(); let n = 0; this.buat = 'Round staf'; if (!L.length) { yield* this.jalanJalan(); return; }
     for (const a of L) { if (this.w.adaMesej?.() || this.desak) break; let h = 0; while (!a.bolehGanggu && h < 5) h += yield; if (!a.bolehGanggu || a.pergi) continue; const nm = a.label || a.nama, j = this.w.laporKerja(a), t = ['Assalamualaikum ' + nm + ', tengah buat apa tu?', nm + ', macam mana kerja hari ni?', nm + ', ada apa-apa yang tersekat?', 'Okey ' + nm + ', apa perkembangan terbaru?'][n++ % 4]; a.temuDgn = this; this.temuDgn = a; this.sampai = this.sedia = a.sampai = a.sedia = false; a.mulaKan(a.layan(this)); yield* this.temu(a, [[this, t, 'BOS TANYA', 1], [a, j.teks, j.tanda, 1]]); this.buat = 'Round staf'; }
   },
   *mesyuarat() {

@@ -3,15 +3,23 @@ import { ORANG_LAMAN, urlLaman, kunciLaman, kemasUrl, simpanLaman, keadaanLaman 
 import { MY, LAIN } from './wilayah.js';
 import * as M from './masa.js';
 import { tetapBos, simpanBos, anakBos } from './keluarga.js';
+import { kerja, simpanKerja, waktuPejabat, hariKerja } from './waktukerja.js';
 import { LS, SS, kekalkan, duaKali } from './data.js';
 const $ = s => document.querySelector(s), op = (L, k) => L.map(x => { const o = document.createElement('option'); o.value = o.textContent = x; o.selected = x === k; return o; });
 export const tv = () => { const p = M.pautan(); return p.laman ? p.url : ''; }; // URL berupa laman: dipapar terus pada TV
-const TAJUK = { utama: 'Tetapan', akaun: 'Semua peranti', openbot: 'Sambung OpenBot', solat: 'Smart Solat TV', masa: 'Masa & wilayah', laman: 'Laman web', agent: 'Nama & jawatan', bos: 'Bos & keluarga', imej: 'Imej' };
+const TAJUK = { utama: 'Tetapan', akaun: 'Semua peranti', openbot: 'Sambung OpenBot', solat: 'Smart Solat TV', masa: 'Masa & wilayah', laman: 'Laman web', agent: 'Nama & jawatan', kerja: 'Hari kerja & cuti', bos: 'Bos & keluarga', imej: 'Imej' };
 let asal = 'utama';
-export function hlm(h) { document.querySelectorAll('#set .hlm').forEach(x => { x.hidden = x.dataset.h !== h; }); $('#setTajuk').textContent = TAJUK[h]; $('#setBalik').hidden = h === 'utama'; $('#set').scrollTop = 0; asal = h; ringkas(); if (h === 'masa') isiMasa(); if (h === 'solat') isiSolat(); if (h === 'bos') isiBos(); if (h === 'agent') isiAgent(); if (h === 'laman') isiLaman(); }
+export function hlm(h) { document.querySelectorAll('#set .hlm').forEach(x => { x.hidden = x.dataset.h !== h; }); $('#setTajuk').textContent = TAJUK[h]; $('#setBalik').hidden = h === 'utama'; $('#set').scrollTop = 0; asal = h; ringkas(); if (h === 'masa') isiMasa(); if (h === 'solat') isiSolat(); if (h === 'bos') isiBos(); if (h === 'agent') isiAgent(); if (h === 'kerja') isiKerja(); if (h === 'laman') isiLaman(); }
 export const segarHlm = () => { if (!$('#set').hidden && !document.activeElement?.matches('#set input, #set select')) { const y = $('#set').scrollTop; hlm(asal); $('#set').scrollTop = y; } };
 let alat = {};
-function ringkas() { alat.papar(); $('#rSolat').textContent = M.pautan().url ? 'Tersambung' : 'Belum'; $('#rMasa').textContent = M.teksJam(); const t = tetapBos(); $('#rBos').textContent = t.hidup ? t.nama : 'Tutup'; $('#rImej').textContent = alat.imej(); { const n = ORANG_LAMAN.filter(o => urlLaman(o.id)).length; $('#rLaman').textContent = n ? n + ' URL diisi' : 'Belum diisi'; } $('#rAgent').textContent = alat.agent().length + ' orang'; }
+function ringkas() { alat.papar(); { const k = kerja(); $('#rKerja').textContent = k.semua ? 'Semua kerja' : k.hari.length + ' hari'; } $('#rSolat').textContent = M.pautan().url ? 'Tersambung' : 'Belum'; $('#rMasa').textContent = M.teksJam(); const t = tetapBos(); $('#rBos').textContent = t.hidup ? t.nama : 'Tutup'; $('#rImej').textContent = alat.imej(); { const n = ORANG_LAMAN.filter(o => urlLaman(o.id)).length; $('#rLaman').textContent = n ? n + ' URL diisi' : 'Belum diisi'; } $('#rAgent').textContent = alat.agent().length + ' orang'; }
+// ---- hari kerja dan cuti, serta suis panggil semua staf bekerja
+const HARI = ['Ahad', 'Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat', 'Sabtu'];
+function isiKerja() {
+  const k = kerja(), s = $('#kSemua'); s.checked = k.semua; s.onchange = () => { simpanKerja({ semua: s.checked }); alat.beritaKerja(); isiKerja(); ringkas(); };
+  $('#kHari').replaceChildren(...[1, 2, 3, 4, 5, 6, 0].map(h => { const b = document.createElement('button'), t = document.createElement('span'), q = document.createElement('small'), on = k.hari.includes(h); b.type = 'button'; b.setAttribute('aria-pressed', on); t.textContent = HARI[h]; q.textContent = on ? 'Kerja' : 'Cuti'; b.append(t, q); b.onclick = () => { simpanKerja({ hari: on ? k.hari.filter(x => x !== h) : [...k.hari, h] }); alat.beritaKerja(); isiKerja(); ringkas(); $('#kHari').children[[1, 2, 3, 4, 5, 6, 0].indexOf(h)].focus(); }; return b; }));
+  $('#kKini').textContent = k.semua ? 'Sekarang: semua staf dipanggil bekerja.' : waktuPejabat() ? 'Sekarang: waktu pejabat.' : 'Sekarang: ' + (hariKerja() ? 'luar waktu pejabat.' : 'hari cuti.');
+}
 // ---- laman web: nama staf, URL dan API key bagi setiap laman
 const titik = (d, id) => { const k = keadaanLaman(id), s = d.querySelector('.kdn'); if (!s) return; s.textContent = k || 'URL belum diisi'; s.dataset.k = k === 'Dalam talian' ? 'ok' : k === 'Tak dapat dicapai' ? 'tak' : ''; };
 export const segarLaman = () => { if (asal === 'laman') for (const d of document.querySelectorAll('#senaraiLaman .org2')) titik(d, d.dataset.id); if (!$('#set').hidden) ringkas(); };
