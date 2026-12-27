@@ -22,6 +22,7 @@ import { binaIstanaDigital } from './istanadigital.js';
 import { binaTetamu, majuTetamu } from './tetamu.js';
 import { binaStudio } from './studio.js';
 import { jamDinding, teksJam, teksTarikh } from './masa.js';
+import { paparBangsal, BG } from './bangsal.js';
 import { binaAlmari, majuSolat } from './solat.js';
 import { binaSayap, majuSayap, suasanaSayap } from './sayap.js';
 export const W = 12, D = 8;
@@ -55,7 +56,7 @@ export class Pejabat {
     // kotak bangunan [x1, x2, z1, z2, tinggi] dan ruang dalam sebenar (dalam ukuran bumbung diangkat)
     const KZ = { masjid: [[-26.5, 1.6, 41, 69.6, 27], [-23.6, -1.4, 41.6, 66]], dewan: [[34.4, 70, 34, 62, 13], [36, 69, 35, 61]], auditorium: [[-71.6, -20.4, 120.2, 171, 18], [-69, -23, 122, 165.6]], istana: [[74.9, 102.9, 93.2, 128.7, 19], [80.5, 100.6, 96.8, 125.1]], web: [[37.6, 71, -13, 27.2, 9], [38.2, 70.7, -12, 24.7]] };
     for (const n in KZ) { const z = this.zon[n], [[x1, x2, z1, z2, y], [a, b, c, d]] = KZ[n]; z.kotakZ = { x1, x2, z1, z2, y }; z.ruang = { x1: a, x2: b, z1: c, z2: d }; const g = new T.Group(); g.name = n + '-dalam'; for (const m of [...z.s.children]) if (m !== z.bumbung) g.add(m); z.kumpulan = z.s; z.s.add(g); z.s = g; z.buka = false; }
-    this.petakKenderaan(); siapParkir(this.s); tanamSemua(this.s); this.lukisLangit();
+    this.lampuTitik(BG.x, BG.y + 2.5, BG.z, '#ffd99a', 11, 9); this.petakKenderaan(); siapParkir(this.s); tanamSemua(this.s); this.lukisLangit();
   }
   // ---- alat binaan (semua perabot statik digabung jadi satu mesh supaya laju)
   tambah(geo, warna, x, y, z, ry = 0, rx = 0, rz = 0, ke = this.g) {
@@ -276,7 +277,7 @@ export class Pejabat {
   }
   // bangunan besar bertutup bumbung dari jauh. Bila kamera masuk, bumbung diangkat; bila ia menghalang pandangan, seluruh bangunan disorok
   paparZon(cam, f) {
-    const c = cam.position, jauh = c.distanceTo(f); this.lampauJauh = jauh > 96; for (const z of Object.values(this.zon)) { const b = z.kotakZ, q = z.ruang, o = z.buka ? 1.2 : .1, dlm = jauh < 100 && !this.luarSaja && f.x > q.x1 - o && f.x < q.x2 + o && f.z > q.z1 - o && f.z < q.z2 + o; let k = 0; const pada = this.luarSaja && f.x > b.x1 && f.x < b.x2 && f.z > b.z1 && f.z < b.z2; const lebar = !this.luarSaja && f.x > -21 && f.x < 24 && f.z < 28 && jauh > 30 ? [0, -14, 14] : [0]; for (let i = 0; i < 16 * lebar.length && !dlm && !k && !pada; i++) { const u = (i % 16) / 16, x = c.x + (f.x + lebar[i >> 4] - c.x) * u, y = c.y + (f.y - c.y) * u, v = c.z + (f.z - c.z) * u, w = z.halang2 ? 1.4 : .4; k = x > b.x1 - w && x < b.x2 + w && v > b.z1 - w && v < b.z2 + w && y < b.y + w; }
+    const c = cam.position, jauh = c.distanceTo(f); paparBangsal(cam, f, this.luarSaja && jauh > 9); this.lampauJauh = jauh > 96; for (const z of Object.values(this.zon)) { const b = z.kotakZ, q = z.ruang, o = z.buka ? 1.2 : .1, dlm = jauh < 100 && !this.luarSaja && f.x > q.x1 - o && f.x < q.x2 + o && f.z > q.z1 - o && f.z < q.z2 + o; let k = 0; const pada = this.luarSaja && f.x > b.x1 && f.x < b.x2 && f.z > b.z1 && f.z < b.z2; const lebar = !this.luarSaja && f.x > -21 && f.x < 24 && f.z < 28 && jauh > 30 ? [0, -14, 14] : [0]; for (let i = 0; i < 16 * lebar.length && !dlm && !k && !pada; i++) { const u = (i % 16) / 16, x = c.x + (f.x + lebar[i >> 4] - c.x) * u, y = c.y + (f.y - c.y) * u, v = c.z + (f.z - c.z) * u, w = z.halang2 ? 1.4 : .4; k = x > b.x1 - w && x < b.x2 + w && v > b.z1 - w && v < b.z2 + w && y < b.y + w; }
       z.buka = dlm; z.halang2 = !!k; z.bumbung.visible = !dlm && !k; z.s.visible = !!(z.tetap || dlm || (z.sentiasa && !k)); if (z.potong) tukarMasjid(z, cam); if (z.tukar) z.tukar(cam); }
   }
   // kenderaan staf, bos dan istana: setiap petak { x, z, ny } boleh diisi

@@ -2,6 +2,7 @@
 import { XP, DS, XK, ZT, TAMAN, WAKAF } from './sayap.js';
 import { IDX, IDZ, IDY } from './rumahbos.js';
 import { MJ, HB, ESK, KELAJUAN } from './masjid.js';
+import { BG } from './bangsal.js';
 import { ZI, DU, ISTD, LORONG } from './pelantepi.js';
 const W = 12, D = 8, ZP = 1.12;
 
@@ -15,9 +16,10 @@ const BOLEH = {
   },
   masjid(x, z, m = 0) { const k = kotak(x, z, m), d = pintuD(x, z); return k(MJ.x - 10.7, MJ.x + 10.7, MJ.z - 12.1, MJ.z + 8.3) || d(MJ.x, MJ.z + 8.6) || d(MJ.x - 9.3, MJ.z + 8.6) || k(MJ.x - 11, MJ.x + 11, MJ.z + 8.9, MJ.z + 12); },
   istana(X, Z, m = 0) { const x = Z - IDZ, z = IDX - X, k = kotak(x, z, m); return k(-4.65, 22.5, -7.95, 11.1) || pintuD(x, z)(9, 11.4, .6) || k(7, 11, 11.7, 13.8); }, // istana berpusing menghadap jalan utama
+  bangsal(X, Z, m = 0) { const x = Math.abs(X - BG.x), z = Z - BG.z; return x < 3.7 - m && Math.abs(z) < 3.7 - m && x + Math.abs(z) < 5.1 - m || x < 1.1 && z < -3 && z > -5.6; },
   web(x, z, m = 0) { const k = kotak(x, z, m); return k(38.5, 70.5, -11.8, 24.4) || k(70.4, 75, 16.8, 18.6); },
 };
-const BATAS = { utama: [-20.5, -8, 53.5, 35], masjid: [-24, 41.5, 23.5, 25.5], istana: [77.5, 96.5, 23.5, 29.5], web: [38, -12.5, 37.5, 38] }, ARAS = { utama: 0, masjid: HB, istana: IDY, web: 0 };
+const BATAS = { utama: [-20.5, -8, 53.5, 35], masjid: [-24, 41.5, 23.5, 25.5], istana: [77.5, 96.5, 23.5, 29.5], web: [38, -12.5, 37.5, 38], bangsal: [BG.x - 5, BG.z - 6, 10, 11] }, ARAS = { utama: 0, masjid: HB, istana: IDY, web: 0, bangsal: BG.y };
 
 export class Peta {
   constructor(pj, nama = 'utama') { this.pj = pj; const [x, z, w, h] = BATAS[nama]; this.X = x; this.Z = z; this.w = Math.ceil(w * 4); this.h = Math.ceil(h * 4); this.y = ARAS[nama]; this.boleh = BOLEH[nama]; this.binaSemula(); }
@@ -49,9 +51,10 @@ const NOD = {
   web: [74, 17.7], w1: [75.6, 19.2, .15], w2: [75.6, 28.6, .15], w3: [74, 29.1, .2], w4: [29.4, 29.2, .2],
   m1: [-12, 90.2, .4], m2: [-14.2, 87.3, .3], m3: [-13.4, 84.4, .3], m4: [ET, 82.5], m5: [ET, ESK.z2], m6: [ET, ESK.z1, 0, HB], m7: [ET, 70.3, 0, HB], n1: [-8.2, 90.2, .4], n2: [-6, 87.3, .3], n3: [-6.8, 84.4, .3], n4: [EA, 82.5], n5: [EA, ESK.z2], n6: [EA, ESK.z1, 0, HB], n7: [EA, 70.3, 0, HB], q1: [MJ.x + .6, 67.6, .3, HB], q2: [-14.6, 68.6, .3, HB], q3: [MJ.x - 8.4, 67.6, .3, HB], masjid: [MJ.x, MJ.z + 10.9, 0, HB], masjidw: [MJ.x - 9.3, MJ.z + 10.9, 0, HB],
   j1: [28.9, 150.9, .3], j2: [49.4, 151.0, .25], a4: [LK, ZI, .35], a5: [LK, 73.3, .35], p1: [28.75, ZI, .4], p2: P(-1.4, -1.5, .4), p4: P(4.6, -1.5, .4), p3: P(16.4, -3.6, .35), b1: ark(-24), b2: ark(-60), b3: ark(-95), b4: ark(-130), b5: ark(-158, .3), i3: P(39.4, -2.6, .3), i2: P(40.6, 0, .3), i1: [74.9, IZ, .3, IDY], istana: [IX, IZ, 0, IDY],
+  r0: P(37.6, 3.4, .3), r1: P(36, 8.4, .3), r2: P(36, 15.9, .35), r3: P(24.1, 15.9, .35), r4: P(24.1, 19.5, .3), bangsal: [BG.x, BG.z - 3.7, 0, BG.y],
   k1: P(36, -10.6, .35), k2: P(36, -36.6, .35), k3: [67.5, 71.3, .2], k4: [31, 71.3, .2], k6: [29.2, 71.8, .15], k5: [28.75, 73.7, .2],
 };
-const SIS = [['utama', 'u1', 'u2', 'u3', 'u4', 'a1', 'a5', 'a2', 'a4', 'a3', 'j1', 'j2'], ['a4', 'p1', 'p2', 'p4', 'p3', 'b1', 'b2', 'b3', 'b4', 'b5', 'i3', 'i2', 'i1', 'istana'], ['b5', 'k1', 'k2', 'k3', 'k4', 'k6', 'k5', 'a5'], ['web', 'w1', 'w2', 'w3', 'w4', 'a1'], ['w4', 'u4'], ['m1', 'a2'], ['n1', 'a2'], ['n1', 'm1'], ['q1', 'masjid'], ['q2', 'q3', 'masjidw']];
+const SIS = [['utama', 'u1', 'u2', 'u3', 'u4', 'a1', 'a5', 'a2', 'a4', 'a3', 'j1', 'j2'], ['a4', 'p1', 'p2', 'p4', 'p3', 'b1', 'b2', 'b3', 'b4', 'b5', 'i3', 'i2', 'i1', 'istana'], ['b5', 'k1', 'k2', 'k3', 'k4', 'k6', 'k5', 'a5'], ['i2', 'r0', 'r1', 'r2', 'r3', 'r4', 'bangsal'], ['web', 'w1', 'w2', 'w3', 'w4', 'a1'], ['w4', 'u4'], ['m1', 'a2'], ['n1', 'a2'], ['n1', 'm1'], ['q1', 'masjid'], ['q2', 'q3', 'masjidw']];
 const SEHALA = [['q1', 'm7'], ['q2', 'm7'], ['m7', 'm6'], ['m6', 'm5', 1], ['m5', 'm4', 0], ['m4', 'm3'], ['m3', 'm2'], ['m2', 'm1'], ['n1', 'n2'], ['n2', 'n3'], ['n3', 'n4'], ['n4', 'n5'], ['n5', 'n6', 1], ['n6', 'n7'], ['n7', 'q1'], ['n7', 'q2']]; // eskalator: turun di lorong kiri, naik di lorong kanan
 const JR = new Map(), sambung = (a, b, e = 0) => { const p = NOD[a], q = NOD[b]; (JR.get(a) || JR.set(a, []).get(a)).push([b, Math.hypot(p[0] - q[0], p[1] - q[1]), e]); };
 for (const L of SIS) for (let i = 1; i < L.length; i++) { sambung(L[i - 1], L[i]); sambung(L[i], L[i - 1]); } for (const e of SEHALA) sambung(...e);
