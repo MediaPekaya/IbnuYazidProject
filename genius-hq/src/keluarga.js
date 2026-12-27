@@ -1,4 +1,5 @@
 // Kehidupan bos sekeluarga dan perjalanan dengan kenderaan. Anak ikut kalendar sebenar: seorang setahun selepas tarikh mula.
+import { hariKerja } from './waktukerja.js';
 import * as T from 'three';
 import { toon } from './pejabat.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -74,7 +75,7 @@ export const BOS = {
   *hidupRumah() {
     const pj = this.w.pj, p = this.pasangan; if (this.anak) { yield* this.hidupAnak(); return; } if (this.w.nama !== 'istana' && this.w.nama !== 'utama') { this.buat = 'Balik'; const k = this.kend || p?.kend; yield* this.keDunia(k && k.petak !== k.rumah ? 'utama' : 'istana'); return; } if (waktuTidur(this)) { if (this.w.nama !== 'istana') yield* this.balikIstana(); yield* this.tidurRaja(); return; }
     if (this.rumah === 'isteri' && this.adaSuami && this.lapar > .22 && this.haus > .15 && Math.random() < .93) { yield* (p.bolehMinum && p.haus < .8 && this.akhir !== 'bawaMinum' && Math.random() < .55 ? (this.akhir = 'bawaMinum', this.bawaMinum()) : (this.akhir = 'ikutSuami', this.ikutSuami())); return; }
-    const j = jamDinding().j, basah = (j >= 5 && j < 10) || (j >= 17 && j < 21), bayi = (this.w.anak || []).find(a => a.tempat?.bayi), bos = this.rumah === 'bos', kj = j >= 8 && j < 17, lama = (t, x) => this.tt - (t ?? -999) > x, siang = j > 7 && j < 19;
+    const j = jamDinding().j, basah = (j >= 5 && j < 10) || (j >= 17 && j < 21), bayi = (this.w.anak || []).find(a => a.tempat?.bayi), bos = this.rumah === 'bos', kj = hariKerja() && j >= 8 && j < 17, lama = (t, x) => this.tt - (t ?? -999) > x, siang = j > 7 && j < 19;
     const s = [['makan', (1 - this.lapar) * 2 - .1], ['minum', (1 - this.haus) * 1.5 - .1], ['tonton', .6], ['jalanJalan', .4]];
     if (this.w.nama === 'istana') s.push(['sofaBos', .95], ['mandi', this.dahMandi === j >> 3 ? -9 : basah ? 1.15 : .2], ['kolam', siang ? .8 : -9], ['bangsalRehat', siang ? .75 : -9], ['jagaBayi', bayi ? 1 : -9], ['pergiKerja', bos && kj ? lama(this.tBalik, 150) ? 2.6 : .5 : -9]);
     else { s.push(['periksaPejabat', bos ? 1.05 : .55], ['ruangTetamu', .6], ['keluarJalan', bos && j > 7 && j < 22 ? .3 : -9], ['pustaka', .5], ['akuarium', .4], ['wakaf', siang ? .62 : -9], ['taman', siang ? .5 : -9]); if (bos) s.push(['roundStaf', lama(this.tRound, 200) ? 1.7 : -9], ['mesyuarat', lama(this.tMesy, 420) ? 1.45 : -9], ['balikIstana', !kj ? 6 : lama(this.tSampai, 420) ? 2 : -9]); else if (!p || p.w !== this.w && !p.perjalanan) s.push(['balikIstana', 3]); }

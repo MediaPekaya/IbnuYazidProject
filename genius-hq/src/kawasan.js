@@ -6,6 +6,7 @@ import { GU, GD, GL, GB, JT } from './istana.js';
 import { tapakAuditorium } from './auditorium.js';
 import { tinggi } from './masjid.js';
 import { tapakIstana } from './istanadigital.js';
+import { tapakAsrama } from './asrama.js';
 import { DU, ISTD } from './pelantepi.js';
 import { lukisTepi } from './tapak.js';
 const PI = Math.PI;
@@ -59,7 +60,7 @@ export function binaKawasan(H) {
   for (let z = 35; z < 88; z += 7.2) { palma(21.15, z, 4.4, z | 0); tl(21.7, z + 3.6); if (z < 78) hijau(.6, .6, 4.6, 20.4, z + 3.4); } for (let z = 36; z < 45; z += 4.4) hijau(.6, .6, 3.4, 29, z); for (let i = 0; i < 20; i++) { const x = -42 + r() * 56, z = 29.4 + r() * 3.4; pokok(x, z, .85 + r() * .5, i % 3); } for (let z = 44; z < 88; z += 6) pokok(-42, z, 1 + r() * .3, z % 3); siram();
   // ======== sambungan jalan utama ke belakang: palma, bunga dan lampu di kiri kanan sampai ke jalan raya hadapan
   for (let z = 67; z < 192; z += 8) for (const s of [-1, 1]) { if (s < 0 && z < 112 || s > 0 && z < 163) continue; const x = JT + (s < 0 ? -4.8 : 3.7); palma(x, z, 5, z); if (z < 190) { tl(JT + (s < 0 ? -4.1 : 2.75), z + (s < 0 ? 1.9 : 4)); if (s < 0 || z > 160) katil(x, z + 4.4, 1.5, 3, z); } } siram();
-  H.papan = papan; tapakAuditorium(H); siram(); tapakIstana(H); siram();
+  H.papan = papan; tapakAuditorium(H); siram(); tapakIstana(H); siram(); tapakAsrama(H);
   // pokok di luar pagar
   for (let i = 0; i < 34; i++) { const s = i % 2 ? 1 : -1; pokok(s > 0 ? 90 + r() * 22 : -48 - r() * 40, 8 + r() * (s > 0 ? 52 : 96), 1 + r() * .7, i % 7 === 0 ? 1 : i % 3 ? 0 : 2); } for (let i = 0; i < 26; i++) pokok(-128 + i * 6 + r() * 2, 208.5 + (i % 2) * 2.4, 1 + r() * .5, i % 5 === 0 ? 1 : i % 3 ? 0 : 2); siram();
   // garisan jalan digabung ikut warna

@@ -55,3 +55,5 @@ Punca: cip grafik tablet kurang tepat membezakan jarak. `aturNear()` dalam `main
 - Agent OpenBot yang senama dengan bos atau isteri memakai watak rumah itu (`perananRumah` dalam `src/main.js`), jadi mesejnya keluar dari mulut watak tersebut dan tiada watak berganda.
 - `src/keluarga.js`: `roundStaf` (tanya setiap staf), `mesyuarat` (kumpul depan papan kerja), `ikutSuami` dan `bawaMinum` (Salwani teman suami). Jawapan staf datang dari `W.laporKerja`: mesej channel terakhir dia atau aktiviti sebenar dalam pejabat, tiada rekaan.
 - `src/langsir.js`: semua langsir tutup sendiri waktu malam (`pj.malam`) dan buka semula waktu pagi.
+- Asrama staf: `src/pelanasrama.js` (ukuran), `src/asrama.js` (bangunan, 17 bilik setiap satu, perabot disalin dengan InstancedMesh, laman dan gerbang), `src/waktukerja.js` (waktu pejabat Isnin hingga Jumaat 8 pagi hingga 5 petang, `beriBilik`, `panggilKerja`, `hidupAsrama`). `a.bilik.w` ialah dunia bilik sendiri: perabot dalam `pj` bilik itu milik penghuninya sahaja.
+- Bangsal rehat istana: `src/bangsal.js`, dunia `bangsal`, tingkah laku `bangsalRehat` dalam `src/keluarga.js`.
