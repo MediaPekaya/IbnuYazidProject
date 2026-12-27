@@ -3,6 +3,7 @@ import * as T from 'three';
 import { SS, LS } from './data.js';
 const KE = 'http://localhost:47821/pejabat';
 export function bilikDi(x, z) {
+  if (z > 8.1 && x < 12.1) return z > 17.6 ? 'Laman dan air pancut' : x < -12.1 ? 'Studio media' : z < 10 ? 'Laluan galeri' : x < -4.8 ? 'Bilik mesyuarat' : x < 2.8 ? 'Lobi' : x < 7.3 ? 'Perpustakaan' : 'Gim'; if (z > 9 && x > 12.1) return x > 19 && z < 17.6 ? 'Wakaf dan kolam ikan' : 'Laman dan air pancut';
   if (x < -12.1) return x > -17.3 && z > 6.2 ? 'Tempat wuduk wanita' : x > -15.6 && z < -6.2 ? 'Tempat wuduk lelaki' : 'Bilik solat';
   if (x > 12.2) { if (z < -2.2 && x < 22.8 && z > -8.3) return x < 18.8 ? 'Bilik bos' : 'Bilik mandi bos'; if (x < 20.3 && z > -2.4 && z < 9) return 'Laman dan kolam'; if (x < 32 && z > -8 && z < 11) return 'Tempat letak kenderaan'; return 'Jalan di luar rumah'; }
   if (x > 4.2 && x < 9.3 && z < -2.6) return 'Bilik Ketua Pejabat'; if (x >= 9.3 && z < 1.2) return 'Ruang masuk'; if (x < -4.5 && z > 2) return 'Bilik tidur'; if (z > 1.2 && x >= -4.5 && x < .3) return 'Ruang TV'; if (z > 1.6 && x >= .3 && x < 4.4) return 'Sudut baca'; if (z > 1.2 && x >= 4.4) return 'Ruang makan'; return z < -1.6 ? 'Ruang kerja' : 'Laluan tengah';
@@ -26,15 +27,16 @@ ${baris.join('\n')}
 
 - Kiri sekali: Bilik solat. Tempat wuduk lelaki di depan, tempat wuduk wanita di belakang.
 - Belakang tengah: Ruang kerja (meja agent) dan Papan kerja di dinding. Sebelah kanannya Bilik Ketua Pejabat, kemudian Ruang masuk.
-- Depan: Bilik tidur, Ruang TV, Sudut baca, Ruang makan dan dapur.
-- Kanan: Bilik bos, Bilik mandi bos, Laman dan kolam, Tempat letak kenderaan.
+- Tengah: Bilik tidur, Ruang TV, Sudut baca, Ruang makan dan dapur, kemudian Laluan galeri di depannya.
+- Depan sekali: Studio media, Bilik mesyuarat, Lobi (akuarium dan pintu depan), Perpustakaan, Gim. Di luar pintu lobi: Laman dan air pancut.
+- Kanan: Bilik bos, Bilik mandi bos, Laman dan kolam, Tempat letak kenderaan. Di depan tempat letak kenderaan: Wakaf dan kolam ikan.
 
 "kiri", "kanan", "depan" dan "belakang" dalam ruangan Berdekatan ikut pandangan dari depan rumah.
 `;
 }
 // satu gambar seluruh pejabat bersama nama, dilukis ke kanvas kecil sekali-sekala
 export function gambarLaporan(W, pr, sc) {
-  const w = 1280, h = 640, k = new T.PerspectiveCamera(30, w / h, 12, 400), t = new T.WebGLRenderTarget(w, h, { samples: 4 }), px = new Uint8Array(w * h * 4); t.texture.colorSpace = T.SRGBColorSpace; k.position.set(4.8, 25, 35); k.lookAt(4.8, .7, -.8); k.updateMatrixWorld();
+  const w = 1280, h = 640, k = new T.PerspectiveCamera(30, w / h, 12, 400), t = new T.WebGLRenderTarget(w, h, { samples: 4 }), px = new Uint8Array(w * h * 4); t.texture.colorSpace = T.SRGBColorSpace; k.position.set(4.8, 33, 47); k.lookAt(4.8, .7, 3.6); k.updateMatrixWorld();
   const sh = pr.shadowMap.autoUpdate; pr.shadowMap.autoUpdate = false; pr.setRenderTarget(t); pr.render(sc, k); pr.readRenderTargetPixels(t, 0, 0, w, h, px); pr.setRenderTarget(null); pr.shadowMap.autoUpdate = sh; t.dispose();
   const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'), I = x.createImageData(w, h); for (let y = 0; y < h; y++) I.data.set(px.subarray((h - 1 - y) * w * 4, (h - y) * w * 4), y * w * 4); for (let i = 3; i < I.data.length; i += 4) I.data[i] = 255; x.putImageData(I, 0, 0); x.font = '700 15px "Comic Neue", sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; const v = new T.Vector3(), guna = [];
   for (const a of W.agents) { if (a.jauh || a.pergi) continue; const p = a.pusat(); v.set(p.x, a.badan.lena ? .9 : a.duduk ? 1.4 : 1.7, p.z).project(k); const s = (a.label || a.nama).slice(0, 22), l = x.measureText(s).width + 14, cx = (v.x * .5 + .5) * w; let cy = (.5 - v.y * .5) * h - 10; while (guna.some(g => Math.abs(g[0] - cx) < (g[2] + l) / 2 && Math.abs(g[1] - cy) < 21)) cy -= 21; guna.push([cx, cy, l]); x.fillStyle = a.warna; x.strokeStyle = '#fff'; x.lineWidth = 2; x.beginPath(); x.roundRect(cx - l / 2, cy - 10, l, 20, 7); x.fill(); x.stroke(); x.fillStyle = '#fff'; x.fillText(s, cx, cy + 1); }
