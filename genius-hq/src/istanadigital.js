@@ -6,7 +6,7 @@ import { alatTapak, bujur, parkir, diKaki, diTar, diTurap } from './tapak.js';
 import { TAPAK_IST, TURAP_IST, ISTD, LORONG, ZI, DU } from './pelantepi.js';
 import { kubahEmas, cincin, puncak, lengkungP, pep, lencana } from './auditorium.js';
 import { binaBangsal } from './bangsal.js';
-import { binaDalamSementara } from './istanabos.js';
+import { binaDalamIstana } from './dalamistana.js';
 import { tumbuh } from './pokok.js';
 const PI = Math.PI;
 export const IST = { x: DU(ISTD.d, 0)[0], z: ZI, ry: -PI / 2, a: 15.2, b: 11.5, IB: .9, F: 3.9, HA: 3.7 }; // pusat, separuh lebar dan dalam, aras lantai bawah, tinggi setiap tingkat
@@ -31,7 +31,7 @@ const papanIstana = (w, h) => kanvas(w, h, (c, W, H) => { c.fillStyle = '#ffe9bf
 const papanNama = (w, h) => kanvas(w, h, (c, W, H) => { c.fillStyle = '#143a9c'; c.fillRect(0, 0, W, H); c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `800 ${H * .54}px Montserrat`; c.letterSpacing = `${H * .07}px`; c.fillStyle = '#fff6da'; c.fillText(NAMA_IST, W / 2, H * .54, W * .8); });
 
 export function binaIstanaDigital(pj, malam) {
-  const z = binaDalamSementara(pj); z.pusat = [IST.x, IST.z]; const { a, b, IB, F, HA } = IST, L = [], K = [], G = z.bumbung = new T.Group();
+  const z = binaDalamIstana(pj); z.pusat = [IST.x, IST.z]; const { a, b, IB, F, HA } = IST, L = [], K = [], G = z.bumbung = new T.Group();
   const y0 = IB, y1 = IB + F, yr = y1 + HA; // lantai bawah, lantai atas, bumbung
   // ======== badan: tapak, dinding, jalur emas antara tingkat, birai
   const kt = (w, h, d, x, y, v, c, ry) => ktk(L, w, h, d, x, y, v, c, ry); kt(a * 2 + .7, .42, b * 2 + .7, 0, 0, 0, KRIM2); kt(a * 2 + .4, IB - .42, b * 2 + .4, 0, .42, 0, KRIM); kt(a * 2 + .5, .1, b * 2 + .5, 0, IB - .02, 0, EMAS);

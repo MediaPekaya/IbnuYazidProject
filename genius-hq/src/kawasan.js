@@ -11,7 +11,7 @@ import { DU, ISTD } from './pelantepi.js';
 import { lukisTepi } from './tapak.js';
 const PI = Math.PI;
 // petak kereta: [x, z, arah] arah 1 = muncung ke +x. Yang pertama petak khas bos.
-export const PETAK1 = { bos: [21.65, -5.1, -1], kereta: [[21.65, 10.6, -1], [21.65, 13, -1], [21.65, 15.4, -1], [21.65, 17.8, -1], [30, 2.6, 1], [30, 5, 1], [30, 7.4, 1], [30, 9.8, 1], [30, 12.2, 1], [30, 14.6, 1], [30, 17, 1]], motor: Array.from({ length: 7 }, (_, i) => [29.5, -5.79 + i * 1.02, 1]) };
+export const PETAK1 = { bos: [21.65, -5.1, -1], kereta: [[21.65, 10.6, -1], [21.65, 13, -1], [21.65, 15.4, -1], [21.65, 17.8, -1], [30, 2.2, 1], [30, 7.4, 1], [30, 9.8, 1], [30, 12.2, 1], [30, 14.6, 1], [30, 17, 1]], motor: Array.from({ length: 7 }, (_, i) => [29.5, -5.79 + i * 1.02, 1]) };
 export const PETAK2 = { bos: [73, 8.9, -1], kereta: [[81.2, -9.6, 1], [81.2, -7.2, 1], [81.2, -4.8, 1], [81.2, -2.4, 1], [81.2, 0, 1], [81.2, 2.4, 1], [81.2, 4.8, 1], [81.2, 7.2, 1], [81.2, 9.6, 1], [81.2, 12, 1], [81.2, 14.4, 1], [81.2, 16.8, 1], [73, 13.4, -1], [73, 15.8, -1], [73, 18.2, -1], [73, -3, -1], [73, -5.4, -1], [73, -7.8, -1]], motor: [] };
 export const PETAKI = Array.from({ length: 8 }, (_, i) => [...DU(ISTD.lot.d1 + (i + .5) * 2.7, 24.9), 2]); // petak diraja, muncung menghadap istana
 
@@ -43,6 +43,8 @@ export function binaKawasan(H) {
   // ======== lot 2: pejabat laman web, dengan gerbang sendiri di sebelah kiri
   const gp = 5.2 / 2 + 1.98; gerbang(GL, 1, -1, 'GENIUS DIGITAL WEB'); gerbang(GB, 1, 1, 'GENIUS DIGITAL WEB'); pagar(X2, GL.z, GL.x - gp, GL.z, 3); pagar(GL.x + gp, GL.z, X3, GL.z, 1); pagar(X3, GL.z, X3, GB.z, 3); pagar(X2, GB.z, GB.x - gp, GB.z, 3); pagar(GB.x + gp, GB.z, X3, GB.z, 1);
   const c = GL.x - 2, d = GL.x + 2; raya(c, d, -18.05, 28.05, 1, { celahA: [[-9.2, -1.6], [3.4, 19.6]], celahB: [[-11, 18.2]] }); lapis(mPetak, d, 83.4, -11, 18.2, .042, 3); lapis(mPetak, 71.2, c, -9.2, -1.6, .042, 3); lapis(mPetak, 71.2, c, 7.5, 19.6, .042, 3); jalan(70.8, c, 3.4, 7.5, TN + .05, 3); petak(PETAK2.kereta); petak([PETAK2.bos], 2.6, 4.5, mEmasG); papanKhas(kt, H, g, 70.95, 8.9, papanM, kv);
+  // laluan dari jalan utama ke pintu utama pejabat laman web: melalui bukaan arked dan pagar, terus ke halaman anjung
+  jalan(b, 33.6, 3.55, 5.75, TN + .06, 3); jalan(33.6, 38, 3.2, 8.2, TN + .056); for (const z of [1.4, 10]) { katil(36.7, z, 1.5, 2.4, 1); } for (const z of [2.75, 8.65]) kon(36.7, z, .95); lintas(a, b, 3.5, 5.8, 0);
   { const FX = 57.5; jalan(FX - 1, FX + 1, 24.85, 26.6, TN + .055); [40.5, 46.2, 51.8, 63.2, 68.4].forEach((x, i) => katil(x, 25.8, 4.2, 1.3, i)); for (const x of [43.4, 49, 54.6, 60.4, 65.8]) kon(x, 25.8, .85); for (const x of [38, 46, 54, 62, 70]) tl(x, -13.6); [[36.6, -13.4, 4.4], [73.4, -13.2, 4.6], [84.4, -13.2, 4.6], [84.2, 24.6, 4.4], [36.6, 25.4, 4]].forEach(([x, z, h], i) => palma(x, z, h, i)); for (let i = 0; i < 8; i++) hijau(1.9, .7, .5, 84.7, -9.6 + i * 3.4); for (const z of [-8, 0, 8, 16]) tl(84.3, z); tl(72.8, 21.4); tl(81.2, 21.4); [41, 47, 53, 59, 65].forEach((x, i) => pokok(x, -13.7, .8, i % 2)); }
   for (const s of [-1, 1]) { kon(GL.x + s * 3.5, GL.z + 1.9, 1.1);  }
   siram();
