@@ -31,7 +31,7 @@ const kanvas = (w, h, f) => { const c = document.createElement('canvas'); c.widt
 export const GELAP = { uGl: { value: 0 }, uGm: { value: 0 } }; // uGm = bilik air bos
 export const gelapkan = s => { if (!s.vertexShader.includes('#include <project_vertex>') || !s.fragmentShader.includes('#include <colorspace_fragment>')) return; Object.assign(s.uniforms, GELAP); bahanPintar(s);
   s.vertexShader = s.vertexShader.replace('void main() {', 'varying vec3 vGl;\nvoid main() {').replace('#include <project_vertex>', '#include <project_vertex>\n vGl = transpose(mat3(viewMatrix)) * (mvPosition.xyz - viewMatrix[3].xyz);');
-  s.fragmentShader = 'varying vec3 vGl; uniform float uGl, uGm;\n' + s.fragmentShader.replace('#include <colorspace_fragment>', `if (uGl + uGm > .004) { vec3 vG = vGl - vec3(55.4, .9, 81.4); float g = (uGl * smoothstep(12.02, 12.2, vG.x) * (1. - smoothstep(18.76, 18.84, vG.x)) + uGm * smoothstep(18.76, 18.84, vG.x) * (1. - smoothstep(22.5, 22.62, vG.x))) * step(-8.26, vG.z) * (1. - smoothstep(-2.3, -2.1, vG.z)) * (1. - step(3.62, vG.y));
+  s.fragmentShader = 'varying vec3 vGl; uniform float uGl, uGm;\n' + s.fragmentShader.replace('#include <colorspace_fragment>', `if (uGl + uGm > .004) { vec3 vG = vec3(vGl.z - 102.05, vGl.y - .9, 92.1 - vGl.x); float g = (uGl * smoothstep(12.02, 12.2, vG.x) * (1. - smoothstep(18.76, 18.84, vG.x)) + uGm * smoothstep(18.76, 18.84, vG.x) * (1. - smoothstep(22.5, 22.62, vG.x))) * step(-8.26, vG.z) * (1. - smoothstep(-2.3, -2.1, vG.z)) * (1. - step(3.62, vG.y));
  float l = dot(gl_FragColor.rgb, vec3(.3, .59, .11)), bl = .55 + .45 * smoothstep(-3., -7.6, vG.z); gl_FragColor.rgb = mix(gl_FragColor.rgb, (l * vec3(.055, .085, .21) + gl_FragColor.rgb * .03) * bl, g); }\n#include <colorspace_fragment>`); };
 T.Material.prototype.onBeforeCompile = gelapkan;
 export { toon };
@@ -53,7 +53,7 @@ export class Pejabat {
     this.zon.dewan = binaDewan(this, this.lm); this.zon.auditorium = binaAuditorium(this, this.lm); this.zon.istana = binaIstanaDigital(this, this.lm);
     this.zon.web = binaPejabat2(this, this.lm); this.lm.siap();
     // kotak bangunan [x1, x2, z1, z2, tinggi] dan ruang dalam sebenar (dalam ukuran bumbung diangkat)
-    const KZ = { masjid: [[-26.5, 1.6, 41, 69.6, 27], [-23.6, -1.4, 41.6, 66]], dewan: [[34.4, 70, 34, 62, 13], [36, 69, 35, 61]], auditorium: [[-71.6, -20.4, 120.2, 171, 18], [-69, -23, 122, 165.6]], istana: [[46.6, 82, 70.6, 98.6, 19], [50.2, 78.4, 72.9, 93]], web: [[37.6, 71, -13, 27.2, 9], [38.2, 70.7, -12, 24.7]] };
+    const KZ = { masjid: [[-26.5, 1.6, 41, 69.6, 27], [-23.6, -1.4, 41.6, 66]], dewan: [[34.4, 70, 34, 62, 13], [36, 69, 35, 61]], auditorium: [[-71.6, -20.4, 120.2, 171, 18], [-69, -23, 122, 165.6]], istana: [[74.9, 102.9, 93.2, 128.7, 19], [80.5, 100.6, 96.8, 125.1]], web: [[37.6, 71, -13, 27.2, 9], [38.2, 70.7, -12, 24.7]] };
     for (const n in KZ) { const z = this.zon[n], [[x1, x2, z1, z2, y], [a, b, c, d]] = KZ[n]; z.kotakZ = { x1, x2, z1, z2, y }; z.ruang = { x1: a, x2: b, z1: c, z2: d }; const g = new T.Group(); g.name = n + '-dalam'; for (const m of [...z.s.children]) if (m !== z.bumbung) g.add(m); z.kumpulan = z.s; z.s.add(g); z.s = g; z.buka = false; }
     this.petakKenderaan(); siapParkir(this.s); tanamSemua(this.s); this.lukisLangit();
   }
@@ -137,7 +137,7 @@ export class Pejabat {
     const S = { siang: [.5, 3.1, '#fff0d8', '#ffffff', '#d8c8b4', '#cfe6ff', .72], senja: [.5, 2.5, '#ffb07c', '#ffe3e6', '#b493c8', '#f6b8c4', .7], malam: [.56, .95, '#aeb8ff', '#cfc8ff', '#7d62a8', '#231c4d', .8] }[this.suasana]; suasanaTumbuhan(this.suasana);
     this.s.environment = petaLangit(this.suasana); this.s.environmentIntensity = S[6]; this.hemi.intensity = S[0]; this.matahari.intensity = S[1]; this.matahari.color.set(S[2]); this.hemi.color.set(S[3]); this.hemi.groundColor.set(S[4]); this.s.background = new T.Color(S[5]); for (const z of Object.values(this.zon)) z.ikutSuasana?.(this.suasana); this.malam = malam; this.lampu.forEach(l => l.intensity = (malam ? l.userData.m : l.userData.m * .25) * (l.userData.k ?? 1));
   }
-  lampuTitik(x, y, z, warna, m, jauh = 5) { const l = this.lb.tempat(x + (this.dx || 0), y + (this.dy || 0), z + (this.dz || 0), warna, m, jauh); l.intensity = this.malam ? m : m * .25; this.lampu.push(l); return l; }
+  lampuTitik(x, y, z, warna, m, jauh = 5) { const q = this.ke ? this.ke(x, z) : [x, z], l = this.lb.tempat(q[0], y + (this.dy || 0), q[1], warna, m, jauh); l.intensity = this.malam ? m : m * .25; this.lampu.push(l); return l; }
 
   // ---- meja kerja: ditambah sendiri bila ada agent baru. Setiap meja ada panel dan papan nama.
   tambahMeja(warna = '#7c5cff', ketua) {
@@ -291,6 +291,6 @@ export class Pejabat {
     this.tl = (this.tl || 0) + dt; if (this.tl > 120) { this.tl = 0; this.lukisLangit(); } this.tidur.forEach(k => { if (k.tuju || k.tarik > .01) this.selimut(k, dt); });
     for (const p of this.semuaPintu ??= [this, ...Object.values(this.zon)].flatMap(z => z.pintu)) { p.paksa -= dt; const b = p.paksa > 0 || this.orang?.some(o => Math.hypot(o.x - p.x, o.z - p.z) < 1.25); p.q += ((b ? 1 : 0) - p.q) * Math.min(1, dt * 5); p.m.position.x = p.x + p.dx * p.w * .96 * p.q; p.m.position.z = p.z + p.dz * p.w * .96 * p.q; }
     this.lb.maju(dt, TEMBUS.uFok.value); this.bandar.maju(dt, this.kenderaan); majuSolat(this.zon.masjid, dt); majuMasjid(this.zon.masjid, dt); majuAuditorium(this.zon.auditorium, this.t); this.zon.istana.t = this.t; this.zon.istana.malam = this.malam; majuRumahBos(this.zon.istana, dt); this.zon.istana.maju(dt); majuTetamu(this, dt); majuPejabat2(this.zon.web, dt); majuLangsir(this, dt); majuAircon(this, dt); majuSayap(this, dt); this.almari.maju(dt); const tv = this.tv; tv.maju(dt); this.cahayaTV.intensity = (tv.hidup || tv.main ? 1 : .25) * (this.malam ? 7 : 1.6) * (.85 + Math.sin(this.t * 7) * .1 + Math.sin(this.t * 2.3) * .08);
-    this.majuBuih(this, [11.46, this.sinki.z]); if (this.zon.istana.buih?.visible) this.majuBuih(this.zon.istana, [11.46 + this.zon.istana.dx, this.zon.istana.sinki.z]);
+    this.majuBuih(this, [11.46, this.sinki.z]); if (this.zon.istana.buih?.visible) this.majuBuih(this.zon.istana, [11.46, this.zon.istana.dari(this.zon.istana.sinki.x, this.zon.istana.sinki.z)[1]]);
   }
 }

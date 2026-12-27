@@ -53,19 +53,25 @@ export class Agent {
     this.berjalan = false; b.main('dengar', { pudar: .35 }); if (yaw != null) yield* this.pusing(yaw);
   }
   // jalan kaki di luar bangunan ikut jalur. Ketinggian ikut jalur (bukit, tangga), dan atas eskalator dia berdiri saja
+  // Setiap ruas ada lorong: orang jalan di sebelah kirinya (yang bertentangan arah tak berlanggar) dan tak boleh terkeluar ke tiang, pagar atau pokok.
   *jalur(L) {
-    yield* this.berdiri(); const b = this.badan, p = this.pos, k = 1.1 * (this.kadarLuar ??= r(.97, 1.03)), geser = this.geserLuar ??= r(-1, 1); let laju = 0, y0 = p.y, x0 = p.x, z0 = p.z; this.berjalan = true; b.pandang = null; b.main('jalan', { kadar: k, pudar: .28 });
+    yield* this.berdiri(); const b = this.badan, p = this.pos, k = 1.1 * (this.kadarLuar ??= r(.97, 1.03)), geser = this.geserLuar ??= r(.2, 1); let laju = 0, y0 = p.y, x0 = p.x, z0 = p.z, lb = .4; this.berjalan = true; b.pandang = null; b.main('jalan', { kadar: k, pudar: .28 });
+    const arah = (a, c) => { const l = Math.hypot(c.x - a.x, c.z - a.z) || 1; return [(c.x - a.x) / l, (c.z - a.z) / l]; }, mula = { x: p.x, z: p.z };
     try {
-      for (const t of L) {
-        const tx = t.x + geser * t.l, tz = t.z + geser * t.l, j0 = Math.hypot(tx - x0, tz - z0) || 1; let h = 0; this.ke = { x: tx, z: tz };
+      for (const [i, t] of L.entries()) {
+        const d1 = arah(L[i - 1] || mula, t), d2 = L[i + 1] ? arah(t, L[i + 1]) : d1; let nx = d1[1] + d2[1], nz = -(d1[0] + d2[0]); { const l = Math.hypot(nx, nz) || 1; nx /= l; nz /= l; } // sebelah kiri arah jalan
+        const tx = t.x + nx * geser * t.l, tz = t.z + nz * geser * t.l, j0 = Math.hypot(tx - x0, tz - z0) || 1, ux = (tx - x0) / j0, uz = (tz - z0) / j0, had = Math.min(lb, t.l) + .16; let h = 0; this.ke = { x: tx, z: tz };
         if (t.esk) { // tunggu giliran, kemudian berdiri di anak tangga yang bergerak
           b.main('dengar', { pudar: .3 }); this.berjalan = false; while (this.w.agents.some(o => o !== this && o.eskalator === tx && Math.hypot(o.pos.x - x0, o.pos.z - z0) < 1.05) && h < 30) h += yield; this.eskalator = tx; const yw = Math.atan2(tx - x0, tz - z0); let q = 0;
           while (q < 1) { const dt = yield; q = Math.min(1, q + dt * KELAJUAN / j0); p.x = x0 + (tx - x0) * q; p.z = z0 + (tz - z0) * q; p.y = y0 + (t.y - y0) * q; b.akar.rotation.y += beza(b.akar.rotation.y, yw) * Math.min(1, dt * 4); } this.eskalator = null; this.berjalan = true; b.main('jalan', { kadar: k, pudar: .3 }); laju = .5;
         } else while (true) {
-          const dt = yield, dx = tx - p.x, dz = tz - p.z, j = Math.hypot(dx, dz); if (j < (t.l || t === L[L.length - 1] ? .34 : .2) || (h += dt) > 12 + j0 * 1.4) break; let sx = 0, sz = 0; for (const o of this.w.agents) if (o !== this && Math.abs(o.pos.y - p.y) < 1) { const ex = p.x - o.pos.x, ez = p.z - o.pos.z, e = Math.hypot(ex, ez); if (e < .8 && e > .001 && -(ex * dx + ez * dz) / (e * j + .001) > .2) { const f = (.8 - e) * 1.5; sx += dz / j * f; sz -= dx / j * f; } }
-          const d = beza(b.akar.rotation.y, Math.atan2(dx / j + sx, dz / j + sz)); b.akar.rotation.y += Math.sign(d) * Math.min(Math.abs(d), dt * 4 * Math.min(1, .25 + Math.abs(d) * 1.4)); laju += (Math.max(0, Math.cos(d)) ** 2 + .05 - laju) * Math.min(1, dt * 5); b.kadar = k * Math.max(.45, laju); const v = KLIP.jalan.v * HH * k * laju * dt, a = b.akar.rotation.y; p.x += Math.sin(a) * v; p.z += Math.cos(a) * v; if (j < .7) { p.x += dx * dt * 2; p.z += dz * dt * 2; } p.y = y0 + (t.y - y0) * Math.min(1, Math.max(0, 1 - Math.hypot(tx - p.x, tz - p.z) / j0));
+          const dt = yield, dx = tx - p.x, dz = tz - p.z, j = Math.hypot(dx, dz), lewat = (h += dt) > 14 + j0 * 1.5; if (j < (i === L.length - 1 ? .3 : .24) || (dx * ux + dz * uz < .05 && j < .6)) break; if (h > 30 + j0 * 3) { p.x = tx; p.z = tz; break; }
+          let sx = 0, sz = 0, tahan = 1; if (!lewat) for (const o of this.w.agents) if (o !== this && Math.abs(o.pos.y - p.y) < 1) { const ex = p.x - o.pos.x, ez = p.z - o.pos.z, e = Math.hypot(ex, ez); if (e < .8 && e > .001 && -(ex * dx + ez * dz) / (e * j + .001) > .2) { const f = (.8 - e) * 1.5, s = ex * uz - ez * ux >= 0 ? 1 : -1; sx += uz * f * s; sz -= ux * f * s; if (e < .55 && o.berjalan && o.id < this.id) tahan = .4; } }
+          const d = beza(b.akar.rotation.y, Math.atan2(dx / j + sx, dz / j + sz)); b.akar.rotation.y += Math.sign(d) * Math.min(Math.abs(d), dt * 4 * Math.min(1, .25 + Math.abs(d) * 1.4)); laju += (Math.max(0, Math.cos(d)) ** 2 * tahan + .05 - laju) * Math.min(1, dt * 5); b.kadar = k * Math.max(.45, laju); const v = KLIP.jalan.v * HH * k * laju * dt, a = b.akar.rotation.y; p.x += Math.sin(a) * v; p.z += Math.cos(a) * v; if (j < .7) { p.x += dx * dt * 2; p.z += dz * dt * 2; }
+          const s = (p.x - x0) * uz - (p.z - z0) * ux, lebih = Math.abs(s) - had; if (lebih > 0) { const f = Math.sign(s) * lebih * Math.min(1, dt * 9); p.x -= uz * f; p.z += ux * f; } // kekal dalam lorong
+          p.y = y0 + (t.y - y0) * Math.min(1, Math.max(0, 1 - Math.hypot(tx - p.x, tz - p.z) / j0));
         }
-        x0 = p.x; z0 = p.z; y0 = p.y = t.y;
+        x0 = p.x; z0 = p.z; y0 = p.y = t.y; lb = t.l;
       }
     } finally { this.berjalan = false; this.eskalator = null; b.main('dengar', { pudar: .35 }); }
   }

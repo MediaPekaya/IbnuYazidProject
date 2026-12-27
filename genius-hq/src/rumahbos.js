@@ -5,7 +5,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { toon, tembus, TEMBUS, GELAP } from './pejabat.js';
 import { binaAlmari } from './solat.js';
 import { pasangLangsir } from './langsir.js';
-export const IDX = 55.4, IDZ = 81.4, IDY = .9; // anjakan istana: bingkai lokal rumah bos ke tempat sebenar
+export const IDX = 92.1, IDZ = 102.05, IDY = .9, IDR = -Math.PI / 2; // anjakan istana: bingkai lokal rumah bos ke tempat sebenar
 export const X0 = 12.25, X1 = 22.6, Z1 = -2.3, ZPB = -3.6, XM = 18.8, ZPM = -3.45; // dinding kiri, kanan, depan; pintu bilik bos; sekatan & pintu bilik air
 const TERANG = new T.Color('#fffbe8'), PI = Math.PI, D = 8, TW = 3.5, EM = '#d9a94a', KY = '#7a4a2a';
 export const KOLAM = [13.6, 18.4, 1.7, 5.7];
@@ -124,8 +124,8 @@ export function majuRumahBos(pj, dt) {
   // lampu bilik bos: padam sendiri bila semua yang naik katil dah lena, menyala semula bila ada yang bangun
   { const o = pj.katilBos.slot.filter(k => k.guna), t = o.length && o.every(k => k.guna.badan.lena) ? 1 : 0, l = pj.lampuBos, q = pj.gelapBos = (pj.gelapBos || 0) + Math.sign(t - (pj.gelapBos || 0)) * Math.min(Math.abs(t - (pj.gelapBos || 0)), dt / (t ? 1.8 : .9)); GELAP.uGl.value = q * q * (3 - 2 * q) * (pj.malam ? .93 : .72); l.userData.k = 1 - q; l.intensity = (pj.malam ? l.userData.m : l.userData.m * .25) * (1 - q); }
   // lampu bilik air: menyala bila ada yang masuk mandi, padam sendiri bila dia keluar
-  { const g = pj.pancuran.guna, t = g && g.pos.x > 18.2 + (pj.dx || 0) ? 1 : 0, l = pj.lampuMandi, d = t - (pj.terangMandi || 0), q = pj.terangMandi = (pj.terangMandi || 0) + Math.sign(d) * Math.min(Math.abs(d), dt / (t ? .5 : 1.4)); GELAP.uGm.value = (1 - q) * (pj.malam ? .9 : .5); l.userData.k = q; l.intensity = l.userData.m * (pj.malam ? 1 : .3) * q; pj.mentolMandi.material.color.set('#8b8f9c').lerp(TERANG, q); }
+  { const g = pj.pancuran.guna, t = g && pj.dari(g.pos.x, g.pos.z)[0] > 18.2 ? 1 : 0, l = pj.lampuMandi, d = t - (pj.terangMandi || 0), q = pj.terangMandi = (pj.terangMandi || 0) + Math.sign(d) * Math.min(Math.abs(d), dt / (t ? .5 : 1.4)); GELAP.uGm.value = (1 - q) * (pj.malam ? .9 : .5); l.userData.k = q; l.intensity = l.userData.m * (pj.malam ? 1 : .3) * q; pj.mentolMandi.material.color.set('#8b8f9c').lerp(TERANG, q); }
   if (pj.gerbang) { const f = TEMBUS.uFok.value, G = pj.gerbang, t = f.x > 11.5 && (f.z < -2.4 || TEMBUS.uJr.value < 2.6 && f.x < 15 && f.z < .6) ? TEMBUS.uPtg.value : 0; G.uP.value += (t - G.uP.value) * Math.min(1, dt * 4); if (G.pn) G.pn.visible = G.uP.value < .5; }
   const K = pj.katilBos; if (K.slot.some(k => k.tuju || k.tarik > .01) || !K.rata) selimutRaja(K, dt); pj.airKolam.material.uniforms.uT.value = pj.airJatuh.material.uniforms.uT.value = pj.t % 3600;
-  const P = pj.pancuran; P.q += (P.tuju - P.q) * Math.min(1, dt * 4); P.pintu.position.x = P.px - P.q * .62; for (const m of P.wap) { const u = (pj.t * .32 + m.userData.i / 9) % 1, a = m.userData.i * 2.4; m.position.set(P.x + Math.cos(a) * (.35 + u * .4), 2.3 + u * .8, P.z + Math.sin(a) * (.35 + u * .3)); m.scale.setScalar(.5 + u * .7); P.w = P.w || 0; m.material.opacity = Math.sin(u * PI) * .5 * P.w; m.visible = P.w > .02; } P.w += ((P.panas ? 1 : 0) - P.w) * Math.min(1, dt * .8);
+  const P = pj.pancuran; P.q += (P.tuju - P.q) * Math.min(1, dt * 4); { const v = pj.vek(-P.q * .62, 0); P.asalP ??= P.pintu.position.clone(); P.pintu.position.x = P.asalP.x + v[0]; P.pintu.position.z = P.asalP.z + v[1]; } for (const m of P.wap) { const u = (pj.t * .32 + m.userData.i / 9) % 1, a = m.userData.i * 2.4; m.position.set(P.x + Math.cos(a) * (.35 + u * .4), (pj.dy || 0) + 2.3 + u * .8, P.z + Math.sin(a) * (.35 + u * .3)); m.scale.setScalar(.5 + u * .7); P.w = P.w || 0; m.material.opacity = Math.sin(u * PI) * .5 * P.w; m.visible = P.w > .02; } P.w += ((P.panas ? 1 : 0) - P.w) * Math.min(1, dt * .8);
 }
