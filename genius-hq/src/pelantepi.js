@@ -13,7 +13,7 @@ const AX = -46, AZ = 144, A = L => L.map(p => [p[0] + AX, p[1] + AZ, p[2] || 0])
 const lot = s => { const r = (x1, x2, z1, z2) => pt(...[s * x1, s * x2].sort((a, b) => a - b), z1, z2).map(p => [p[0] + AX, p[1] + AZ]); return [r(29.2, 55.8, -21.6, 27.8), r(55, 56.9, 16.6, 21.4), r(29.2, 41, 26, 33.6)]; };
 const AK = 23.9, BK = 27.9; // tepi jalan utama
 // ---- asrama staf di seberang jalan raya istana
-export const ASR = { z1: 160.9, z2: 199.4, lelaki: { x1: 31.5, x2: 71 }, wanita: { x1: 74.4, x2: 113.9 } };
+export const ASR = { z1: 160.9, z2: 191, lelaki: { x1: 31.5, x2: 71 }, wanita: { x1: 74.4, x2: 113.9 } };
 
 export const KUMPULAN = [ // setiap kumpulan: bentuk tar, jejari bucu simpang, dan pulau yang dikecualikan
   { r: 1.4, tar: [pt(AK, BK, 28, 204.9), pt(BK, 79, 28.4, 32.6), pt(75, 79, 27, 30), pt(-42, AK, 91.05, 95.4), pt(-42, AK, 100.1, 104.3), pt(-42, -37.9, 91.05, 104.3)], pulau: [pt(-37.9, 21.4, 95.4, 100.1)] },

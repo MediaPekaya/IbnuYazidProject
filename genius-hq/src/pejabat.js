@@ -22,6 +22,7 @@ import { binaIstanaDigital } from './istanadigital.js';
 import { binaTetamu, majuTetamu } from './tetamu.js';
 import { binaStudio } from './studio.js';
 import { jamDinding, teksJam, teksTarikh } from './masa.js';
+import { binaAsrama, kotakAsrama } from './asrama.js';
 import { paparBangsal, BG } from './bangsal.js';
 import { binaAlmari, majuSolat } from './solat.js';
 import { binaSayap, majuSayap, suasanaSayap } from './sayap.js';
@@ -52,9 +53,9 @@ export class Pejabat {
     this.cahaya(); this.kulit(); this.bilikKetua(); this.dapur(); this.santai(); this.katil(); this.hiasan(); binaSayap(this); binaStudio(this); for (const [x, s] of [[-8.6, 23], [-2.6, 23], [6.6, 22]]) pasangAircon(this, x, 3.34, -D, s);
     this.zon.masjid = binaMasjid(this, this.lm); this.solat = this.zon.masjid.solat; binaTetamu(this); this.gabung();
     this.zon.dewan = binaDewan(this, this.lm); this.zon.auditorium = binaAuditorium(this, this.lm); this.zon.istana = binaIstanaDigital(this, this.lm);
-    this.zon.web = binaPejabat2(this, this.lm); this.lm.siap();
+    this.zon.web = binaPejabat2(this, this.lm); for (const n of ['asramal', 'asramap']) this.zon[n] = binaAsrama(this, n); this.lm.siap();
     // kotak bangunan [x1, x2, z1, z2, tinggi] dan ruang dalam sebenar (dalam ukuran bumbung diangkat)
-    const KZ = { masjid: [[-26.5, 1.6, 41, 69.6, 27], [-23.6, -1.4, 41.6, 66]], dewan: [[34.4, 70, 34, 62, 13], [36, 69, 35, 61]], auditorium: [[-71.6, -20.4, 120.2, 171, 18], [-69, -23, 122, 165.6]], istana: [[74.9, 102.9, 93.2, 128.7, 19], [80.5, 100.6, 96.8, 125.1]], web: [[37.6, 71, -13, 27.2, 9], [38.2, 70.7, -12, 24.7]] };
+    const KZ = { masjid: [[-26.5, 1.6, 41, 69.6, 27], [-23.6, -1.4, 41.6, 66]], dewan: [[34.4, 70, 34, 62, 13], [36, 69, 35, 61]], auditorium: [[-71.6, -20.4, 120.2, 171, 18], [-69, -23, 122, 165.6]], istana: [[74.9, 102.9, 93.2, 128.7, 19], [80.5, 100.6, 96.8, 125.1]], web: [[37.6, 71, -13, 27.2, 9], [38.2, 70.7, -12, 24.7]], asramal: kotakAsrama('asramal'), asramap: kotakAsrama('asramap') };
     for (const n in KZ) { const z = this.zon[n], [[x1, x2, z1, z2, y], [a, b, c, d]] = KZ[n]; z.kotakZ = { x1, x2, z1, z2, y }; z.ruang = { x1: a, x2: b, z1: c, z2: d }; const g = new T.Group(); g.name = n + '-dalam'; for (const m of [...z.s.children]) if (m !== z.bumbung) g.add(m); z.kumpulan = z.s; z.s.add(g); z.s = g; z.buka = false; }
     this.lampuTitik(BG.x, BG.y + 2.5, BG.z, '#ffd99a', 11, 9); this.petakKenderaan(); siapParkir(this.s); tanamSemua(this.s); this.lukisLangit();
   }
@@ -291,7 +292,7 @@ export class Pejabat {
     this.led.forEach((m, i) => m.visible = Math.sin(this.t * (3 + i % 5) + i * 1.9) > -.35); const d = jamDinding(), mn = d.m + d.s / 60; this.jarum[0].rotation.z = -(d.j % 12 + mn / 60) / 12 * 6.2832; this.jarum[1].rotation.z = -mn / 60 * 6.2832; this.jarum[2].rotation.z = -d.s / 60 * 6.2832; if (this._jd !== d.s) { this._jd = d.s; this.lukisDigital(d); }
     this.tl = (this.tl || 0) + dt; if (this.tl > 120) { this.tl = 0; this.lukisLangit(); } this.tidur.forEach(k => { if (k.tuju || k.tarik > .01) this.selimut(k, dt); });
     for (const p of this.semuaPintu ??= [this, ...Object.values(this.zon)].flatMap(z => z.pintu)) { p.paksa -= dt; const b = p.paksa > 0 || this.orang?.some(o => Math.hypot(o.x - p.x, o.z - p.z) < 1.25); p.q += ((b ? 1 : 0) - p.q) * Math.min(1, dt * 5); p.m.position.x = p.x + p.dx * p.w * .96 * p.q; p.m.position.z = p.z + p.dz * p.w * .96 * p.q; }
-    this.lb.maju(dt, TEMBUS.uFok.value); this.bandar.maju(dt, this.kenderaan); majuSolat(this.zon.masjid, dt); majuMasjid(this.zon.masjid, dt); majuAuditorium(this.zon.auditorium, this.t); this.zon.istana.t = this.t; this.zon.istana.malam = this.malam; majuRumahBos(this.zon.istana, dt); this.zon.istana.maju(dt); majuTetamu(this, dt); majuPejabat2(this.zon.web, dt); majuLangsir(this, dt); majuAircon(this, dt); majuSayap(this, dt); this.almari.maju(dt); const tv = this.tv; tv.maju(dt); this.cahayaTV.intensity = (tv.hidup || tv.main ? 1 : .25) * (this.malam ? 7 : 1.6) * (.85 + Math.sin(this.t * 7) * .1 + Math.sin(this.t * 2.3) * .08);
+    this.lb.maju(dt, TEMBUS.uFok.value); this.bandar.maju(dt, this.kenderaan); majuSolat(this.zon.masjid, dt); majuMasjid(this.zon.masjid, dt); majuAuditorium(this.zon.auditorium, this.t); this.zon.istana.t = this.t; this.zon.istana.malam = this.malam; majuRumahBos(this.zon.istana, dt); this.zon.istana.maju(dt); this.zon.asramal.maju(dt); this.zon.asramap.maju(dt); majuTetamu(this, dt); majuPejabat2(this.zon.web, dt); majuLangsir(this, dt); majuAircon(this, dt); majuSayap(this, dt); this.almari.maju(dt); const tv = this.tv; tv.maju(dt); this.cahayaTV.intensity = (tv.hidup || tv.main ? 1 : .25) * (this.malam ? 7 : 1.6) * (.85 + Math.sin(this.t * 7) * .1 + Math.sin(this.t * 2.3) * .08);
     this.majuBuih(this, [11.46, this.sinki.z]); if (this.zon.istana.buih?.visible) this.majuBuih(this.zon.istana, [11.46, this.zon.istana.dari(this.zon.istana.sinki.x, this.zon.istana.sinki.z)[1]]);
   }
 }
