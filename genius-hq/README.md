@@ -21,13 +21,14 @@ Live: https://genius-digital-hq.web.app
 - Smart Solat TV: kosong sehingga pengguna isi URL dan API key. Jangan tambah waktu solat atau azan sendiri.
 - Suara: `src/suara.js` guna suara pelayar (percuma). Suara lelaki atau perempuan bagi setiap agent dipilih pada kad watak (`hq_jantina`).
 - Tiada mesej rekaan: belon dan papan kerja hanya papar mesej sebenar OpenBot.
-- Mesej sebenar: OpenBot tiada CORS, jadi pelayar bercakap dengan program kecil di PC pengguna, `pc/hq.ps1` (localhost:47821, baca sahaja, laman ini sahaja). `pc/pasang.ps1` pasang dan hidupkan bersama Windows, `pc/buang.ps1` buang. Uji dengan `-Hulu http://localhost:PORT/`. Fail .ps1 mesti ASCII. Kunci pengguna disimpan dalam pelayar sahaja, jangan commit.
+- Mesej sebenar: OpenBot tiada CORS, jadi program kecil di PC pengguna, `pc/hq.ps1` (localhost:47821, baca sahaja, laman ini sahaja), yang membacanya. `pc/pasang.ps1` pasang dan hidupkan bersama Windows, `pc/buang.ps1` buang. Uji dengan `-Port`, `-Hulu`, `-Awan` dan `-Rumah`. Fail .ps1 mesti ASCII dan jalan pada PowerShell 5.1. Jangan commit kunci.
 
 ## Semua peranti sama (tanpa log masuk)
-- `src/segerak.js` + `src/awan.js` (Firestore `office/tetapan` dan `office/langsung`, bundel berasingan `awan.js`): nama, jawatan, watak, suara, kenderaan, bos, masa, URL/key Smart Solat TV dan 30 mesej terakhir. Yang terbaru menang.
+- `src/segerak.js` + `src/awan.js` (Firestore `office/tetapan`, bundel berasingan `awan.js`): nama, jawatan, watak, suara, kenderaan, bos, masa, URL/key Smart Solat TV serta masa. Yang terbaru menang.
 - Buka link sahaja, terus sama. Tiada log masuk dan tiada butang kebenaran (keputusan pengguna, 27 Dis 2026). Maknanya sesiapa yang ada alamat boleh tengok dan ubah data itu.
-- **Kunci OpenBot tidak dihantar ke awan** (rules menolaknya). Ia kekal di PC Windows, satu-satunya peranti yang memerlukannya.
-- Mesej hidup datang dari PC Windows (`pc/hq.ps1`). Bila PC tutup, peranti lain papar mesej terakhir.
+- **Mesej OpenBot** dibaca oleh program di PC yang ada OpenBot (`pc/hq.ps1`) dan dihantar ke Firestore `office/saluran`; semua peranti, PC sekali, ambil dari situ. Office tak perlu terbuka di PC. Cara ini percuma: projek kekal pelan Spark, tanpa Cloud Functions (pengguna tak mahu letak kad).
+- Kunci OpenBot disimpan oleh program itu sahaja (`sambungan.dat`, disulitkan Windows untuk pengguna itu) dan dalam pelayar PC. Tidak pernah masuk Firestore.
+- Program PC kemas kini sendiri: semak `pc/hq.ps1` di laman ini setiap 30 minit. **Naikkan `$Versi` setiap kali fail itu diubah**, jika tidak ia tidak diambil.
 - **Jangan padam atau tukar nama** `hq_kunci`, `hq_solatApi`, `hq_pejabat` dalam mana-mana kemas kini.
 
 ## Kelip pada tablet

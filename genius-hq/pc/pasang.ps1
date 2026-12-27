@@ -8,10 +8,10 @@ $ps = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
 $arg = '-NoProfile -WindowStyle Hidden -ExecutionPolicy RemoteSigned -File "' + $fail + '"'
 $pintas = Join-Path ([Environment]::GetFolderPath('Startup')) 'Genius HQ.lnk'
 $k = (New-Object -ComObject WScript.Shell).CreateShortcut($pintas)
-$k.TargetPath = $ps; $k.Arguments = $arg; $k.WorkingDirectory = $dir; $k.WindowStyle = 7; $k.Description = 'Penghantar baca-sahaja GENIUS DIGITAL HQ'; $k.Save()
+$k.TargetPath = $ps; $k.Arguments = $arg; $k.WorkingDirectory = $dir; $k.WindowStyle = 7; $k.Description = 'Program GENIUS DIGITAL HQ (hantar mesej OpenBot ke office)'; $k.Save()
 # hentikan salinan lama program ini sahaja, kemudian mulakan yang baru
 Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" | Where-Object { $_.CommandLine -like "*-File*$fail*" } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }
 Start-Process $ps -ArgumentList $arg -WindowStyle Hidden
 Start-Sleep -Seconds 3
 $ok = $false; try { $t = New-Object Net.Sockets.TcpClient; $t.Connect('localhost', 47821); $ok = $t.Connected; $t.Close() } catch { }
-if ($ok) { 'SIAP: program Genius HQ sedang berjalan dan akan hidup sendiri bila Windows dibuka.' } else { 'GAGAL: program tidak berjalan di port 47821.' }
+if ($ok) { 'SIAP: program Genius HQ sedang berjalan, hidup sendiri bila Windows dibuka, dan kemas kini sendiri.' } else { 'GAGAL: program tidak berjalan di port 47821.' }
