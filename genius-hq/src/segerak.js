@@ -2,7 +2,7 @@
 // Setiap tetapan ada cap masa; yang terbaru menang. Kunci OpenBot tidak disimpan di sini, sebab simpanan ini
 // boleh dibuka oleh sesiapa yang ada alamat; ia kekal dalam program PC (pc/hq.ps1), yang menghantar mesej ke 'office/saluran' untuk semua peranti.
 import { LS, SS, SIMPAN } from './data.js';
-export const KONGSI = ['bos', 'label', 'jawatan', 'watak', 'kend', 'jantina', 'tambah', 'masa', 'solatApi', 'izin', 'laman'];
+export const KONGSI = ['bos', 'label', 'jawatan', 'watak', 'kend', 'jantina', 'tambah', 'masa', 'solatApi', 'izin', 'laman', 'kerja', 'panggil'];
 export const AWAN = { masa: 0, ralat: '' };
 let A, cb, tm, dah = false; const beratur = new Set(), mentah = k => { try { return localStorage.getItem('hq_' + k); } catch { return null; } }, letak = (k, v) => { try { v == null ? localStorage.removeItem('hq_' + k) : localStorage.setItem('hq_' + k, v); } catch { } };
 SIMPAN.push(k => { if (!KONGSI.includes(k)) return; const c = LS('cap') || {}; c[k] = Math.max(Date.now(), (c[k] || 0) + 1); SS('cap', c); if (dah) { beratur.add(k); clearTimeout(tm); tm = setTimeout(hantar, 400); } });

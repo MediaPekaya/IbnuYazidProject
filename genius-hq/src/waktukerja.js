@@ -1,10 +1,15 @@
-// Waktu pejabat Pahang (Isnin hingga Jumaat, 8 pagi hingga 5 petang) dan kehidupan staf di asrama.
+// Waktu pejabat 8 pagi hingga 5 petang pada hari kerja yang ditetapkan pengguna (asal: Isnin hingga Jumaat, ikut Pahang) dan kehidupan staf di asrama.
 // Luar waktu kerja staf duduk di bilik sendiri; dia masuk pejabat hanya bila ada kerja sebenar (mesej channel) atau disuruh.
 import { jamDinding } from './masa.js';
+import { LS, SS, SIMPAN } from './data.js';
 const r = (a, b) => a + Math.random() * (b - a);
 export const MULA = 8, TAMAT = 17;
-export const hariKerja = (j = jamDinding()) => { const h = j.d.getUTCDay(); return h > 0 && h < 6; };
-export const waktuPejabat = (j = jamDinding()) => { const m = j.j * 60 + j.m; return hariKerja(j) && m >= MULA * 60 - 10 && m < TAMAT * 60; }; // bertolak sepuluh minit awal
+// tetapan pengguna: hari kerja (0 = Ahad) dan suis 'semua staf kerja sekarang' yang mengatasi hari cuti dan luar waktu
+let K = null; const ASAL_HARI = [1, 2, 3, 4, 5], segar = () => { const o = LS('kerja') || {}; K = { hari: Array.isArray(o.hari) ? o.hari.filter(h => h >= 0 && h < 7) : ASAL_HARI, semua: !!o.semua }; };
+export const kerja = () => { if (!K) segar(); return K; }, segarKerja = () => { K = null; }, simpanKerja = o => { const k = { ...kerja(), ...o }; SS('kerja', { hari: [...k.hari].sort(), semua: k.semua ? 1 : 0 }); };
+SIMPAN.push(k => { if (k === 'kerja') K = null; });
+export const hariKerja = (j = jamDinding()) => kerja().hari.includes(j.d.getUTCDay());
+export const waktuPejabat = (j = jamDinding()) => { if (kerja().semua) return true; const m = j.j * 60 + j.m; return hariKerja(j) && m >= MULA * 60 - 10 && m < TAMAT * 60; }; // bertolak sepuluh minit awal
 const malamStaf = (j = jamDinding()) => j.j >= 23 || j.j < 6;
 export const ASRAMA = n => n === 'asramal' || n === 'asramap';
 // kawasan peribadi bos dan isteri: agent lain hanya boleh masuk bila dipanggil pengguna, bos atau isteri bos
