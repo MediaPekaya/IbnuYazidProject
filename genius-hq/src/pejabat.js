@@ -279,7 +279,7 @@ export class Pejabat {
   // bangunan besar bertutup bumbung dari jauh. Bila kamera masuk, bumbung diangkat; bila ia menghalang pandangan, seluruh bangunan disorok
   paparZon(cam, f) {
     const c = cam.position, jauh = c.distanceTo(f); paparBangsal(cam, f, this.luarSaja && jauh > 9); this.lampauJauh = jauh > 96; for (const z of Object.values(this.zon)) { const b = z.kotakZ, q = z.ruang, o = z.buka ? 1.2 : .1, dlm = jauh < 100 && !this.luarSaja && f.x > q.x1 - o && f.x < q.x2 + o && f.z > q.z1 - o && f.z < q.z2 + o; let k = 0; const pada = this.luarSaja && f.x > b.x1 && f.x < b.x2 && f.z > b.z1 && f.z < b.z2; const lebar = !this.luarSaja && f.x > -21 && f.x < 24 && f.z < 28 && jauh > 30 ? [0, -14, 14] : [0]; for (let i = 0; i < 16 * lebar.length && !dlm && !k && !pada; i++) { const u = (i % 16) / 16, x = c.x + (f.x + lebar[i >> 4] - c.x) * u, y = c.y + (f.y - c.y) * u, v = c.z + (f.z - c.z) * u, w = z.halang2 ? 1.4 : .4; k = x > b.x1 - w && x < b.x2 + w && v > b.z1 - w && v < b.z2 + w && y < b.y + w; }
-      z.buka = dlm; z.halang2 = !!k; z.bumbung.visible = !dlm && !k; z.s.visible = !!(z.tetap || dlm || (z.sentiasa && !k)); if (z.potong) tukarMasjid(z, cam); if (z.tukar) z.tukar(cam); }
+      z.buka = dlm; z.halang2 = !!k; z.bumbung.visible = !dlm && !k; z.s.visible = !!(z.tetap || dlm || (z.sentiasa && !k)); if (z.potong) tukarMasjid(z, cam); if (z.tukar) z.tukar(cam, f); }
   }
   // kenderaan staf, bos dan istana: setiap petak { x, z, ny } boleh diisi
   petakKenderaan() {
