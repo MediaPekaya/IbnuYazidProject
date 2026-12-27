@@ -7,10 +7,16 @@ export const hariKerja = (j = jamDinding()) => { const h = j.d.getUTCDay(); retu
 export const waktuPejabat = (j = jamDinding()) => { const m = j.j * 60 + j.m; return hariKerja(j) && m >= MULA * 60 - 10 && m < TAMAT * 60; }; // bertolak sepuluh minit awal
 const malamStaf = (j = jamDinding()) => j.j >= 23 || j.j < 6;
 export const ASRAMA = n => n === 'asramal' || n === 'asramap';
+// kawasan peribadi bos dan isteri: agent lain hanya boleh masuk bila dipanggil pengguna, bos atau isteri bos
+export const LARANGAN = n => n === 'istana' || n === 'istana-atas' || n === 'bangsal';
 export const STAF = {
+  get dibenar() { return !!this.rumah || (this.izin || 0) > Date.now(); },
+  // dalam istana: 0 = aras bawah, 1 = aras atas
+  *keAras(a) { const n = this.w.nama; if (n !== 'istana' && n !== 'istana-atas') return; yield* this.keDunia(a ? 'istana-atas' : 'istana'); },
+  *mengadap() { yield* this.dudukSantai(this.w.pj.tetamuRasmi || [], 'Mengadap di ruang tetamu istana', 45); },
   get diAsrama() { return ASRAMA(this.w?.nama); },
   // di mana staf ini patut berada sekarang
-  get patutDi() { return this.rumah ? '' : !this.bilik || waktuPejabat() || this.perlu > Date.now() ? 'utama' : this.bilik.nama; },
+  get patutDi() { return this.rumah ? '' : this.dibenar ? 'istana' : !this.bilik || waktuPejabat() || this.perlu > Date.now() ? 'utama' : this.bilik.nama; },
   panggilKerja(minit = 10, dari = Date.now()) { if (!this.rumah && !waktuPejabat()) this.perlu = Math.max(this.perlu || 0, dari + minit * 6e4); },
   *hidupAsrama() {
     const malam = malamStaf(); if (malam && this.tenaga < .97) { this.tidurLama = true; try { yield* this.tidurlah(); } finally { this.tidurLama = false; } return; } if (malam) this.tenaga = .5;

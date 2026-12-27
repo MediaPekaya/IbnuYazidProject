@@ -9,7 +9,8 @@ import { GERAK } from './solat.js';
 import { TAMAN } from './sayap.js';
 import { Peta, jalurDunia, pintuDunia, KELAJUAN } from './laluan.js';
 import { BOS, waktuTidur } from './keluarga.js';
-import { STAF, ASRAMA } from './waktukerja.js';
+import { STAF, ASRAMA, LARANGAN } from './waktukerja.js';
+import { kakiTangga } from './pelanistana.js';
 export { Peta };
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), HH = .86, r = (a, b) => a + Math.random() * (b - a);
 const PI_ = Math.PI;
@@ -78,8 +79,15 @@ export class Agent {
   }
   // pergi ke bangunan lain (utama, masjid, istana, web). Kalau terputus di tengah jalan, dia terus dikira sampai
   *keDunia(n) {
+    if (LARANGAN(n) && !this.dibenar) { this.buat = 'Tunggu arahan'; yield* this.tunggu(1); return; }
+    if (n === 'istana-atas' && this.w.nama !== n) { yield* this.keDunia('istana'); yield* this.naikTurun(n); return; } if (this.w.nama === 'istana-atas' && n !== this.w.nama) { yield* this.naikTurun('istana'); if (n === 'istana') return; }
     const A = this.w, S = A.asas, wanita = !this.lelaki, sb = this.sibuk; if (A.nama === n) return; this.sibuk = true; let siap = 0;
     try { yield* this.jalan(pintuDunia(A.nama, wanita)); this.perjalanan = n; yield* this.jalur(jalurDunia(A.nama, n, wanita)); siap = 1; } finally { this.perjalanan = null; this.w = this.bilik?.nama === n ? this.bilik.w : S.dunia[n]; const q = pintuDunia(n, wanita); if (!siap) { this.pos.x = q.x; this.pos.z = q.z; } this.pos.y = this.w.peta.y; this.sibuk = sb; }
+  }
+  // tangga lengkung dalam istana: pilih tangga paling dekat
+  *naikTurun(n) {
+    const S = this.w.asas, naik = n === 'istana-atas', sb = this.sibuk, L = [-1, 1].map(s => { const l = kakiTangga(s); return naik ? l.reverse() : l; }).sort((a, b) => Math.hypot(a[0].x - this.pos.x, a[0].z - this.pos.z) - Math.hypot(b[0].x - this.pos.x, b[0].z - this.pos.z))[0], E = L.at(-1); this.sibuk = true; let siap = 0;
+    try { yield* this.jalan(L[0]); this.perjalanan = n; yield* this.jalur(L.slice(1)); siap = 1; } finally { this.perjalanan = null; this.w = S.dunia[n]; if (!siap) { this.pos.x = E.x; this.pos.z = E.z; } this.pos.y = this.w.peta.y; this.sibuk = sb; }
   }
   *dudukDi(t) { // rakaman duduk sebenar, kerusi ditarik dahulu
     this.transisi = true; t.guna = this; const f = V(Math.sin(t.yaw), 0, Math.cos(t.yaw)), sx = t.x - f.x * t.tolak, sz = t.z - f.z * t.tolak; const K = KLIP.duduk, m = V(K.p[0] * HH, 0, K.p[2] * HH * .92).applyAxisAngle(V(0, 1, 0), t.yaw); const y0 = t.yaw + .66;
@@ -129,7 +137,7 @@ export class Agent {
       yield* this.tunggu(6.5 * lama, (d, q) => { t += d; if (t > 2.4) { t = 0; this.sfx(pilih(['srrrrr', 'kres kres', 'blup blup']), '#3d9be0'); } const a = q * 7; b.capai('right', b.titik(-.07, 1.02 + Math.sin(q * 1.3) * .015, .43), b.arah(.6, -.1, 1), pg ? b.arah(.35, .9, -.1) : b.arah(1, 0, -.3)); b.capai('left', b.titik(.03 + Math.cos(a) * .035, 1.055 + Math.sin(q * 1.3) * .015, .45 + Math.sin(a) * .035), b.arah(-.7, -.1, .8), b.arah(-.1, -1, 0)); }); sp.removeFromParent(); pj.pancut.visible = pj.buih.visible = false; b.lepas('left'); b.pandang = b.titik(.6, 1, .4); yield* this.tunggu(1.1, () => b.capai('right', b.titik(.28, 1.16, .42), b.arah(.8, .1, .9), pg ? b.arah(.5, .4, -.7) : b.arah(1, 0, -.4))); this.sfx('ting!', '#2fa884'); b.emosi = 'happy';
     } finally { pj.pancut.visible = pj.buih.visible = false; brg.removeFromParent(); b.genggamBulat(0); b.tulang && this.badan.vrm.scene.traverse(o => { if (o.geometry?.parameters?.width === .09 && o.geometry.parameters.height === .035) this._sp = o; }); this._sp?.removeFromParent(); this._sp = null; this.barang = null; S.guna = null; b.pandang = null; b.condong = 0; b.lepas(); b.genggam.right = .22; } yield* this.tunggu(.6);
   }
-  *makan() {
+  *makan() { yield* this.keAras(0);
     const t = this.w.pj.makan.filter(x => !x.guna); if (!t.length) { yield* this.jalanJalan(); return; } const ps = this.pasangan?.duduk, dk = ps?.jenis === 'makan' ? t.filter(x => Math.hypot(x.x - ps.x, x.z - ps.z) < 1.9) : [], m = pilih(dk.length ? dk : t); m.guna = this; this.buat = 'Pergi makan'; yield* this.dudukDi(m); this.buat = 'Sedang makan'; const b = this.badan; b.suap = true; m.mangkuk.visible = true; const s = sudu(); b.pegang(s, 'right'); const k = 1 / b.skala; s.scale.setScalar(k); s.position.set(.08 * k, -.012 * k, -.022 * k); s.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(V(0, 0, 1), V(1, 0, 0), V(0, 1, 0))); this.barang = s; b.genggam.right = .8; b.genggam.left = .35; b.condong = .18; const mk = V(), mu = V(), n = 6 + Math.floor(r(0, 4));
     for (let i = 0; i < n && (i < 2 || !this.desak); i++) { let ny = 0; yield* this.tunggu(3.9, (d, q) => {
         b.capai('left', b.titik(.16, m.alas.y + .055, .27), b.arah(-.6, 0, .8), b.arah(-.5, -.8, -.1)); b.pandang = q < 1 ? b.titik(0, .7, .4) : null;
@@ -145,7 +153,7 @@ export class Agent {
   *regang() { yield* this.berdiri(); this.buat = 'Regang badan'; const b = this.badan; b.main('regang', { pudar: .5 }); this.sfx('krekk!', '#7ac74f'); while (!b.habis) yield; b.main('dengar', { pudar: .5 }); yield* this.tunggu(.6); this.tenaga = Math.min(1, this.tenaga + .05); }
   *santai() { if (Math.random() < .62) { yield* this.tonton(); return; } const t = this.w.pj.sofa.filter(x => !x.guna); if (!t.length) { yield* this.jalanJalan(); return; } const k = pilih(t); k.guna = this; this.buat = 'Lepak di sofa'; yield* this.bacaDi(k); }
   *bacaDi(k) { yield* this.dudukDi(k); const b = this.badan; this.buat = 'Baca buku'; const g = buku(); b.akar.add(g); this.barang = g; g.position.set(0, .74, .3); g.rotation.x = .75; b.genggam.left = b.genggam.right = .5; b.pandang = null; let q0 = 0; yield* this.tunggu(r(14, 24), (d, q) => { b.pandang = b.titik(Math.sin(q * .9) * .08, .74, .32); q0 += d; const kelek = q0 > 5 ? Math.sin(Math.min(1, (q0 - 5) / 1) * 3.14) : 0; if (q0 > 6) { q0 = 0; this.sfx('selak~', '#ff8fb3'); } b.capai('left', b.titik(.145, .7, .27), b.arah(-.25, .3, 1), b.arah(-.8, .8, .2)); b.capai('right', b.titik(-.145 + kelek * .16, .7 + kelek * .09, .27), b.arah(.25, .3, 1), b.arah(.8, .8, .2)); }); b.pandang = null; this.tenaga = Math.min(1, this.tenaga + .12); yield* this.berdiri(); }
-  *tonton() { // tengok GENIUS TV atau main konsol
+  *tonton() { yield* this.keAras(0); // tengok GENIUS TV atau main konsol
     const pj = this.w.pj, t = pj.sofaTV.filter(x => !x.guna); if (!t.length) { yield* this.jalanJalan(); return; } const k = pilih(t); k.guna = this; this.buat = 'Pergi ke TV'; yield* this.dudukDi(k); const b = this.badan, tv = pj.tv, main = Math.random() < .45 || tv.main > 0; b.pandang = pj.tvPos;
     if (main) { this.buat = 'Main game'; tv.main++; const g = pad(); b.akar.add(g); this.barang = g; b.genggam.left = b.genggam.right = .6; b.condong = .1; let s = 0; try { yield* this.tunggu(r(20, 34), (d, q) => { const y = .66 + Math.sin(q * 5) * .006, m = Math.sin(q * 1.7) * .12; g.position.set(0, y, .3); g.rotation.set(.35, 0, m); b.capai('left', b.titik(.075, y - .012, .285), b.arah(-.35, .15, 1), b.arah(-.75, .65, .1)); b.capai('right', b.titik(-.075, y - .012, .285), b.arah(.35, .15, 1), b.arah(.75, .65, .1)); s += d; if (s > 4.6) { s = 0; if (Math.random() < .6) this.sfx(pilih(['pew pew', 'vroom!', 'YES!', 'tik tik tik']), '#ff4fa3'); b.emosi = Math.random() < .5 ? 'happy' : 'relaxed'; } }); } finally { tv.main--; } }
     else { this.buat = 'Tengok TV'; tv.hidup++; if (tv.hidup === 1) tv.mula = tv.t; try { b.main('silang', { pudar: .9 }); let s = 0; yield* this.tunggu(r(18, 32), d => { s += d; if (s > 7) { s = 0; if (Math.random() < .45) { b.emosi = 'happy'; this.sfx('haha!', '#ff9f1c'); } else b.emosi = 'relaxed'; } }); b.main('dudukdiam', { pudar: .8 }); yield* this.tunggu(.8); } finally { tv.hidup--; } }
@@ -209,13 +217,13 @@ export class Agent {
   *keluar() { this.sibuk = true; if (this.w !== this.w.asas) { this.pergi = true; return; } this.buat = 'Balik'; yield* this.lambai(1.6); if (this.kend) yield* this.keluarJalan(); if (!this.pergi) { yield* this.jalan({ x: W - .8, z: -1.3 }, 1.57); this.pergi = true; } }
   // ---- otak: pilih apa nak buat ikut keperluan
   *fikirSeterusnya() {
-    if (this.seru) { yield* this.solat(this.seru); return; } if (!this.arah && this.patutDi && this.patutDi !== this.w.nama) { const n = this.patutDi; this.buat = ASRAMA(n) ? 'Balik ke asrama' : 'Pergi ke pejabat'; yield* this.keDunia(n); }
-    const m = this.w.asas.mula-- > 0; yield* this.tunggu(m ? r(0, 1) : r(.2, 1)); if (this.arah) { const a = this.arah; this.arah = null; yield* a.call(this); return; } if (this.rumah) { yield* this.hidupRumah(); return; } if (this.diAsrama) { yield* this.hidupAsrama(); return; }
+    if (this.seru) { yield* this.solat(this.seru); return; } if (!this.arah && this.patutDi && this.patutDi !== this.w.nama) { const n = this.patutDi; this.buat = n === 'istana' ? 'Dipanggil ke istana' : ASRAMA(n) ? 'Balik ke asrama' : 'Pergi ke pejabat'; yield* this.keDunia(n); }
+    const m = this.w.asas.mula-- > 0; yield* this.tunggu(m ? r(0, 1) : r(.2, 1)); if (this.arah) { const a = this.arah; this.arah = null; yield* a.call(this); return; } if (this.rumah) { yield* this.hidupRumah(); return; } if (this.diAsrama) { yield* this.hidupAsrama(); return; } if (LARANGAN(this.w.nama)) { yield* this.mengadap(); return; }
     const malam = this.w.pj.malam; const s = [['kerja', (this.mejaKu?.ketua ? 1.6 : 1.35) + this.tenaga * .5], ['tidurlah', (1 - this.tenaga) * (malam ? 2.6 : 1.9) - .25], ['makan', (1 - this.lapar) * 1.9 - .15], ['minum', (1 - this.haus) * 1.5 - .1], ['santai', .7 + (1 - this.tenaga) * .5], ['jalanJalan', .5], ['regang', .42], ['papanIdea', .5], ['keluarJalan', malam ? .12 : .46], ['jumpaKetua', this.mejaKu?.ketua ? -9 : .52], ['pustaka', .5], ['senaman', .48], ['studio', /media|video|marketing/i.test(this.nama) ? .85 : .42], ['akuarium', .36], ['wakaf', malam ? .08 : .4], ['taman', malam ? .06 : .36]]; if (this.akhir) for (const x of s) if (x[0] === this.akhir) x[1] *= .3; let b = null, bs = -1; for (const [n, v] of s) { const q = v * r(.55, 1.25); if (q > bs) { bs = q; b = n; } } this.akhir = b; yield* this[b]();
   }
   get muslim() { return this.badan.bolehTanggal; }
   // seru: dah masuk waktu solat, dia sedang dipanggil berjemaah. desak: habiskan apa yang dibuat, sebab waktu solat atau waktu tidur dah masuk
-  get desak() { return !this.solatKini && !!(this.seru || (this.rumah ? !this.tidurKini && waktuTidur(this) : this.diAsrama && this.patutDi !== this.w.nama)); }
+  get desak() { return !this.solatKini && !!(this.seru || (this.rumah ? !this.tidurKini && waktuTidur(this) : (this.diAsrama || LARANGAN(this.w.nama)) && this.patutDi !== this.w.nama)); }
   get bolehGanggu() { return !this.seru && this.bebas; }
   get bebas() { return !this.transisi && !this.sibuk && !this.barang && !this.badan.lena && this.duduk?.jenis !== 'katil' && !this.pergi; }
   mulaKan(g) { try { this.gen?.return(); } catch { } if (this.berjalan) { this.berjalan = false; this.badan.main('dengar', { pudar: .35 }); } this.gen = g; this.gen.next(); }

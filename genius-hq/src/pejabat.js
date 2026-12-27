@@ -19,12 +19,14 @@ import { binaMasjid, majuMasjid, suasanaMasjid, tukarMasjid } from './masjid.js'
 import { PETAK1, PETAK2, PETAKI } from './kawasan.js';
 import { binaPejabat2, majuPejabat2 } from './pejabat2.js';
 import { binaIstanaDigital } from './istanadigital.js';
+import { majuIstana } from './dalamistana.js';
 import { binaTetamu, majuTetamu } from './tetamu.js';
 import { binaStudio } from './studio.js';
 import { jamDinding, teksJam, teksTarikh } from './masa.js';
 import { binaAsrama, kotakAsrama } from './asrama.js';
 import { paparBangsal, BG } from './bangsal.js';
 import { binaAlmari, majuSolat } from './solat.js';
+import { LUBANG, pasangPudar } from './pudar.js';
 import { binaSayap, majuSayap, suasanaSayap } from './sayap.js';
 export const W = 12, D = 8;
 const TW = 3.5, PI = Math.PI;
@@ -33,8 +35,8 @@ const kanvas = (w, h, f) => { const c = document.createElement('canvas'); c.widt
 export const GELAP = { uGl: { value: 0 }, uGm: { value: 0 } }; // uGm = bilik air bos
 export const gelapkan = s => { if (!s.vertexShader.includes('#include <project_vertex>') || !s.fragmentShader.includes('#include <colorspace_fragment>')) return; Object.assign(s.uniforms, GELAP); bahanPintar(s);
   s.vertexShader = s.vertexShader.replace('void main() {', 'varying vec3 vGl;\nvoid main() {').replace('#include <project_vertex>', '#include <project_vertex>\n vGl = transpose(mat3(viewMatrix)) * (mvPosition.xyz - viewMatrix[3].xyz);');
-  s.fragmentShader = 'varying vec3 vGl; uniform float uGl, uGm;\n' + s.fragmentShader.replace('#include <colorspace_fragment>', `if (uGl + uGm > .004) { vec3 vG = vec3(vGl.z - 102.05, vGl.y - .9, 92.1 - vGl.x); float g = (uGl * smoothstep(12.02, 12.2, vG.x) * (1. - smoothstep(18.76, 18.84, vG.x)) + uGm * smoothstep(18.76, 18.84, vG.x) * (1. - smoothstep(22.5, 22.62, vG.x))) * step(-8.26, vG.z) * (1. - smoothstep(-2.3, -2.1, vG.z)) * (1. - step(3.62, vG.y));
- float l = dot(gl_FragColor.rgb, vec3(.3, .59, .11)), bl = .55 + .45 * smoothstep(-3., -7.6, vG.z); gl_FragColor.rgb = mix(gl_FragColor.rgb, (l * vec3(.055, .085, .21) + gl_FragColor.rgb * .03) * bl, g); }\n#include <colorspace_fragment>`); };
+  s.fragmentShader = 'varying vec3 vGl; uniform float uGl, uGm;\n' + s.fragmentShader.replace('#include <colorspace_fragment>', `if (uGl + uGm > .004) { vec3 vG = vec3(vGl.z - 110.95, vGl.y, 90.5 - vGl.x); float g = (uGl * smoothstep(-15.1, -14.96, vG.x) * (1. - smoothstep(-5.04, -4.96, vG.x)) + uGm * smoothstep(.96, 1.04, vG.x) * (1. - smoothstep(4.1, 4.2, vG.x))) * step(-11.4, vG.z) * (1. - smoothstep(-6.56, -6.46, vG.z)) * step(4.7, vG.y) * (1. - step(8.42, vG.y));
+ float l = dot(gl_FragColor.rgb, vec3(.3, .59, .11)), bl = .55 + .45 * smoothstep(-7., -11., vG.z); gl_FragColor.rgb = mix(gl_FragColor.rgb, (l * vec3(.055, .085, .21) + gl_FragColor.rgb * .03) * bl, g); }\n#include <colorspace_fragment>`); };
 T.Material.prototype.onBeforeCompile = gelapkan;
 export { toon };
 
@@ -55,8 +57,10 @@ export class Pejabat {
     this.zon.dewan = binaDewan(this, this.lm); this.zon.auditorium = binaAuditorium(this, this.lm); this.zon.istana = binaIstanaDigital(this, this.lm);
     this.zon.web = binaPejabat2(this, this.lm); for (const n of ['asramal', 'asramap']) this.zon[n] = binaAsrama(this, n); this.lm.siap();
     // kotak bangunan [x1, x2, z1, z2, tinggi] dan ruang dalam sebenar (dalam ukuran bumbung diangkat)
-    const KZ = { masjid: [[-26.5, 1.6, 41, 69.6, 27], [-23.6, -1.4, 41.6, 66]], dewan: [[34.4, 70, 34, 62, 13], [36, 69, 35, 61]], auditorium: [[-71.6, -20.4, 120.2, 171, 18], [-69, -23, 122, 165.6]], istana: [[74.9, 102.9, 93.2, 128.7, 19], [80.5, 100.6, 96.8, 125.1]], web: [[37.6, 71, -13, 27.2, 9], [38.2, 70.7, -12, 24.7]], asramal: kotakAsrama('asramal'), asramap: kotakAsrama('asramap') };
-    for (const n in KZ) { const z = this.zon[n], [[x1, x2, z1, z2, y], [a, b, c, d]] = KZ[n]; z.kotakZ = { x1, x2, z1, z2, y }; z.ruang = { x1: a, x2: b, z1: c, z2: d }; const g = new T.Group(); g.name = n + '-dalam'; for (const m of [...z.s.children]) if (m !== z.bumbung) g.add(m); z.kumpulan = z.s; z.s.add(g); z.s = g; z.buka = false; }
+    const KZ = { masjid: [[-26.5, 1.6, 41, 69.6, 27], [-23.6, -1.4, 41.6, 66]], dewan: [[34.4, 70, 34, 62, 13], [36, 69, 35, 61]], auditorium: [[-71.6, -20.4, 120.2, 171, 18], [-69, -23, 122, 165.6]], istana: [[74.9, 102.9, 93.2, 128.7, 19], [78.9, 102.1, 95.4, 126.5]], web: [[37.6, 71, -13, 27.2, 9], [38.2, 70.7, -12, 24.7]], asramal: kotakAsrama('asramal'), asramap: kotakAsrama('asramap') };
+    for (const n in KZ) { const z = this.zon[n], [[x1, x2, z1, z2, y], [a, b, c, d]] = KZ[n]; z.kotakZ = { x1, x2, z1, z2, y }; z.ruang = { x1: a, x2: b, z1: c, z2: d }; const g = new T.Group(); g.name = n + '-dalam'; for (const m of [...z.s.children]) if (m !== z.bumbung) g.add(m); z.kumpulan = z.s; z.s.add(g); z.s = g; z.buka = false; pasangPudar(z);
+      // lampu dalam zon mesti lampu kongsi: bilangan lampu yang berubah memaksa kad grafik menyusun semula semua bahan (sangkut)
+      const PL = []; z.kumpulan.updateWorldMatrix(true, true); z.kumpulan.traverse(o => { if (o.isPointLight) PL.push(o); }); for (const l of PL) { const p = l.getWorldPosition(new T.Vector3()), t = this.lb.tempat(p.x, p.y, p.z, '#' + l.color.getHexString(), l.intensity, l.distance); t.intensity = l.intensity; for (const k in z) if (z[k] === l) z[k] = t; if (z.dapurZ?.cahayaTV === l) z.dapurZ.cahayaTV = t; l.removeFromParent(); } }
     this.lampuTitik(BG.x, BG.y + 2.5, BG.z, '#ffd99a', 11, 9); this.petakKenderaan(); siapParkir(this.s); tanamSemua(this.s); this.lukisLangit();
   }
   // ---- alat binaan (semua perabot statik digabung jadi satu mesh supaya laju)
@@ -127,9 +131,10 @@ export class Pejabat {
   plak(teks, w, h, x, y, z, ry, w1, w2 = '#fff', px = 74) { const t = kanvas(Math.round(512 * w / h / 4) * 2, 256, (c, W, H) => { c.fillStyle = w1; c.beginPath(); c.roundRect(4, 4, W - 8, H - 8, 40); c.fill(); c.strokeStyle = '#ffd98a'; c.lineWidth = 9; c.beginPath(); c.roundRect(14, 14, W - 28, H - 28, 32); c.stroke(); c.fillStyle = w2; c.font = `${px * 1.7}px Bangers`; c.letterSpacing = '5px'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(teks, W / 2, H / 2 + 8, W - 70); }); const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map: t, transparent: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 })); m.position.set(x, y, z); m.rotation.y = ry; this.s.add(m); this.plakK ??= []; this.plakK.push(m); tembus(m.material); return m; }
   papanNama() { // papan nama rasmi: logo syarikat + tulisan formal, cahaya tetap (tidak berkelip)
     const t = kanvas(2048, 370, (c, w, h) => { const g = c.createLinearGradient(0, 0, w, 0); g.addColorStop(0, '#0d2f7a'); g.addColorStop(1, '#0a1f55'); c.fillStyle = g; c.fillRect(0, 0, w, h); c.strokeStyle = '#2fc3ff'; c.lineWidth = 8; c.strokeRect(20, 20, w - 40, h - 40); c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillStyle = '#ffffff'; c.letterSpacing = '8px'; c.font = '800 142px Montserrat'; c.fillText('GENIUS DIGITAL HQ', 398, h / 2 + 8, w - 398 - 70); });
-    const alas = new T.Mesh(new RoundedBoxGeometry(7.4, 1.38, .14, 3, .05), toon({ color: '#dfe9ff' })); alas.position.set(-1.5, 4.3, -D - .1); this.s.add(alas);
-    const pn = new T.Mesh(new T.PlaneGeometry(7.2, 1.3), new T.MeshBasicMaterial({ map: t })); pn.position.set(-1.5, 4.3, -D - .024); this.s.add(pn);
-    const lg = new T.TextureLoader().load('aset/logo.webp'); lg.colorSpace = T.SRGBColorSpace; lg.anisotropy = 8; const L = new T.Mesh(new T.PlaneGeometry(1.06, 1.06), new T.MeshBasicMaterial({ map: lg, transparent: true })); L.position.set(-4.36, 4.3, -D - .012); this.s.add(L);
+    const lg = new T.TextureLoader().load('aset/logo.webp'); lg.colorSpace = T.SRGBColorSpace; lg.anisotropy = 8; const mA = toon({ color: '#dfe9ff' }), mT = new T.MeshBasicMaterial({ map: t }), mL = new T.MeshBasicMaterial({ map: lg, transparent: true }), gA = new RoundedBoxGeometry(7.4, 1.38, .14, 3, .05), gT = new T.PlaneGeometry(7.2, 1.3), gL = new T.PlaneGeometry(1.06, 1.06);
+    const letak = (x, y, z, ry, muka) => { const q = new T.Group(); q.add(new T.Mesh(gA, mA)); for (const s of muka) { const m = new T.Mesh(gT, mT), l = new T.Mesh(gL, mL); m.position.z = s * .076; l.position.set(-2.86 * s, 0, s * .088); if (s < 0) m.rotation.y = l.rotation.y = Math.PI; q.add(m, l); } q.position.set(x, y, z); q.rotation.y = ry; this.s.add(q); return q; };
+    letak(-1.5, 4.3, -D - .1, 0, [1, -1]); // dua muka: dalam kompleks dan jalan raya hadapan
+    letak(19.35, 3.95, -3.4, Math.PI / 2, [1]); for (const q of [-6, -.8]) this.kotak(.12, .4, .12, 19.3, 2.95, q, '#1d3a78', .01); // di atas ruang tetamu, menghadap jalan utama
     this.cahayaPapan = new T.PointLight('#bfe0ff', 3, 7, 1.6); for (const q of [-3.6, .6]) this.kotak(.1, .4, .1, q, TW, -D - .1, '#5b4b9a', .01); this.cahayaPapan.position.set(-1.5, 3.6, -6.4); this.s.add(this.cahayaPapan);
   }
   lukisLangit() {
@@ -276,10 +281,12 @@ export class Pejabat {
     if (!L.length) { c.fillStyle = '#5b5277'; c.font = '700 46px "Comic Neue"'; c.textAlign = 'center'; c.fillText('Belum ada kerja sebenar di sini.', 640, 400); c.fillText('Sambung OpenBot dalam Tetapan.', 640, 466); c.textAlign = 'left'; }
     L.slice(0, 6).forEach((b, i) => { const y = 176 + i * 104; c.fillStyle = b.warna; c.font = '44px Bangers'; c.fillText(b.nama, 46, y, 700); c.fillStyle = '#8c83a8'; c.font = '700 28px "Comic Neue"'; c.fillText(b.masa, 1080, y); c.fillStyle = '#2a2146'; c.font = '700 34px "Comic Neue"'; let t = b.teks; while (c.measureText(t).width > 1180) t = t.slice(0, -4).trimEnd() + '…'; c.fillText(t, 46, y + 42); }); this.papanT.needsUpdate = true;
   }
-  // bangunan besar bertutup bumbung dari jauh. Bila kamera masuk, bumbung diangkat; bila ia menghalang pandangan, seluruh bangunan disorok
-  paparZon(cam, f) {
-    const c = cam.position, jauh = c.distanceTo(f); paparBangsal(cam, f, this.luarSaja && jauh > 9); this.lampauJauh = jauh > 96; for (const z of Object.values(this.zon)) { const b = z.kotakZ, q = z.ruang, o = z.buka ? 1.2 : .1, dlm = jauh < 100 && !this.luarSaja && f.x > q.x1 - o && f.x < q.x2 + o && f.z > q.z1 - o && f.z < q.z2 + o; let k = 0; const pada = this.luarSaja && f.x > b.x1 && f.x < b.x2 && f.z > b.z1 && f.z < b.z2; const lebar = !this.luarSaja && f.x > -21 && f.x < 24 && f.z < 28 && jauh > 30 ? [0, -14, 14] : [0]; for (let i = 0; i < 16 * lebar.length && !dlm && !k && !pada; i++) { const u = (i % 16) / 16, x = c.x + (f.x + lebar[i >> 4] - c.x) * u, y = c.y + (f.y - c.y) * u, v = c.z + (f.z - c.z) * u, w = z.halang2 ? 1.4 : .4; k = x > b.x1 - w && x < b.x2 + w && v > b.z1 - w && v < b.z2 + w && y < b.y + w; }
-      z.buka = dlm; z.halang2 = !!k; z.bumbung.visible = !dlm && !k; z.s.visible = !!(z.tetap || dlm || (z.sentiasa && !k)); if (z.potong) tukarMasjid(z, cam); if (z.tukar) z.tukar(cam, f); }
+  // Setiap bangunan sentiasa ada. Bumbung hanya dibuka (pudar lembut) bila yang dilihat memang di dalam bangunan itu.
+  paparZon(cam, f, dt = 1, orang = 0) {
+    const jauh = cam.position.distanceTo(f), luar = this.luarSaja && jauh > 13; paparBangsal(cam, f, this.luarSaja && jauh > 9); this.lampauJauh = jauh > 96;
+    LUBANG.uPdF.value.copy(f); { const u = luar ? 0 : orang ? 2.6 : jauh * .42 * (1 - T.MathUtils.smoothstep(jauh, 42, 62)), r = LUBANG.uPdR; r.value += (u - r.value) * Math.min(1, dt * 5); if (u === 0 && r.value < .02) r.value = 0; }
+    for (const z of Object.values(this.zon)) { const q = z.ruang, o = z.buka ? 1.2 : .1; z.buka = jauh < (z.buka ? 92 : 84) && !luar && f.x > q.x1 - o && f.x < q.x2 + o && f.z > q.z1 - o && f.z < q.z2 + o;
+      const u = z.uPudar, t = z.buka ? 1 : 0; u.value += Math.sign(t - u.value) * Math.min(Math.abs(t - u.value), dt / .55); z.bumbung.visible = u.value < 1; z.s.visible = !!(z.tetap || z.sentiasa || u.value > 0); if (z.potong) tukarMasjid(z, cam); if (z.tukar) z.tukar(cam, f); }
   }
   // kenderaan staf, bos dan istana: setiap petak { x, z, ny } boleh diisi
   petakKenderaan() {
@@ -291,8 +298,8 @@ export class Pejabat {
     this.t += dt; this.cahayaPapan.intensity = this.malam ? 7 : 2;
     this.led.forEach((m, i) => m.visible = Math.sin(this.t * (3 + i % 5) + i * 1.9) > -.35); const d = jamDinding(), mn = d.m + d.s / 60; this.jarum[0].rotation.z = -(d.j % 12 + mn / 60) / 12 * 6.2832; this.jarum[1].rotation.z = -mn / 60 * 6.2832; this.jarum[2].rotation.z = -d.s / 60 * 6.2832; if (this._jd !== d.s) { this._jd = d.s; this.lukisDigital(d); }
     this.tl = (this.tl || 0) + dt; if (this.tl > 120) { this.tl = 0; this.lukisLangit(); } this.tidur.forEach(k => { if (k.tuju || k.tarik > .01) this.selimut(k, dt); });
-    for (const p of this.semuaPintu ??= [this, ...Object.values(this.zon)].flatMap(z => z.pintu)) { p.paksa -= dt; const b = p.paksa > 0 || this.orang?.some(o => Math.hypot(o.x - p.x, o.z - p.z) < 1.25); p.q += ((b ? 1 : 0) - p.q) * Math.min(1, dt * 5); p.m.position.x = p.x + p.dx * p.w * .96 * p.q; p.m.position.z = p.z + p.dz * p.w * .96 * p.q; }
-    this.lb.maju(dt, TEMBUS.uFok.value); this.bandar.maju(dt, this.kenderaan); majuSolat(this.zon.masjid, dt); majuMasjid(this.zon.masjid, dt); majuAuditorium(this.zon.auditorium, this.t); this.zon.istana.t = this.t; this.zon.istana.malam = this.malam; majuRumahBos(this.zon.istana, dt); this.zon.istana.maju(dt); this.zon.asramal.maju(dt); this.zon.asramap.maju(dt); majuTetamu(this, dt); majuPejabat2(this.zon.web, dt); majuLangsir(this, dt); majuAircon(this, dt); majuSayap(this, dt); this.almari.maju(dt); const tv = this.tv; tv.maju(dt); this.cahayaTV.intensity = (tv.hidup || tv.main ? 1 : .25) * (this.malam ? 7 : 1.6) * (.85 + Math.sin(this.t * 7) * .1 + Math.sin(this.t * 2.3) * .08);
-    this.majuBuih(this, [11.46, this.sinki.z]); if (this.zon.istana.buih?.visible) this.majuBuih(this.zon.istana, [11.46, this.zon.istana.dari(this.zon.istana.sinki.x, this.zon.istana.sinki.z)[1]]);
+    for (const p of this.semuaPintu ??= [this, ...Object.values(this.zon)].flatMap(z => z.pintu)) { p.paksa -= dt; const b = p.paksa > 0 || this.orang?.some(o => Math.hypot(o.x - p.x, o.z - p.z) < 1.25 && (p.lantai == null || Math.abs(o.y - p.lantai) < 1.5)); p.q += ((b ? 1 : 0) - p.q) * Math.min(1, dt * 5); p.m.position.x = p.x + p.dx * p.w * .96 * p.q; p.m.position.z = p.z + p.dz * p.w * .96 * p.q; }
+    this.lb.maju(dt, TEMBUS.uFok.value); this.bandar.maju(dt, this.kenderaan); majuSolat(this.zon.masjid, dt); majuMasjid(this.zon.masjid, dt); majuAuditorium(this.zon.auditorium, this.t); this.zon.istana.t = this.t; this.zon.istana.malam = this.malam; majuIstana(this.zon.istana, dt); this.zon.asramal.maju(dt); this.zon.asramap.maju(dt); majuTetamu(this, dt); majuPejabat2(this.zon.web, dt); majuLangsir(this, dt); majuAircon(this, dt); majuSayap(this, dt); this.almari.maju(dt); const tv = this.tv; tv.maju(dt); this.cahayaTV.intensity = (tv.hidup || tv.main ? 1 : .25) * (this.malam ? 7 : 1.6) * (.85 + Math.sin(this.t * 7) * .1 + Math.sin(this.t * 2.3) * .08);
+    this.majuBuih(this, [11.46, this.sinki.z]);
   }
 }

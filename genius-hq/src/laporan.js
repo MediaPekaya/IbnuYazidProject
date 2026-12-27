@@ -1,12 +1,12 @@
 // Laporan pejabat untuk agent sebenar: siapa di mana dan tengah buat apa. Dihantar ke program PC pengguna sahaja (localhost).
 import { RUMAH, SL, F0, FB } from './pelanasrama.js';
+import { bilikIst, YA } from './pelanistana.js';
 import * as T from 'three';
 import { SS, LS } from './data.js';
 const KE = 'http://localhost:47821/pejabat';
-export function bilikDi(x, z) {
+export function bilikDi(x, z, y = 0) {
   const d = (a, b, c, e) => x > a && x < b && z > c && z < e;
-  // istana (menghadap jalan utama): x 80.5..100.6, z 96.8..125.1
-  if (d(80.5, 100.6, 96.8, 125.1)) return z > 114.25 && x > 95.5 ? z < 120.85 ? 'Bilik bos, Istana Genius Digital' : 'Bilik mandi bos, Istana Genius Digital' : z > 114.25 ? 'Kolam, Istana Genius Digital' : x > 93.5 ? 'Balairung, Istana Genius Digital' : z < 105.65 ? 'Ruang keluarga, Istana Genius Digital' : 'Ruang makan, Istana Genius Digital';
+  if (d(75, 102.1, 95.4, 126.5)) { const a = y > YA - .5; return (bilikIst(a ? 'istana-atas' : 'istana', x, z)?.nama || 'Anjung depan') + (a ? ' (aras atas)' : '') + ', Istana Genius Digital'; }
   if (d(-24, -1, 41, 63.2)) return x < -15.5 && z > 52 ? 'Ruang solat wanita, masjid' : z < 52 ? 'Dewan solat, masjid' : 'Lobi masjid'; if (d(-44, 23.9, 38, 96)) return 'Kawasan masjid';
   if (d(38, 71, -13, 25)) return 'Pejabat laman web'; if (d(36, 69, 35, 61)) return 'Dewan Utama'; if (d(50.5, 60.7, 131, 141.2)) return 'Bangsal rehat, Istana Genius Digital'; for (const k in RUMAH) if (Math.abs(x - RUMAH[k].x) < SL && z > F0 && z < FB) return k === 'asramal' ? 'Asrama lelaki' : 'Asrama perempuan'; if (d(31, 109, 72, 150)) return 'Laman Istana Genius Digital'; if (d(-74, -18, 118, 172)) return 'Auditorium Genius Digital'; if (z > 28 || x > 34 || z < -10) return 'Jalan dalam kompleks';
   if (x > 23.9) return x > 27.9 ? 'Parkir staf' : 'Jalan utama kompleks'; if (d(19.3, 24, 9, 19.5)) return 'Parkir staf'; if (d(19.3, 24, -8, 9)) return 'Laluan depan ruang tetamu'; if (d(12.1, 19.3, -8.1, 8.1)) return 'Ruang tetamu';
@@ -15,7 +15,7 @@ export function bilikDi(x, z) {
 }
 const ARAH = (dx, dz) => Math.abs(dx) > Math.abs(dz) * 1.6 ? (dx > 0 ? 'kanan' : 'kiri') : Math.abs(dz) > Math.abs(dx) * 1.6 ? (dz > 0 ? 'depan' : 'belakang') : (dz > 0 ? 'depan ' : 'belakang ') + (dx > 0 ? 'kanan' : 'kiri');
 export function tulisLaporan(W, info) {
-  const kini = new Date(), L = W.agents.filter(a => !a.pergi), sel = s => String(s || '').replace(/[|\r\n`<>]+/g, ' ').trim().slice(0, 40), letak = a => a.jauh ? 'Di luar, keluar naik ' + (a.kend?.jenis || 'kenderaan') : a.dalamKend ? 'Dalam ' + (a.kend?.jenis || 'kenderaan') : bilikDi(a.pusat().x, a.pusat().z), meja = L.filter(a => a.mejaKu && !a.mejaKu.ketua).sort((a, b) => a.mejaKu.meja.position.z - b.mejaKu.meja.position.z || a.mejaKu.x - b.mejaKu.x);
+  const kini = new Date(), L = W.agents.filter(a => !a.pergi), sel = s => String(s || '').replace(/[|\r\n`<>]+/g, ' ').trim().slice(0, 40), letak = a => a.jauh ? 'Di luar, keluar naik ' + (a.kend?.jenis || 'kenderaan') : a.dalamKend ? 'Dalam ' + (a.kend?.jenis || 'kenderaan') : bilikDi(a.pusat().x, a.pusat().z, a.pos.y), meja = L.filter(a => a.mejaKu && !a.mejaKu.ketua).sort((a, b) => a.mejaKu.meja.position.z - b.mejaKu.meja.position.z || a.mejaKu.x - b.mejaKu.x);
   const baris = L.map(a => { const p = a.pusat(), dekat = a.jauh ? [] : L.filter(o => o !== a && !o.jauh).map(o => [o, o.pusat()]).filter(([, q]) => Math.hypot(q.x - p.x, q.z - p.z) < 3.4).sort((m, n) => Math.hypot(m[1].x - p.x, m[1].z - p.z) - Math.hypot(n[1].x - p.x, n[1].z - p.z)).slice(0, 3).map(([o, q]) => sel(o.label || o.nama) + ' (' + ARAH(q.x - p.x, q.z - p.z) + ')'); const k = meja.indexOf(a), mj = a.mejaKu?.ketua ? 'Bilik Ketua Pejabat' : k >= 0 ? 'Meja ' + (k + 1) + ', Ruang kerja' : a.rumah ? 'Istana Genius Digital' : 'Tiada'; return `| ${sel(a.label || a.nama)} | ${a.anak ? '-' : a.rumah ? sel(a.label || a.nama) : sel(a.nama)} | ${sel(info(a))} | ${letak(a)} | ${sel(a.buat)} | ${dekat.join(', ') || '-'} | ${mj} |`; });
   return `# GENIUS DIGITAL HQ: keadaan pejabat sekarang
 
