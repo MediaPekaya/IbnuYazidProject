@@ -58,3 +58,5 @@ Punca: cip grafik tablet kurang tepat membezakan jarak. `aturNear()` dalam `main
 - `src/langsir.js`: semua langsir tutup sendiri waktu malam (`pj.malam`) dan buka semula waktu pagi.
 - Asrama staf: `src/pelanasrama.js` (ukuran), `src/asrama.js` (bangunan, 17 bilik setiap satu, perabot disalin dengan InstancedMesh, laman dan gerbang), `src/waktukerja.js` (waktu pejabat Isnin hingga Jumaat 8 pagi hingga 5 petang, `beriBilik`, `panggilKerja`, `hidupAsrama`). `a.bilik.w` ialah dunia bilik sendiri: perabot dalam `pj` bilik itu milik penghuninya sahaja.
 - Bangsal rehat istana: `src/bangsal.js`, dunia `bangsal`, tingkah laku `bangsalRehat` dalam `src/keluarga.js`.
+- Pagar utama, jalan awam, rumah jiran dan trafik: `src/pagarutama.js`, `src/rumahjiran.js`, `src/keretamy.js`.
+- Orang awam: `src/pelawat.js` (lapan pelawat berpasangan, empat pada peranti ringan; bukan ahli `W.agents`). Gerbang utama buka 7 pagi hingga 6 petang; pelawat masuk dari 8 pagi, mula balik 5.25 petang dan semua sudah keluar sebelum 6. Tempat melawat dalam `TEMPAT`; tempahan di ruang tetamu dilayan staf pejabat utama yang sedang lapang (`layanTetamu`), gerak sahaja tanpa mesej rekaan.

@@ -13,7 +13,7 @@ const POS = [
   ['n1', PI, ['n0', 'k3', 'k4', 'k5', 'a5', 'mg', 'a1', 'u4', 'a1', 'a5', 'k5', 'k3', 'n0']],
   ['s0', PI / 2, ['r5', 'q1', 'j2', 'asramal1', 'asramap1', 'asramal1', 'j2', 'q1', 'r5']],
   ['h2', PI, ['h1', 'u3', 'u4', 'a1', 'mg', ...LILIT_MASJID, 'mg', 'a1', 'u4', 'u3', 'h1']],
-  ['h3', PI, ['h1', 'u3', 'w3', 'w1', 'w3', 'u4', 'a1', 'a2', 'm1', 's3', 's1', 'g1', 'mg', 'a1', 'u4', 'u3', 'h1']],
+  ['gp', PI, ['vg3', 'vg4', 'h1', 'u3', 'w3', 'w1', 'w3', 'u4', 'a1', 'a2', 'm1', 's3', 's1', 'g1', 'mg', 'a1', 'u4', 'u3', 'h1', 'vg4', 'vg3']],
 ];
 export class Pengawal extends Agent {
   constructor(i, badan, W) { super({ id: 'polis-' + (i + 1), nama: 'Pengawal ' + (i + 1), tugas: 'Pengawal polis', warna: '#2d5fc4' }, badan, W); this.lelaki = true; this.polis = 1; [this.pos0, this.yaw0, this.rute] = POS[i]; const n = NOD[this.pos0]; this.pos.set(n[0], 0, n[1]); badan.akar.rotation.y = this.yaw0; this.i = i; this.nampak = true; this.hormatT = 0; this.perjalanan = 'ronda'; }
@@ -38,6 +38,6 @@ export class Pengawal extends Agent {
 }
 export async function binaPengawal(W, sc, bil = POS.length) {
   const L = W.pengawal = [], fr = new T.Frustum(), m = new T.Matrix4(), bo = new T.Sphere(V(), 2.8);
-  for (const [j, i] of [0, 4, 3, 1, 2, 5].slice(0, bil).entries()) { const b = await Watak.cipta(`aset/${i % 2 ? 'polis2' : 'polis'}.vrm`, {}); b.akar.userData.sama = j > 0 && j !== 3; sc.add(b.akar); b.genggam.left = b.genggam.right = .22; const a = new Pengawal(i, b, W); a.maju(.02); b.vrm.springBoneManager?.reset(); for (let k = 0; k < 20; k++) b.maju(1 / 30); L.push(a); }
+  for (const [j, i] of [0, 5, 3, 1, 4, 2].slice(0, bil).entries()) { const b = await Watak.cipta(`aset/${i % 2 ? 'polis2' : 'polis'}.vrm`, {}); b.akar.userData.sama = j > 0 && j !== 3; sc.add(b.akar); b.genggam.left = b.genggam.right = .22; const a = new Pengawal(i, b, W); a.maju(.02); b.vrm.springBoneManager?.reset(); for (let k = 0; k < 20; k++) b.maju(1 / 30); L.push(a); }
   W.majuPengawal = (dt, cam, had) => { fr.setFromProjectionMatrix(m.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); for (const a of L) { bo.center.copy(a.pos); bo.center.y += 1; const n = a.pos.distanceToSquared(cam.position) < had * had && fr.intersectsSphere(bo); a.nampak = n; try { a.maju(dt); } catch (e) { console.error(a.nama, e); a.gen = null; } } };
 }
