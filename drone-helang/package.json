@@ -1,0 +1,1 @@
+{"name":"drone-helang","private":true,"type":"module","scripts":{"bina":"node alat/bungkus.mjs"},"devDependencies":{"esbuild":"^0.25.0","firebase":"^12.19.0","mp4-muxer":"^5.2.2","three":"0.180.0"}}

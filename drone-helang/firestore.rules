@@ -1,0 +1,27 @@
+rules_version = '2';
+// Kapabiliti: id dokumen = SHA-256(API key). Tiada senarai di peringkat atas, jadi tiada siapa boleh meneka atau menyemak drone lain.
+service cloud.firestore {
+  match /databases/{db}/documents {
+    match /drone/{id} {
+      function sah() { return id.matches('^[0-9a-f]{64}$'); }
+      function badan() { let d = request.resource.data; return d.keys().hasOnly(['nama', 'peranti', 'pada', 'keadaan']) && d.pada == request.time && (!('nama' in d) || (d.nama is string && d.nama.size() <= 80)) && (!('peranti' in d) || (d.peranti is string && d.peranti.size() <= 24)) && (!('keadaan' in d) || (d.keadaan is map && d.keadaan.size() <= 24)); }
+      allow get: if sah();
+      allow create, update: if sah() && badan();
+      allow list, delete: if false;
+      match /arahan/{a} {
+        allow read, delete: if sah();
+        allow create: if sah() && request.resource.data.keys().hasOnly(['jenis', 'data', 'pada']) && request.resource.data.pada == request.time && request.resource.data.jenis is string && request.resource.data.jenis.size() <= 20 && request.resource.data.data is map && request.resource.data.data.size() <= 8;
+        allow update: if false;
+      }
+      match /media/{m} {
+        function rekod() { let d = request.resource.data; return m.matches('^[0-9a-z-]{10,40}$') && d.keys().hasOnly(['jenis', 'w', 'h', 'saiz', 'pada', 'kecil', 'info', 'bahagian', 'siap', 'fps', 'tempoh']) && d.jenis in ['gambar', 'video'] && d.saiz is int && d.saiz < 2000000000 && d.pada is timestamp && d.kecil is string && d.kecil.size() <= 200000 && d.info is map && d.info.size() <= 10 && d.bahagian is int && d.bahagian <= 110; }
+        allow read, delete: if sah();
+        allow create, update: if sah() && rekod();
+        match /keping/{k} {
+          allow read, delete: if sah();
+          allow create, update: if sah() && k.matches('^[0-9]{4}$') && int(k) < 110 && request.resource.data.keys().hasOnly(['d']) && request.resource.data.d is bytes && request.resource.data.d.size() <= 900000 && exists(/databases/$(db)/documents/drone/$(id)/media/$(m));
+        }
+      }
+    }
+  }
+}

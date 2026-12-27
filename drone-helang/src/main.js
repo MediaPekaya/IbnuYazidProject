@@ -1,0 +1,155 @@
+import * as T from 'three';
+import { muatTekstur, buatBahan, VARIAN } from './bahan.js';
+import { Drone, Dok, muatKokpit } from './drone.js';
+import { Penerbangan, LANGKAH, MOD, letakGimbal, fov } from './terbang.js';
+import { Kawalan } from './kawalan.js';
+import { Dunia, CUACA } from './dunia.js';
+import { envDariImej } from './env.js';
+import { Pos, GAYA } from './pos.js';
+import { Enkoder, Pita, MUTU, FOTO, keBlob, kecilkan } from './rakam.js';
+import * as simpan from './simpan.js';
+import { Bunyi } from './bunyi.js';
+import { kanvasSkrin, skrinPenerbangan, masaTeks } from './skrin.js';
+import { binaStudio } from './studio.js';
+import { binaGaleri } from './galeri.js';
+import { binaApi } from './halapi.js';
+
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], kanvas = $('#k'), { clamp, lerp } = T.MathUtils, Q = new URLSearchParams(location.search);
+const ls = { get: (k, d) => { try { return JSON.parse(localStorage.getItem('hlx_' + k)) ?? d; } catch { return d; } }, set: (k, v) => { try { localStorage.setItem('hlx_' + k, JSON.stringify(v)); } catch { /* mod peribadi */ } } };
+let tM; export const mesej = (t, ms = 2600) => { const m = $('#mesej'); m.textContent = t; m.classList.add('on'); clearTimeout(tM); tM = setTimeout(() => m.classList.remove('on'), ms); };
+const sentuh = matchMedia('(pointer:coarse)').matches, ringan = Q.has('ringan') || (sentuh && (navigator.deviceMemory || 4) <= 8);
+const r = new T.WebGLRenderer({ canvas: kanvas, antialias: false, powerPreference: 'high-performance', stencil: false }); r.toneMapping = T.NoToneMapping; r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap; r.shadowMap.autoUpdate = false; r.info.autoReset = false;
+const pos = new Pos(r, { sampel: ringan ? 2 : 4 }), posK = new Pos(r, { sampel: 2 }); posK.kuatBloom = .04;
+const kam = new T.PerspectiveCamera(50, 16 / 9, .05, 9000), kamG = new T.PerspectiveCamera(41, 16 / 9, .03, 9000), kamO = new T.PerspectiveCamera(50, 16 / 9, .05, 20), bunyi = new Bunyi();
+const S = { hal: 'terbang', v: 'ekor', mutu: ls.get('mutu', '4k60'), sumber: ls.get('sumber', 'kamera'), rakam: null, sibuk: false, masa: 0, lampu: false, skala: 1, orb: { a: .7, b: .28, d: 2.4 }, ekor: { a: 0, b: .22, d: 1.75 }, kepala: { a: 0, b: -.17 }, vk: new T.Vector3(), ey: 0, tahap: 0 };
+let dunia, drone, dok, kokpit, terbang, kawal, studio, B;
+const muat = (f, t) => { $('#muatB').style.width = f * 100 + '%'; if (t) $('#muatT').textContent = t; };
+
+// ---------- kokpit: adegan berasingan, dilukis atas dunia ----------
+const adK = new T.Scene(), mK = new T.DirectionalLight('#fff', 2), skrinK = [];
+const rtSuap = new T.WebGLRenderTarget(960, 540, { type: T.HalfFloatType, samples: 2, generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter });
+rtSuap.texture.repeat.set(1, -1); rtSuap.texture.offset.set(0, 1);
+function siapKokpit() { adK.add(kokpit.g, mK, mK.target); skrinK[0] = kanvasSkrin(768, 456); skrinK[2] = kanvasSkrin(768, 456); [skrinK[0].t, rtSuap.texture, skrinK[2].t].forEach((t, i) => { const m = new T.MeshBasicMaterial({ map: t, toneMapped: false }); kokpit.skrin[i].material = m; if (i !== 1) m.color.setScalar(1.5); }); }
+const lukisSkrin = () => skrinPenerbangan(skrinK, terbang, { peta, L: dunia.L, dok: dunia.dok, rakam: S.rakam ? S.rakam.pita.n / 120 : -1 });
+let peta; function lukisPeta() { const n = 512, c = document.createElement('canvas'); c.width = c.height = n; const x = c.getContext('2d'), d = x.createImageData(n, n), s = dunia.N / n; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const k = (j * s | 0) * dunia.N + (i * s | 0), h = dunia.H[k], o = (j * n + i) * 4, l = .55 + (dunia.nrm[k * 4] / 255 + dunia.nrm[k * 4 + 2] / 255 - 1) * 1.1, g = dunia.hutan[k]; const q = h < 0 ? [10 + Math.max(0, 40 + h * 3), 62 + Math.max(0, 90 + h * 6), 92 + Math.max(0, 70 + h * 4)] : h < 2.4 ? [214, 196, 150] : [96 - g * 40 + h * .3, 124 - g * 34 + h * .25, 66 - g * 22 + h * .2]; for (let u = 0; u < 3; u++) d.data[o + u] = q[u] * (h < 0 ? 1 : .55 + l * .85); d.data[o + 3] = 255; } x.putImageData(d, 0, 0); peta = c; }
+
+// ---------- pandangan ----------
+const eul = new T.Euler(0, 0, 0, 'YXZ'), q1 = new T.Quaternion(), q2 = new T.Quaternion(), a1 = new T.Vector3(), a2 = new T.Vector3(), pI = new T.Vector3();
+const bungkus = a => Math.atan2(Math.sin(a), Math.cos(a));
+function langkahPandang(dt) { const f = terbang; S.vk.lerp(f.v, 1 - Math.exp(-dt * 5)); S.ey += bungkus(f.yaw - S.ey) * (1 - Math.exp(-dt * 3.2)); }
+function letakPandang(p) {
+  const f = terbang, v = S.v; if (v === 'gimbal') { letakGimbal(kam, { p, q: f.q, yaw: f.yaw, gy: f.gy, gp: f.gp, f: f.f, rpm: f.rpm }); return; } if (kam.near !== .05) { kam.near = .05; kam.updateProjectionMatrix(); }
+  if (v === 'kokpit') { eul.set(f.pitch * .55, f.yaw, f.roll * .55); q1.setFromEuler(eul); S.qK.copy(q1); eul.set(S.kepala.b, S.kepala.a, 0); q2.setFromEuler(eul); kamO.quaternion.copy(q2); kam.position.set(0, .05, -.05).applyQuaternion(q1).add(p); kam.quaternion.copy(q1).multiply(q2); setFov(kam, 70); return; }
+  if (v === 'ekor' || v === 'orbit') { const o = S[v], a = v === 'ekor' ? S.ey + o.a : o.a, d = o.d * (v === 'ekor' ? 1 + Math.min(.35, S.vk.length() * .012) : 1); kam.position.set(Math.sin(a) * Math.cos(o.b) * d, Math.sin(o.b) * d, Math.cos(a) * Math.cos(o.b) * d).add(p); if (v === 'ekor') kam.position.addScaledVector(S.vk, -.022); const g = dunia.arasDrone(kam.position.x, kam.position.z) + .12; if (kam.position.y < g) kam.position.y = g; a1.copy(p); a1.y += .02 * o.d; kam.lookAt(a1); setFov(kam, 44); return; }
+  a1.set(dunia.dok.x - 5.2, dunia.dok.y + 1.7, dunia.dok.z + 6.4); kam.position.copy(a1); kam.lookAt(p); const d = a1.distanceTo(p); setFov(kam, clamp(T.MathUtils.radToDeg(2 * Math.atan(1.3 / d)) * 1.9, 3.2, 50));
+}
+const setFov = (c, f) => { if (Math.abs(c.fov - f) > .001) { c.fov = f; c.updateProjectionMatrix(); } };
+const setAspek = (c, a) => { if (Math.abs(c.aspect - a) > 1e-4) { c.aspect = a; c.updateProjectionMatrix(); } };
+
+// ---------- lukisan ----------
+let jBayang = 32;
+function bayang(p) { const h = Math.max(0, terbang.p.y - dunia.aras(p.x, p.z)); const j = h < 1.6 && S.v !== 'tanah' ? 12 : h < 14 ? 34 : h < 50 ? 80 : 170; if (j > jBayang || j < jBayang * .7) jBayang = j; kamG.getWorldDirection(a2); a2.y = 0; a1.copy(p); a1.y = p.y - Math.min(h, 60); a1.addScaledVector(a2, jBayang * .5 * (jBayang > 12 ? 1 : 0)); dunia.fokus(a1, jBayang); r.shadowMap.needsUpdate = true; }
+function lukisDunia(c, t, dlmKokpit) { drone.g.visible = !dlmKokpit; c.updateMatrixWorld(); dunia.tapis(c); r.setRenderTarget(t); r.setClearColor(0, 1); r.clear(); r.render(dunia.scene, c); drone.g.visible = true;
+  if (dlmKokpit) { adK.environment = dunia.scene.environment; adK.environmentIntensity = dunia.scene.environmentIntensity * .8; q2.copy(S.qK).invert(); adK.environmentRotation.setFromQuaternion(q2); mK.color.copy(dunia.matahari.color); mK.intensity = dunia.matahari.intensity * .55; mK.position.copy(dunia.U.arahM.value).applyQuaternion(q2).multiplyScalar(5); kamO.fov = c.fov; kamO.aspect = c.aspect; kamO.view = c.view; kamO.updateProjectionMatrix(); const a = r.autoClear; r.autoClear = false; r.clearDepth(); r.render(adK, kamO); r.autoClear = a; } }
+const getar = (c, w, h) => (x, y) => { if (x == null) c.clearViewOffset(); else c.setViewOffset(w, h, x, y, w, h); };
+S.qK = new T.Quaternion();
+function hidupkan(dt, p, q, o) { drone.g.position.copy(p); drone.g.quaternion.copy(q); eul.setFromQuaternion(q, 'YXZ'); drone.gerak(dt, { laju: o.rpm, gy: o.gy, gp: o.gp - eul.x, gr: -eul.z, lampu: o.lampu, malam: CUACA[dunia.cuaca].malam, masa: o.masa }); dok.set(o.pintu); dunia.setMasa(o.masa); drone.g.updateMatrixWorld(true); dok.g.updateMatrixWorld(true); }
+function suaikan() { const w = innerWidth, h = innerHeight, d = Math.min(devicePixelRatio || 1, ringan ? 1.5 : 2) * S.skala; const W = Math.round(w * d), H = Math.round(h * d); if (kanvas.width !== W || kanvas.height !== H) { r.setPixelRatio(1); r.setSize(W, H, false); } }
+
+// ---------- gelung utama ----------
+let lalu = 0, baki = 0, kira = Q.has('uji') ? 9 : 0, tele = 0; const FP = { t: 0, n: 0, laju: 0 };
+const kosong = { maju: 0, kanan: 0, naik: 0, pusing: 0, gp: 0, gy: 0, zum: 0 };
+function seret() {
+  const [x, y, z] = kawal.ambilSeret(); const v = S.v, k = .0042; if (S.hal === 'studio') { studio.seret(x, y, z); return [0, 0]; }
+  if (v === 'gimbal') { if (z) terbang.fS = clamp(terbang.fS * Math.exp(z * 1.4), 18, 240); const s = 24 / terbang.f; terbang.gp = clamp(terbang.gp - y * k * .55 * s, -1.571, .61); terbang.yaw -= x * k * .55 * s; if (x || y) terbang.kunciPandang = null; }
+  else if (v === 'kokpit') { S.kepala.a -= x * k * .7; S.kepala.b = clamp(S.kepala.b - y * k * .7, -1.3, 1.4); if (z) terbang.fS = clamp(terbang.fS * Math.exp(z * 1.4), 18, 240); }
+  else if (S[v]) { const o = S[v]; o.a -= x * k; o.b = clamp(o.b + y * k, -.75, 1.5); o.d = clamp(o.d * Math.exp(-z * 1.4), .55, 60); }
+}
+function majukan(dt, k) { terbang.langkah(k); S.masa += dt; langkahPandang(dt); if (S.rakam) rekod(); }
+const gelung = t => { requestAnimationFrame(gelung); bingkai(t); };
+function bingkai(t) {
+  if (S.sibuk) { lalu = t; return; } const dt = Math.min(.1, (t - lalu) / 1000 || .016); lalu = t; suaikan(); r.info.reset(); seret();
+  if (S.hal === 'studio') { studio.lukis(dt, kanvas.width, kanvas.height); bunyi.kini(studio.laju, 2); return; } if (S.hal !== 'terbang') { bunyi.kini(0, 1); if (terbang.terbang) { baki += dt; while (baki >= LANGKAH) { baki -= LANGKAH; majukan(LANGKAH, kosong); } } return; }
+  baki += dt; while (baki >= LANGKAH) { baki -= LANGKAH; majukan(LANGKAH, kawal.baca(LANGKAH)); }
+  pI.lerpVectors(terbang.p0, terbang.p, baki / LANGKAH); hidupkan(dt, pI, terbang.q, { rpm: terbang.rpm, gy: terbang.gy, gp: terbang.gp, pintu: terbang.pintu, lampu: S.lampu, masa: S.masa + baki });
+  letakGimbal(kamG, { p: pI, q: terbang.q, yaw: terbang.yaw, gy: terbang.gy, gp: terbang.gp, f: terbang.f, rpm: terbang.rpm }); setAspek(kamG, 16 / 9); setAspek(kam, kanvas.width / kanvas.height); letakPandang(pI); if (S.tahap < 2 || kira % 2 === 0) bayang(pI);
+  const dk = S.v === 'kokpit', pip = S.v !== 'gimbal' && !dk; kira++;
+  if (dk && kira % (ringan ? 4 : 2) === 0) { lukisDunia(kamG, rtSuap, false); } if (dk && kira % 5 === 0) lukisSkrin();
+  pos.jalan(kanvas.width, kanvas.height, u => lukisDunia(kam, u, dk), { biji: kira });
+  if (pip) { const b = pipKotak(); if (b) { r.setViewport(b.x, b.y, b.w, b.h); r.setScissor(b.x, b.y, b.w, b.h); r.setScissorTest(true); posK.ev = pos.ev; posK.gaya = pos.gaya; if (kira % (ringan || S.tahap ? 4 : 2) === 0 || !posK.kini) posK.jalan(ringan ? 480 : 640, ringan ? 270 : 360, u => lukisDunia(kamG, u, false), { biji: kira }); else posK.laku(posK.mA, null); r.setScissorTest(false); r.setViewport(0, 0, kanvas.width, kanvas.height); } }
+  bunyi.kini(terbang.rpm, dk || S.v === 'gimbal' ? .6 : kam.position.distanceTo(pI), terbang.v.length()); if (t - tele > 90) { tele = t; telemetri(); } ukur(dt);
+}
+function pipKotak() { const e = $('#pip'), b = e.getBoundingClientRect(); if (b.width < 10) return null; const s = kanvas.width / innerWidth; return { x: Math.round(b.left * s), y: Math.round((innerHeight - b.bottom) * s), w: Math.round(b.width * s), h: Math.round(b.height * s) }; }
+function ukur(dt) { FP.t += dt; FP.n++; if (FP.t < 1.5) return; const m = FP.t / FP.n * 1000; FP.fps = 1000 / m; FP.t = FP.n = 0; if (Q.has('uji')) return; if (m > 21 && S.skala <= .55 && S.tahap < 2) { S.tahap++; if (S.tahap === 1) pos.sampel = 2; else { const h = dunia.matahari.shadow; h.mapSize.set(1536, 1536); h.map && h.map.dispose(); h.map = null; } }
+  if (m > 19.5 && S.skala > .5) { S.skala = Math.max(.5, S.skala * .86); FP.laju = 0; } else if (m < 17.4 && S.skala < 1) { if (++FP.laju > 5) { S.skala = Math.min(1, S.skala * 1.08); FP.laju = 0; } } }
+function telemetri() { const f = terbang, tg = f.p.y - f.rumah.y; $('#tT').textContent = Math.max(0, tg).toFixed(1); $('#tL').textContent = (Math.hypot(f.v.x, f.v.y, f.v.z) * 3.6).toFixed(0); $('#tJ').textContent = Math.hypot(f.p.x - f.rumah.x, f.p.z - f.rumah.z).toFixed(0); $('#tF').textContent = f.f.toFixed(0); $('#tB').textContent = f.bateri.toFixed(0); const n = { dok: 'Berlepas', tanah: 'Berlepas', hidup: 'Menghidupkan', mendarat: 'Mendarat', pulang: 'Sedang pulang', terbang: 'Mendarat' }[f.keadaan]; if ($('#bNaik').textContent !== n) $('#bNaik').textContent = n; document.body.classList.toggle('terbang', f.terbang); if (S.rakam) $('#recT').textContent = masaTeks(S.rakam.pita.n / 120); api && api.telemetri(); }
+
+// ---------- rakaman: rekod keadaan 120 Hz, kemudian jana setiap bingkai pada resolusi penuh ----------
+const buf = new Float32Array(Pita.N); const HADTEMPOH = 300;
+function rekod() { const f = terbang; letakPandang(f.p); const c = kam; buf.set([f.p.x, f.p.y, f.p.z, f.q.x, f.q.y, f.q.z, f.q.w, f.yaw, f.gy, f.gp, f.f, f.rpm, f.pintu, S.lampu ? 1 : 0, S.masa - S.rakam.m0, c.position.x, c.position.y, c.position.z, c.quaternion.x, c.quaternion.y, c.quaternion.z, c.quaternion.w, c.fov, S.v === 'kokpit' ? 1 : 0, kamO.quaternion.x, kamO.quaternion.y, kamO.quaternion.z, kamO.quaternion.w, 0, 0]); S.rakam.pita.tambah(buf); if (S.rakam.pita.n >= HADTEMPOH * 120) setTimeout(hentiRakam); }
+export function mulaRakam(m) { if (S.rakam || S.sibuk) return; if (m && MUTU[m]) setMutu(m); if (typeof VideoEncoder === 'undefined') { mesej('Pelayar ini tidak boleh merakam. Guna Chrome, Edge atau Safari terbaru.', 5000); return; } S.rakam = { pita: new Pita(), m0: S.masa, mutu: S.mutu, sumber: S.v === 'gimbal' ? 'kamera' : S.sumber }; $('#rec').hidden = false; $('#recM').textContent = MUTU[S.mutu].nama; $('#bRakam').classList.add('on'); }
+export async function hentiRakam() { const k = S.rakam; if (!k) return null; S.rakam = null; $('#rec').hidden = true; $('#bRakam').classList.remove('on'); if (k.pita.n < 24) { mesej('Rakaman terlalu pendek.'); return null; } return janaVideo(k); }
+async function janaVideo(k) {
+  const m = MUTU[k.mutu], n = Math.max(1, Math.floor(k.pita.n / 120 * m.fps)); let enk; S.sibuk = true; S.batal = false; document.body.classList.add('sibuk'); $('#jana').hidden = false; $('#janaT').textContent = `Menjana video ${m.nama}`; $('#janaB').style.width = 0; $('#janaP').textContent = `${n} bingkai`;
+  const simp = { cuaca: dunia.cuaca }, o = new Float32Array(Pita.N), p = new T.Vector3(), q = new T.Quaternion(), c = new T.PerspectiveCamera(40, m.w / m.h, .03, 9000); let hasil = null;
+  try {
+    enk = await Enkoder.mula(m); r.setPixelRatio(1); r.setSize(m.w, m.h, false); const t0 = performance.now();
+    for (let i = 0; i < n; i++) {
+      if (S.batal) throw 'batal'; k.pita.baca(Math.round(i * 120 / m.fps), o); p.set(o[0], o[1], o[2]); q.set(o[3], o[4], o[5], o[6]); hidupkan(1 / m.fps, p, q, { rpm: o[11], gy: o[8], gp: o[9], pintu: o[12], lampu: o[13] > .5, masa: k.m0 + o[14] });
+      letakGimbal(kamG, { p, q, yaw: o[7], gy: o[8], gp: o[9], f: o[10], rpm: o[11] }); let dk = false; if (k.sumber === 'kamera') { c.position.copy(kamG.position); c.quaternion.copy(kamG.quaternion); c.near = kamG.near; setFov(c, kamG.fov); c.updateProjectionMatrix(); } else { c.position.set(o[15], o[16], o[17]); c.quaternion.set(o[18], o[19], o[20], o[21]); setFov(c, o[22]); dk = o[23] > .5; if (dk) { kamO.quaternion.set(o[24], o[25], o[26], o[27]); S.qK.copy(kamO.quaternion).invert().premultiply(c.quaternion); if (i % 2 === 0) lukisDunia(kamG, rtSuap, false); } }
+      bayang(p); pos.jalan(m.w, m.h, u => lukisDunia(c, u, dk), { biji: i }); await enk.bingkai(kanvas);
+      if (i % 6 === 5) { const f = (i + 1) / n, s = (performance.now() - t0) / 1000; $('#janaB').style.width = f * 100 + '%'; $('#janaP').textContent = `${i + 1} daripada ${n} bingkai, lagi ${masaTeks(s / f - s)}`; await new Promise(a => setTimeout(a)); }
+    }
+    c.aspect = 16 / 9; const kecil = await kecilkan(kanvas); $('#janaP').textContent = 'Menyimpan'; const h = await enk.tamat(); enk = null; hasil = await simpan.simpan({ jenis: 'video', kecil, ...h, info: infoMedia(k.sumber) }); setAkhir(kecil); mesej(`Video ${m.nama} disimpan dalam galeri.`); api && api.media(hasil);
+  } catch (e) { if (enk) await enk.batal(); if (e !== 'batal') { console.error(e); mesej('Video gagal dijana: ' + (e.message || e), 6000); } else mesej('Video dibatalkan.'); }
+  S.sibuk = false; document.body.classList.remove('sibuk'); $('#jana').hidden = true; pos.lupus(); suaikan(); return hasil;
+}
+const infoMedia = s => ({ x: +terbang.p.x.toFixed(1), y: +(terbang.p.y - terbang.rumah.y).toFixed(1), z: +terbang.p.z.toFixed(1), f: Math.round(terbang.f), cuaca: CUACA[dunia.cuaca].nama, sumber: s });
+export async function ambilGambar() {
+  if (S.sibuk) return null; S.sibuk = true; bunyi.klik(); $('#pip').animate && document.body.animate([{ filter: 'brightness(1.9)' }, { filter: 'none' }], 240); let hasil = null;
+  try { const { w, h } = FOTO; r.setPixelRatio(1); r.setSize(w, h, false); hidupkan(0, terbang.p, terbang.q, { rpm: terbang.rpm, gy: terbang.gy, gp: terbang.gp, pintu: terbang.pintu, lampu: S.lampu, masa: S.masa }); const skrin = S.sumber === 'skrin' && S.v !== 'gimbal', c = skrin ? kam : kamG; if (skrin) { setAspek(kam, w / h); letakPandang(terbang.p); } else letakGimbal(kamG, { p: terbang.p, q: terbang.q, yaw: terbang.yaw, gy: terbang.gy, gp: terbang.gp, f: terbang.f, rpm: terbang.rpm }); setAspek(c, w / h); bayang(terbang.p);
+    pos.jalan(w, h, u => lukisDunia(c, u, skrin && S.v === 'kokpit'), { kumpul: ringan ? 4 : 10, getar: getar(c, w, h), biji: kira }); const [blob, kecil] = await Promise.all([keBlob(kanvas), kecilkan(kanvas)]); hasil = await simpan.simpan({ jenis: 'gambar', blob, kecil, w, h, saiz: blob.size, info: infoMedia(skrin ? 'skrin' : 'kamera') }); setAkhir(kecil); mesej('Gambar 4K disimpan dalam galeri.'); api && api.media(hasil);
+  } catch (e) { console.error(e); mesej('Gambar gagal diambil: ' + (e.message || e), 5000); } S.sibuk = false; pos.lupus(); suaikan(); return hasil;
+}
+let uA; const setAkhir = b => { if (uA) URL.revokeObjectURL(uA); uA = b ? URL.createObjectURL(b) : ''; $('#bAkhir').style.backgroundImage = b ? `url(${uA})` : ''; };
+
+// ---------- antara muka ----------
+export function setPandang(v) { S.v = v; $$('#pandang button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); $('#pip').style.display = v === 'gimbal' || v === 'kokpit' ? 'none' : ''; if (v === 'orbit') S.orb.d = clamp(S.orb.d, .8, 40); ls.set('v', v); panduan(); }
+S.orbit = S.orb;
+function setMutu(m) { S.mutu = m; ls.set('mutu', m); $$('#mutu button').forEach(b => b.classList.toggle('on', b.dataset.m === m)); }
+function panduan() { const k = (...a) => a.map(q => `<kbd>${q}</kbd>`).join(''); $('#kunci').innerHTML = [`${k('W', 'A', 'S', 'D')} atau ${k('↑', '←', '↓', '→')} gerak`, `${k('Q', 'E')} pusing &nbsp; ${k('Space', 'Shift')} naik, turun`, `${S.v === 'gimbal' ? 'Seret tetikus: halakan kamera' : S.v === 'kokpit' ? 'Seret tetikus: toleh kepala' : 'Seret tetikus: pusing 360°'}, roda: ${S.v === 'ekor' || S.v === 'orbit' ? 'dekat, jauh' : 'zum'}`, `${k('F')} gambar &nbsp; ${k('R')} rakam &nbsp; ${k('V')} tukar pandangan`, `${k('T')} naik, mendarat &nbsp; ${k('H')} pulang &nbsp; ${k('L')} lampu`].join('<br>'); }
+const VS = ['kokpit', 'gimbal', 'ekor', 'orbit', 'tanah'];
+function aksi(a) { if (S.hal !== 'terbang' || S.sibuk) return; bunyi.mula(); const f = terbang; ({ rakam: () => S.rakam ? hentiRakam() : mulaRakam(), gambar: () => ambilGambar(), pandangan: () => setPandang(VS[(VS.indexOf(S.v) + 1) % 5]), pulang: () => f.pulang(), naikturun: () => f.terbang ? f.mendarat() : f.naik(), lampu: () => { S.lampu = !S.lampu; }, tengah: () => { f.gp = f.gy = 0; S.kepala.a = 0; S.kepala.b = -.17; S.ekor.a = 0; S.ekor.b = .24; f.kunciPandang = null; }, mod: () => { const m = Object.keys(MOD); f.mod = m[(m.indexOf(f.mod) + 1) % m.length]; $('#bMod').textContent = MOD[f.mod].nama; } }[a] || (() => { const i = 'p1p2p3p4p5'.indexOf(a); if (/^p\d$/.test(a)) setPandang(VS[i / 2]); }))(); }
+export function pergiHal(h) { if (!['terbang', 'studio', 'galeri', 'api'].includes(h)) h = 'terbang'; if (S.rakam && h !== 'terbang') { mesej('Hentikan rakaman dahulu.'); return; } if (S.hal === 'studio' && h !== 'studio') studio.tutup(); S.hal = h; document.body.dataset.hal = h; $$('#tab button').forEach(b => b.classList.toggle('on', b.dataset.h === h)); if (location.hash.slice(1) !== h) history.replaceState(null, '', '#' + h); if (h === 'studio') studio.buka(); if (h === 'galeri') galeri.papar(); if (h === 'api') halApi.papar(); pos.lupus(); posK.lupus(); }
+let galeri, halApi, api;
+function pilihan(id, O, nilai, f, nama = o => o.nama) { const e = $(id); e.innerHTML = Object.entries(O).map(([k, o]) => `<button data-k="${k}">${nama(o)}</button>`).join(''); const s = k => [...e.children].forEach(b => b.classList.toggle('on', b.dataset.k === k)); e.onclick = v => { const k = v.target.dataset.k; if (k) { s(k); f(k); } }; s(nilai); }
+function pasangUI() {
+  $('#tab').onclick = e => e.target.dataset.h && pergiHal(e.target.dataset.h); $('.jenama').onclick = e => { e.preventDefault(); pergiHal('terbang'); }; addEventListener('hashchange', () => pergiHal(location.hash.slice(1)));
+  $('#pandang').onclick = e => { const b = e.target.closest('button'); b && setPandang(b.dataset.v); }; $('#mutu').onclick = e => e.target.dataset.m && !S.rakam && setMutu(e.target.dataset.m); $('#bGambar').onclick = () => aksi('gambar'); $('#bRakam').onclick = () => aksi('rakam'); $('#bAkhir').onclick = () => pergiHal('galeri'); $('#bNaik').onclick = () => aksi('naikturun'); $('#bPulang').onclick = () => aksi('pulang'); $('#bMod').onclick = () => aksi('mod'); $('#janaX').onclick = () => { S.batal = true; };
+  $$('#hud button').forEach(b => b.addEventListener('pointerup', () => b.blur())); $('#bTetapan').onclick = () => { $('#tetapan').hidden = !$('#tetapan').hidden; }; $('[data-tutup]').onclick = () => { $('#tetapan').hidden = true; };
+  pilihan('#cuaca', CUACA, dunia.cuaca, async k => { await setCuaca(k); }); pilihan('#gaya', GAYA, pos.gaya, k => { pos.gaya = k; ls.set('gaya', k); });
+  const ev = $('#ev'); S.evU = ls.get('ev', 0); ev.value = S.evU; const sE = () => { S.evU = +ev.value; $('#evO').textContent = (S.evU > 0 ? '+' : '') + S.evU.toFixed(1); pos.ev = CUACA[dunia.cuaca].dedah + S.evU; ls.set('ev', S.evU); }; ev.oninput = sE; sE();
+  const sS = s => { S.sumber = s; ls.set('sumber', s); $$('#sumber button').forEach(b => b.classList.toggle('on', b.dataset.s === s)); }; $('#sumber').onclick = e => e.target.dataset.s && sS(e.target.dataset.s); sS(S.sumber); $('#sGrid').onchange = e => $('#kisi').classList.toggle('on', e.target.checked); $('#sBunyi').onchange = e => { bunyi.senyap = !e.target.checked; };
+  for (const [id, n] of [['#kKiri', 'kiri'], ['#kKanan', 'kanan']]) { const e = $(id), i = e.firstElementChild; let pid = null; const g = v => { const b = e.getBoundingClientRect(); let x = (v.clientX - b.left) / b.width * 2 - 1, y = (v.clientY - b.top) / b.height * 2 - 1; const l = Math.max(1, Math.hypot(x, y)); x /= l; y /= l; i.style.transform = `translate(${x * 38}px,${y * 38}px)`; kawal.kayu[n] = [Math.sign(x) * x * x, -Math.sign(y) * y * y]; }; e.onpointerdown = v => { pid = v.pointerId; e.setPointerCapture(pid); bunyi.mula(); if (!terbang.terbang) terbang.naik(); g(v); }; e.onpointermove = v => { if (v.pointerId === pid) g(v); }; e.onpointerup = e.onpointercancel = () => { pid = null; kawal.kayu[n] = [0, 0]; i.style.transform = ''; }; }
+  addEventListener('resize', suaikan); setMutu(S.mutu); setPandang(ls.get('v', 'ekor')); $('#bMod').textContent = MOD[terbang.mod].nama;
+}
+export async function setCuaca(k) { if (!CUACA[k]) return; await dunia.setCuaca(k); ls.set('cuaca', k); pos.ev = CUACA[k].dedah + (S.evU || 0); S.lampu = CUACA[k].malam > .5; }
+
+(async () => {
+  try {
+    const asas = './'; dunia = new Dunia(r, { asas, ringan }); const pT = muatTekstur(asas, ringan ? 4 : 12); muat(.04, 'Memuatkan pulau');
+    await dunia.muat(f => muat(.04 + f * .5)); muat(.56, 'Memasang drone'); B = buatBahan(await pT, { ringan }); [drone, dok, kokpit] = await Promise.all([Drone.muat(asas, B, { ringan }), Dok.muat(asas, B), muatKokpit(asas, B)]); muat(.86, 'Memanaskan motor');
+    for (const n of ['Cat', 'Karbon', 'Emas', 'Titan', 'Mutiara', 'Gelap', 'CatGelap', 'KacaHitam', 'Getah', 'Bilah']) { /* bahan drone tidak berkabus: sentiasa dekat */ B[n].envMapIntensity = 1; }
+    dunia.scene.add(drone.g, dok.g); dok.g.position.copy(dunia.dok); const rumah = dunia.dok.clone(); rumah.y += Dok.TINGGI; terbang = new Penerbangan({ aras: (x, z) => dunia.arasDrone(x, z), langgar: (p, j, k) => dunia.langgar(p, j, k), rumah, rumahYaw: 0, had: 1500, siling: 420 }); S.ey = 0; terbang.acara = a => { if (a === 'dok') mesej('Drone sudah berada di dok.'); };
+    const g = ls.get('gaya', 'sinema'); pos.gaya = GAYA[g] ? g : 'sinema'; const c = ls.get('cuaca', 'petang'); if (c !== 'petang' && CUACA[c]) await setCuaca(c); else pos.ev = CUACA.petang.dedah;
+    kawal = new Kawalan(kanvas, { aksi, aktif: () => !S.sibuk && (S.hal === 'terbang' || S.hal === 'studio') }); siapKokpit(); lukisPeta(); await document.fonts.load('500 20px Saira').catch(() => {});
+    const V = ls.get('varian', 'obsidian'); B.set(V, ls.get('led', null)); studio = await binaStudio({ r, pos, drone, dok, B, ls, asas, $, $$, dunia, VARIAN, ringan, env: envDariImej }); pasangUI(); const x = { r, S, mesej, simpan, ls, $, terbang, mulaRakam, hentiRakam, ambilGambar, setPandang, setCuaca, masaTeks, dunia };
+    x.pergiHal = pergiHal; halApi = binaApi(x); api = halApi.api; x.awan = halApi.awan; galeri = binaGaleri(x); const L = (await simpan.senarai())[0]; if (L) setAkhir(L.kecil); muat(.95, 'Hampir siap'); window.HLX = Object.assign(x, { drone, dok, kokpit, kawal, pos, kam, kamG, FP, B, studio, galeri, halApi, fov, bingkai, majukan, lukisDunia, MUTU, FOTO, hidupkan });
+    suaikan(); hidupkan(0, terbang.p, terbang.q, { rpm: 0, gy: 0, gp: 0, pintu: 1, masa: 0 }); pergiHal(location.hash.slice(1) || 'terbang'); if (!Q.has('uji')) requestAnimationFrame(gelung); requestAnimationFrame(() => requestAnimationFrame(() => { muat(1); $('#muat').classList.add('x'); setTimeout(() => $('#muat').remove(), 900); window.SEDIA = true; }));
+  } catch (e) { console.error(e); $('#muatT').textContent = 'Tidak dapat dibuka: ' + (e.message || e); }
+})();
+// terima media yang dirakam di bandar AI (tetingkap ini dibuka oleh SDK)
+if (Q.has('terima') && window.opener) { addEventListener('message', async e => { const m = e.data; if (e.source !== window.opener || !m || m.helang !== 'media' || !(m.blob instanceof Blob) || !/^(video\/mp4|image\/jpeg)$/.test(m.blob.type || m.jenisFail) || !/^[0-9a-z-]{10,40}$/.test(m.r.id)) return; const r = m.r, n = q => Number(q) || 0; try { await simpan.simpan({ id: r.id, pada: n(r.pada), jenis: r.jenis === 'video' ? 'video' : 'gambar', w: n(r.w), h: n(r.h), fps: n(r.fps), tempoh: n(r.tempoh), saiz: m.blob.size, kecil: r.kecil instanceof Blob ? r.kecil : null, info: { sumber: 'bandar' }, blob: m.blob.slice(0, m.blob.size, r.jenis === 'video' ? 'video/mp4' : 'image/jpeg') }); e.source.postMessage({ helang: 'diterima', id: r.id }, e.origin); mesej('Media dari bandar disimpan.'); } catch (x) { mesej('Media tidak dapat disimpan: ' + x.message, 5000); } }); window.opener.postMessage({ helang: 'sedia' }, '*'); }
+// kemas kini sendiri
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+{ let v; const semak = async () => { try { const j = await (await fetch('version.json', { cache: 'no-store' })).json(); if (v && j.v !== v && !S.rakam && !S.sibuk && !(terbang && terbang.terbang)) location.reload(); v = v || j.v; } catch { /* luar talian */ } }; semak(); setInterval(semak, 60000); }

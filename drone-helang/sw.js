@@ -1,0 +1,4 @@
+// Cache aset besar supaya aplikasi dibuka pantas; kod sentiasa ambil yang terbaharu dahulu.
+const N = 'helang-1';
+self.addEventListener('install', () => self.skipWaiting()); self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(q => q !== N).map(q => caches.delete(q)))).then(() => clients.claim())));
+self.addEventListener('fetch', e => { const u = new URL(e.request.url); if (e.request.method !== 'GET' || u.origin !== location.origin || u.pathname === '/version.json') return; const segar = () => fetch(e.request).then(r => { if (r.ok) { const c = r.clone(); caches.open(N).then(k => k.put(e.request, c)).catch(() => {}); } return r; }); e.respondWith(u.pathname.startsWith('/aset/') ? caches.match(e.request).then(r => { const f = segar(); if (r) { f.catch(() => {}); return r; } return f; }) : segar().catch(() => caches.match(e.request).then(r => r || Response.error()))); });

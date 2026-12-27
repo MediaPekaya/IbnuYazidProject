@@ -1,0 +1,5 @@
+import * as T from 'three';
+export function envDariImej(r, b) { // imej bernada -> HDR -> PMREM
+  const t = new T.Texture(b); t.flipY = false; t.colorSpace = T.NoColorSpace; t.minFilter = T.LinearFilter; t.generateMipmaps = false; t.needsUpdate = true; const rt = new T.WebGLRenderTarget(b.width, b.height, { type: T.HalfFloatType, depthBuffer: false }), m = new T.ShaderMaterial({ uniforms: { t: { value: t } }, depthTest: false, depthWrite: false, toneMapped: false, vertexShader: 'varying vec2 u; void main(){ u = uv; gl_Position = vec4(position.xy, 0., 1.); }', fragmentShader: 'varying vec2 u; uniform sampler2D t; void main(){ vec3 c = pow(texture2D(t, vec2(u.x, 1. - u.y)).rgb, vec3(2.2)); c = min(c, vec3(.985)); gl_FragColor = vec4(c / (1. - c), 1.); }' }), q = new T.Mesh(new T.PlaneGeometry(2, 2), m); q.frustumCulled = false;
+  const a = r.getRenderTarget(); r.setRenderTarget(rt); r.render(q, new T.OrthographicCamera(-1, 1, 1, -1, 0, 1)); r.setRenderTarget(a); rt.texture.mapping = T.EquirectangularReflectionMapping; const p = new T.PMREMGenerator(r), e = p.fromEquirectangular(rt.texture); p.dispose(); rt.dispose(); t.dispose(); m.dispose(); return e;
+}

@@ -1,0 +1,5 @@
+node_modules
+alat/_binaan
+__pycache__
+.firebase
+*.log

@@ -1,0 +1,3 @@
+// HELANG X SDK: letak drone dalam mana-mana bandar three.js. Gunakan THREE yang sama dengan bandar.
+export async function pasangDrone(o) { if (!o || !o.THREE || !o.scene || !o.renderer || !o.camera) throw new Error('pasangDrone perlukan THREE, scene, renderer dan camera.'); if (+o.THREE.REVISION < 160) throw new Error('HELANG X perlukan three.js r160 atau lebih baharu.'); globalThis.__HELANG_THREE = o.THREE; const { Pasang } = await import('./sdk-inti.js'); return Pasang.bina({ asas: new URL('./', import.meta.url).href, ...o }); }
+export async function klien(kunci) { return (await import('./klien.js')).klien(kunci); }
