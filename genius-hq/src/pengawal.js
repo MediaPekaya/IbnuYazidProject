@@ -38,6 +38,6 @@ export class Pengawal extends Agent {
 }
 export async function binaPengawal(W, sc, bil = POS.length) {
   const L = W.pengawal = [], fr = new T.Frustum(), m = new T.Matrix4(), bo = new T.Sphere(V(), 2.8);
-  for (const i of [0, 4, 3, 1, 2, 5].slice(0, bil)) { const b = await Watak.cipta(`aset/${i % 2 ? 'polis2' : 'polis'}.vrm`, {}); sc.add(b.akar); b.genggam.left = b.genggam.right = .22; const a = new Pengawal(i, b, W); a.maju(.02); b.vrm.springBoneManager?.reset(); for (let k = 0; k < 20; k++) b.maju(1 / 30); L.push(a); }
+  for (const [j, i] of [0, 4, 3, 1, 2, 5].slice(0, bil).entries()) { const b = await Watak.cipta(`aset/${i % 2 ? 'polis2' : 'polis'}.vrm`, {}); b.akar.userData.sama = j > 0 && j !== 3; sc.add(b.akar); b.genggam.left = b.genggam.right = .22; const a = new Pengawal(i, b, W); a.maju(.02); b.vrm.springBoneManager?.reset(); for (let k = 0; k < 20; k++) b.maju(1 / 30); L.push(a); }
   W.majuPengawal = (dt, cam, had) => { fr.setFromProjectionMatrix(m.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); for (const a of L) { bo.center.copy(a.pos); bo.center.y += 1; const n = a.pos.distanceToSquared(cam.position) < had * had && fr.intersectsSphere(bo); a.nampak = n; try { a.maju(dt); } catch (e) { console.error(a.nama, e); a.gen = null; } } };
 }

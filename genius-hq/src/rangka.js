@@ -10,6 +10,10 @@ const TINGGI_PINGGANG = 0.86; // semua watak diskala supaya kerusi & meja muat
 export const KLIP = {};
 const fail = {};
 const muat = new GLTFLoader(); muat.register(p => new VRMLoaderPlugin(p));
+// watak yang guna fail sama berkongsi gambar dan bentuk, jadi sepuluh orang pun memori hampir sama dengan seorang
+const TEKSTUR = {}, BENTUK = {}, dikongsi = new WeakSet();
+muat.register(p => ({ name: 'KONGSI_TEKSTUR', loadTexture(i) { const k = p.options.path + '#' + i; return TEKSTUR[k] ??= p.loadTextureImage(i, p.json.textures[i].source, p.textureLoader).then(t => { if (t) dikongsi.add(t); return t; }); } }));
+const kongsiBentuk = (url, akar) => { let i = 0; akar.traverse(o => { if (!o.isMesh) return; const k = url + '#' + i++, g = BENTUK[k]; if (g) { if (g !== o.geometry) o.geometry.dispose(); o.geometry = g; } else { BENTUK[k] = o.geometry; dikongsi.add(o.geometry); } }); };
 
 function nyahkod(s) { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new Int16Array(u.buffer); }
 export async function muatGerak(url) {
@@ -77,10 +81,12 @@ function hiasKain(m, kibar, stokin, warna, pinggang, labuh, selimut) {
 const TALI = [['#2a2438', '#f0c766'], ['#7a4326', '#f3e3c2'], ['#e8b4a0', '#fff4ee'], ['#c9ced9', '#22304d'], ['#1f5b52', '#f6e7b8'], ['#8f2f45', '#ffe9ef']]; let noJam = 0, jamTek = null;
 function mukaJam() { if (jamTek) return jamTek; const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 128, 128); x.translate(64, 64); x.strokeStyle = '#3a3454'; x.lineCap = 'round'; for (let i = 0; i < 12; i++) { x.lineWidth = i % 3 ? 4 : 8; const a = i * Math.PI / 6; x.beginPath(); x.moveTo(Math.cos(a) * 44, Math.sin(a) * 44); x.lineTo(Math.cos(a) * 54, Math.sin(a) * 54); x.stroke(); } for (const [a, l, w, k] of [[-2.6, 26, 9, '#221d38'], [-.55, 40, 6, '#221d38'], [1.4, 44, 3, '#e0526a']]) { x.strokeStyle = k; x.lineWidth = w; x.beginPath(); x.moveTo(0, 0); x.lineTo(Math.cos(a) * l, Math.sin(a) * l); x.stroke(); } jamTek = new T.CanvasTexture(c); jamTek.colorSpace = T.SRGBColorSpace; jamTek.anisotropy = 8; return jamTek; }
 
+// muat turun fail watak lebih awal, serentak, tanpa menunggu giliran
+export const muatDulu = url => fail[url] ??= fetch(url).then(r => { if (!r.ok) throw Error('Model gagal dimuat'); return r.arrayBuffer(); }).catch(e => { delete fail[url]; throw e; });
 export class Watak {
   static async cipta(url, op = {}) {
-    fail[url] ??= fetch(url).then(r => { if (!r.ok) throw Error('Model gagal dimuat'); return r.arrayBuffer(); });
-    const g = await muat.parseAsync((await fail[url]).slice(0), '');
+    muatDulu(url);
+    const g = await muat.parseAsync((await fail[url]).slice(0), url); kongsiBentuk(url, g.userData.vrm.scene);
     return new Watak(g.userData.vrm, op);
   }
   constructor(vrm, op) {
@@ -244,5 +250,5 @@ export class Watak {
     for (const x of ['happy', 'relaxed', 'sad', 'angry']) { const v = this._em[x] = (this._em[x] || 0) + ((this.emosi === x ? (x === 'happy' ? 1 : .55) : 0) - (this._em[x] || 0)) * Math.min(1, dt * 5); e.setValue(x, v); }
     e.setValue('blink', this._em.happy > .5 ? 0 : kl);
   }
-  buang() { this.akar.removeFromParent(); VRMUtils.deepDispose(this.vrm.scene); }
+  buang() { this.akar.removeFromParent(); this.vrm.scene.traverse(o => { if (!o.isMesh) return; if (!dikongsi.has(o.geometry)) o.geometry.dispose(); o.skeleton?.dispose(); for (const m of [].concat(o.material)) m.dispose(); }); }
 }

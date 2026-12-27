@@ -1,16 +1,29 @@
 // Tetapan: satu helaian di tengah skrin, senarai bahagian macam iPhone. Semua disimpan dalam peranti ini sahaja.
+import { ORANG_LAMAN, urlLaman, kunciLaman, kemasUrl, simpanLaman, keadaanLaman } from './staflaman.js';
 import { MY, LAIN } from './wilayah.js';
 import * as M from './masa.js';
 import { tetapBos, simpanBos, anakBos } from './keluarga.js';
 import { LS, SS, kekalkan, duaKali } from './data.js';
 const $ = s => document.querySelector(s), op = (L, k) => L.map(x => { const o = document.createElement('option'); o.value = o.textContent = x; o.selected = x === k; return o; });
 export const tv = () => { const p = M.pautan(); return p.laman ? p.url : ''; }; // URL berupa laman: dipapar terus pada TV
-const TAJUK = { utama: 'Tetapan', akaun: 'Semua peranti', openbot: 'Sambung OpenBot', solat: 'Smart Solat TV', masa: 'Masa & wilayah', agent: 'Nama & jawatan', bos: 'Bos & keluarga', imej: 'Imej' };
+const TAJUK = { utama: 'Tetapan', akaun: 'Semua peranti', openbot: 'Sambung OpenBot', solat: 'Smart Solat TV', masa: 'Masa & wilayah', laman: 'Laman web', agent: 'Nama & jawatan', bos: 'Bos & keluarga', imej: 'Imej' };
 let asal = 'utama';
-export function hlm(h) { document.querySelectorAll('#set .hlm').forEach(x => { x.hidden = x.dataset.h !== h; }); $('#setTajuk').textContent = TAJUK[h]; $('#setBalik').hidden = h === 'utama'; $('#set').scrollTop = 0; asal = h; ringkas(); if (h === 'masa') isiMasa(); if (h === 'solat') isiSolat(); if (h === 'bos') isiBos(); if (h === 'agent') isiAgent(); }
+export function hlm(h) { document.querySelectorAll('#set .hlm').forEach(x => { x.hidden = x.dataset.h !== h; }); $('#setTajuk').textContent = TAJUK[h]; $('#setBalik').hidden = h === 'utama'; $('#set').scrollTop = 0; asal = h; ringkas(); if (h === 'masa') isiMasa(); if (h === 'solat') isiSolat(); if (h === 'bos') isiBos(); if (h === 'agent') isiAgent(); if (h === 'laman') isiLaman(); }
 export const segarHlm = () => { if (!$('#set').hidden && !document.activeElement?.matches('#set input, #set select')) { const y = $('#set').scrollTop; hlm(asal); $('#set').scrollTop = y; } };
 let alat = {};
-function ringkas() { alat.papar(); $('#rSolat').textContent = M.pautan().url ? 'Tersambung' : 'Belum'; $('#rMasa').textContent = M.teksJam(); const t = tetapBos(); $('#rBos').textContent = t.hidup ? t.nama : 'Tutup'; $('#rImej').textContent = alat.imej(); $('#rAgent').textContent = alat.agent().length + ' orang'; }
+function ringkas() { alat.papar(); $('#rSolat').textContent = M.pautan().url ? 'Tersambung' : 'Belum'; $('#rMasa').textContent = M.teksJam(); const t = tetapBos(); $('#rBos').textContent = t.hidup ? t.nama : 'Tutup'; $('#rImej').textContent = alat.imej(); { const n = ORANG_LAMAN.filter(o => urlLaman(o.id)).length; $('#rLaman').textContent = n ? n + ' URL diisi' : 'Belum diisi'; } $('#rAgent').textContent = alat.agent().length + ' orang'; }
+// ---- laman web: nama staf, URL dan API key bagi setiap laman
+const titik = (d, id) => { const k = keadaanLaman(id), s = d.querySelector('.kdn'); if (!s) return; s.textContent = k || 'URL belum diisi'; s.dataset.k = k === 'Dalam talian' ? 'ok' : k === 'Tak dapat dicapai' ? 'tak' : ''; };
+export const segarLaman = () => { if (asal === 'laman') for (const d of document.querySelectorAll('#senaraiLaman .org2')) titik(d, d.dataset.id); if (!$('#set').hidden) ringkas(); };
+function isiLaman() {
+  $('#senaraiLaman').replaceChildren(...alat.stafLaman().map(a => {
+    const d = document.createElement('div'), g = document.createElement('div'), t = document.createElement('b'), s = document.createElement('small'), i = (jenis, n, p, v) => { const x = document.createElement('input'); x.type = jenis; x.placeholder = p; x.value = v; x.autocomplete = 'off'; x.setAttribute('aria-label', n + ' ' + a.laman); return x; };
+    d.className = 'org2'; d.dataset.id = a.id; d.style.setProperty('--w', a.warna); if (a.potret) { const c = document.createElement('canvas'); c.width = c.height = a.potret.width; c.getContext('2d').drawImage(a.potret, 0, 0); d.append(c); } t.textContent = a.penyelia ? 'Penyelia' : a.laman; s.className = 'kdn'; s.setAttribute('role', 'status');
+    const n = i('text', 'Nama staf', a.nama, a.label || a.nama); n.maxLength = 26; n.onchange = () => { alat.setNama(a, n.value, alat.jawatan(a)); if (!n.value.trim()) n.value = a.label || a.nama; }; g.append(t, n); d.append(g); if (a.penyelia) return d;
+    const u = i('text', 'URL', 'https://…', urlLaman(a.id)), k = i('password', 'API key', kunciLaman(a.id) ? 'Key dah disimpan. Isi untuk tukar.' : 'API key (jika ada)', ''); u.inputMode = 'url'; u.autocapitalize = 'none'; u.spellcheck = false; k.autocomplete = 'new-password';
+    const simpan = () => { let q; try { q = kemasUrl(u.value); } catch (e) { s.textContent = e.message; s.dataset.k = 'tak'; return; } if (!q && k.value) { s.textContent = 'Isi URL dulu.'; s.dataset.k = 'tak'; return; } u.value = q; simpanLaman(a.id, q, k.value.trim()); k.value = ''; k.placeholder = kunciLaman(a.id) ? 'Key dah disimpan. Isi untuk tukar.' : 'API key (jika ada)'; titik(d, a.id); }; u.onchange = k.onchange = simpan; g.append(u, k, s); titik(d, a.id); return d;
+  }));
+}
 // ---- nama dan jawatan setiap agent
 function isiAgent() {
   $('#senaraiNama').replaceChildren(...alat.agent().map(a => { const d = document.createElement('div'), g = document.createElement('div'), buat = (n, v, m, p) => { const i = document.createElement('input'); i.value = v; i.maxLength = m; i.placeholder = p; i.setAttribute('aria-label', n + ' ' + (a.label || a.nama)); return i; }; d.className = 'org2'; d.style.setProperty('--w', a.warna); if (a.potret) { const c = document.createElement('canvas'); c.width = c.height = a.potret.width; c.getContext('2d').drawImage(a.potret, 0, 0); d.append(c); } const n = buat('Nama', a.label || a.nama, 26, a.nama), j = buat('Jawatan', alat.jawatan(a), 40, a.tugas || 'Jawatan'); n.onchange = j.onchange = () => { alat.setNama(a, n.value, j.value); if (!n.value.trim()) n.value = a.label || a.nama; if (!j.value.trim()) j.value = alat.jawatan(a); }; const k = document.createElement('select'); k.setAttribute('aria-label', 'Kenderaan ' + (a.label || a.nama)); k.append(new Option('Kenderaan: automatik', '')); for (const [m, [t]] of Object.entries(alat.KEND)) k.append(new Option('Kenderaan: gaya ' + t, m)); k.value = alat.ingatKend(a) || ''; k.onchange = () => alat.tukarKend(a, k.value); g.append(n, j, k); d.append(g); return d; }));
