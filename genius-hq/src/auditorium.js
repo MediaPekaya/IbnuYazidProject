@@ -1,4 +1,4 @@
-// AUDITORIUM JENIS DIGITAL: bangunan bujur berbumbung jalur biru putih, kubah biru berjalur emas, anjung klasik krim, dan tapaknya sendiri (ikut rekaan pengguna).
+// AUDITORIUM GENIUS DIGITAL: bangunan bujur berbumbung jalur biru putih, kubah biru berjalur emas, anjung klasik krim, dan tapaknya sendiri (ikut rekaan pengguna).
 import * as T from 'three';
 import { toon, licin } from './gaya.js';
 import { zonBaru, tanam, warnai, ktk, sld, bla, mesh, kanvas } from './zon.js';
@@ -7,7 +7,7 @@ import { binaDalamAuditorium } from './dalamauditorium.js';
 import { tumbuh } from './pokok.js';
 const PI = Math.PI;
 export const AU = { x: -46, z: 144, a: 24, b: 22.7, h: 6.3 }; // pusat bangunan dan separuh paksi: luas dua kali Dewan Utama
-export const TAPAK_AU = { x1: -112, x2: 20, z1: 112.6, z2: 195.4, jalan: 201 }, JUDUL = 'AUDITORIUM JENIS DIGITAL';
+export const TAPAK_AU = { x1: -112, x2: 20, z1: 112.6, z2: 195.4, jalan: 201 }, JUDUL = 'AUDITORIUM GENIUS DIGITAL';
 const KRIM = '#f4e6cb', KRIM2 = '#e4cfa8', EMAS = '#e8ae35', NILA = '#143a9c', NILA2 = '#0f2a72', PUTIH = '#f7f8fb', KACA = '#2f9bd8';
 let lgo; const logo = f => { lgo ??= new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = 'aset/logo.webp'; }); lgo.then(f); };
 // lencana bunga emas atas bulatan nila

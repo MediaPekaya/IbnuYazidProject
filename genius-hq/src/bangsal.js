@@ -1,4 +1,4 @@
-// Bangsal rehat mewah di dataran kanan Istana Digital: lapan tiang marmar, kubah biru berusuk emas, sofa keliling dan lampu gantung.
+// Bangsal rehat mewah di dataran kanan Istana Genius Digital: lapan tiang marmar, kubah biru berusuk emas, sofa keliling dan lampu gantung.
 import * as T from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { toon } from './gaya.js';

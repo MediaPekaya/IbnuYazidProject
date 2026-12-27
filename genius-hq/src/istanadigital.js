@@ -1,4 +1,4 @@
-// ISTANA DIGITAL: istana dua tingkat berkubah biru jalur emas, laman bulatan air pancut, taman, kolam koi dan parkir diraja (ikut empat gambar rekaan pengguna).
+// ISTANA GENIUS DIGITAL: istana dua tingkat berkubah biru jalur emas, laman bulatan air pancut, taman, kolam koi dan parkir diraja (ikut empat gambar rekaan pengguna).
 import * as T from 'three';
 import { toon, licin } from './gaya.js';
 import { warnai, ktk, sld, bla, mesh, kanvas, rn } from './zon.js';
@@ -10,7 +10,7 @@ import { binaDalamSementara } from './istanabos.js';
 import { tumbuh } from './pokok.js';
 const PI = Math.PI;
 export const IST = { x: DU(ISTD.d, 0)[0], z: ZI, ry: -PI / 2, a: 15.2, b: 11.5, IB: .9, F: 3.9, HA: 3.7 }; // pusat, separuh lebar dan dalam, aras lantai bawah, tinggi setiap tingkat
-export const NAMA_IST = 'ISTANA DIGITAL';
+export const NAMA_IST = 'ISTANA GENIUS DIGITAL';
 const KRIM = '#f6dfb2', KRIM2 = '#ecca90', PUTIH = '#fff3da', EMAS = '#e8ae35', NILA = '#143a9c', KACA = '#2f8fe0', KACA2 = '#56b2f0', KAYU = '#7a431f', KAYU2 = '#5f3217';
 const O = { x: TAPAK_IST.x1, z: ZI }, dunia = (x, v) => [IST.x - v, IST.z + x]; // istana berpusing: hadapannya (+v) menghala ke jalan utama
 
@@ -28,7 +28,7 @@ function menara(L, K, x, v, R, y0, t, sk, dari, ke) {
 }
 const papanIstana = (w, h) => kanvas(w, h, (c, W, H) => { c.fillStyle = '#ffe9bf'; c.fillRect(0, 0, W, H); c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `800 ${H * .66}px Montserrat`; c.letterSpacing = `${H * .12}px`; c.lineWidth = H * .09; c.strokeStyle = '#8a5a12'; c.lineJoin = 'round'; c.strokeText(NAMA_IST, W / 2 + H * .06, H * .55, W * .95); const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#1f55c8'); g.addColorStop(1, '#0c2468'); c.fillStyle = g; c.fillText(NAMA_IST, W / 2 + H * .06, H * .55, W * .95); });
 
-const papanNama = (w, h) => kanvas(w, h, (c, W, H) => { c.fillStyle = '#143a9c'; c.fillRect(0, 0, W, H); c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `800 ${H * .62}px Montserrat`; c.letterSpacing = `${H * .07}px`; c.fillStyle = '#fff6da'; c.fillText(NAMA_IST, W / 2, H * .54, W * .92); });
+const papanNama = (w, h) => kanvas(w, h, (c, W, H) => { c.fillStyle = '#143a9c'; c.fillRect(0, 0, W, H); c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `800 ${H * .54}px Montserrat`; c.letterSpacing = `${H * .07}px`; c.fillStyle = '#fff6da'; c.fillText(NAMA_IST, W / 2, H * .54, W * .8); });
 
 export function binaIstanaDigital(pj, malam) {
   const z = binaDalamSementara(pj); z.pusat = [IST.x, IST.z]; const { a, b, IB, F, HA } = IST, L = [], K = [], G = z.bumbung = new T.Group();
@@ -113,7 +113,7 @@ export function tapakIstana(H) {
   // ---- pagar: tembok krim rendah, tiang berkepala bulat, jeriji hitam berhujung emas
   const pagar = (xa, za, xb, zb) => { const l = Math.hypot(xb - xa, zb - za); if (l < .6) return; const n = Math.max(1, Math.round(l / 4.3)), ry = Math.atan2(xb - xa, zb - za), dx = (xb - xa) / l, dz = (zb - za) / l, mx = (xa + xb) / 2, mz = (za + zb) / 2; kH(H.S, .36, .42, l, mx, TN, mz, KRIM, ry); kH(H.S, .46, .08, l, mx, TN + .42, mz, PUTIH, ry); for (const y of [.66, 1.4]) kH(H.B, .06, .07, l, mx, TN + y, mz, '#1b1d26', ry); for (let i = 0; i <= n; i++) { const x = xa + dx * l * i / n, v = za + dz * l * i / n; kH(H.S, .78, .5, .78, x, TN, v, KRIM2); kH(H.S, .62, 1.5, .62, x, TN + .5, v, KRIM); kH(H.S, .8, .14, .8, x, TN + 2, v, PUTIH); kH(H.E, .68, .05, .68, x, TN + 2.13, v, EMAS); sil(H.S, .1, .2, .12, x, TN + 2.18, v, PUTIH, 12); bola(H.S, .25, x, TN + 2.5, v, PUTIH, 14); if (i < n) { const m = 13; for (let k = 1; k < m; k++) { const d = l * (i + k / m) / n; const px = xa + dx * d, pz = za + dz * d; kH(H.B, .06, 1.24, .06, px, TN + .5, pz, '#1b1d26', ry); const G = new T.ConeGeometry(.075, .22, 4); G.translate(px, TN + 1.85, pz); beri(H.E, G, EMAS); } } } };
   const T0 = TAPAK_IST, LG = 4.05, xp = O.x + ISTD.pintu, xl = O.x + Q0.m; pagar(T0.x1, T0.z1, T0.x1, O.z - LG - 1.3); pagar(T0.x1, O.z + LG + 1.3, T0.x1, T0.z2); H.siram(); pagar(T0.x2, T0.z1, T0.x2, T0.z2); H.siram(); pagar(T0.x1, T0.z1, xp - 2.75, T0.z1); pagar(xp + 2.75, T0.z1, T0.x2, T0.z1); H.siram(); pagar(T0.x1, T0.z2, xp - 1.75, T0.z2); pagar(xp + 1.75, T0.z2, xl - 3.3, T0.z2); pagar(xl + 3.3, T0.z2, T0.x2, T0.z2); H.siram();
-  // ---- gerbang lengkung "ISTANA DIGITAL": dua menara berkubah biru, papan nama melengkung bermahkota, pintu besi terbuka
+  // ---- gerbang lengkung "ISTANA GENIUS DIGITAL": dua menara berkubah biru, papan nama melengkung bermahkota, pintu besi terbuka
   const kump = (d, u, ry) => { const G = new T.Group(); G.position.set(d + O.x, TN, u + O.z); G.rotation.y = ry; g.add(G); return G; }, jadi = (G, L) => G.add(mesh(L, H.mIst ??= toon({ vertexColors: true, roughness: .5 })));
   { const L = [], G = kump(0, 0, KR), k = (w, h, d, x, y, b, c, r = 0) => ktk(L, w, h, d, x, y, b, c, r); for (const s of [-1, 1]) { const x = s * LG; k(2.5, .6, 2.4, x, 0, 0, KRIM2); k(2.3, .1, 2.2, x, .6, 0, EMAS); k(2.0, 3.1, 1.9, x, .7, 0, KRIM); for (const f of [0, PI]) { pep(L, lengkungP(1.05, 2.25), .1, x, 1.0, Math.cos(f) * .92, f, EMAS); pep(L, lengkungP(.84, 2.1), .14, x, 1.06, Math.cos(f) * .92, f, NILA); } k(2.4, .2, 2.3, x, 3.8, 0, PUTIH); k(2.55, .1, 2.45, x, 4.0, 0, EMAS); k(1.9, .4, 1.8, x, 4.1, 0, KRIM); sld(L, .98, 1.02, .5, x, 4.5, 0, KRIM, 24); for (let i = 0; i < 8; i++) { const a = i / 8 * 2 * PI + PI / 8; ktk(L, .3, .34, .06, x + Math.sin(a) * 1.0, 4.57, Math.cos(a) * 1.0, KACA2, a); } cincin(L, 1.04, .07, x, 5.03, 0); kubahEmas(L, .98, x, 5.03, 0, NILA, 10, .98); H.ML.tambah(O.x - 1.4, TN + 3.2, O.z + x, { besar: 3, tanah: TN + .12 });
       const ry = s * 1.36, l = 2.75, kx = x - s * 1.02, kz = -.5, at = (u, y, w, h, d, c) => { const q = new T.BoxGeometry(w, h, d); q.translate(-s * u, y + h / 2, 0); q.rotateY(-ry); q.translate(kx, .08, kz); warnai(q, c, L); }, h = u => 2.3 + .75 * Math.sin((1 - u / l) * PI / 2); for (let i = 0; i <= 12; i++) { const u = i / 12 * l, e = i === 0 || i === 12; at(u, .1, e ? .12 : .055, h(u), e ? .12 : .055, '#16171d'); const q = new T.ConeGeometry(.07, .22, 4); q.translate(-s * u, h(u) + .2, 0); q.rotateY(-ry); q.translate(kx, .08, kz); warnai(q, EMAS, L); } for (const y of [.18, .9, 1.9]) at(l / 2, y, l, .08, .07, '#16171d'); for (const u of [.8, 1.9]) { const q = new T.TorusGeometry(.3, .035, 6, 22); q.translate(-s * u, 1.42, 0); q.rotateY(-ry); q.translate(kx, .08, kz); warnai(q, EMAS, L); } }
