@@ -81,18 +81,32 @@ export const GERAK = {
   },
   *kasut(ada) { const b = this.badan, K = this.w.pj.solat.kasut, R0 = this.lelaki ? (this.rakKasut ??= Math.random() < .5 ? K.lelaki : K.lelaki2) : K.wanita, R = { x: R0.x + r(-.6, .6), z: R0.z + r(-.1, .25), yaw: R0.yaw }; yield* this.jalan(R, R.yaw); this.buat = ada ? 'Pakai kasut' : 'Buka kasut'; yield* this.kePose('bentang', .8); let k = 0; yield* this.tunggu(1.3, (d, q) => { for (const [s, z] of sisi2) b.capai(s, b.titik(z * .09, .14, .1), b.arah(0, -.6, 1), b.arah(-z, -.2, 0)); if (q > .7 && !k) { k = 1; b.kasut(ada); } }); b.lepas(); b.sikap(SIKAP.tegak(b), .8); yield* this.tunggu(.85); yield* b.tamatSikap(this); },
   // --- satu solat penuh
-  *solat(sesi) {
+  // bilal: datang awal, berdiri di mikrofon, azan tepat bila masuk waktu, kemudian turut berjemaah
+  *azanlah(sr) {
+    const S0 = this.w.asas, b = this.badan, azan = S0.azan; this.sibuk = this.solatKini = true; S0.bilal = this; let siap = 0;
+    try {
+      if (b.kepalaKini === 'rambut') { yield* this.almari(false); this.sibuk = true; }
+      this.buat = 'Pergi azan di masjid'; if (this.w.nama !== 'masjid') { yield* this.keDunia('masjid'); this.sibuk = true; } yield* this.kasut(false); yield* this.wuduk(); const t = this.w.pj.solat.bilal; this.buat = 'Pergi ke tempat azan'; yield* this.jalan({ x: t.x, z: t.z }, t.yaw); b.pindah(t.x, t.z, t.yaw); b.lepas(); yield* this.kePose('tegak', .7);
+      this.buat = 'Tunggu masuk waktu ' + sr.nama; let h = 0; while (azan.kini?.kunci !== sr.kunci && h < 420 && waktuKini().kunci !== sr.kunci) h += yield; h = 0; while (azan.kini?.kunci !== sr.kunci && h < 4) h += yield;
+      if (azan.belum(sr.kunci)) { this.buat = 'Azan ' + sr.nama; b.emosi = 'relaxed'; b.khusyuk = .4; b.genggam.left = b.genggam.right = .05; let q = 0; while (azan.belum(sr.kunci)) { q += yield; const u = licin(q, 0, 1.1); for (const [s, k] of sisi2) b.capai(s, b.titik(k * (.2 - .075 * u), 1.0 + .35 * u, .16 - .08 * u), b.arah(-k * .1, 1, -.12), b.arah(-k * .55, 0, 1), b.arah(k, -.35, .1)); b.cakap = Math.sin(q * .62) > -.72 ? 1 : 0; } b.cakap = 0; b.lepas(); b.khusyuk = 0; yield* this.tunggu(1.2); }
+      siap = 1;
+    } finally { b.cakap = 0; b.khusyuk = 0; b.lepas(); S0.bilal = null; if (!siap) { this.sibuk = this.solatKini = false; this.seru = null; b.gayaMati(); b.kasut(true); } }
+    yield* b.tamatSikap(this); const s = S0.sesi?.kunci === sr.kunci && !S0.sesi.mula ? S0.sesi : undefined; if (s) yield* this.solat(s, true); else { this.sibuk = this.solatKini = false; this.seru = null; yield* this.kasut(true); }
+  },
+  *solat(sesi, sudahDiMasjid) {
+    if (sesi?.bilal) { yield* this.azanlah(sesi); return; }
     const asalW = this.w, S = this.w.pj.solat, b = this.badan, pj = this.w.pj; sesi ??= { ahli: new Set([this]), sedia: new Set(), nama: waktuKini().nama || 'Isyak' }; sesi.ahli.add(this); this.sibuk = true; this.solatKini = true; let tp, tk; const asal = b.kepalaKini, wanita = !this.lelaki && b.ada.Telekung;
     try {
       if (b.kepalaKini === 'rambut') { yield* this.almari(false); this.sibuk = true; }
-      this.buat = 'Pergi ke masjid'; if (asalW.nama !== 'masjid') { yield* this.keDunia('masjid'); this.sibuk = true; } yield* this.kasut(false); yield* this.wuduk();
+      if (!sudahDiMasjid) { this.buat = 'Pergi ke masjid'; if (asalW.nama !== 'masjid') { yield* this.keDunia('masjid'); this.sibuk = true; } yield* this.kasut(false); yield* this.wuduk(); }
       if (wanita) { this.buat = 'Pakai telekung'; const R = S.rakTelekung; let n = 0; while (R.guna && R.guna !== this && n < 20) n += yield; R.guna = this; try { yield* this.jalan({ x: R.x, z: R.z + r(-.25, .25) }, R.yaw); tk = S.telekung.find(x => x.visible); yield* this.tunggu(1, (d, q) => { for (const [s, k] of sisi2) b.capai(s, b.titik(k * .12, 1.3, .3 + .2 * Math.min(1, q)), b.arah(0, .4, 1), b.arah(-k, 0, 0)); }); if (tk) tk.visible = false; yield* this.tukarTudung('telekung'); } finally { if (R.guna === this) R.guna = null; } }
       // lelaki berkumpul dan berpakat siapa jadi imam. Sesiapa pun boleh.
       if (this.lelaki) yield* this.pakatImam(sesi);
       // ambil tempat dalam saf: imam di mihrab, lelaki di dewan utama, wanita di ruang sendiri. Karpet sudah bersaf
       const imam = sesi.imam === this, L = S.tempat[imam ? 'imam' : this.lelaki ? 'lelaki' : 'wanita']; tp = L.find(x => !x.guna) || S.tempat.lelaki.find(x => !x.guna) || L[0]; tp.guna = this; this.buat = imam ? 'Pergi ke mihrab' : 'Penuhkan saf'; yield* this.jalan({ x: tp.x, z: tp.z }, tp.yaw); b.pindah(tp.x, tp.z, tp.yaw); b.lepas(); yield* this.kePose('tegak', .7);
       // tunggu jemaah lain, kemudian mula serentak
-      sesi.sedia.add(this); this.buat = sesi.ahli.size > 1 && [...sesi.ahli].some(a => a.lelaki) ? 'Tunggu jemaah' : 'Bersedia solat'; let h = 0; const adaLelaki = () => [...sesi.ahli].some(a => a.lelaki), sendiri = !adaLelaki(); while (!sendiri && adaLelaki() && !sesi.mula && [...sesi.ahli].some(a => !sesi.sedia.has(a) && !a.pergi) && h < 640) h += yield; if (!sendiri) sesi.mula = true; if (sesi.imam && sesi.imam !== this) yield* this.tunggu(.45);
+      sesi.sedia.add(this); const azan = this.w.asas.azan; if (azan?.belum(sesi.kunci)) { this.buat = 'Dengar azan'; while (azan.belum(sesi.kunci)) yield; yield* this.tunggu(3); } // jangan solat selagi azan belum habis
+      this.buat = sesi.ahli.size > 1 && [...sesi.ahli].some(a => a.lelaki) ? 'Tunggu jemaah' : 'Bersedia solat'; let h = 0; const adaLelaki = () => [...sesi.ahli].some(a => a.lelaki), sendiri = !adaLelaki(); while (!sendiri && adaLelaki() && !sesi.mula && [...sesi.ahli].some(a => !sesi.sedia.has(a) && !a.pergi) && h < 640) h += yield; if (!sendiri) sesi.mula = true; if (sesi.imam && sesi.imam !== this) yield* this.tunggu(.45);
       this.buat = (sesi.imam === this ? 'Imam solat ' : 'Solat ') + sesi.nama + (sendiri && sesi.ahli.size > 1 ? ' (sendiri)' : ''); b.emosi = 'relaxed'; b.khusyuk = 1; yield* this.gerakSolat(RAKAAT[sesi.nama] || 2); this.w.selesaiSolat?.(this, sesi); b.khusyuk = 0;
       b.lepas(); yield* this.kePose('lutut', 1); yield* this.kePose('tegak', 1); yield* b.tamatSikap(this); tp.guna = null; tp = null;
       if (wanita) { this.buat = 'Simpan telekung'; const R = S.rakTelekung; yield* this.jalan({ x: R.x, z: R.z + r(-.25, .25) }, R.yaw); yield* this.tukarTudung('tudung'); if (tk) tk.visible = true; tk = null; }

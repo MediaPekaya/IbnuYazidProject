@@ -13,6 +13,7 @@ import { majuRumahBos } from './rumahbos.js';
 import { LampuMalam, LampuBergilir } from './zon.js';
 import { binaDewan } from './dewan.js';
 import { binaAuditorium } from './auditorium.js';
+import { AUD } from './pelantepi.js';
 import { majuAuditorium } from './dalamauditorium.js';
 import { siapParkir } from './tapak.js';
 import { binaMasjid, majuMasjid, suasanaMasjid, tukarMasjid } from './masjid.js';
@@ -58,7 +59,7 @@ export class Pejabat {
     this.zon.dewan = binaDewan(this, this.lm); this.zon.auditorium = binaAuditorium(this, this.lm); this.zon.istana = binaIstanaDigital(this, this.lm);
     this.zon.web = binaPejabat2(this, this.lm); for (const n of ['asramal', 'asramap']) this.zon[n] = binaAsrama(this, n); this.lm.siap();
     // kotak bangunan [x1, x2, z1, z2, tinggi] dan ruang dalam sebenar (dalam ukuran bumbung diangkat)
-    const KZ = { masjid: [[-135.8, -76.2, 23.2, 82.8, 46], [-130.4, -81.6, 28.8, 77.4]], dewan: [[34.4, 70, 34, 62, 13], [36, 69, 35, 61]], auditorium: [[-71.6, -20.4, 120.2, 171, 18], [-69, -23, 122, 165.6]], istana: [[74.9, 102.9, 93.2, 128.7, 19], [78.9, 102.1, 95.4, 126.5]], web: [[37.6, 71, -13, 27.2, 9], [38.2, 70.7, -12, 24.7]], asramal: kotakAsrama('asramal'), asramap: kotakAsrama('asramap') };
+    const KZ = { masjid: [[-135.8, -76.2, 23.2, 82.8, 46], [-130.4, -81.6, 28.8, 77.4]], dewan: [[34.4, 70, 34, 62, 13], [36, 69, 35, 61]], auditorium: [[AUD.x - 23.8, AUD.x + 27, AUD.z - 25.6, AUD.z + 25.6, 18], [AUD.x - 22, AUD.x + 21.6, AUD.z - 23, AUD.z + 23]], istana: [[74.9, 102.9, 93.2, 128.7, 19], [78.9, 102.1, 95.4, 126.5]], web: [[37.6, 71, -13, 27.2, 9], [38.2, 70.7, -12, 24.7]], asramal: kotakAsrama('asramal'), asramap: kotakAsrama('asramap') };
     for (const n in KZ) { const z = this.zon[n], [[x1, x2, z1, z2, y], [a, b, c, d]] = KZ[n]; z.kotakZ = { x1, x2, z1, z2, y }; z.ruang = { x1: a, x2: b, z1: c, z2: d }; const g = new T.Group(); g.name = n + '-dalam'; for (const m of [...z.s.children]) if (m !== z.bumbung) g.add(m); z.kumpulan = z.s; z.s.add(g); z.s = g; z.buka = false; pasangPudar(z);
       // lampu dalam zon mesti lampu kongsi: bilangan lampu yang berubah memaksa kad grafik menyusun semula semua bahan (sangkut)
       const PL = []; z.kumpulan.updateWorldMatrix(true, true); z.kumpulan.traverse(o => { if (o.isPointLight) PL.push(o); }); for (const l of PL) { const p = l.getWorldPosition(new T.Vector3()), t = this.lb.tempat(p.x, p.y, p.z, '#' + l.color.getHexString(), l.intensity, l.distance); t.intensity = l.intensity; for (const k in z) if (z[k] === l) z[k] = t; if (z.dapurZ?.cahayaTV === l) z.dapurZ.cahayaTV = t; l.removeFromParent(); } }
