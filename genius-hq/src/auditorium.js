@@ -59,9 +59,8 @@ export function haluskan(G) { // satukan normal di titik yang sama supaya permuk
 // ======== tapak: jalan lingkar, bulatan air pancut, dua parkir besar, gerbang, pagar dan taman
 export function tapakAuditorium(H) {
   const A = alatTapak(H, AU.x, AU.z, 1), A0 = alatTapak(H, 0, 0), { B, luas, bebendul, garis, putus, panah, oku, lampu, bunga, pagarHijau, palma, pokok } = A, { a, b } = AU, { zt, rk, zb, zd } = AUD; // zt pusat bulatan, zd jalan lingkar depan
-  const ZP = TAPAK_AU.x2 - AU.x, JR2 = TAPAK_AU.jalan; gerbangAu(H, ...D(0, ZP));
-  // jalan raya awam di hadapan
-  A0.putus([[-130, JR2], [24, JR2]], .15, 2.2, 2.2); for (const s of [-1, 1]) A0.garis([-130, JR2 + s * 3.6], [24, JR2 + s * 3.6], .1); A0.siap();
+  const ZP = TAPAK_AU.x2 - AU.x; gerbangAu(H, ...D(0, ZP));
+  A0.siap();
   // jalan lingkar (bingkai segi empat berbucu bulat), masuk dari gerbang ke bulatan
   const seg = (o, r) => lorek([[-rk - o, zb - o, r], [rk + o, zb - o, r], [rk + o, zd + o, r], [-rk - o, zd + o, r]]); putus([...seg(0, 11), seg(0, 11)[0]], .12, 1.6, 1.8);
   const R1 = 10.6, R2 = 5.5; garis([0, zd + 2.2], [0, 53.4], .16); panah(-2.2, ZP + .2, 0, 1.15); panah(2.2, ZP + .2, PI, 1.15); for (const [t, s] of [[.5, 1], [2.6, 1], [3.8, 1], [5.6, 1]]) panah(Math.cos(t) * 8, zt + Math.sin(t) * 8, -t + PI, .95);
