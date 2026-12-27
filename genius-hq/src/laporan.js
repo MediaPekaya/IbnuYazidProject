@@ -8,7 +8,7 @@ export function bilikDi(x, z, y = 0) {
   const d = (a, b, c, e) => x > a && x < b && z > c && z < e;
   if (d(75, 102.1, 95.4, 126.5)) { const a = y > YA - .5; return (bilikIst(a ? 'istana-atas' : 'istana', x, z)?.nama || 'Anjung depan') + (a ? ' (aras atas)' : '') + ', Istana Genius Digital'; }
   if (d(-130.5, -81.5, 28.5, 77.5)) return z < 48 ? x < -117 ? 'Ruang solat wanita, masjid' : 'Dewan solat, masjid' : z < 58 ? 'Ruang tengah masjid' : x > -97 ? 'Wuduk lelaki, masjid' : x < -115 ? 'Wuduk wanita, masjid' : z < 66 ? x > -106 ? 'Bilik siar raya masjid' : 'Pejabat imam' : 'Perpustakaan masjid'; if (d(-188, 21.9, 28.5, 110) || d(-188, -24.6, -14, 110)) return 'Taman Masjid Genius Digital';
-  if (d(38, 71, -13, 25)) return 'Pejabat laman web'; if (d(36, 69, 35, 61)) return 'Dewan Utama'; if (d(50.5, 60.7, 131, 141.2)) return 'Bangsal rehat, Istana Genius Digital'; for (const k in RUMAH) if (Math.abs(x - RUMAH[k].x) < SL && z > F0 && z < FB) return k === 'asramal' ? 'Asrama lelaki' : 'Asrama perempuan'; if (d(31, 109, 72, 150)) return 'Laman Istana Genius Digital'; if (d(-74, -18, 118, 172)) return 'Auditorium Genius Digital'; if (z > 28 || x > 34 || z < -10) return 'Jalan dalam kompleks';
+  if (d(38, 71, -13, 25)) return 'Pejabat laman web'; if (d(36, 69, 35, 61)) return 'Dewan Utama'; if (d(50.5, 60.7, 131, 141.2)) return 'Bangsal rehat, Istana Genius Digital'; for (const k in RUMAH) if (Math.abs(x - RUMAH[k].x) < SL && z > F0 && z < FB) return k === 'asramal' ? 'Asrama lelaki' : 'Asrama perempuan'; if (d(31, 109, 72, 150)) return 'Laman Istana Genius Digital'; if (d(-56, -3, 129, 182)) return 'Auditorium Genius Digital'; if (z > 28 || x > 34 || z < -10) return 'Jalan dalam kompleks';
   if (x > 23.9) return x > 27.9 ? 'Parkir staf' : 'Jalan utama kompleks'; if (d(19.3, 24, 9, 19.5)) return 'Parkir staf'; if (d(19.3, 24, -8, 9)) return 'Laluan depan ruang tetamu'; if (d(12.1, 19.3, -8.1, 8.1)) return 'Ruang tetamu';
   if (x < -12.1 && z < 17.6) return 'Studio media'; if (z > 17.6) return x < -9 ? 'Wakaf' : 'Laman dan air pancut'; if (z > 8.1 && x < 12.1) return z < 10 ? 'Laluan galeri' : x < -4.8 ? 'Bilik mesyuarat' : x < 2.8 ? 'Lobi' : x < 7.3 ? 'Perpustakaan' : 'Gim'; if (x > 12.1) return 'Laman pejabat';
   if (x > 4.2 && x < 9.3 && z < -2.6) return 'Bilik Ketua Pejabat'; if (x >= 9.3 && z < 1.2) return 'Ruang masuk'; if (x < -4.5 && z > 2) return 'Bilik tidur'; if (z > 1.2 && x >= -4.5 && x < .3) return 'Ruang TV'; if (z > 1.6 && x >= .3 && x < 4.4) return 'Sudut baca'; if (z > 1.2 && x >= 4.4) return 'Ruang makan'; return z < -1.6 ? 'Ruang kerja' : 'Laluan tengah';
@@ -35,7 +35,7 @@ ${baris.join('\n')}
 - Tengah: Bilik tidur, Ruang TV, Sudut baca, Ruang makan dan dapur, kemudian Laluan galeri di depannya.
 - Depan sekali: Bilik mesyuarat, Lobi (akuarium dan pintu depan), Perpustakaan, Gim. Di luar pintu lobi: Laman dan air pancut.
 - Kanan: Ruang tetamu, kemudian Jalan utama kompleks dengan Parkir staf di kiri dan kanannya.
-- Di depan pejabat ini: Masjid di atas bukit (naik eskalator), kemudian Auditorium Genius Digital.
+- Di depan pejabat ini: Masjid Genius Digital (naik eskalator), kemudian Auditorium Genius Digital yang mengadap istana.
 - Seberang jalan utama: Pejabat laman web, Dewan Utama, kemudian Istana Genius Digital tempat bos dan isteri tinggal.
 
 "kiri", "kanan", "depan" dan "belakang" dalam ruangan Berdekatan ikut pandangan dari depan rumah.

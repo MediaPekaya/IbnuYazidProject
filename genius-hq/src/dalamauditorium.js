@@ -103,6 +103,6 @@ export function binaDalamAuditorium(z) {
   // lampu menyala, kaca
   const mN = new T.Mesh(mesh(N, null).geometry, new T.MeshBasicMaterial({ vertexColors: true })); z.s.add(mN); z.s.add(mesh(Bn, licin({ vertexColors: true, roughness: .06, metalness: .3 }))); const kc = new T.Mesh(mesh(z.kacaA, null).geometry, licin({ vertexColors: true, transparent: true, opacity: .32, depthWrite: false })); kc.renderOrder = 4; z.s.add(kc);
   for (const [x, y, v, m] of [[0, 4.6, -10, 26], [-5, 3.6, 0, 14], [5, 3.6, 0, 14], [0, 3.2, 16.5, 16], [-10, 2.8, 15.5, 9], [10, 2.8, 15.5, 9], [0, 2.6, 10.6, 5]]) z.lampuTitik(x, y, v, y > 4 ? '#dfe6ff' : '#ffe2b4', m, 13);
-  z.tukar = cam => { const p = cam.position, x = p.x - AU.x, v = p.z - AU.z; const d = p.y < 6.6 && dlm(x, v, .3); z.siling.visible = d; }; z.aras = undefined;
+  z.tukar = cam => { const p = cam.position, x = AU.z - p.z, v = p.x - AU.x; const d = p.y < 6.6 && dlm(x, v, .3); z.siling.visible = d; }; z.aras = undefined;
 }
 export function majuAuditorium(z, t) { if (!z.siling.visible) return; z.sorot.forEach((m, i) => { m.rotation.z = Math.sin(t * .5 + i * .8) * .22; m.rotation.x = .75 + Math.sin(t * .37 + i) * .12; m.material.opacity = .16 + .07 * Math.sin(t * .9 + i); }); }

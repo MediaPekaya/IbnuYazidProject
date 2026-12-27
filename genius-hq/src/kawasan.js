@@ -60,7 +60,7 @@ export function binaKawasan(H) {
   // pokok di kiri kanan jalan utama dan sekeliling bukit
   for (let z = 31; z < 88; z += 7.2) { if (Math.abs(z - 53) < 10) continue; palma(20.2, z, 4.6, z | 0); tl(21.5, z + 3.6); } for (let z = 36; z < 45; z += 4.4) hijau(.6, .6, 3.4, 29, z); siram();
   // ======== sambungan jalan utama ke belakang: palma, bunga dan lampu di kiri kanan sampai ke jalan raya hadapan
-  for (let z = 67; z < 192; z += 8) for (const s of [-1, 1]) { if (s < 0 && z < 112 || s > 0 && z < 163) continue; const x = JT + (s < 0 ? -4.8 : 3.7); palma(x, z, 5, z); if (z < 190) { tl(JT + (s < 0 ? -4.1 : 2.75), z + (s < 0 ? 1.9 : 4)); if (s < 0 || z > 160) katil(x, z + 4.4, 1.5, 3, z); } } siram();
+  for (let z = 67; z < 192; z += 8) for (const s of [-1, 1]) { if (s < 0 && (z < 112 || Math.abs(z + 1 - 155.45) < 13) || s > 0 && z < 163) continue; const x = JT + (s < 0 ? -4.8 : 3.7); palma(x, z, 5, z); if (z < 190) { tl(JT + (s < 0 ? -4.1 : 2.75), z + (s < 0 ? 1.9 : 4)); if (s < 0 || z > 160) katil(x, z + 4.4, 1.5, 3, z); } } siram();
   H.papan = papan; const majuKolam = tapakMasjid(H); siram(); tapakAuditorium(H); siram(); tapakIstana(H); siram(); tapakAsrama(H);
   // pokok di luar pagar
   for (let i = 0; i < 34; i++) { const s = i % 2 ? 1 : -1; const X = r(), Z = r(); if (s > 0) pokok(90 + X * 22, 8 + Z * 52, 1 + r() * .7, i % 7 === 0 ? 1 : i % 3 ? 0 : 2); } for (let i = 0; i < 26; i++) pokok(-128 + i * 6 + r() * 2, 208.5 + (i % 2) * 2.4, 1 + r() * .5, i % 5 === 0 ? 1 : i % 3 ? 0 : 2); siram();

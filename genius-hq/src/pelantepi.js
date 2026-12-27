@@ -8,9 +8,10 @@ export const TAPAK_IST = { x1: 31.5, x2: 108.4, z1: 72.5, z2: 149.4 }, ZI = 110.
 export const DU = (d, u) => [TAPAK_IST.x1 + d, ZI + u], kt4 = (d1, d2, u1, u2) => pt(TAPAK_IST.x1 + d1, TAPAK_IST.x1 + d2, ZI + u1, ZI + u2);
 export const ISTD = { d: 59, bulat: 27.5, R1: 10.5, R2: 6.6, pintu: 36, lot: { d1: 53.4, d2: 75, u1: 22.2, u2: 37.8, a1: 27.3, a2: 32.7, m: 56.1 } }; // pusat istana, bulatan air pancut, pintu sisi, parkir
 export const LORONG = { z1: 66.3, z2: 70.5, x1: 109.9, x2: 114.1 }; // jalan kiri istana dan jalan belakangnya; jalan kanan = jalan raya awam
-// ---- auditorium
-const AX = -46, AZ = 144, A = L => L.map(p => [p[0] + AX, p[1] + AZ, p[2] || 0]), zt = 36.6, rk = 59, zb = -27.6, zd = 45.6, seg = (o, r) => lorek(A([[-rk - o, zb - o, r], [rk + o, zb - o, r], [rk + o, zd + o, r], [-rk - o, zd + o, r]]));
-const lot = s => { const r = (x1, x2, z1, z2) => pt(...[s * x1, s * x2].sort((a, b) => a - b), z1, z2).map(p => [p[0] + AX, p[1] + AZ]); return [r(29.2, 55.8, -21.6, 27.8), r(55, 56.9, 16.6, 21.4), r(29.2, 41, 26, 33.6)]; };
+// ---- auditorium: hadapannya (+z tempatan) mengadap jalan utama dan istana (+x dunia); gerbang bertentangan lorong kanan istana
+export const AUD = { x: -31.4, z: 155.45, zt: 36.6, rk: 34.4, zb: -75.5, zd: 45.6 }, duniaAu = (x, z) => [AUD.x + z, AUD.z - x];
+const AX = AUD.x, AZ = AUD.z, A = L => L.map(p => [...duniaAu(p[0], p[1]), p[2] || 0]), { zt, rk, zb, zd } = AUD, seg = (o, r) => lorek(A([[-rk - o, zb - o, r], [rk + o, zb - o, r], [rk + o, zd + o, r], [-rk - o, zd + o, r]]));
+const lot = s => { const r = (x1, x2, z1, z2) => A(pt(...[s * x1, s * x2].sort((a, b) => a - b), z1, z2)).map(p => [p[0], p[1]]); return [r(1.4, 28, -70.4, -27), r(-2, 33, -32.4, -26.9), r(27, 33, 26.4, 35.2)]; };
 const AK = 23.9, BK = 27.9; // tepi jalan utama
 // ---- asrama staf di seberang jalan raya istana
 export const ASR = { z1: 160.9, z2: 191, lelaki: { x1: 31.5, x2: 71 }, wanita: { x1: 74.4, x2: 113.9 } };
@@ -18,20 +19,20 @@ export const ASR = { z1: 160.9, z2: 191, lelaki: { x1: 31.5, x2: 71 }, wanita: {
 export const JB = { x1: -186.2, x2: -182, z1: -18.2 }; // jalan barat di belakang masjid: dari jalan bandar ke lorong parkir selatan
 export const KUMPULAN = [ // setiap kumpulan: bentuk tar, jejari bucu simpang, dan pulau yang dikecualikan
   { r: 1.4, tar: [pt(AK, BK, 28, 204.9), pt(BK, 79, 28.4, 32.6), pt(75, 79, 27, 30), pt(-42, AK, 91.05, 95.4), pt(JB.x1, AK, 100.1, 104.3), pt(-42, -37.9, 91.05, 104.3), pt(JB.x1, JB.x2, JB.z1, 104.3)], pulau: [pt(-37.9, 21.4, 95.4, 100.1)] },
-  { r: 2.6, tar: [pt(AK, BK, 60, 172), pt(26, LORONG.x2, LORONG.z1, LORONG.z2), pt(LORONG.x1, LORONG.x2, LORONG.z1, 157), pt(26, 140, 151.9, 159), kt4(ISTD.lot.m - 2.7, ISTD.lot.m + 2.7, 32, 43)], pulau: [] },
+  { r: 2.6, tar: [pt(AK, BK, 60, 172), pt(AX + zt + 14, 26, AZ - 4.4, AZ + 4.4), pt(26, LORONG.x2, LORONG.z1, LORONG.z2), pt(LORONG.x1, LORONG.x2, LORONG.z1, 157), pt(26, 140, 151.9, 159), kt4(ISTD.lot.m - 2.7, ISTD.lot.m + 2.7, 32, 43)], pulau: [] },
   { r: .3, tar: [kt4(ISTD.lot.d1, ISTD.lot.d2, ISTD.lot.u1, ISTD.lot.u2)], pulau: [] },
   { r: 0, tar: [bujur(...DU(ISTD.bulat, 0), ISTD.R1, ISTD.R1, 160)], pulau: [bujur(...DU(ISTD.bulat, 0), ISTD.R2, ISTD.R2, 160)] },
   { r: 2.4, tar: [pt(-140, BK, 197, 205), pt(AK, BK, 185, 201)], pulau: [] },
-  { r: 2.4, tar: [{ luar: seg(2.5, 13), lubang: seg(-2.5, 5) }, bujur(AX, AZ + zt, 10.6, 10.6, 128), pt(AX - 4.4, AX + 4.4, AZ + zt + 7, 201)], pulau: [bujur(AX, AZ + zt, 5.6, 5.6, 96)] },
+  { r: 2.4, tar: [{ luar: seg(2.5, 13), lubang: seg(-2.5, 5) }, bujur(AX + zt, AZ, 10.6, 10.6, 128), pt(AX + zt + 7, 22, AZ - 4.4, AZ + 4.4)], pulau: [bujur(AX + zt, AZ, 5.6, 5.6, 96)] },
   { r: .8, tar: lot(1), pulau: [] }, { r: .8, tar: lot(-1), pulau: [] },
 ];
 export const LEBAR = 1.7, LEBAR_KHAS = [[1.45, pt(BK, 109, LORONG.z2, 73)]];
 export const ZON_KAKI = [pt(JB.x2, -174, -17, 9.4), pt(JB.x2, -174, 96.6, 99), pt(22.2, AK, 28, 197), pt(BK, 30.4, LORONG.z2 - .5, 151.9), pt(BK, 108.6, LORONG.z2, 72.2), pt(BK, 140, 149.75, 152), pt(BK, 140, 159, 160.7), pt(-140, AK, 195.6, 197)]; // hanya di sini ada kaki lima
 export const TANPA_KAKI = [];
 // lintasan zebra: [x1, x2, z1, z2, tegak]. tegak = orang melintas ikut arah z
-export const ZEBRA = [[22.4, 23.75, 91.05, 95.4, 1], [22.4, 23.75, 100.1, 104.3, 1], [AK, BK, 148.2, 150.4, 0], [AK, BK, 109.2, 112.7, 0], [AK, BK, 72.2, 74.4, 0], [28.3, 29.6, LORONG.z1, LORONG.z2, 1], [AK, BK, 28.6, 30.4, 0], [-12.5, -7.7, 91.05, 95.4, 1], [AX - 4.4, AX + 4.4, 195.7, 196.9, 0], [47.6, 51.2, 151.9, 159, 1]];
+export const ZEBRA = [[22.4, 23.75, 91.05, 95.4, 1], [22.4, 23.75, 100.1, 104.3, 1], [AK, BK, 148.2, 150.4, 0], [AK, BK, 109.2, 112.7, 0], [AK, BK, 72.2, 74.4, 0], [28.3, 29.6, LORONG.z1, LORONG.z2, 1], [AK, BK, 28.6, 30.4, 0], [-12.5, -7.7, 91.05, 95.4, 1], [22.4, 23.75, AZ - 4.4, AZ + 4.4, 1], [47.6, 51.2, 151.9, 159, 1]];
 // tiada bebendul: mulut petak kereta, zebra, bawah tangga bangunan, hujung peta
-export const TANPA_BATU = [pt(-190, -178, -19, -17.6), pt(-182.5, -181.5, 9.2, 96.8), pt(-170.5, -46, 104, 104.6), pt(-37.6, 21.4, 95.2, 95.6), pt(-37.6, 21.4, 99.9, 104.5), pt(27.6, 28.2, 34.6, 45), pt(27.6, 28.2, 45.9, 54.1), pt(27.6, 28.2, 57.4, 62.6), pt(AX - 15, AX + 15, AZ + 20, AZ + 27.75), pt(20, 130, 20, 28.05), pt(129.9, 131, 100, 220), pt(-131, -129.4, 190, 210), pt(-42.3, -42.1, 0, 1), kt4(ISTD.lot.m - 2.8, ISTD.lot.m + 2.8, 30, 38.3), kt4(-.3, .3, -2.9, 2.9), kt4(ISTD.bulat - 12, ISTD.bulat + 12, -2.3, 2.3), ...[...ZEBRA].map(([a, b, c, d, t]) => t ? pt(a, b, c - .4, d + .4) : pt(a - .4, b + .4, c, d))];
+export const TANPA_BATU = [pt(-190, -178, -19, -17.6), pt(-182.5, -181.5, 9.2, 96.8), pt(-170.5, -46, 104, 104.6), pt(-37.6, 21.4, 95.2, 95.6), pt(-37.6, 21.4, 99.9, 104.5), pt(27.6, 28.2, 34.6, 45), pt(27.6, 28.2, 45.9, 54.1), pt(27.6, 28.2, 57.4, 62.6), pt(AX + 20, AX + 27.75, AZ - 15, AZ + 15), pt(20, 130, 20, 28.05), pt(129.9, 131, 100, 220), pt(-131, -129.4, 190, 210), pt(-42.3, -42.1, 0, 1), kt4(ISTD.lot.m - 2.8, ISTD.lot.m + 2.8, 30, 38.3), kt4(-.3, .3, -2.9, 2.9), kt4(ISTD.bulat - 12, ISTD.bulat + 12, -2.3, 2.3), ...[...ZEBRA].map(([a, b, c, d, t]) => t ? pt(a, b, c - .4, d + .4) : pt(a - .4, b + .4, c, d))];
 // turapan dalam pagar istana. [jenis, poligon]: 0 krim, 1 corak bintang biru
 export const TURAP_IST = [
   [0, kt4(36.9, 75.2, -20.5, 20.5)], [0, kt4(53.4, 75.6, 20.4, 22.3)], [0, kt4(-2.1, 17.6, -6.2, 6.2)], [0, bujur(...DU(ISTD.bulat, 0), 12.5, 12.5, 160)],
