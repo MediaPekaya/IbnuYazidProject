@@ -67,7 +67,7 @@ const HIAS = [ // tumbuhan setiap tapak: [jenis, x, z, saiz]
   [['palma', 1.2, -2.6, 1.1], ['pokok', -8.6, -19.4, 1.05], ['semak', -1.4, -.8, .85], ['kuning', -.2, -.8, .9], ['semak', -7.6, -.8, .85], ['bola', 1.5, -7.6, .8], ['cemara', 9, -8.6, 1.1]],
   [['palma', 2.4, -3.2, 1.2], ['palma', 8.4, -4.6, 1], ['sakura', 6, -2.4, .8], ['ros', .4, -.8, .95], ['kuning', 1.8, -.8, .95], ['melur', 7.4, -.8, .95], ['bola', -8.8, -4.8, .8], ['tua', -8, -19.6, 1]],
 ];
-const PINTU = [5, -5, 0, 5, -5];
+export const PINTU = [5, -5, 0, 5, -5];
 const genting = () => { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 256, 256); for (let j = 0; j < 8; j++) { const g = x.createLinearGradient(0, j * 32, 0, j * 32 + 32); g.addColorStop(0, 'rgba(0,0,0,.02)'); g.addColorStop(.72, 'rgba(0,0,0,.12)'); g.addColorStop(1, 'rgba(0,0,0,.5)'); x.fillStyle = g; x.fillRect(0, j * 32, 256, 32); for (let i = 0; i < 8; i++) { const q = i * 32 + (j % 2) * 16; const h = x.createLinearGradient(q, 0, q + 32, 0); h.addColorStop(0, 'rgba(0,0,0,.3)'); h.addColorStop(.35, 'rgba(255,255,255,.22)'); h.addColorStop(1, 'rgba(0,0,0,.16)'); x.fillStyle = h; x.fillRect(q, j * 32, 31, 32); if (q > 224) { x.save(); x.translate(-256, 0); x.fillRect(q, j * 32, 31, 32); x.restore(); } } } const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t; };
 // L: [rekaan, x, z, ry, sisi]. ry menghala hadapan rumah. Pulangkan bahan untuk suasana siang, senja dan malam.
 export function binaKejiranan(g, L, ML, TN = -.07) {
