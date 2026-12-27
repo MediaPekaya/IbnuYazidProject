@@ -25,13 +25,16 @@ export const BANGUNAN = [
   asrama('asramal'), asrama('asramap'),
 ];
 const KOMPLEKS = ['Seluruh kompleks', [-36, 205, 300], [-36, 0, 88], 1];
-export function binaPanelBangunan({ pj, cam, kw, pergi, sedang, ikutan }) {
-  const el = $('#bangunan'), isi = el.querySelector('.isi'), tj = el.querySelector('h2'), balik = el.querySelector('.balik'), kotak = new Map(BANGUNAN.map(b => [b, new T.Box3(new T.Vector3(b.k[0], -.5, b.k[2]), new T.Vector3(b.k[1], b.k[4], b.k[3]))])), v = new T.Vector3(); let kini = null, L = [], pilih = null, bt = 0, tanda = '';
+const SUIS = { utama: 'kerja', web: 'kerja', asramal: 'kerja', asramap: 'kerja', masjid: 'solat' };
+export function binaPanelBangunan({ suis = {}, pj, cam, kw, pergi, sedang, ikutan }) {
+  const el = $('#bangunan'), isi = el.querySelector('.isi'), tj = el.querySelector('h2'), balik = el.querySelector('.balik'), sb = $('#bgSuis'), si = sb.querySelector('input'), kotak = new Map(BANGUNAN.map(b => [b, new T.Box3(new T.Vector3(b.k[0], -.5, b.k[2]), new T.Vector3(b.k[1], b.k[4], b.k[3]))])), v = new T.Vector3(); let kini = null, L = [], pilih = null, bt = 0, tanda = '';
   const butang = (t, f) => { const k = document.createElement('button'); k.type = 'button'; k.textContent = t; k.onclick = f; return k; };
+  // suis di atas senarai: panggil semua staf bekerja, atau panggil jemaah ke masjid
+  const lukisSuis = () => { const s = kini && suis[SUIS[kini.id]]; sb.hidden = !s; if (s) { sb.querySelector('span').textContent = s.n; si.checked = !!s.ada(); } }; si.onchange = () => { suis[SUIS[kini?.id]]?.set(si.checked); };
   const warna = () => { [...isi.children].forEach((k, i) => { const p = !!pilih && L[i] === pilih; if (k.classList.contains('kini') !== p) { k.classList.toggle('kini', p); if (p) { k.setAttribute('aria-current', 'true'); k.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } else k.removeAttribute('aria-current'); } }); };
-  const senarai = () => { kini = null; L = []; pilih = null; tj.textContent = 'Pilih bangunan'; balik.hidden = true; isi.replaceChildren(...BANGUNAN.map(b => butang(b.n, () => buka(b, 1))), butang(KOMPLEKS[0], () => pergi(KOMPLEKS))); isi.scrollTop = 0; el.hidden = false; };
+  const senarai = () => { kini = null; L = []; pilih = null; tj.textContent = 'Pilih bangunan'; balik.hidden = true; isi.replaceChildren(...BANGUNAN.map(b => butang(b.n, () => buka(b, 1))), butang(KOMPLEKS[0], () => pergi(KOMPLEKS))); isi.scrollTop = 0; el.hidden = false; lukisSuis(); };
   // ke = 1: kamera terus ke pandangan pertama bangunan itu (bila dipilih dari senarai)
-  function buka(b, ke) { const sama = kini === b && !el.hidden; kini = b; if (!sama || ke) { L = b.b(pj); tj.textContent = b.n; balik.hidden = false; pilih = null; isi.replaceChildren(...L.map(q => { if (typeof q !== 'string') return butang(q[0], () => { pilih = q; pergi(q); warna(); }); const h = document.createElement('h3'); h.textContent = q; return h; })); isi.scrollTop = 0; } el.hidden = false; tanda = kunci(b); if (ke) { pilih = L[0]; pergi(pilih); } else ikutKamera(); warna(); }
+  function buka(b, ke) { const sama = kini === b && !el.hidden; kini = b; lukisSuis(); if (!sama || ke) { L = b.b(pj); tj.textContent = b.n; balik.hidden = false; pilih = null; isi.replaceChildren(...L.map(q => { if (typeof q !== 'string') return butang(q[0], () => { pilih = q; pergi(q); warna(); }); const h = document.createElement('h3'); h.textContent = q; return h; })); isi.scrollTop = 0; } el.hidden = false; tanda = kunci(b); if (ke) { pilih = L[0]; pergi(pilih); } else ikutKamera(); warna(); }
   const kunci = b => pj.zon[b.id]?.unit ? pj.zon[b.id].unit.map(u => u.guna?.label || u.guna?.nama || '').join() : '';
   // bahagian paling dekat dengan apa yang sedang dilihat
   function ikutKamera() {
@@ -43,5 +46,5 @@ export function binaPanelBangunan({ pj, cam, kw, pergi, sedang, ikutan }) {
   const kena = r => { let b = null, bn = 1e9; for (const [q, k] of kotak) { const p = k.containsPoint(r.origin) ? r.origin : r.intersectBox(k, v); if (!p) continue; const d = p.distanceTo(r.origin); if (d < bn) { bn = d; b = q; } } return b; };
   // tekan bangunan: terbang ke pusat bangunan itu, kecuali kamera memang dah ada di situ
   const perluPergi = b => { const f = kw.target, d = cam.position.distanceTo(f), ada = f.x > b.k[0] - 1 && f.x < b.k[1] + 1 && f.z > b.k[2] - 1 && f.z < b.k[3] + 1; return ada && (kini === b && !el.hidden || !pj.luarSaja && d < 45) ? 0 : 1; };
-  return { buka, senarai, kena, perluPergi, get kini() { return kini; }, get pilih() { return pilih; }, togol() { if (el.hidden) senarai(); else el.hidden = true; }, maju(dt) { bt -= dt; if (bt > 0 || el.hidden || !kini) return; bt = .35; if (!sedang()) { ikutKamera(); warna(); } if (kunci(kini) !== tanda) { const n = pilih?.[0]; buka(kini); if (n !== pilih?.[0]) warna(); tanda = kunci(kini); } } };
+  return { suis: lukisSuis, buka, senarai, kena, perluPergi, get kini() { return kini; }, get pilih() { return pilih; }, togol() { if (el.hidden) senarai(); else el.hidden = true; }, maju(dt) { bt -= dt; if (bt > 0 || el.hidden || !kini) return; bt = .35; if (!sedang()) { ikutKamera(); warna(); } if (kunci(kini) !== tanda) { const n = pilih?.[0]; buka(kini); if (n !== pilih?.[0]) warna(); tanda = kunci(kini); } } };
 }
