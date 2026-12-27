@@ -8,7 +8,7 @@ Live: https://genius-digital-hq.web.app
 - Uji: buka `?uji=1` melalui pelayan tempatan, objek `window.HQ` tersedia.
 - Auto kemas kini: `terbit.sh` tulis `version.json`, aplikasi semak dan muat semula sendiri.
 - Imej: 4K, 2K atau 1080p. Auto uji kad grafik dan pilih yang paling tajam yang masih muat 60 fps.
-- Bilik: butang Bilik bawa kamera ke 9 ruang (`BILIK` dalam `src/main.js`). Dinding antara kamera dan watak lut sendiri (`tembus` dalam `src/pejabat.js`).
+- Bilik: butang Bilik bawa kamera ke semua ruang (`BILIK` dalam `src/main.js`). Dinding antara kamera dan watak lut sendiri (`tembus` dalam `src/pejabat.js`).
 - Watak: `PILIHAN` dalam `src/main.js`, pengguna tukar pada kad agent. Enam watak muslimah dibina oleh `alat/muslimah.py` (Blender; `muslimah-salwani` khas untuk isteri bos) dan ada mesh `Rambut`, `Tudung`, `Telekung`. Lima watak lelaki (serban, kafiyeh, jubah, ridak, langit) dibina oleh `alat/muslimin.py`, penutup kepala dalam mesh `Kopiah`, pelitup muka dalam `Pelitup` (dibuka masa makan minum). Adam dan Hakim guna model asas + `binaKopiah`.
 - Muslim = watak bertudung atau berkopiah (`Agent.muslim`). Hanya mereka solat, dan hanya bila masuk waktu (dalam 20 minit pertama, `TEMPOH` dalam `src/main.js`): `aturSolat` memanggil semua serentak (`a.seru`), yang tidur bangun, yang sibuk habiskan dulu (`Agent.desak`), kemudian satu jemaah. Waktu datang daripada Smart Solat TV pengguna sahaja. Gerak solat dalam `src/solat.js`.
 - Ruang solat sedalam bilik tidur. Menghadap kiblat: lelaki kanan, wanita kiri. Saf depan penuh lelaki, ruang wanita bermula saf kedua (`SAF` dalam `src/solat.js`). Pengadang mesti sekurang-kurangnya 1.3 m di depan saf supaya kepala tidak terlanggar masa sujud.
@@ -33,6 +33,13 @@ Live: https://genius-digital-hq.web.app
 
 ## Kelip pada tablet
 Punca: cip grafik tablet kurang tepat membezakan jarak. `aturNear()` dalam `main.js` menjauhkan had dekat kamera ikut zoom, dengan anggapan tiada apa lebih tinggi dari 9 m di perkarangan. Lapisan lantai mesti beza ketinggian, atau guna `polygonOffset`.
+
+## Sayap depan
+`src/sayap.js` (z 8 hingga 17.6): laluan galeri, studio media, bilik mesyuarat, lobi berakuarium dengan pintu depan, perpustakaan, gim, serta wakaf dan kolam ikan di laman kanan.
+- Skrin bilik mesyuarat guna tekstur papan kerja yang sama (`papanT`), jadi isinya sentiasa mesej sebenar. Mesyuarat bos berlangsung duduk di sini (`mesyuarat` dalam `src/keluarga.js`).
+- Aktiviti dalam `src/hidup.js`: `pustaka`, `senaman` (treadmill, dumbbell, regangan), `studio` (rakam video, podcast, sunting), `akuarium`, `wakaf`, `taman`. Lampu ON AIR menyala semasa rakaman sahaja (`pj.rakam`).
+- Tempat duduk baharu yang berkerusi mesti masuk `pj.berkerusi`, supaya kerusi disusun balik dan laluan mengelaknya.
+- Kawasan boleh dipijak ditetapkan `dalamLantai` dan `diLaman`; ruang baharu di luar kawasan itu tidak akan dilawati.
 
 ## Perkarangan istana
 `src/istana.js`: pagar besi berhujung emas, gerbang utama (terbuka bila kenderaan lalu), gerbang hadapan, taman, air pancut, arked parkir, lampu malam.
