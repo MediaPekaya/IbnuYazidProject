@@ -21,8 +21,8 @@ export const keBlob = (k, jenis = 'image/jpeg', q = .95) => new Promise((a, b) =
 export async function kecilkan(sumber, w = 640) { const c = document.createElement('canvas'), W = sumber.videoWidth || sumber.width, H = sumber.videoHeight || sumber.height; c.width = w; c.height = Math.round(w * H / W); c.getContext('2d').drawImage(sumber, 0, 0, c.width, c.height); return keBlob(c, 'image/jpeg', .8); }
 // Pita penerbangan: keadaan drone 120 kali sesaat, dimainkan semula bingkai demi bingkai semasa menjana video
 export class Pita {
-  static N = 30;
-  constructor() { this.d = new Float32Array(Pita.N * 120 * 20); this.n = 0; }
-  tambah(a) { if ((this.n + 1) * Pita.N > this.d.length) { const q = new Float32Array(this.d.length * 2); q.set(this.d); this.d = q; } this.d.set(a, this.n * Pita.N); this.n++; }
+  static N = 33;
+  constructor() { this.d = new Float64Array(Pita.N * 120 * 20); this.n = 0; }
+  tambah(a) { if ((this.n + 1) * Pita.N > this.d.length) { const q = new Float64Array(this.d.length * 2); q.set(this.d); this.d = q; } this.d.set(a, this.n * Pita.N); this.n++; }
   baca(i, o) { const k = Math.min(this.n - 1, i) * Pita.N; for (let j = 0; j < Pita.N; j++) o[j] = this.d[k + j]; return o; }
 }
