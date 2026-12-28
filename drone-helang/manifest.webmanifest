@@ -1,6 +1,6 @@
 {
   "id": "/", "name": "HELANG X", "short_name": "HELANG X", "description": "Drone 3D sebenar: terbang, rakam video 4K 60 fps dan ambil gambar 4K.", "lang": "ms",
-  "start_url": "./", "scope": "./", "display": "standalone", "orientation": "any", "background_color": "#0b0d10", "theme_color": "#0b0d10", "categories": ["photo", "entertainment", "utilities"],
+  "start_url": "./", "scope": "./", "display": "fullscreen", "display_override": ["fullscreen", "standalone"], "orientation": "landscape", "background_color": "#0b0d10", "theme_color": "#0b0d10", "categories": ["photo", "entertainment", "utilities"],
   "launch_handler": { "client_mode": "focus-existing" },
   "icons": [
     { "src": "logo-192.png?2", "sizes": "192x192", "type": "image/png", "purpose": "any" },

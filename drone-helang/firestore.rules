@@ -4,7 +4,9 @@ service cloud.firestore {
   match /databases/{db}/documents {
     match /drone/{id} {
       function sah() { return id.matches('^[0-9a-f]{64}$'); }
-      function badan() { let d = request.resource.data; return d.keys().hasOnly(['nama', 'peranti', 'pada', 'keadaan']) && d.pada == request.time && (!('nama' in d) || (d.nama is string && d.nama.size() <= 80)) && (!('peranti' in d) || (d.peranti is string && d.peranti.size() <= 24)) && (!('keadaan' in d) || (d.keadaan is map && d.keadaan.size() <= 24)); }
+      function badan() { let d = request.resource.data; return d.keys().hasOnly(['nama', 'peranti', 'pada', 'keadaan', 'model', 'warna']) && d.pada == request.time && (!('nama' in d) || (d.nama is string && d.nama.size() <= 80)) && (!('peranti' in d) || (d.peranti is string && d.peranti.size() <= 24)) && (!('keadaan' in d) || (d.keadaan is map && d.keadaan.size() <= 24)) && (!('model' in d) || (d.model is string && d.model.matches('^[a-z]{3,20}$'))) && (!('warna' in d) || (d.warna is map && warna(d.warna))); }
+      function warna(w) { return w.keys().hasOnly(['varian', 'badan', 'aksen', 'led']) && teks(w.get('varian', '')) && teks(w.get('badan', '')) && teks(w.get('aksen', '')) && teks(w.get('led', '')); }
+      function teks(t) { return t is string && t.matches('^(#[0-9a-fA-F]{6}|[a-z]{0,20})$'); }
       allow get: if sah();
       allow create, update: if sah() && badan();
       allow list, delete: if false;
@@ -14,7 +16,7 @@ service cloud.firestore {
         allow update: if false;
       }
       match /media/{m} {
-        function rekod() { let d = request.resource.data; return m.matches('^[0-9a-z-]{10,40}$') && d.keys().hasOnly(['jenis', 'w', 'h', 'saiz', 'pada', 'kecil', 'info', 'bahagian', 'siap', 'fps', 'tempoh']) && d.jenis in ['gambar', 'video'] && d.saiz is int && d.saiz < 2000000000 && d.pada is timestamp && d.kecil is string && d.kecil.size() <= 200000 && d.info is map && d.info.size() <= 10 && d.bahagian is int && d.bahagian <= 110; }
+        function rekod() { let d = request.resource.data; return m.matches('^[0-9a-z-]{10,40}$') && d.keys().hasOnly(['jenis', 'w', 'h', 'saiz', 'pada', 'kecil', 'info', 'bahagian', 'siap', 'fps', 'tempoh']) && d.jenis in ['gambar', 'video'] && d.saiz is int && d.saiz < 2000000000 && d.pada is timestamp && d.kecil is string && d.kecil.size() <= 200000 && d.info is map && d.info.size() <= 24 && d.bahagian is int && d.bahagian <= 110; }
         allow read, delete: if sah();
         allow create, update: if sah() && rekod();
         match /keping/{k} {

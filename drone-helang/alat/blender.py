@@ -4,7 +4,7 @@ import bpy, sys, os, glob, math, numpy as np
 from mathutils import Vector, Matrix
 A = os.path.dirname(os.path.abspath(__file__)); K = A + '/_binaan'; sys.path.insert(0, A)
 HDR = os.environ.get('HDR', '')
-MM = .001
+MM = .001; SKALA = 1.  # SKALA: ukiran armada boleh dibuat pada skala lain (medan `skala`)
 bpy.ops.wm.read_factory_settings(use_empty=True); S = bpy.context.scene
 def nod(m, t, **k): n = m.node_tree.nodes.new(t); [setattr(n, a, b) for a, b in k.items()]; return n
 def imej(m, f, warna): n = nod(m, 'ShaderNodeTexImage'); n.image = bpy.data.images.load(f'{K}/{f}.png', check_existing=True); n.image.colorspace_settings.name = 'sRGB' if warna else 'Non-Color'; return n
@@ -35,6 +35,7 @@ BH = {
  'Kaca': bahan('Kaca', (.9, .93, 1), 0, 0, 0, 0, ior=1.45, **{'Transmission Weight': 1.0, 'Alpha': .22}),
  'LED': bahan('LED', (.8, .9, 1), 0, .3, pancar=(1, .62, .24), kuat=9),
  'LEDMerah': bahan('LEDMerah', (1, .1, .05), 0, .3, pancar=(1, .03, .015), kuat=8),
+ 'LEDPusar': bahan('LEDPusar', (.8, .9, 1), 0, .3, pancar=(1, .62, .24), kuat=9), 'Bara': bahan('Bara', (1, .5, .2), 0, .3, pancar=(1, .32, .08), kuat=14),
  'Lampu': bahan('Lampu', (1, 1, 1), 0, .3, pancar=(1, .93, .82), kuat=6),
  'Mutiara': bahan('Mutiara', (.74, .735, .72), .0, .32, .8, .08, n='halus_n', nk=.05, skala=.1), 'Merah': bahan('Merah', (.62, .02, .015), 0, .3, .5, .1), 'Kuning': bahan('Kuning', (.85, .48, .02), 0, .4), 'Kulit': bahan('Kulit', (.018, .017, .017), 0, .55, n='halus_n', nk=.6, skala=.25),
  'Tulisan': bahan('Tulisan', (.83, .60, .33), 1, .25), 'TulisanPutih': bahan('TulisanPutih', (.62, .62, .62), 0, .5),
@@ -51,7 +52,7 @@ def jejaring(nama, v, t, n, uv_sk=1 / 8.):
     l = me.uv_layers.new(name='UVMap'); l.data.foreach_set('uv', (uv * uv_sk).astype(np.float32).ravel()); me.update(); me.validate(clean_customdata=False); me.normals_split_custom_set_from_vertices(np.asarray(n, float)); return me
 OB = []; MODEL = os.environ.get('MODEL', '')
 def armada():  # drone lain dalam armada: senarai bahagian daripada armada/<model>.py
-    import importlib; sys.path.insert(0, A + '/armada'); M = importlib.import_module(MODEL).M; N['GimbalTetap'].location = Vector(M.gp) * MM; akar.name = MODEL.upper(); N['GimbalYaw'].name = 'GimbalYaw'
+    import importlib; sys.path.insert(0, A + '/armada'); M = importlib.import_module(MODEL).M; global MM, SKALA; SKALA = getattr(M, 'skala', 1.); MM = .001 * SKALA; N['GimbalTetap'].location = Vector(M.gp) * MM; akar.name = MODEL.upper(); N['GimbalYaw'].name = 'GimbalYaw'
     def pasang(nama, D, nod_, di, bh):
         D = {k: D[k] for k in ('v', 't', 'n')}; J = {}
         for i, m in enumerate(di):
@@ -97,7 +98,7 @@ else:  # dok atau kokpit menggantikan drone
     for e in list(N.values()) + [akar]: bpy.data.objects.remove(e)
     OB.clear(); N.clear(); BIL = 1 / 8. if SET == 'kokpit' else 1 / 80.; akar = kosong('KOKPIT' if SET == 'kokpit' else 'DOK'); buka = float(os.environ.get('BUKA', 0))
     RM = None; EX = np.array([497, 0, 404])
-    if SET.startswith('dok_'): import rumah; RM = rumah.R[SET[4:]]; EX = np.array(RM.ex)  # rumah armada
+    if SET.startswith('dok_'): import rumah; RM = rumah.R[SET[4:]]; EX = np.array(RM.ex); SKALA = getattr(RM, 'skala', 1.); MM = .001 * SKALA  # rumah armada
     if SET != 'kokpit': N['PintuKa'] = kosong('PintuKa', akar, EX); N['PintuKi'] = kosong('PintuKi', akar, EX * [-1, 1, 1])
     for f in sorted(glob.glob(K + ('/kok_*.npz' if SET == 'kokpit' else f'/rumah_{SET[4:]}/*.npz' if RM else '/dok_*.npz'))):
         nama = os.path.basename(f)[:-4]; D = np.load(f); b, nd = str(D['bahan']), str(D['nod'])
@@ -137,14 +138,14 @@ if mod == 'render':
     sk = float(os.environ.get('SK', 1)); lampu(tuple(q * sk for q in (-.9, .5, 1.1)), 26 * sk ** 2, 1.2 * sk); lampu(tuple(q * sk for q in (1.2, -.8, .5)), 22 * sk ** 2, 1.0 * sk, (1, .86, .7)); lampu(tuple(q * sk for q in (.3, 1.4, -.5)), 7 * sk ** 2, .8 * sk, (.75, .87, 1))
     S.render.engine = 'CYCLES'; cy = S.cycles; cy.samples = smp; cy.use_denoising = True; cy.denoiser = 'OPENIMAGEDENOISE'; cy.max_bounces = 7; cy.use_adaptive_sampling = True; S.render.resolution_x = lebar; S.render.resolution_y = lebar if pand == 'ikon' else int(lebar * 9 / 16); S.render.film_transparent = pand == 'ikon'; S.render.image_settings.color_mode = 'RGBA' if pand == 'ikon' else 'RGB'; S.view_settings.view_transform = 'AgX'; S.view_settings.look = 'AgX - Medium High Contrast'; S.render.filepath = kel; bpy.ops.render.render(write_still=True)
 elif mod == 'glb':
-    S.render.engine = 'CYCLES'; S.cycles.samples = int(os.environ.get('AO', 40)); w = bpy.data.worlds.new('W'); S.world = w; w.light_settings.distance = .06
+    S.render.engine = 'CYCLES'; S.cycles.samples = int(os.environ.get('AO', 40)); w = bpy.data.worlds.new('W'); S.world = w; w.light_settings.distance = .06 * SKALA
     # AO dipanggang ke warna bucu; kipas disembunyikan supaya bayang tidak kekal di badan
     siap = set()
     for o in OB:
         if o.name.startswith(('bilah', 'hujung')): o.hide_render = True
     for o in OB:
         me = o.data
-        if me.name in siap or o.hide_render or me.materials[0].name in ('LED', 'LEDMerah', 'Lampu', 'Kaca', 'Tulisan', 'TulisanPutih'): continue
+        if me.name in siap or o.hide_render or me.materials[0].name in ('LED', 'LEDPusar', 'Bara', 'LEDMerah', 'Lampu', 'Kaca', 'Tulisan', 'TulisanPutih'): continue
         siap.add(me.name); a = me.color_attributes.new('AO', 'BYTE_COLOR', 'POINT'); me.color_attributes.active_color = a
         for q in bpy.context.selected_objects: q.select_set(False)
         o.select_set(True); bpy.context.view_layer.objects.active = o; bpy.ops.object.bake(type='AO', target='VERTEX_COLORS')

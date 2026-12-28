@@ -10,7 +10,7 @@ def ulang(q, j, n): return q - j * np.round(np.clip(q / j, -n, n))  # n ulangan 
 def ulang2(q, j, n): return q - j * (np.clip(np.floor(q / j), -n, n - 1) + .5)  # genap
 class Rumah:
     def __init__(s, W, D, H, T, c, sudut, lantai, cin, vx=2.6, kulit='Mutiara', bdn='Mutiara', lean=.55, plat=(0, 0), putar=0):
-        s.W, s.D, s.H, s.T, s.c, s.sudut, s.lantai, s.cin, s.vx, s.lean, s.putar, s.kulit, s.bdn = W, D, H, T, c, sudut, lantai, cin, vx, lean, putar, kulit, bdn; s.P = {}; s.teks = []; s.ex = (W + 27, 0, H + 4); s.ye = D * .56
+        s.W, s.D, s.H, s.T, s.c, s.sudut, s.lantai, s.cin, s.vx, s.lean, s.putar, s.kulit, s.bdn = W, D, H, T, c, sudut, lantai, cin, vx, lean, putar, kulit, bdn; s.P = {}; s.teks = []; s.skala = 1.; s.ex = (W + 27, 0, H + 4); s.ye = D * .56
     def t(s, n, f, kot, vx, tri, bh, nod='dok'): s.P[n] = (f, kot, vx, tri, bh, nod)
     def pelan(s, x, y, m=0): return cem(x, y, s.W + m, s.D + m, s.c + m * .6, min(12, s.c * .3))
     # --- pintu cengkerang ---
@@ -143,7 +143,112 @@ def camar():  # hangar panjang; dibina melintang (x = hadapan/belakang drone), d
     tkp = lambda x, y, m: petak(np.abs(y) - 520, x - 470, (330 + m, 150 + m), 70 + m); p0 = s.pintu; s.pintu = lambda x, y, z: tolak(p0(x, y, z), smax(tkp(x, y, 0), H + 420 - z, 2), 3); d0 = s.dalam; s.dalam = lambda x, y, z: tolak(d0(x, y, z), smax(tkp(x, y, 4), H + 420 - z, 2), 1)  # tingkap langit
     PT = ((280, -900, H + 440), (650, 900, H + 612)); s.t('p_kaca', lambda x, y, z: smax(smax(s.luar(x, y, z) + 4, -(s.luar(x, y, z) + 8), 1), tkp(x, y, 2), 1), PT, 3, 9000, 'Kaca', 'dok_pintu'); s.t('p_bingkai', lambda x, y, z: smax(np.abs(tkp(x, y, 3)) - 3, np.abs(s.luar(x, y, z)) - 2.4, 1), PT, 1.8, 26000, 'Emas', 'dok_pintu'); s.t('p_jalur', lambda x, y, z: smax(smax(np.abs(s.luar(x, y, z)) - 1.5, np.abs(z - H - 78) - 26, .6), 6 - x, 1), ((0, -D - 26, H + 40), (W + 26, D + 26, H + 112)), 3, 16000, 'Cat', 'dok_pintu')
     s.alat(300, 290, 205, -D); s.tutup(); s.teks = [('CAMAR', 84, (W + 18, D * .4, H + 190), (0, 1, 0), (0, 0, 1), 'PintuKa'), ('CAMAR', 84, (-W - 18, D * .4, H + 190), (0, -1, 0), (0, 0, 1), 'PintuKi'), ('CAMAR', 70, (-560, 0, H), (0, -1, 0), (1, 0, 0))]
-for f_ in (pipit, layang, rajawali, enggang, camar): f_()
+# --- rumah armada kedua. `skala`: ukiran dibuat pada skala lain, seperti dronenya ---
+rr_ = lambda x, y: np.sqrt(x * x + y * y)
+def bulat(s, bawah=34):  # pelan bulat, pintu dua belahan kubah
+    s.pelan = lambda x, y, m=0: rr_(x, y) - s.W - m; s.ex = (s.W + 24, 0, s.H + 4); s.ye = 0.; k = 20 if s.T < 200 else 26
+    s.isi = lambda x, y, z: (np.sqrt((x / (s.W + 14)) ** 2 + (y / (s.W + 14)) ** 2 + (np.maximum(z - s.H - bawah, 0) / (s.T - bawah)) ** 2) - 1) * (s.T - k)
+def kelip():  # tanglung kaca atas tangkai, macam kelip-kelip hinggap di pokok berembang
+    s = R['kelip'] = Rumah(178, 178, 780, 150, 44, 112, .0119, 104, 1.1, kulit=None); s.skala = 1 / 3; bulat(s); W, H = s.W, s.H
+    def bdn(x, y, z): r = rr_(x, y); q = z - H + 12; ro = lengkung([(-150, 22), (-120, 34), (-84, 74), (-48, 132), (-18, 172), (0, 178)])(q); d = smax(smax((r - ro) * .72, q, 6), -150 - q, 3); a, b = kutub(x, y, 12); return garis_(d, np.abs(b) - .0, 1.4)
+    def garis_(d, p, w): return tolak(d, np.maximum(np.abs(p) - w, -(d + 2.6)), 1.2)
+    s.t('badan', bdn, ((-W - 4, -W - 4, H - 164), (W + 4, W + 4, H - 8)), 1.4, 60000, 'Cat')
+    def kelopak(x, y, z):  # enam kelopak memeluk mangkuk
+        r = rr_(x, y); a, b = kutub(x, y, 6, np.pi / 12); q = z - H + 12; ro = lengkung([(-150, 24), (-120, 37), (-84, 78), (-48, 137), (-18, 178), (0, 186)])(q); lb = lengkung([(-150, 10), (-110, 22), (-70, 34), (-30, 20), (-6, 1)])(q); return smax(smax(np.abs(r - ro) * .72 - 2.2, np.abs(b) - lb, 2), np.maximum(q + 4, -148 - q), 2)
+    s.t('kelopak', kelopak, ((-W - 14, -W - 14, H - 164), (W + 14, W + 14, H - 10)), 1.2, 60000, 'Emas')
+    P = [np.array(p, float) for p in ((-70, 0, 30), (-120, 0, 260), (70, 0, 420), (0, 0, H - 156))]; q = [((1 - t) ** 3 * P[0] + 3 * (1 - t) ** 2 * t * P[1] + 3 * (1 - t) * t * t * P[2] + t ** 3 * P[3]) for t in np.linspace(0, 1, 15)]
+    def tangkai(x, y, z):
+        d = 1e9
+        for a, b in zip(q, q[1:]): d = np.minimum(d, kapsul(x, y, z, a, b, 12.5))
+        return d
+    s.t('tangkai', tangkai, ((-110, -20, 14), (60, 20, H - 140)), 1.5, 14000, 'Karbon')
+    def daun(x, y, z):
+        d = 1e9
+        for i, sg in ((5, -1), (8, 1), (10, -1)):
+            c = q[i]; u, v, w = (x - F(c[0])) * sg, y, z - F(c[2]); t = np.clip(u / 118, 0, 1); lb = 27 * np.sin(np.pi * t ** .8); zz = w - 46 * t + 34 * t * t - .006 * v * v; d = np.minimum(d, smax(smax(np.abs(zz) * .8 - 1.8, np.abs(v) - lb, 1), np.maximum(-u, u - 118), 1))
+        return d
+    s.t('daun', daun, ((-190, -32, 180), (190, 32, 620)), 1.3, 30000, 'Emas')
+    def titik(x, y, z):  # titik cahaya kelip-kelip di hujung ranting
+        d = 1e9
+        for i, sg in ((5, -1), (8, 1), (10, -1)): c = q[i]; d = np.minimum(d, bola(x - F(c[0] + sg * 124), y, z - F(c[2] + 13), 7.5))
+        return d
+    s.t('titik', titik, ((-190, -10, 180), (190, 10, 620)), 1.1, 6000, 'LED')
+    s.t('tapak', lambda x, y, z: np.minimum(silinder(x, y, z - 11, 150, 11, 6), silinder(x + 70, y, z - 30, 26, 16, 8)), ((-154, -154, 0), (154, 154, 48)), 1.6, 20000, 'CatGelap'); s.t('tapak_e', lambda x, y, z: tiub(x, y, z - 21.5, 136, 131, 2.2, 1), ((-140, -140, 18), (140, 140, 25)), 1, 14000, 'Emas'); s.t('tapak_l', lambda x, y, z: smax(np.abs(rr_(x, y) - 150) - 1.4, np.abs(z - 10) - 1.8, .6), ((-154, -154, 7), (154, 154, 13)), .9, 14000, 'LED')
+    s.tutup(); PT = ((-1, -W - 20, H), (W + 20, W + 20, H + s.T + 6))
+    s.t('p_kaca', lambda x, y, z: smax(smax(smax(s.isi(x, y, z) + 2, -(s.isi(x, y, z) + 6), 1), 2 - x, 1), H + 17 - z, 1), PT, 1.6, 26000, 'Kaca', 'dok_pintu')
+    def rangka(x, y, z): d = s.isi(x, y, z); g = kutub(x, y, 12, np.pi / 12); rib = np.minimum(np.minimum(x - 6, z - H - 20), np.minimum(np.abs(g[1]) - 2.4, rr_(x, y) - 34)); return smax(smax(smax(d, -(d + 7), 1.5), rib, 2), np.maximum(1.5 - x, H + 7 - z), 1)
+    s.t('p_rangka', rangka, PT, 1.1, 70000, 'Emas', 'dok_pintu')
+    s.teks = [('KELIP', 13, (0, -84, H), (1, 0, 0), (0, 1, 0))]
+def tebuan():  # sarang heksagon: panel sel madu, pintu bersegi
+    s = R['tebuan'] = Rumah(232, 292, 300, 172, 90, 116, .0594, 118, 1.3, kulit='Cat', lean=.55); W, D, H = s.W, s.D, s.H
+    s.pelan = lambda x, y, m=0: smax(np.abs(x) - W - m, np.abs(x) * .5 + np.abs(y) * .866 - (D + m) * .866 - (0 * m), 6)
+    def isi(x, y, z): k = 10; T = s.T; d = s.pelan(x, y, 16); q = (np.abs(x) - W - 16) * .9 + (z - H - T * .42) * .44; w = (np.abs(x) * .5 + np.abs(y) * .866 - (D + 16) * .866) * .86 + (z - H - T * .5) * .5; return smax(smax(d, q, k), smax(w, z - H - T, k), k)
+    s.isi = isi; s.ye = 96
+    sel = lambda x, y, z: np.where(np.abs(x) * .5 + np.abs(y) * .866 - D * .866 > np.abs(x) - W, 0, 0)  # (tidak digunakan untuk pahatan)
+    def bdn(x, y, z):
+        d = smax(s.pelan(x, y, 0), np.abs(z - H / 2 - 8) - H / 2 + 22, 7); a, b = np.abs(x), np.abs(y); hdp = s.pelan(x, y, 0); sisi = a - W > a * .5 + b * .866 - D * .866; u = np.where(sisi, y, (b * .5 - a * .866) * np.sign(y) * np.sign(x)); g = heks(u, z - 150, 46) - 19.5
+        return tolak(d, smax(smax(g, -(hdp + 11), 2), np.abs(z - 150) - 96, 2), 2)
+    B = ((-W - 6, -D - 62, 24), (W + 6, D + 62, H - 10)); s.t('badan', bdn, B, 2, 150000, 'CatGelap')
+    def madu(x, y, z): a, b = np.abs(x), np.abs(y); hdp = s.pelan(x, y, 0); sisi = a - W > a * .5 + b * .866 - D * .866; u = np.where(sisi, y, (b * .5 - a * .866) * np.sign(y) * np.sign(x)); return smax(smax(np.abs(hdp + 9) - 2.4, heks(u, z - 150, 46) - 18.6, 1), np.abs(z - 150) - 94, 1)
+    s.t('madu', madu, B, 1.8, 90000, 'Emas'); s.t('jalur', lambda x, y, z: smax(np.abs(s.pelan(x, y, 0)) - 1.7, np.abs(z - 266) - 3, .8), B, 1.5, 20000, 'LED'); s.t('kaki', lambda x, y, z: smax(s.pelan(x, y, -34), np.abs(z - 16) - 16, 5), B[:1] + ((W, D + 50, 34),) if False else ((-W, -D - 40, -2), (W, D + 40, 34)), 2.2, 8000, 'Getah')
+    s.tutup(); s.teks = [('TEBUAN', 20, (0, -152, H), (1, 0, 0), (0, 1, 0))]
+def purnama():  # bulan bulat berkawah, terbelah dua bila pintu dibuka
+    s = R['purnama'] = Rumah(262, 262, 300, 556, 60, 128, .2368, 218, 3, kulit='Mutiara'); bulat(s, 60); W, H, T = s.W, s.H, s.T; RS = 320.; ZS = H + 236
+    s.isi = lambda x, y, z: np.sqrt(x * x + y * y + (z - ZS) ** 2) - RS
+    KW = [(18, 12, 60), (-34, 8, 46), (58, 32, 40), (-8, 48, 34), (-62, 34, 54), (34, -18, 30), (76, -8, 40), (-78, -12, 32), (8, -24, 26), (-50, 60, 26), (45, 62, 34), (-20, -14, 22), (30, 38, 20), (70, 58, 24)]
+    def kws(x, y, z):  # kawah cetek berbibir
+        d, e_ = 1e9, 0.
+        for a, e, r in KW: a, e = np.radians(a), np.radians(e); L = RS + r * .82; d = np.minimum(d, np.sqrt((x - F(L * np.cos(e) * np.cos(a))) ** 2 + (y - F(L * np.cos(e) * np.sin(a))) ** 2 + (z - ZS - F(L * np.sin(e))) ** 2) - r)
+        return d
+    PT = ((-2, -RS - 4, H), (RS + 4, RS + 4, H + T + 4))
+    s.t('p_bulan', lambda x, y, z: tolak(smax(smax(smax(s.isi(x, y, z), H + 7 - z, 4), 2 - x, 3), -(s.isi(x, y, z) + 18), 3), kws(x, y, z), 7), PT, 2.6, 170000, 'Mutiara', 'dok_pintu')
+    s.kulit = None; s.t('p_dalam', lambda x, y, z: smax(smax(smax(s.isi(x, y, z) + 19, -(s.isi(x, y, z) + 25), 1), 9 - x, 2), H + 16 - z, 1), PT, 4, 30000, 'Gelap', 'dok_pintu')
+    s.t('p_emas', lambda x, y, z: smax(tiub(x, y, z - ZS, RS + 17, RS - 6, 5, 2), 3 - x, .6), ((-2, -RS - 20, ZS - 8), (RS + 20, RS + 20, ZS + 8)), 1.9, 40000, 'Emas', 'dok_pintu'); s.t('p_led', lambda x, y, z: smax(smax(np.abs(rr_(x, y) - RS - 17) - 1.4, np.abs(z - ZS) - 2, .6), 5 - x, 1), ((-2, -RS - 22, ZS - 5), (RS + 22, RS + 22, ZS + 5)), 1.4, 20000, 'LED', 'dok_pintu')
+    def bdn(x, y, z): r = rr_(x, y); d = smax(r - lengkung([(0, 290), (34, 286), (110, 196), (190, 186), (254, 246), (292, 276)])(z), np.abs(z - 146) - 144, 8); a, b = kutub(x, y, 20); return tolak(d, smax(smax(np.abs(b) - 8, np.abs(z - 150) - 60, 3), -(d + 9), 2), 2)
+    s.t('badan', bdn, ((-300, -300, 0), (300, 300, 294)), 2.4, 90000, 'CatGelap'); s.t('gelang', lambda x, y, z: np.minimum(np.sqrt((rr_(x, y) - 288) ** 2 + (z - 34) ** 2) - 6, np.sqrt((rr_(x, y) - 272) ** 2 + (z - 276) ** 2) - 6), ((-298, -298, 24), (298, 298, 286)), 2.2, 50000, 'Emas')
+    s.t('cahaya', lambda x, y, z: smax(np.abs(rr_(x, y) - 287) - 5, np.abs(z - 13) - 4, 2), ((-300, -300, 7), (300, 300, 19)), 2, 20000, 'LED'); s.tutup(); s.teks = [('PURNAMA', 22, (0, -200, H), (1, 0, 0), (0, 1, 0))]
+def cakera():  # pelabuhan bulat berkubah, tingkap keliling dan tanjakan bercahaya
+    s = R['cakera'] = Rumah(1130, 1130, 340, 1060, 60, 128, .3838, 700, 5, kulit='Cat'); bulat(s, 90); W, H, T = s.W, s.H, s.T; k_ = s.kulit; s.kulit = None; PT = ((-2, -W - 26, H), (W + 26, W + 26, H + T + 6)); g = lambda x, y: kutub(x, y, 12, np.pi / 12)
+    tkp = lambda x, y, z, m: smax(petak(g(x, y)[1], z - H - 330, (86 + m, 118 + m), 70), 300 - rr_(x, y), 2)
+    def kulit(x, y, z): i = s.isi(x, y, z); d = smax(smax(smax(i, -(i + 26), 4), 3 - x, 4), H + 7 - z, 4); d = tolak(d, tkp(x, y, z, 0), 4); a, b = kutub(x, y, 12); d = tolak(d, smax(smax(np.abs(b) - 3.4, 240 - rr_(x, y), 1), -(i + 9), 1), 2); return tolak(d, np.maximum(np.minimum(np.abs(z - H - 640), np.abs(z - H - 120)) - 4, -(i + 10)), 2)
+    s.t('p_kulit', kulit, PT, 6, 190000, 'Cat', 'dok_pintu'); s.t('p_kaca', lambda x, y, z: smax(smax(smax(s.isi(x, y, z) + 8, -(s.isi(x, y, z) + 15), 1), tkp(x, y, z, 4), 2), 6 - x, 1), PT, 4.5, 30000, 'Kaca', 'dok_pintu')
+    s.t('p_bing', lambda x, y, z: smax(smax(np.abs(tkp(x, y, z, 5)) - 6, np.abs(s.isi(x, y, z)) - 6, 2), 5 - x, 1), PT, 3.6, 90000, 'Emas', 'dok_pintu'); s.t('p_dalam', lambda x, y, z: smax(smax(smax(smax(s.isi(x, y, z) + 36, -(s.isi(x, y, z) + 48), 2), -tkp(x, y, z, 14), 4), 12 - x, 2), H + 18 - z, 1), PT, 7, 50000, 'Gelap', 'dok_pintu')
+    s.t('p_led', lambda x, y, z: smax(smax(np.abs(s.isi(x, y, z) + 3) - 3.4, np.minimum(np.abs(z - H - 640), np.abs(z - H - 120)) - 3.4, 1), 14 - x, 1), PT, 2.8, 50000, 'LED', 'dok_pintu'); s.t('p_mahkota', lambda x, y, z: smax(np.minimum(silinder(x, y, z - H - T + 6, 150, 22, 8), tiub(x, y, z - H - T - 14, 96, 74, 14, 5)), 3 - x, 1), ((-2, -160, H + T - 30), (160, 160, H + T + 26)), 3, 16000, 'Titan', 'dok_pintu')
+    def bdn(x, y, z): r = rr_(x, y); d = smax(r - lengkung([(0, 1128), (60, 1120), (150, 1060), (240, 1078), (322, 1140)])(z), np.abs(z - 164) - 162, 12); a, b = kutub(x, y, 36); return tolak(d, smax(smax(np.abs(b) - 58, np.abs(z - 150) - 70, 14), -(d + 18), 4), 5)
+    s.t('badan', bdn, ((-W - 16, -W - 16, 0), (W + 16, W + 16, 330)), 6, 150000, 'CatGelap'); s.t('gelang', lambda x, y, z: np.minimum(np.sqrt((rr_(x, y) - 1116) ** 2 + (z - 66) ** 2), np.sqrt((rr_(x, y) - 1136) ** 2 + (z - 300) ** 2)) - 11, ((-W - 24, -W - 24, 50), (W + 24, W + 24, 316)), 4.6, 80000, 'Emas'); s.t('cahaya', lambda x, y, z: smax(smax(np.abs(rr_(x, y) - 1052) - 6, np.abs(z - 150) - 5, 2), np.abs(kutub(x, y, 36)[1]) - 50, 2), ((-1070, -1070, 140), (1070, 1070, 160)), 4, 50000, 'LED')
+    # tangga servis di belakang
+    def tgg(x, y, z):
+        d = 1e9
+        for i in range(5): d = np.minimum(d, kotak(x, y + 1128 + 70 * (4 - i) + 20, z - 34 - 62 * i, (250, 62, 34 + 0 * i), 6))
+        return d
+    s.t('tangga', tgg, ((-256, -1500, -2), (256, -1080, 322)), 5, 12000, 'Titan'); s.t('tangga_l', lambda x, y, z: np.minimum.reduce([kotak(x, y + 1128 + 70 * (4 - i) + 82, z - 62 - 62 * i, (236, 3, 3.4), 2) for i in range(5)]), ((-245, -1500, 40), (245, -1190, 330)), 3, 8000, 'LED')
+    s.t('susur', lambda x, y, z: np.minimum(np.minimum(kapsul(np.abs(x), y, z, (268, -1476, 300), (268, -1150, 590), 10), kapsul(np.abs(x), y, z, (268, -1476, 0), (268, -1476, 300), 10)), kapsul(np.abs(x), y, z, (268, -1160, 300), (268, -1160, 582), 10)), ((-282, -1490, 0), (282, -1136, 604)), 4, 12000, 'Emas')
+    s.tutup(); s.teks = [('CAKERA', 92, (0, -880, H), (1, 0, 0), (0, 1, 0))]
+def kilat():  # hangar siluman bersegi dengan pengadang ekzos
+    s = R['kilat'] = Rumah(770, 985, 360, 560, 260, 126, .1742, 420, 4.4, kulit='Cat', lean=.5); W, D, H, T = s.W, s.D, s.H, s.T
+    s.pelan = lambda x, y, m=0: smax(smax(np.abs(x) - W - m, np.abs(y) - D - m, 4), np.abs(x) * .62 + np.abs(y) * .785 - (W * .62 + D * .785 - 150 + m), 6)
+    def isi(x, y, z): a, b = np.abs(x), np.abs(y); q = z - H; d = s.pelan(x, y, 18); f1 = (a - W - 18) * .93 + (q - T * .40) * .37; f2 = (a * .42 + (q - T) * .907); f3 = (b - D - 18) * .86 + (q - T * .34) * .51; f4 = a * .3 + b * .52 + (q - T - 480) * .8; return smax(smax(smax(d, f1, 5), smax(f2, f3, 5), 5), f4, 5)
+    s.isi = isi; tkp = lambda x, y, m: smax(np.abs(np.abs(y) - 30 - .55 * (x - 300)) - 0 * m - 34 - m, np.abs(x - 430) - 190 - m, 4)
+    p0 = s.pintu; s.pintu = lambda x, y, z: tolak(p0(x, y, z), smax(np.abs(np.abs(y) - 420 - .7 * np.abs(x - 420)) - 5, -(s.luar(x, y, z) + 9), 1), 2)
+    s.t('p_chev', lambda x, y, z: smax(smax(np.abs(s.luar(x, y, z)) - 1.8, np.minimum.reduce([np.abs(np.abs(x - 400) * .62 + y * .785 - q) for q in (-330, -230, -130)]) - 15, .8), np.maximum(np.abs(x - 400) - 230, H + 300 - z), 1), ((150, -720, H + 280), (660, 60, H + T + 10)), 2.6, 40000, 'Emas', 'dok_pintu')
+    s.t('p_l2', lambda x, y, z: smax(smax(np.abs(s.luar(x, y, z) + 1) - 2.4, np.abs(np.abs(y) - 420 - .7 * np.abs(x - 420)) - 4, .8), 30 - x, 1), ((0, -D - 30, H), (W + 30, D + 30, H + T + 10)), 2.6, 50000, 'LED', 'dok_pintu')
+    def bdn(x, y, z): d = smax(s.pelan(x, y, 0), np.abs(z - 190) - 148, 6); c = np.abs(x) - W + 60; d = smax(d, (s.pelan(x, y, 0) + 60) * .7 - (z - 60) * .72, 5); return tolak(d, smax(smax(np.abs(ulang(y + .8 * np.abs(z - 200), 92, 6)) - 24, np.abs(z - 200) - 84, 3), W - 26 - np.abs(x), 3), 4)
+    s.t('badan', bdn, ((-W - 6, -D - 6, 30), (W + 6, D + 6, 344)), 4.6, 120000, 'CatGelap'); s.t('jalur', lambda x, y, z: smax(np.abs(s.pelan(x, y, 0)) - 2, np.abs(z - 314) - 4, .8), ((-W - 6, -D - 6, 300), (W + 6, D + 6, 326)), 2.8, 26000, 'Emas'); s.kaki(540, 720, (110, 100, 34))
+    def adang(x, y, z): q = y + D + 330; d = smax(np.abs((q + 0) * .82 + (z - 330) * .57) - 13, np.maximum(np.abs(x) - 400, np.maximum(40 - z, z - 640)), 4); d = tolak(d, smax(np.abs(ulang(z - 340, 62, 4)) - 13, np.abs(np.abs(x) - 195) - 160, 8), 3); return np.minimum(d, smax(np.minimum(np.abs(x), np.abs(np.abs(x) - 370)) - 13, np.maximum(np.maximum((q + 0) * .82 + (z - 330) * .57, -(q + 260 + 0 * z)), np.maximum(20 - z, z - 560)), 4))
+    s.t('pengadang', adang, ((-406, -D - 600, 14), (406, -D - 60, 646)), 6, 60000, 'Titan'); s.t('pengadang_t', lambda x, y, z: kotak(x, y + D + 380, z - 14, (430, 240, 14), 6), ((-436, -D - 624, -2), (436, -D - 134, 30)), 5, 3000, 'Gelap'); s.t('pengadang_l', lambda x, y, z: kapsul(np.abs(x), y, z, (30, -D - 547, 640), (380, -D - 547, 640), 6), ((-390, -D - 556, 630), (390, -D - 538, 650)), 2.4, 4000, 'LEDMerah')
+    s.tutup(); s.teks = [('KILAT', 74, (0, -760, H), (1, 0, 0), (0, 1, 0))]
+def garuda():  # hangar gergasi: pintu besar bertingkap, tangga dan susur keliling
+    s = R['garuda'] = Rumah(700, 935, 190, 620, 200, 118, .9288, 330, 4.6, kulit='Cat', lean=.6, putar=1); s.skala = 5.; s.lantai = .9288 / 5; W, D, H, T = s.W, s.D, s.H, s.T
+    B = ((-W - 6, -D - 6, 14), (W + 6, D + 6, 180)); s.t('badan', lambda x, y, z: tolak(tolak(smax(s.pelan(x, y, 0), np.abs(z - 97) - 78, 8), smax(petak(ulang2(y, 230, 3), z - 97, (96, 44), 10), W - 14 - np.abs(x), 3), 3), smax(petak(ulang2(x, 230, 2), z - 97, (96, 44), 10), D - 14 - np.abs(y), 3), 3), B, 4.6, 110000, 'CatGelap')
+    s.t('panel', lambda x, y, z: smax(smax(np.minimum(np.maximum(petak(ulang2(y, 230, 3), z - 97, (90, 38), 7), W - 16 - np.abs(x)), np.maximum(petak(ulang2(x, 230, 2), z - 97, (90, 38), 7), D - 16 - np.abs(y))), np.abs(s.pelan(x, y, -9)) - 4, 1.5), -np.abs(ulang(z - 97, 11, 3)) + 1.6, 1.4), B, 3.2, 120000, 'Titan')
+    s.t('jalur', lambda x, y, z: smax(np.abs(s.pelan(x, y, 0)) - 2, np.abs(z - 164) - 3.4, .8), B, 2.6, 26000, 'Emas'); s.t('jalur_l', lambda x, y, z: smax(np.abs(s.pelan(x, y, 1)) - 1.8, np.abs(z - 30) - 2.6, .8), B, 2.4, 26000, 'LED'); s.kaki(500, 720, (120, 110, 16))
+    tkp = lambda x, y, m: petak(ulang2(y, 280, 2), x - 380, (100 + m, 130 + m), 40 + m); p0 = s.pintu; s.pintu = lambda x, y, z: tolak(p0(x, y, z), smax(tkp(x, y, 0), H + 420 - z, 2), 3); d0 = s.dalam; s.dalam = lambda x, y, z: tolak(d0(x, y, z), smax(tkp(x, y, 4), H + 420 - z, 2), 1)
+    PT = ((230, -600, H + 420), (530, 600, H + T + 4)); s.t('p_kaca', lambda x, y, z: smax(smax(s.luar(x, y, z) + 4, -(s.luar(x, y, z) + 8), 1), tkp(x, y, 2), 1), PT, 3, 14000, 'Kaca', 'dok_pintu'); s.t('p_bingkai', lambda x, y, z: smax(np.abs(tkp(x, y, 3)) - 3, np.abs(s.luar(x, y, z)) - 2.4, 1), PT, 2, 40000, 'Emas', 'dok_pintu')
+    # tangga dan susur tangan pada saiz manusia (1 unit = 5 mm)
+    def tgg(x, y, z): return np.minimum.reduce([kotak(np.abs(x) - W - 150 + 27 * i, y, z - 9 - 20 * i, (15, 130, 9), 2) for i in range(5)] + [kapsul(np.abs(x) - W, np.abs(y) - 132, z, (150, 0, 2), (30, 0, 92), 5)])
+    TG = [((W + 14, -142, -2), (W + 176, 142, 112))]; s.t('tangga', tgg, TG, 2.4, 20000, 'Titan'); s.t('tangga_s', lambda x, y, z: np.minimum(np.minimum(kapsul(np.abs(x) - W, np.abs(y) - 132, z, (150, 0, 180), (30, 0, 272), 3.6), kapsul(np.abs(x) - W, np.abs(y) - 132, z, (150, 0, 0), (150, 0, 180), 3.4)), np.minimum(kapsul(np.abs(x) - W, np.abs(y) - 132, z, (30, 0, 90), (30, 0, 272), 3.4), kapsul(np.abs(x) - W, np.abs(y) - 132, z, (90, 0, 46), (90, 0, 226), 3))), [((W + 22, -140, -2), (W + 158, 140, 280))], 1.6, 20000, 'Emas'); s.t('tangga_l', lambda x, y, z: np.minimum.reduce([kotak(np.abs(x) - W - 166.4 + 27 * i, y, z - 15 - 20 * i, (1.2, 122, 1.8), .8) for i in range(5)]), [((W + 54, -126, 8), (W + 170, 126, 100))], 1.3, 8000, 'LED')
+    s.tutup(); s.teks = [('GARUDA', 96, (W + 18, D * .42, H + 200), (0, 1, 0), (0, 0, 1), 'PintuKa'), ('GARUDA', 96, (-W - 18, D * .42, H + 200), (0, -1, 0), (0, 0, 1), 'PintuKi'), ('GARUDA', 60, (-460, 0, H), (0, -1, 0), (1, 0, 0))]
+for f_ in (pipit, layang, rajawali, enggang, camar, kelip, tebuan, purnama, cakera, kilat, garuda): f_()
 def kerja(q):
     m, n = q; f, kot, vx, tri, bh, nod = R[m].P[n]; vx *= float(os.environ.get('KASAR', 1)); t0 = time.time()
     try:
