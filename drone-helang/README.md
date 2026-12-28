@@ -71,6 +71,9 @@ Had pelan percuma: gambar dan video sehingga 90 MB dihantar ke awan, 400 MB untu
 
 Bahan CC0 daripada Poly Haven (langit, tekstur, pokok, batu). Fon Michroma dan Saira (OFL).
 
+## Kokpit setiap drone
+Setiap drone ada kabin sendiri yang tertutup 360 darjah: `alat/kabin.py` (alat: kerusi, papan pemuka, skrin, tuil, pencahayaan dipanggang pada warna bucu) dan `alat/kabin_armada.py` (14 reka bentuk). Bina semula dengan `alat/kabin.sh [model ...]` ke `aset/kabin/`. `src/kabin.js` memuatkannya; kedalaman kabin ditulis dahulu supaya bahagian bandar yang terlindung tidak dilukis. Bahan kabin dipanaskan (`panasKokpit`) semasa drone dimuatkan, dan paparan skrin berhenti sebentar semasa kepala ditoleh, supaya tiada sangkut. Lampu suluh drone mesti kekal dalam adegan (`Drone.sorok`): jika bilangan lampu berubah, semua bahan disusun semula dan paparan tersangkut. SDK bandar masih guna `aset/kokpit.glb`.
+
 ## Pulau, tanah besar dan trafik
 - `src/pangkalan.js` menyusun semua tapak drone di pulau (`PETAK`), meratakan tanah dan laluan; `src/pelantar.js` membina kawasan diraja. NUSANTARA memakai kubah dua kelopak (bentuk pusingan) yang masuk ke bawah tanah bila dibuka; `rk`, `hw`, `n`, `zc` dalam `src/model.js` mesti lebih besar daripada hujung sayap.
 - `src/daratan.js` mengira tanah besar daripada fungsi tentu (tiada fail besar): pantai, teluk, sungai, gunung, ladang, jalan luar bandar, jambatan dan kampung. Rumah kampung ada dalam senarai bangunan bandar (`kp`), jadi boleh rosak, dipadamkan dan dibina semula.

@@ -5,6 +5,7 @@ import { MODEL } from './model.js'; import { binaPelantar } from './pelantar.js'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 const pemuat = () => { const l = new GLTFLoader(); l.setMeshoptDecoder(MeshoptDecoder); l.setCrossOrigin('anonymous'); return l; };
+export const muatGlb = u => pemuat().loadAsync(u + VA);
 const pasang = (akar, B, bayang = true) => akar.traverse(o => { if (o.isMesh) { const n = (o.material.name || '').replace(/^_/, ''); if (B[n]) o.material = B[n]; o.castShadow = bayang && !['Kaca', 'Tulisan', 'TulisanPutih', 'LED', 'LEDPusar', 'Bara'].includes(n); o.receiveShadow = bayang; } });
 export const VA = '?6'; // pemisah cache lama; aset baharu diurus oleh sw.js dan terbit.sh
 const GERAK = /^(GimbalYaw|GimbalRoll|Kamera|Kipas_\w+|PintuKa|PintuKi|Kaki_\w+)$/;
@@ -65,6 +66,8 @@ const apiEkzos = (L, P = 1) => { if (!Array.isArray(L[0])) L = [L]; const g = ne
   const G = new T.Group(); G.visible = false; for (const [x, y, z, R] of L) { const E = new T.Group(); E.position.set(x, y, z); G.add(E); for (const [w, l] of [[1, 1], [.62, .72], [.34, .5]]) { const o = new T.Mesh(g, m); o.scale.set(R * w, R * w, l * P * (.7 + .3 * R / L[0][3])); o.renderOrder = 4; o.frustumCulled = false; E.add(o); } } G.userData.m = m; return G; };
 export class Drone {
   static async muat(asas, B, { ringan = false, proksi = false, model = 'helang' } = {}) { const M = MODEL[model], F = M.fail, l = pemuat(), [g, b] = await Promise.all([l.loadAsync(`${asas}aset/${F}${ringan ? '-ringan' : ''}.glb${VA}`), proksi ? l.loadAsync(`${asas}aset/${F}-bayang.glb${VA}`) : null]); return new Drone(g.scene, B, b && b.scene, M, model); }
+  // sembunyi badan sahaja: lampu suluh kekal dalam adegan supaya bilangan lampu tidak berubah (jika berubah, semua bahan disusun semula dan paparan tersangkut)
+  sorok(v) { if (v) { this.tersorok = [...this.g.children.filter(o => o !== this.badan), ...this.badan.children.filter(o => o !== this.lampu && o !== this.lampu.target)].filter(o => o.visible); for (const o of this.tersorok) o.visible = false; } else { for (const o of this.tersorok || []) o.visible = true; this.tersorok = null; } }
   constructor(akar, B, by, M = MODEL.helang, model = 'helang') {
     this.kakiL = pasangKaki(akar, model); if (by) pasangKaki(by, model, new Map(this.kakiL.map(g => [g.userData.kaki.kunci, g.userData.kaki]))); this.kaki = -1;
     this.B = B; this.M = M; this.akar = akar; this.g = new T.Group(); this.badan = new T.Group(); this.g.add(this.badan); this.badan.add(akar); pasang(akar, B); const n = k => akar.getObjectByName(k);
