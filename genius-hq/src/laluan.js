@@ -1,4 +1,5 @@
 // Laluan orang dan kereta di seluruh kompleks: peta dalam setiap bangunan (A*), jalur jalan kaki antara bangunan, dan jalan kereta bos.
+import { jalanKeluar, jalanBalik } from './kenderaan.js';
 import HALANG from './halangdata.js';
 import { XP, DS, XK, ZT, TAMAN, WAKAF } from './sayap.js';
 import { PX as IDX, PZ as IDZ, IB as IDY, YA } from './pelanistana.js';
@@ -72,26 +73,34 @@ export const NOD = {
   utama: [18.3, 2.35], u1: [20.3, 2.35, .3], u2: [22.7, 2.6, .3], u3: [TJ, 4.4, .15], u4: [TJ, 28.2, .15], a1: [LK, 29.6, .3], a2: [LK, 90.1, .35], a3: [LK, 149.2, .35],
   web: [37, 5.7], w1: [34.2, 4.65, .3], w2: [28.2, 4.65, .3], w3: [TJ, 4.65, .1],
   // masjid: gerbang hadapan, dataran air pancut, dua koridor berbumbung, eskalator hadapan (naik di kiri), dataran atas, eskalator belakang dan laluan keliling
-  mg: [LK, ZM - 3.4, .2], g1: [19.6, ZM - 3.25, .1], g3: [15.6, ZM - 3.3, .1], g2: [7.4, ZM - 3.5, .3], m2: [-10.1, ZM + 8.2, .2], ...Object.fromEntries([['s', 1], ['t', -1]].flatMap(([n, s]) => [[n + 1, [3, ZM + s * 7.9, .3]], [n + 2, [-17.4, ZM + s * 8.1, .3]], [n + 3, [-25.4, ZM + s * 10.4, .5]], [n + 4, [-49.9, ZM + s * 10.4, .5]], [n + 5, [-50.9, ZM + s * 6.5, .4]], [n + 6, [E2 + 2.2, ZM + s * EL, .2]], [n + 7, [E2, ZM + s * EL]], [n + 8, [E1, ZM + s * EL, 0, HB]], [n + 9, [E1 - 2.4, ZM + s * EL, .3, HB]],
+  mg: [LK, ZM - 3.4, .2], g1: [19.6, ZM - 2.6, .1], g3: [15.6, ZM - 2.5, .1], g2: [7.4, ZM - 3.5, .3], m2: [-10.1, ZM + 8.2, .2], ...Object.fromEntries([['s', 1], ['t', -1]].flatMap(([n, s]) => [[n + 1, [3, ZM + s * 7.9, .3]], [n + 2, [-17.4, ZM + s * 8.1, .3]], [n + '2b', [-24, ZM + s * 8.2, .2]], [n + 3, [-26.4, ZM + s * 10.2, .3]], [n + 4, [-49.9, ZM + s * 10.4, .5]], [n + 5, [-50.9, ZM + s * 6.5, .4]], [n + 6, [E2 + 2.2, ZM + s * EL, .2]], [n + 7, [E2, ZM + s * EL]], [n + 8, [E1, ZM + s * EL, 0, HB]], [n + 9, [E1 - 2.4, ZM + s * EL, .3, HB]],
     ['b' + n + 9, [B1 + 2.4, ZM + s * EL, .3, HB]], ['b' + n + 8, [B1, ZM + s * EL, 0, HB]], ['b' + n + 7, [B2, ZM + s * EL]], ['b' + n + 6, [B2 - 1.4, ZM + s * EL, .1]], ['b' + n + 5, [-160.5, ZM + s * 8.4, .4]], ['b' + n + 4, [-151.5, ZM + s * 14, .5]], ['b' + n + 3, [-168.9, ZM + s * 7.4, .2]], [n + 'k0', [-51, ZM + s * 10.8, .3]], ['b' + n + 0, [-161, ZM + s * 11, .3]], [n + 'k1', [-60.6, ZM + s * 14, .5]], [n + 'k2', [-60.6, ZM + s * 44.3, .5]], [n + 'k3', [-151.4, ZM + s * 44.3, .5]]])),
-  bg1: [-168.9, ZM, .1], bg2: [-176, ZM, .4], m1: [-10.1, 90.2, .3], masjid: [MJ.x + 27.4, ZM - .7, 0, HB], masjidw: [MJ.x + 27.4, ZM + .7, 0, HB], bm: [MJ.x - 30.5, ZM - 1, 0, HB], bn: [MJ.x - 30.5, ZM - 33, .5, HB], bt: [MJ.x + 31.5, ZM - 33, .5, HB],
+  bg1: [-168.9, ZM, .1], bg2: [-176.45, ZM, .2], masjidb: [MJ.x - 27.4, ZM - .7, 0, HB], masjidbw: [MJ.x - 27.4, ZM + .7, 0, HB],
+  // orang ramai dari gerbang utama ke gerbang belakang masjid: kaki lima selatan jalan utara, kemudian tepi jalan barat
+  ut1: [18, -17, .25], ut2: [-174.6, -17, .25], ut3: [-176.55, -14.5, .1], ut4: [-176.55, ZM - 7.6, .1], ut5: [-176.55, ZM + 7.6, .1],
+  // bukaan pagar selatan tanpa pintu: lintasan zebra dari parkir selatan
+  m1: [-10.1, 90.2, .3], masjid: [MJ.x + 27.4, ZM - .7, 0, HB], masjidw: [MJ.x + 27.4, ZM + .7, 0, HB], bm: [MJ.x - 30.5, ZM - 1, 0, HB], bn: [MJ.x - 30.5, ZM - 33, .5, HB], bt: [MJ.x + 31.5, ZM - 33, .5, HB],
   j1: [28.9, 150.9, .3], j2: [49.4, 151.0, .25], a4: [LK, ZI, .35], a5: [LK, 73.3, .35], p1: [28.75, ZI, .4], p2: P(-1.4, -1.5, .4), p4: P(4.6, -1.5, .4), p3: P(16.4, -3.6, .35), b1: ark(-24), b2: ark(-60), b3: ark(-95), b4: ark(-130), b5: ark(-158, .3), i3: P(39.4, -2.6, .3), i2: P(40.6, 0, .3), i1: [IDX - 15.5, IZ, .4, IDY], i0: [IDX - 17.7, IZ, .4], istana: [IX, IZ, 0, IDY],
   r0: P(37.6, 3.4, .3), r1: P(36, 8.4, .3), r2: P(36, 15.9, .35), r3: P(24.1, 15.9, .35), r4: P(24.1, 19.5, .3), bangsal: [BG.x, BG.z - 3.7, 0, BG.y],
   j3: [49.4, 159.85, .3], ...Object.fromEntries(Object.entries(RUMAH).flatMap(([n, r]) => [[n + 1, [r.x, 159.85, .3]], [n + 2, [r.x, F0 - 8.6, .3]], [n + 3, [r.x, F0 - 2, .3]], [n, [r.x, F0 + 1.2]]])),
   // rumah pengawal dan pintu sisi istana
   f1: [36.95, ZI - 3.1, 0], f2: [36.95, ZI + 3.4, 0], n0: [67.5, 76.5, .3], n1: [70.2, 76.5, .1], r5: [67.5, 145.5, .3], q1: [67.5, 150.95, .25], q2: [77.4, 150.95, .25], s0: [81.6, 145.4, 0], h1: [24.4, -7.5, .1], h2: [29.7, -11.1, .1], h3: [30.0, -9.6, .1],
   // gerbang utama: lintasan jalan awam, kaki lima gerbang, lintasan jalan utara, gerbang pejabat; pos polis gerbang utama
-  vj1: [16.5, -36.65, .3], vg1: [21.45, -36.2, .15], vg2: [21.8, -27.4, .15], jg: [20.98, -33.1, 0], vg3: [22.1, -24.9, .3], vg4: [22.2, -18.7, .2], vg5: [24.5, -17.4, .1], gp: [32.6, -25.2, 0],
+  vj1: [16.5, -36.65, .3], vg1: [21.45, -36.2, .15], vg2: [21.8, -27.4, .15], jg: [20.98, -33.1, 0], vg3: [22.1, -24.9, .3], vg4: [21.6, -18.9, .15], vg5: [24.5, -17.4, .1], gp: [32.6, -25.2, 0],
   k1: P(36, -10.6, .35), k2: P(36, -36.6, .35), k3: [67.5, 71.3, .2], k4: [31, 71.3, .2], k6: [29.2, 71.8, .15], k5: [28.75, 73.7, .2],
 };
-export const SIS = [['utama', 'u1', 'u2', 'u3', 'u4', 'a1', 'mg', 'a5', 'a2', 'a4', 'a3', 'j1', 'j2'], ['a4', 'p1', 'p2', 'p4', 'p3', 'b1', 'b2', 'b3', 'b4', 'b5', 'i3', 'i2', 'i0', 'i1', 'istana'], ['b5', 'k1', 'n0', 'k2', 'k3', 'k4', 'k6', 'k5', 'a5'], ['i2', 'r0', 'r1', 'r2', 'r3', 'r4', 'bangsal'], ['j2', 'j3', 'asramal1', 'asramap1'], ['p4', 'f1'], ['p4', 'f2'], ['n0', 'n1'], ['r2', 'r5', 'q1', 'j2'], ['q1', 'q2'], ['r5', 's0'], ['u3', 'h1', 'h2'], ['h2', 'h3'], ['vj1', 'vg1', 'vg2', 'vg3', 'vg4', 'vg5', 'h1'], ['vg3', 'gp'], ...Object.keys(RUMAH).map(n => [n + 1, n + 2, n + 3, n]), ['web', 'w1', 'w2', 'w3', 'u3'], ['w3', 'u4'], ['a2', 'm1', 'm2'], ['mg', 'g1', 'g3', 'g2', 's1', 'm2', 's2', 's3', 's4', 's5', 's6'], ['g2', 't1', 't2', 't3', 't4', 't5', 't6'], ['s6', 't6'], ['s9', 't9'], ['s9', 'masjid'], ['t9', 'masjid'], ['s9', 'masjidw'], ['t9', 'masjidw'], ['s5', 'sk0', 'sk1', 'sk2', 'sk3', 'bs4', 'bs0', 'bs5', 'bs6'], ['t5', 'tk0', 'tk1', 'tk2', 'tk3', 'bt4', 'bt0', 'bt5', 'bt6'], ['bs6', 'bt6'], ['bs5', 'bs3', 'bg1', 'bg2'], ['bt5', 'bt3', 'bg1'], ['bs9', 'bt9', 'bm'], ['t9', 'bt', 'bn', 'bm']];
+export const SIS = [['utama', 'u1', 'u2', 'u3', 'u4', 'a1', 'mg', 'a5', 'a2', 'a4', 'a3', 'j1', 'j2'], ['a4', 'p1', 'p2', 'p4', 'p3', 'b1', 'b2', 'b3', 'b4', 'b5', 'i3', 'i2', 'i0', 'i1', 'istana'], ['b5', 'k1', 'n0', 'k2', 'k3', 'k4', 'k6', 'k5', 'a5'], ['i2', 'r0', 'r1', 'r2', 'r3', 'r4', 'bangsal'], ['j2', 'j3', 'asramal1', 'asramap1'], ['p4', 'f1'], ['p4', 'f2'], ['n0', 'n1'], ['r2', 'r5', 'q1', 'j2'], ['q1', 'q2'], ['r5', 's0'], ['u3', 'h1', 'h2'], ['h2', 'h3'], ['vj1', 'vg1', 'vg2', 'vg3', 'vg4', 'vg5', 'h1'], ['vg3', 'gp'], ...Object.keys(RUMAH).map(n => [n + 1, n + 2, n + 3, n]), ['web', 'w1', 'w2', 'w3', 'u3'], ['w3', 'u4'], ['a2', 'm1', 'm2'], ['mg', 'g1', 'g3', 'g2', 's1', 'm2', 's2', 's2b', 's3', 's4', 's5', 's6'], ['g2', 't1', 't2', 't2b', 't3', 't4', 't5', 't6'], ['s6', 't6'], ['s9', 't9'], ['s9', 'masjid'], ['t9', 'masjid'], ['s9', 'masjidw'], ['t9', 'masjidw'], ['s5', 'sk0', 'sk1', 'sk2', 'sk3', 'bs4', 'bs0', 'bs5', 'bs6'], ['t5', 'tk0', 'tk1', 'tk2', 'tk3', 'bt4', 'bt0', 'bt5', 'bt6'], ['bs6', 'bt6'], ['bs5', 'bs3', 'bg1', 'bg2'], ['bt5', 'bt3', 'bg1'], ['bs9', 'bt9', 'bm'], ...['masjidb', 'masjidbw'].flatMap(k => [['bs9', k], ['bt9', k], ['bm', k]]), ['vg4', 'ut1', 'ut2', 'ut3', 'ut4', 'bg2', 'ut5'], ['t9', 'bt', 'bn', 'bm']];
 const SEHALA = [['s6', 's7'], ['s7', 's8', 1], ['s8', 's9'], ['t9', 't8'], ['t8', 't7', 0], ['t7', 't6'], ['bt6', 'bt7'], ['bt7', 'bt8', 1], ['bt8', 'bt9'], ['bs9', 'bs8'], ['bs8', 'bs7', 0], ['bs7', 'bs6']]; // eskalator: naik di lorong kiri, turun di lorong kanan
 const JR = new Map(), sambung = (a, b, e = 0) => { const p = NOD[a], q = NOD[b]; (JR.get(a) || JR.set(a, []).get(a)).push([b, Math.hypot(p[0] - q[0], p[1] - q[1]), e]); };
 for (const L of SIS) for (let i = 1; i < L.length; i++) { sambung(L[i - 1], L[i]); sambung(L[i], L[i - 1]); } for (const e of SEHALA) sambung(...e);
-export function cariNod(a, b) { const d = { [a]: 0 }, dari = {}, buka = new Set([a]); while (buka.size) { let n = null; for (const k of buka) if (n == null || d[k] < d[n]) n = k; buka.delete(n); if (n === b) break; for (const [k, l, e] of JR.get(n) || []) { const v = d[n] + l; if (!(d[k] <= v)) { d[k] = v; dari[k] = [n, e]; buka.add(k); } } } const L = []; for (let k = b; k !== a;) { const [n, e] = dari[k], p = NOD[k]; L.unshift(t(p[0], p[1], p[3] || 0, p[2] || 0, e)); k = n; } return L; }
-const pintuNod = (n, wanita) => n === 'masjid' && wanita ? 'masjidw' : n;
-export const pintuDunia = (n, wanita) => { const p = NOD[pintuNod(n, wanita)]; return t(p[0], p[1], p[3] || 0); };
-export const jalurDunia = (dari, ke, wanita) => cariNod(pintuNod(dari, wanita), pintuNod(ke, wanita));
+// pintu yang sedang ditutup: titik ini tidak dilalui (diisi oleh gerbang.js). Staf, bos dan isteri tidak guna gerbang hadapan masjid (STAF_ELAK): mereka masuk ikut bukaan pagar tanpa pintu
+export const NOD_TUTUP = new Set(), STAF_ELAK = new Set(['g1']);
+export function cariNod(a, b, elak) { const L = cari(a, b, elak) || cari(a, b, 0); if (!L) throw Error('Tiada laluan ' + a + ' ke ' + b); return L; }
+function cari(a, b, elak) { const x = k => k !== a && k !== b && elak !== 0 && (NOD_TUTUP.has(k) || elak?.has(k)), d = { [a]: 0 }, dari = {}, buka = new Set([a]); while (buka.size) { let n = null; for (const k of buka) if (n == null || d[k] < d[n]) n = k; buka.delete(n); if (n === b) break; for (const [k, l, e] of JR.get(n) || []) { if (x(k)) continue; const v = d[n] + l; if (!(d[k] <= v)) { d[k] = v; dari[k] = [n, e]; buka.add(k); } } } if (!(b in d)) return null; const L = []; for (let k = b; k !== a;) { const [n, e] = dari[k], p = NOD[k]; L.unshift(t(p[0], p[1], p[3] || 0, p[2] || 0, e)); k = n; } return L; }
+// blk = pintu barat masjid (dari gerbang belakang)
+const pintuNod = (n, wanita, blk) => n !== 'masjid' ? n : blk ? (wanita ? 'masjidbw' : 'masjidb') : wanita ? 'masjidw' : n;
+export const pintuDunia = (n, wanita, blk) => { const p = NOD[pintuNod(n, wanita, blk)]; return t(p[0], p[1], p[3] || 0); };
+export const jalurDunia = (dari, ke, wanita, { blk, elak } = {}) => cariNod(pintuNod(dari, wanita, blk), pintuNod(ke, wanita, blk), elak);
 export { KELAJUAN };
 
 // ---- kereta bos: petak istana <-> petak khas di pejabat. Pandu sebelah kiri
@@ -123,3 +132,22 @@ export const jalanKereta = (dari, ke, P, S) => ({ undur: UNDUR[dari](P), maju: [
   'utama-istana': () => [...lurus([BW, 18], [BW, 62.6]), ...HUJUNG], 'utama-web': () => [...lurus([BW, 16], [BW, 26.4]), [26.95, 28.6], [28, 30], [30.2, 30.2]],
   'web-istana': () => [[30.4, 31.2], [28.3, 31.2], [27.05, 32.4], [26.8, 34.8], ...lurus([BW, 38.5], [BW, 62.6]), ...HUJUNG], 'web-utama': () => [[30, 31.3], [27.3, 30.4], [25.5, 28.3], [AT, 25], ...lurus([AT, 21], [AT, 6])],
 })[dari + '-' + ke](), ...MASUK[ke](S)] });
+// ---- kenderaan ke masjid. Dari istana dan asrama: jalan selatan masjid; dari pejabat: jalan utara. Semua parkir di sebelah gerbang belakang
+const LS1 = 127.25, LS2 = 125.2, NU1 = -19.5, NU2 = -22.5, BU = -185.15, BS = -183.05, JH1 = 157.3, JH2 = 153.7;
+const keJB = s => [...lurus([AT, 140], [AT, 132.6]), [24.95, 129.4], [24.3, 127.5], [22.7, 126.5], [20.4, 126.5], ...lurus([14, LS1], [-178, LS1]), [-181.6, 126.9], [-184, 125.4], [-185, 122.6], ...lurus([BU, 118], [BU, s.z + 7.5]), [BU + .25, s.z + 3.4], [-183.6, s.z + .9], [-181.8, s.z + .06], [s.x, s.z]]; // masuk dari selatan
+const dariUtara = s => [[25.75, -12], [25.2, -15.8], [23.6, -18.3], [20.8, -19.4], ...lurus([17, NU1], [-177, NU1]), [-180.4, -19.1], [-182.4, -17.4], [BS, -14], ...lurus([BS, -10], [BS, s.z - 6.5]), [-182.9, s.z - 3], [-182.2, s.z - 1], [-181, s.z - .1], [s.x, s.z]];
+const hala = (P, z) => [[P.x, P.z], [P.x - 1.6, P.z], [-182.4, P.z + z * .4], [z > 0 ? BU + .45 : BS - .1, P.z + z * 2.3], [z > 0 ? BU : BS, P.z + z * 4.4]];
+const keSelatan = P => [[BS, P.z - 4.4], ...lurus([BS, P.z - 1], [BS, 118.5]), [-183.2, 122.6], [-182.9, 125], [-181.2, 126.3], [-178.6, 126.1], ...lurus([-172, LS2], [18, LS2]), [22, 125.5], [25, 126.9], [26.5, 129.4], ...lurus([BW, 133], [BW, 148]), [27.2, 151], [28.8, 153.1], [31.6, JH2]];
+const keUtara = P => [[BU, P.z + 4.4], ...lurus([BU, P.z + 1], [BU, -16]), [-184.9, -19.6], [-183.2, -21.8], [-180, NU2], ...lurus([-176, NU2], [19, NU2]), [23.2, -22.1], [25.8, -20.3], [26.8, -17]];
+export function jalanMasjid(dari, ke, P, S) {
+  if (ke === 'masjid') {
+    if (dari === 'istana') return { undur: UNDUR.istana(P), maju: [...KELUAR.istana(P), ...keJB(S)] };
+    if (dari === 'web') return { undur: UNDUR.web(P), maju: [...KELUAR.web(P), [30, 31.3], [27.3, 30.4], [25.5, 28.3], [AT, 25], ...lurus([AT, 21], [AT, -6]), ...dariUtara(S)] };
+    if (dari === 'utama') { const u = jalanKeluar(P); return { undur: u.undur, maju: [...u.maju.slice(0, 2), [25.6, Math.min(-8, P.z - 3)], ...dariUtara(S)] }; }
+    const c = RUMAH[dari].x; return { undur: [[P.x, P.z], [P.x, P.z + 1], [P.x + .5, 166.8], [P.x + 1.6, 167.2], [P.x + 2.3, 167.2]], maju: [[P.x + 2.3, 167.2], ...lurus([P.x, 167.2], [c + 2.4, 167.2], 3), [c + .7, 166.7], [c - .1, 165.2], [c - .2, 161.5], [c - .6, 159.3], [c - 2.4, 157.7], ...lurus([c - 5, JH1], [34, JH1]), [30.2, 157], [27.2, 155.5], [25.5, 152.8], [AT, 149], [AT, 145], ...keJB(S)] };
+  }
+  if (ke === 'utama') { const J = jalanBalik(S), i = J.findIndex(p => p[1] > -17); return { undur: hala(P, 1), maju: [...keUtara(P), ...J.slice(i)] }; }
+  if (ke === 'web') return { undur: hala(P, 1), maju: [...keUtara(P), ...lurus([BW, -13], [BW, 26.4]), [26.95, 28.6], [28, 30], [30.2, 30.2], ...MASUK.web(S)] };
+  if (ke === 'istana') return { undur: hala(P, -1), maju: [...keSelatan(P), ...lurus([35, JH2], [79, JH2]), [83, 153.7], [85.3, 152.7], [86.1, 150.4], [86.1, 147], ...MASUK.istana(S)] };
+  const c = RUMAH[ke].x; return { undur: hala(P, -1), maju: [...keSelatan(P), ...lurus([35, JH2], [c - 5.4, JH2]), [c - 2.2, 154.1], [c - .5, 155.9], [c + .2, 158.4], [c + .2, 161.5], [c + .2, 165], [c + .9, 166.7], [c + 2.6, 167.2], ...lurus([c + 3.6, 167.2], [Math.max(c + 3.8, S.x - 2.2), 167.2], 3), [S.x - .7, 166.9], [S.x, 166.1], [S.x, S.z]] };
+}

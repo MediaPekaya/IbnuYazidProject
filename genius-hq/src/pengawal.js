@@ -42,7 +42,7 @@ export class Pengawal extends Agent {
     try {
       yield* this.pusing(Math.atan2(k.pos.x - this.pos.x, k.pos.z - this.pos.z)); b.pandang = v => k.badan.kepala(v); b.emosi = 'happy'; b.genggam.right = .06;
       yield* this.kata(this, `Assalamualaikum. Boleh saya tahu urusan ${gelar} hari ini?`); yield* this.kata(k, R.jawab()); const t = this.tunggu(2.6, (d, h) => { const e = Math.min(1, h / .5, (2.6 - h) / .5); if (e > .02) b.capai('right', b.titik(-.34 - .1 * e, 1.02 + .1 * e, .3), b.arah(-.5, .1, 1), b.arah(0, 1, .1), b.arah(-1, -.5, 0)); });
-      const p = R.senarai.includes('tempah') ? 'Baik. Ruang tetamu di pejabat utama, sebelah kanan. Gerbang tutup pukul 6 petang.' : 'Baik, silakan masuk. Gerbang tutup pukul 6 petang ya.'; this.w.belon?.buat(this, p, 'biasa', 4.6); yield* t; b.lepas(); yield* this.tunggu(1.7);
+      const p = R.jemaah ? 'Baik, silakan. Masuk ikut gerbang belakang masjid ya. Gerbang ditutup selepas solat Isyak.' : R.senarai.includes('tempah') ? 'Baik. Ruang tetamu di pejabat utama, sebelah kanan. Gerbang tutup pukul 6 petang.' : 'Baik, silakan masuk. Gerbang tutup pukul 6 petang ya.'; this.w.belon?.buat(this, p, 'biasa', 4.6); yield* t; b.lepas(); yield* this.tunggu(1.7);
       yield* this.kata(k, 'Terima kasih, tuan.'); R.lulus = true; this.tetamu = null; b.pandang = v => k.badan.kepala(v); yield* this.tunggu(1.6);
     } finally { b.lepas(); b.genggam.right = .22; b.pandang = null; b.emosi = 'relaxed'; R.lulus = true; if (this.tetamu === R) this.tetamu = null; }
   }

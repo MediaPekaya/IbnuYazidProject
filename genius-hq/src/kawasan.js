@@ -71,7 +71,7 @@ export function binaKawasan(H) {
   // garisan jalan digabung ikut warna
   for (const [m, L] of Gs) { const P = []; for (const [x1, x2, z1, z2] of L) { const y = TN + .078; P.push(x1, y, z2, x2, y, z2, x2, y, z1, x1, y, z2, x2, y, z1, x1, y, z1); } const G = new T.BufferGeometry(); G.setAttribute('position', new T.Float32BufferAttribute(P, 3)); G.computeVertexNormals(); const M = new T.Mesh(G, m); M.receiveShadow = true; g.add(M); }
   // ---- kereta pelawat yang memang diletakkan di parkir awam
-  return { bahan, papanM, petakMasjid: PM, istanaL: H.istanaL, lalu: luar.LL, rumah: luar.rumah, menara, suasana: (s, w) => { luar.suasana(s, w); menara.suasana(s); }, maju: (dt, t, K) => { luar.LL.maju(dt, K); majuKolam(H.t2 = (H.t2 || 0) + dt); majuTasik(H.t2); H.majuCCTV(dt); return H.istanaL.maju(dt, t); } };
+  return { gapura: H.gapuraDaun, bahan, papanM, petakMasjid: PM, istanaL: H.istanaL, lalu: luar.LL, rumah: luar.rumah, menara, suasana: (s, w) => { luar.suasana(s, w); menara.suasana(s); }, maju: (dt, t, K) => { luar.LL.maju(dt, K); majuKolam(H.t2 = (H.t2 || 0) + dt); majuTasik(H.t2); H.majuCCTV(dt); return H.istanaL.maju(dt, t); } };
 }
 const PLX = -10.1;
 // papan "PARKIR KHAS BOS"

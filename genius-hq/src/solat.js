@@ -44,6 +44,8 @@ export const SIKAP = {
   sujud: b => ({ y: .43, z: .28, p: Math.acos(T.MathUtils.clamp(-.27 / b.tinggiBadan, -.9, 0)) - .3, s: .28, c: .22, n: -.3, h: -.35, ay: .11, az: -.02, ax: .08, t: 1.15, ly: -.6, lz: 1 }),
   duduk: () => ({ y: .235, z: .06, p: .06, s: .02, c: .02, n: .12, h: .16, ay: .075, az: -.03, ax: .075, t: 2.5, ly: .1, lz: 1 }),
   motor: b => ({ y: .79 / b.skala, z: -.31, p: .6, s: .16, c: .1, n: -.22, h: -.42, ay: .44, az: -.36, ax: .17, t: .55, ly: .15, lz: 1, lx: .42 }),
+  // duduk dalam kereta: t = tinggi tempat duduk
+  kereta: (b, t) => ({ y: (t + .11) / b.skala, z: -.04, p: -.2, s: .04, c: .08, n: .04, h: .02, ay: (t - .16) / b.skala, az: .5, ax: .1, t: -.45, ly: .8, lz: .6, lx: .12 }),
   bentang: b => ({ y: .50, z: -.13, p: .85, s: .25, c: .2, n: -.1, h: -.05, ay: KY(b), az: -.025, ax: .11, t: 0, ly: .2, lz: 1 }),
 };
 const E = V(), sisi2 = [['left', 1], ['right', -1]];
@@ -79,7 +81,7 @@ export const GERAK = {
       t.pc.visible = t.bh.visible = false; b.pandang = null; yield* this.tunggu(1.8, () => this.tangan('doa'));
     } finally { t.pc.visible = t.bh.visible = false; if (t.guna === this) t.guna = null; b.condong = 0; b.pandang = null; b.lepas(); b.gayaMati(); }
   },
-  *kasut(ada) { const b = this.badan, K = this.w.pj.solat.kasut, R0 = this.lelaki ? (this.rakKasut ??= Math.random() < .5 ? K.lelaki : K.lelaki2) : K.wanita, R = { x: R0.x + r(-.6, .6), z: R0.z + r(-.1, .25), yaw: R0.yaw }; yield* this.jalan(R, R.yaw); this.buat = ada ? 'Pakai kasut' : 'Buka kasut'; yield* this.kePose('bentang', .8); let k = 0; yield* this.tunggu(1.3, (d, q) => { for (const [s, z] of sisi2) b.capai(s, b.titik(z * .09, .14, .1), b.arah(0, -.6, 1), b.arah(-z, -.2, 0)); if (q > .7 && !k) { k = 1; b.kasut(ada); } }); b.lepas(); b.sikap(SIKAP.tegak(b), .8); yield* this.tunggu(.85); yield* b.tamatSikap(this); },
+  *kasut(ada) { const b = this.badan, K = this.w.pj.solat.kasut, dekat = q => Math.hypot(q.x - this.pos.x, q.z - this.pos.z); if (!ada || !this.rakKasut) this.rakKasut = [K.barat, K.lelaki2, K.lelaki].sort((a, b) => dekat(a) - dekat(b))[0]; const R0 = this.lelaki ? this.rakKasut : K.wanita, R = { x: R0.x + r(-.6, .6), z: R0.z + r(-.1, .25), yaw: R0.yaw }; yield* this.jalan(R, R.yaw); this.buat = ada ? 'Pakai kasut' : 'Buka kasut'; yield* this.kePose('bentang', .8); let k = 0; yield* this.tunggu(1.3, (d, q) => { for (const [s, z] of sisi2) b.capai(s, b.titik(z * .09, .14, .1), b.arah(0, -.6, 1), b.arah(-z, -.2, 0)); if (q > .7 && !k) { k = 1; b.kasut(ada); } }); b.lepas(); b.sikap(SIKAP.tegak(b), .8); yield* this.tunggu(.85); yield* b.tamatSikap(this); },
   // --- satu solat penuh
   // bilal: datang awal, berdiri di mikrofon, azan tepat bila masuk waktu, kemudian turut berjemaah
   *azanlah(sr) {
@@ -98,7 +100,7 @@ export const GERAK = {
     const asalW = this.w, S = this.w.pj.solat, b = this.badan, pj = this.w.pj; sesi ??= { ahli: new Set([this]), sedia: new Set(), nama: waktuKini().nama || 'Isyak' }; sesi.ahli.add(this); this.sibuk = true; this.solatKini = true; let tp, tk; const asal = b.kepalaKini, wanita = !this.lelaki && b.ada.Telekung;
     try {
       if (b.kepalaKini === 'rambut') { yield* this.almari(false); this.sibuk = true; }
-      if (!sudahDiMasjid) { this.buat = 'Pergi ke masjid'; if (asalW.nama !== 'masjid') { yield* this.keDunia('masjid'); this.sibuk = true; } yield* this.kasut(false); yield* this.wuduk(); }
+      if (!sudahDiMasjid) { this.buat = 'Pergi ke masjid'; if (asalW.nama !== 'masjid') { yield* this.pergiMasjid(); this.sibuk = true; } yield* this.kasut(false); yield* this.wuduk(); }
       if (wanita) { this.buat = 'Pakai telekung'; const R = S.rakTelekung; let n = 0; while (R.guna && R.guna !== this && n < 20) n += yield; R.guna = this; try { yield* this.jalan({ x: R.x, z: R.z + r(-.25, .25) }, R.yaw); tk = S.telekung.find(x => x.visible); yield* this.tunggu(1, (d, q) => { for (const [s, k] of sisi2) b.capai(s, b.titik(k * .12, 1.3, .3 + .2 * Math.min(1, q)), b.arah(0, .4, 1), b.arah(-k, 0, 0)); }); if (tk) tk.visible = false; yield* this.tukarTudung('telekung'); } finally { if (R.guna === this) R.guna = null; } }
       // lelaki berkumpul dan berpakat siapa jadi imam. Sesiapa pun boleh.
       if (this.lelaki) yield* this.pakatImam(sesi);
@@ -110,15 +112,15 @@ export const GERAK = {
       this.buat = (sesi.imam === this ? 'Imam solat ' : 'Solat ') + sesi.nama + (sendiri && sesi.ahli.size > 1 ? ' (sendiri)' : ''); b.emosi = 'relaxed'; b.khusyuk = 1; yield* this.gerakSolat(RAKAAT[sesi.nama] || 2); this.w.selesaiSolat?.(this, sesi); b.khusyuk = 0;
       b.lepas(); yield* this.kePose('lutut', 1); yield* this.kePose('tegak', 1); yield* b.tamatSikap(this); tp.guna = null; tp = null;
       if (wanita) { this.buat = 'Simpan telekung'; const R = S.rakTelekung; yield* this.jalan({ x: R.x, z: R.z + r(-.25, .25) }, R.yaw); yield* this.tukarTudung('tudung'); if (tk) tk.visible = true; tk = null; }
-      yield* this.kasut(true); b.emosi = 'happy'; yield* this.tunggu(.4); this.seru = null; if (asalW !== this.w) { this.buat = 'Balik dari masjid'; yield* this.keDunia(asalW.nama); }
-    } finally { b.kasut(true); if (tk) tk.visible = true; if (tp) tp.guna = null; b.gayaMati(); b.khusyuk = 0; b.tunjuk = 0; b.lepas(); b.condong = 0; b.pandang = null; if (b.kepalaKini === 'telekung') b.pakai('tudung'); this.sibuk = false; this.solatKini = false; this.seru = null; sesi.ahli.delete(this); }
+      yield* this.kasut(true); b.emosi = 'happy'; yield* this.tunggu(.4); this.seru = null; if (asalW !== this.w || this.rumah) { this.buat = 'Balik dari masjid'; yield* this.balikMasjid(asalW.nama); }
+    } finally { b.kasut(true); if (tk) tk.visible = true; if (tp) tp.guna = null; b.gayaMati(); b.khusyuk = 0; b.tunjuk = 0; b.lepas(); b.condong = 0; b.pandang = null; if (b.kepalaKini === 'telekung') b.pakai('tudung'); this.sibuk = false; this.solatKini = false; this.seru = null; sesi.ahli.delete(this); this.pulangkanKend?.(); }
   },
   gurau(teks, lama = 2.6) { this.ucap(teks, 'biasa', lama); this.badan.emosi = 'happy'; if (this.w.dengar?.(this)) this.w.suara?.sebut(this, teks); },
   *pakatImam(sesi) {
     const b = this.badan, S = this.w.pj.solat, L = () => [...sesi.ahli].filter(a => a.lelaki && !a.pergi); if (sesi.imam && !sesi.ahli.has(sesi.imam)) sesi.imam = null; if (sesi.imam || sesi.mula) return; this.buat = 'Berkumpul'; sesi.kumpul ??= new Set(); const k = S.kumpul.find(x => !x.guna) || S.kumpul[0]; k.guna = this;
     try {
       yield* this.jalan(k, Math.atan2(S.pusatKumpul.x - k.x, S.pusatKumpul.z - k.z)); sesi.kumpul.add(this); let h = 0; while (!sesi.imam && L().some(a => !sesi.kumpul.has(a)) && h < 520) h += yield; if (sesi.imam) { if (sesi.ramai) yield* this.tunggu(1.6); return; }
-      const A = L().filter(a => sesi.kumpul.has(a)); if (A.length < 2) { if (sesi.ahli.size > 1) sesi.imam = this; return; }
+      let A = L().filter(a => sesi.kumpul.has(a)); const orangHQ = A.filter(a => !a.pelawat); if (orangHQ.length === 1 && A.length > 1) { sesi.imam = orangHQ[0]; return; } if (orangHQ.length) A = orangHQ; if (A.length < 2) { if (sesi.ahli.size > 1) sesi.imam = this; return; }
       if (sesi.ketuaPakat && sesi.ahli.has(sesi.ketuaPakat) && sesi.ketuaPakat !== this) { while (!sesi.imam && sesi.ahli.has(sesi.ketuaPakat) && h < 640) { h += yield; const p = sesi.penutur; if (p && p !== this) { b.pandang = v => p.badan.kepala(v); if (sesi.kepada === this && !this._tolak) { this._tolak = 1; } } else b.pandang = null; } yield* this.tunggu(1.4); return; }
       const diri = this; sesi.ketuaPakat = this; sesi.ramai = 1; this.buat = 'Berpakat siapa imam'; const nm = a => (a.label || a.nama).split(' ')[0], pl = q => q[Math.floor(Math.random() * q.length)], tunjuk = function* (a, ke, teks, gaya) { sesi.penutur = a; sesi.kepada = ke; const g = a.badan; g.pandang = v => ke.badan.kepala(v); a.gurau(teks); yield* diri.tunggu(2.9, (d, q) => { const u = licin(q, .1, .6) * (1 - licin(q, 2.1, 2.7)); if (gaya === 'silakan') g.capai('right', g.titik(-.2 - .16 * u, .95 + .22 * u, .22 + .2 * u), g.arah(-.3, .1, 1), g.arah(.5, 1, 0)); else if (gaya === 'tolak') for (const [s, z] of sisi2) g.capai(s, g.titik(z * .14 + Math.sin(q * 7) * .03, 1.12, .2 + .14 * u), g.arah(0, 1, .1), g.arah(0, 0, 1)); else g.capai('right', g.titik(-.05, 1.12, .17), g.arah(.7, .5, -.1), g.arah(0, 0, -1)); }); g.lepas(); if (ke.badan) ke.badan.angguk = gaya === 'silakan' ? 0 : 1.2; };
       let a = A[Math.floor(Math.random() * A.length)], n = 2 + Math.floor(Math.random() * 3); for (let i = 0; i < n; i++) { const ke = pl(A.filter(x => x !== a)); yield* tunjuk(a, ke, i ? pl(['Eh, ' + nm(ke) + ' lah imam hari ni.', 'Tak nak, tak nak. ' + nm(ke) + ' lagi sedap bacaannya.', 'Haha, aku dah semalam. Giliran ' + nm(ke) + '.', nm(ke) + ' yang paling depan tadi, dialah imam!']) : pl(['Jom ' + nm(ke) + ', silakan jadi imam.', 'Hari ni ' + nm(ke) + ' imam ya.', 'Silakan, ' + nm(ke) + '. Kau jadi imam.']), i ? 'tolak' : 'silakan'); a = ke; }

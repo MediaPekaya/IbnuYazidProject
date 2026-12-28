@@ -19,6 +19,8 @@ import { majuAuditorium } from './dalamauditorium.js';
 import { siapParkir } from './tapak.js';
 import { binaMasjid, majuMasjid, suasanaMasjid, tukarMasjid } from './masjid.js';
 import { PETAK1, PETAK2, PETAKI } from './kawasan.js';
+import { PMB } from './pelantepi.js';
+import { RUMAH, MOTOR_ASRAMA } from './pelanasrama.js';
 import { binaPejabat2, majuPejabat2 } from './pejabat2.js';
 import { binaIstanaDigital } from './istanadigital.js';
 import { majuIstana } from './dalamistana.js';
@@ -296,7 +298,7 @@ export class Pejabat {
   }
   // kenderaan staf, bos dan istana: setiap petak { x, z, ny } boleh diisi
   petakKenderaan() {
-    const p = ([x, z, a]) => ({ x, z, ny: a * PI / 2, guna: null }); this.slotKereta = [PETAK1.bos, ...PETAK1.kereta].map(p); this.slotMotor = PETAK1.motor.map(p); const w = this.zon.web, i = this.zon.istana; w.slotKereta = [PETAK2.bos, ...PETAK2.kereta].map(p); w.slotMotor = []; i.slotKereta = PETAKI.map(p); i.slotMotor = [];
+    const p = ([x, z, a]) => ({ x, z, ny: a * PI / 2, guna: null }); this.slotKereta = [PETAK1.bos, ...PETAK1.kereta].map(p); this.slotMotor = PETAK1.motor.map(p); const w = this.zon.web, i = this.zon.istana; w.slotKereta = [PETAK2.bos, ...PETAK2.kereta].map(p); w.slotMotor = []; i.slotKereta = PETAKI.map(p); i.slotMotor = []; const m = this.zon.masjid, q = L => L.map(z => p([PMB.x, z, 1])); m.slotKereta = q(PMB.bos); m.slotStaf = q(PMB.staf); m.slotMotor = q(PMB.motor); for (const n of ['asramal', 'asramap']) this.zon[n].slotMotor = MOTOR_ASRAMA.map(u => ({ x: RUMAH[n].x + u, z: 165.1, ny: PI, guna: null }));
     for (const s of this.slotKereta) this.blok(s.x, s.z, 4, 1.5); for (const s of this.slotMotor) this.blok(s.x, s.z, 1.7, .4); for (const s of w.slotKereta) w.blok(s.x, s.z, 4, 1.5); for (const s of i.slotKereta) i.blok(s.x, s.z, 4, 1.5);
   }
   majuBuih(z, [x, v]) { if (!z.buih.visible) return; const m = this._m ??= new T.Matrix4(); for (let i = 0; i < 16; i++) { const k = .5 + .5 * Math.sin(this.t * 3 + i * 2.1); m.makeScale(k, k, k).setPosition(x + Math.cos(i * 2.4) * .16, .955 + (i % 3) * .015, v + Math.sin(i * 2.4) * .2); z.buih.setMatrixAt(i, m); } z.buih.instanceMatrix.needsUpdate = true; z.pancut.scale.x = z.pancut.scale.z = 1 + Math.sin(this.t * 40) * .12; }
