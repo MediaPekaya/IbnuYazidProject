@@ -1,6 +1,8 @@
 // Ruang pejabat GENIUS DIGITAL HQ: lantai, dinding, perabot, cahaya ikut waktu sebenar.
 import { aset } from './aset.js';
 import * as T from 'three';
+import { Pengadun, keadaan, ambilCuaca, arahCahaya, adunNilai, adunWarna } from './suasana.js';
+const st = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }, KELABU = new T.Color('#e6ebf4'), MENDUNG = new T.Color('#9aa5b8');
 import { toon, bahanPintar, kotakSerong, petaLangit } from './gaya.js';
 import { tanamSemua, suasanaTumbuhan, jam as jamAngin } from './pokok.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -143,13 +145,19 @@ export class Pejabat {
     letak(19.35, 3.95, -3.4, Math.PI / 2, [1]); for (const q of [-6, -.8]) this.kotak(.12, .4, .12, 19.3, 2.95, q, '#1d3a78', .01); // di atas ruang tetamu, menghadap jalan utama
     this.cahayaPapan = new T.PointLight('#bfe0ff', 3, 7, 1.6); for (const q of [-3.6, .6]) this.kotak(.1, .4, .1, q, TW, -D - .1, '#5b4b9a', .01); this.cahayaPapan.position.set(-1.5, 3.6, -6.4); this.s.add(this.cahayaPapan);
   }
+  // warna dan cahaya beransur ikut masa sebenar; lihat suasana.js
   lukisLangit() {
-    const w = jamDinding(), j = w.j + w.m / 60; this.jam = j;
-    const malam = j < 6.4 || j >= 19.6, senja = (j >= 18 && j < 19.6) || (j >= 6.4 && j < 7.6); this.suasana = malam ? 'malam' : senja ? 'senja' : 'siang';
-    this.bandar.suasana(this.suasana); this.lm.suasana(this.suasana); if (this.zon.masjid) suasanaMasjid(this.zon.masjid, this.suasana); if (this.airKoi) suasanaSayap(this, this.suasana);
-    const S = { siang: [.5, 3.1, '#fff0d8', '#ffffff', '#d8c8b4', '#cfe6ff', .72], senja: [.5, 2.5, '#ffb07c', '#ffe3e6', '#b493c8', '#f6b8c4', .7], malam: [1.0, 1.15, '#bcc6ff', '#dcd8ff', '#8f86b4', '#231c4d', 1] }[this.suasana]; suasanaTumbuhan(this.suasana);
-    this.s.environment = petaLangit(this.suasana); this.s.environmentIntensity = S[6]; this.hemi.intensity = S[0]; this.matahari.intensity = S[1]; this.matahari.color.set(S[2]); this.hemi.color.set(S[3]); this.hemi.groundColor.set(S[4]); this.s.background = new T.Color(S[5]); for (const z of Object.values(this.zon)) z.ikutSuasana?.(this.suasana); this.malam = malam; this.lampu.forEach(l => l.intensity = (malam ? l.userData.m : l.userData.m * .25) * (l.userData.k ?? 1));
+    const w = jamDinding(); this.jam = w.j + w.m / 60 + w.s / 3600; ambilCuaca(); const K = this.langitKini = keadaan(), b = K.b, n = Object.keys(this.zon).length * 2 + (this.bandar.kota ? 1 : 0);
+    const nama = b[2] > .5 ? 'malam' : b[0] > .5 ? 'siang' : 'senja', tukar = nama !== this.suasana || !this.PD || this.nSuasana !== n; this.suasana = nama; this.malam = nama === 'malam'; this.PD ??= new Pengadun(this.s, s => this.terapSuasana(s)); if (this.nSuasana !== n) { this.PD.L = null; this.nSuasana = n; }
+    if (tukar && this.PD.L) this.terapSuasana(nama); if (!this.PD.L) { this.PD.bina(); this.terapSuasana(nama); } this.PD.adun(b);
+    const m = this.arahS, x = m.x, y = m.y; arahCahaya(K, m); if (Math.abs(m.x - x) + Math.abs(m.y - y) > .0015) this.fb = null; this.bandar.kubah.atur(K);
+    // pantulan langit ditukar berperingkat halus. Mendung: matahari redup, cahaya merata
+    const q = b.map(v => Math.round(v * 14) / 14), md = K.m, redup = K.e > -4.5 ? st(-4.5, 5, K.e) : 0, bulan = st(-5, -10, K.e); this.s.environment = petaLangit(q); this.s.environmentIntensity = adunNilai([.72, .7, 1], b) * (1 - md * .12);
+    this.hemi.intensity = adunNilai([.5, .5, 1], b) * (1 + md * .5 * (1 - b[2])); this.matahari.intensity = K.e > -4.5 ? adunNilai([3.1, 2.5, 1.9], b) * redup * (1 - md * .66) : 1.15 * bulan * (1 - md * .3); adunWarna(this.matahari.color, K.e > -4.5 ? ['#fff0d8', '#ffa064', '#ff9a70'] : ['#bcc6ff', '#bcc6ff', '#bcc6ff'], b); this.matahari.color.lerp(KELABU, md * .7);
+    adunWarna(this.hemi.color, ['#ffffff', '#ffe3e6', '#dcd8ff'], b); adunWarna(this.hemi.groundColor, ['#d8c8b4', '#b493c8', '#8f86b4'], b); this.s.background ??= new T.Color(); this.s.background.copy(this.bandar.kubah.U.bawah.value); this.lampu.forEach(l => l.intensity = l.userData.m * (.25 + .75 * b[2]) * (l.userData.k ?? 1));
+    for (const a of this.bandar.awan) { a.material.color.lerp(MENDUNG, md * .5 * (1 - b[2])); }
   }
+  terapSuasana(s) { this.bandar.suasana(s); this.lm.suasana(s); if (this.zon.masjid) suasanaMasjid(this.zon.masjid, s); if (this.airKoi) suasanaSayap(this, s); suasanaTumbuhan(s); for (const z of Object.values(this.zon)) z.ikutSuasana?.(s); }
   lampuTitik(x, y, z, warna, m, jauh = 5) { const q = this.ke ? this.ke(x, z) : [x, z], l = this.lb.tempat(q[0], y + (this.dy || 0), q[1], warna, m, jauh); l.intensity = this.malam ? m : m * .25; this.lampu.push(l); return l; }
 
   // ---- meja kerja: ditambah sendiri bila ada agent baru. Setiap meja ada panel dan papan nama.
@@ -305,7 +313,7 @@ export class Pejabat {
   maju(dt) { jamAngin.value += dt;
     this.t += dt; this.cahayaPapan.intensity = this.malam ? 7 : 2;
     this.led.forEach((m, i) => m.visible = Math.sin(this.t * (3 + i % 5) + i * 1.9) > -.35); const d = jamDinding(), mn = d.m + d.s / 60; this.jarum[0].rotation.z = -(d.j % 12 + mn / 60) / 12 * 6.2832; this.jarum[1].rotation.z = -mn / 60 * 6.2832; this.jarum[2].rotation.z = -d.s / 60 * 6.2832; if (this._jd !== d.s) { this._jd = d.s; this.lukisDigital(d); }
-    this.tl = (this.tl || 0) + dt; if (this.tl > 120) { this.tl = 0; this.lukisLangit(); } this.tidur.forEach(k => { if (k.tuju || k.tarik > .01) this.selimut(k, dt); });
+    this.tl = (this.tl || 0) + dt; const lk = this.langitKini; if (this.tl > (lk && lk.e < 20 && lk.e > -11 ? 4 : 30) || lk && this.nSuasana !== Object.keys(this.zon).length * 2 + (this.bandar.kota ? 1 : 0)) { this.tl = 0; this.lukisLangit(); } this.tidur.forEach(k => { if (k.tuju || k.tarik > .01) this.selimut(k, dt); });
     for (const p of this.semuaPintu ??= [this, ...Object.values(this.zon)].flatMap(z => z.pintu)) { p.paksa -= dt; const b = p.paksa > 0 || p.siang && this.siang || this.orang?.some(o => Math.hypot(o.x - p.x, o.z - p.z) < (p.ikut ? .55 : 1.25) && (p.lantai == null || Math.abs(o.y - p.lantai) < 1.5)); p.q += ((b ? 1 : 0) - p.q) * Math.min(1, dt * 5); p.m.position.x = p.x + p.dx * p.w * .96 * p.q; p.m.position.z = p.z + p.dz * p.w * .96 * p.q; }
     this.lb.maju(dt, TEMBUS.uFok.value); this.bandar.maju(dt, this.kenderaan); majuSolat(this.zon.masjid, dt); majuMasjid(this.zon.masjid, dt); majuAuditorium(this.zon.auditorium, this.t); this.zon.istana.t = this.t; this.zon.istana.malam = this.malam; majuIstana(this.zon.istana, dt); this.zon.asramal.maju(dt); this.zon.asramap.maju(dt); majuTetamu(this, dt); majuPejabat2(this.zon.web, dt); majuLangsir(this, dt); majuAircon(this, dt); majuSayap(this, dt); this.almari.maju(dt); const tv = this.tv; tv.maju(dt); this.cahayaTV.intensity = (tv.hidup || tv.main ? 1 : .25) * (this.malam ? 7 : 1.6) * (.85 + Math.sin(this.t * 7) * .1 + Math.sin(this.t * 2.3) * .08);
     this.majuBuih(this, [11.46, this.sinki.z]);
