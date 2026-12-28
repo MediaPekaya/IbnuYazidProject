@@ -84,3 +84,6 @@ Setiap drone ada kabin sendiri yang tertutup 360 darjah: `alat/kabin.py` (alat: 
 - `src/radar.js`: peta bulat di skrin (berpusing ikut haluan drone; tekan untuk jauhkan). Bulatan = jarak pengesanan sebenar yang dikira `radarPolis(K)` dalam `src/hidup.js`: helikopter, drone polis dan kereta polis; drone kecil hanya dikesan dari dekat, dan bangunan menghalang pandangan.
 - Selepas serangan: kereta polis, helikopter, kemudian drone polis (`dronPolis`, dilukis `src/dronepolis.js` daripada badan RAJAWALI). Bilangannya ikut bintang. Semuanya boleh dikunci dan ditembak jatuh, tetapi bintang bertambah.
 - Lolos: keluar dari semua bulatan. Di utara garisan `SEMPADAN` (pulau peribadi) polis tiada kuasa dan pencarian tamat jauh lebih cepat, paling cepat jika drone mendarat.
+
+## Kenderaan kecemasan dan pancutan air
+`alat/bandar/kecemasan.py` mengukir kereta polis, ambulans, jentera bomba, lori kontraktor, helikopter dan muncung bumbung (SDF); `alat/bandar/padatpejal.mjs` memadatkannya ke `aset/bandar/pejal.bin`. Pancutan air dan hos: `src/pancut.js` (data dalam `K`, supaya video dijana semula tepat). Pakaian seragam bomba, paramedik dan polis: `seragam` dalam `src/makhluk.js`.

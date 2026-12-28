@@ -223,3 +223,5 @@ for ji, j in enumerate(JENIS):
     with open(f'{K}/{nm}.raw', 'wb') as fo: fo.write(struct.pack('<III', len(V), len(T), len(F_))); [fo.write(a.tobytes()) for a in (V.astype('<f4'), N.astype('<f4'), UV.astype('<f4'), w4.astype('u1'), (wv * 255).round().astype('u1'), T.astype('<u4'), F_.astype('<f4'))]
     hasil.append({'nama': nm, 'tinggi': float(V[:, 1].max()), 'klip': info}); print(nm, len(V), len(T), 'tinggi %.2f' % V[:, 1].max(), 'bingkai', len(F_), flush=True)
 a = Image.merge('RGBA', (*atlas.split(), lapik)); a.save(f'{K}/orang.png'); json.dump({'jenis': hasil, 'laju': G['jalan']['v']}, open(f'{K}/orang.json', 'w'))
+# PENTING: bila menukar orang.png kepada WebP (termasuk orang-ringan.webp), guna exact=True. Saluran alfa menyimpan jenis kain, bukan lut sinar;
+# tanpa exact, warna kulit (alfa 0) dibuang dan semua orang jadi hitam di telefon.
