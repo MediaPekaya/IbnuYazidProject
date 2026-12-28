@@ -10,7 +10,7 @@ import { muatGLB } from './rangka.js';
 import { ARMADA } from './armadadata.js';
 import { RAJA } from './armadaraja.js';
 import { TIANG, YB, binaTiangBatu, suasanaTiang } from './tiangbatu.js';
-import { binaIsyarat, sinarMenara } from './isyaratmenara.js';
+import { binaIsyarat, sinarMenara, sinarDrone } from './isyaratmenara.js';
 const PI = Math.PI, BT = '#eef1f6', NV = '#1b3a7c', EM = '#dca53a', KL = '#aeb6c6', KB = '#23262f';
 const JM = 14.25; // jarak antara menara
 const TINGGI = Array.from({ length: 12 }, (_, i) => ({ no: i + 1, x: 122.4, z: -12.8 + i * JM, nama: 'Menara drone ' + (i + 1) })); // menara besi di jalur timur
@@ -57,7 +57,7 @@ function bentukMenara() { // satu menara: S = cat, E = emas berkilat, K = kaca, 
     sld(S, .06, .06, 1.02, a[0], YT + .06, a[1], NV, 8); bla(E, .1, a[0], YT + 1.16, a[1], EM); for (const t of [.33, .67]) sld(S, .03, .03, .98, a[0] + (b[0] - a[0]) * t, YT + .06, a[1] + (b[1] - a[1]) * t, KL, 6);
     batang(S, v(0, YT - .4, 0), v(a[0] * .97, YT - .4, a[1] * .97), .09, BT); if (i !== 3) { const s = [Math.sign(a[0]) || 1, Math.sign(a[1]) || (i ? 1 : -1)]; batang(S, kaki(s[0], s[1], 26.6), v(a[0] * .9, YT - .4, a[1] * .9), .1, BT, 8); batang(S, kaki(s[0], s[1], 28.8), v(a[0] * .55, YT - .4, a[1] * .55), .06, BT); }
   }
-  { sld(S, RT, RT, .18, DX, YT, 0, '#f4ead8', 64); { const G = new T.TorusGeometry(RT, .035, 8, 64); G.rotateX(PI / 2); G.translate(DX, YT + .14, 0); warnai(G, EM, E); } sld(S, RT - .06, RT - .06, .04, DX, YT + .18, 0, NV, 64);
+  { sld(S, RT, RT, .18, DX, YT, 0, '#f4ead8', 64); { const G = new T.TorusGeometry(RT, .035, 8, 64); G.rotateX(PI / 2); G.translate(DX, YT + .14, 0); warnai(G, EM, E); } sld(S, RT - .06, RT - .06, .04, DX, YT + .18, 0, NV, 64); for (const [r, y] of [[RT + .035, YT + .075], [RT - .13, YT + .232]]) { const G = new T.TorusGeometry(r, .022, 6, 72); G.rotateX(PI / 2); G.translate(DX, y, 0); warnai(G, '#ffffff', C); }
     for (const z of [-.12, .12]) batang(S, v(DX + 1.4, YT + .26, z), v(CX - .4, YT + .06, z), .045, KB, 6); for (const a of [-1, 1]) for (const b of [-1, 1]) { sld(S, .05, .06, .5, DX + a * 1.95, YT, b * 2.3, NV, 8); ktk(C, .1, .1, .1, DX + a * 1.95, YT + .5, b * 2.3, '#ffffff'); } }
   for (const s of [-1, 1]) { batang(S, v(-2.32, YT + .55, s * .52), v(-1.06, YT + .55, s * .52), .024, '#f2c230', 6); batang(S, v(-2.32, YT + 1.1, s * .52), v(-1.06, YT + 1.1, s * .52), .024, '#f2c230', 6); for (const x of [-2.32, -1.06]) batang(S, v(x, YT, s * .52), v(x, YT + 1.1, s * .52), .024, '#f2c230', 6); } batang(S, v(-2.32, YT + 1.1, -.52), v(-2.32, YT + 1.1, .52), .024, '#f2c230', 6);
   // ---- aci lif: empat tiang, gelang, kaca tiga sisi, rel, rumah motor di atas dan pintu di bawah serta di pelantar
@@ -110,7 +110,7 @@ const isyarat = binaIsyarat(semua, TN, TINGGI, TIANG);
   binaTiangBatu(H, semua, mC);
   // ---- drone di petak masing-masing: dimuat selepas office dibuka, dua paras perincian
   // rumah drone tertutup bila drone parkir. tuju = menara yang sedang diklik (rumahnya dibuka), q = bukaan pintu setiap rumah 0..1
-  const A = { jenis: JENIS, mesh: null, sorok: -1, tetap: [], tuju: -1, q: MENARA.map(() => 0) }, PT = new T.Matrix4(), PQ = new T.Quaternion(), PE = new T.Euler(), P1 = new T.Vector3(1, 1, 1), W3 = new T.Vector3(), Q3 = new T.Quaternion(), E3 = new T.Vector3(), mD = lam({ vertexColors: true, roughness: .34, metalness: .22 }); let hadD = 70, tm = 0, t = 0, kot = 1;
+  const A = { jenis: JENIS, mesh: null, sorok: -1, tetap: [], tuju: -1, q: MENARA.map(() => 0) }, PT = new T.Matrix4(), PQ = new T.Quaternion(), PE = new T.Euler(), P1 = new T.Vector3(1, 1, 1), W3 = new T.Vector3(), Q3 = new T.Quaternion(), E3 = new T.Vector3(), mD = sinarDrone(lam({ vertexColors: true, roughness: .34, metalness: .22 })); let hadD = 70, tm = 0, t = 0, kot = 1;
   // drone di menara i: pilihan user dalam Tetapan, kalau tiada ikut urutan
   A.di = i => { const p = A.tetap[i]; return p === '' ? null : A.jenis.find(j => j.id === p) || (p ? null : A.jenis[i]) || null; };
   const isi = cam => { if (!A.mesh) return; const kira = {}; for (const k in A.mesh) kira[k] = 0; const letak = (nm, x, y, z, s) => { const im = A.mesh[nm]; if (im) im.setMatrixAt(kira[nm]++, M4.compose(W3.set(x, y, z), Q3, E3.setScalar(s))); }, daun = (nm, x, y, z, J, sisi, e, k) => { const im = A.mesh[nm]; if (!im) return; M4.compose(W3.set(x, y, z), Q3, E3.setScalar(k)); if (J.putar) M4.multiply(PT.makeRotationY(PI / 2)); im.setMatrixAt(kira[nm]++, M4.multiply(PT.compose(W3.set(sisi * J.ex, J.ey, 0), PQ.setFromEuler(PE.set(0, 0, -sisi * e * J.buka)), P1))); };
