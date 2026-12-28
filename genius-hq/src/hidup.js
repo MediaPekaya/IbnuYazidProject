@@ -7,9 +7,10 @@ import { pilih, pecah } from './dialog.js';
 import { toon, W, D } from './pejabat.js';
 import { GERAK } from './solat.js';
 import { TAMAN } from './sayap.js';
-import { Peta, jalurDunia, pintuDunia, KELAJUAN } from './laluan.js';
+import { Peta, jalurDunia, pintuDunia, KELAJUAN, STAF_ELAK } from './laluan.js';
 import { BOS, waktuTidur } from './keluarga.js';
 import { STAF, ASRAMA, LARANGAN } from './waktukerja.js';
+import { KEMASJID } from './kemasjid.js';
 import { kakiTangga } from './pelanistana.js';
 export { Peta };
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), HH = .86, r = (a, b) => a + Math.random() * (b - a);
@@ -90,7 +91,7 @@ export class Agent {
     if (LARANGAN(n) && !this.dibenar) { this.buat = 'Tunggu arahan'; yield* this.tunggu(1); return; }
     if (n === 'istana-atas' && this.w.nama !== n) { yield* this.keDunia('istana'); yield* this.naikTurun(n); return; } if (this.w.nama === 'istana-atas' && n !== this.w.nama) { yield* this.naikTurun('istana'); if (n === 'istana') return; }
     const A = this.w, S = A.asas, wanita = !this.lelaki, sb = this.sibuk; if (A.nama === n) return; this.sibuk = true; let siap = 0;
-    try { yield* this.jalan(pintuDunia(A.nama, wanita)); this.perjalanan = n; yield* this.jalur(jalurDunia(A.nama, n, wanita)); siap = 1; } finally { this.perjalanan = null; this.w = this.bilik?.nama === n ? this.bilik.w : S.dunia[n]; const q = pintuDunia(n, wanita); if (!siap) { this.pos.x = q.x; this.pos.z = q.z; } this.pos.y = this.w.peta.y; this.sibuk = sb; }
+    try { yield* this.jalan(pintuDunia(A.nama, wanita)); this.perjalanan = n; yield* this.jalur(jalurDunia(A.nama, n, wanita, { elak: STAF_ELAK })); siap = 1; } finally { this.perjalanan = null; this.w = this.bilik?.nama === n ? this.bilik.w : S.dunia[n]; const q = pintuDunia(n, wanita); if (!siap) { this.pos.x = q.x; this.pos.z = q.z; } this.pos.y = this.w.peta.y; this.sibuk = sb; }
   }
   // tangga lengkung dalam istana: pilih tangga paling dekat
   *naikTurun(n) {
@@ -240,4 +241,4 @@ export class Agent {
   maju(dt) { this.tt = (this.tt || 0) + dt; this.lapar = Math.max(0, this.lapar - dt * .0042); this.haus = Math.max(0, this.haus - dt * .005); this.tenaga = Math.max(0, this.tenaga - dt * .0022); this.sosial = Math.max(0, this.sosial - dt * .009);
     if (!this.gen) this.gen = this.fikirSeterusnya(); if (this.gen.next(dt).done) this.gen = null; this.kerusiMaju(dt); const b = this.badan; const k = this.berjalan ? .012 : b.klip === 'regang' || b.klip === 'gelak' ? .011 : .0045; b.kibar.value += (k - b.kibar.value) * Math.min(1, dt * 3); b.maju(dt); }
 }
-Object.defineProperties(Agent.prototype, Object.getOwnPropertyDescriptors(GERAK)); Object.defineProperties(Agent.prototype, Object.getOwnPropertyDescriptors(BOS)); Object.defineProperties(Agent.prototype, Object.getOwnPropertyDescriptors(STAF));
+Object.defineProperties(Agent.prototype, Object.getOwnPropertyDescriptors(GERAK)); Object.defineProperties(Agent.prototype, Object.getOwnPropertyDescriptors(BOS)); Object.defineProperties(Agent.prototype, Object.getOwnPropertyDescriptors(STAF)); Object.defineProperties(Agent.prototype, Object.getOwnPropertyDescriptors(KEMASJID));

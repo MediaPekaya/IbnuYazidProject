@@ -6,13 +6,21 @@ import * as T from 'three';
 import { Agent } from './hidup.js';
 import { Watak } from './rangka.js';
 import { NOD, cariNod, jalurDunia, pintuDunia } from './laluan.js';
-import { jamDinding } from './masa.js';
+import { PINTU, minit, TUTUP_TETAP } from './gerbang.js';
+import { jamDinding, kini, waktuSolat } from './masa.js';
 import { waktuPejabat } from './waktukerja.js';
 import { batu } from './gaya.js';
+import { MJ } from './masjid.js';
 const PI = Math.PI, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), r = (a, b) => a + Math.random() * (b - a), pilih = L => L[Math.floor(Math.random() * L.length)];
-export const BUKA = 7, TUTUP = 18; // gerbang utama
-const minit = () => { const j = jamDinding(); return j.j * 60 + j.m; };
-export const gerbangBuka = (m = minit()) => m >= BUKA * 60 && m < TUTUP * 60;
+// Mulai 6 petang orang Islam datang ke masjid sahaja, ikut gerbang belakang, untuk Maghrib dan Isyak (jadual dalam gerbang.js).
+const siang = () => PINTU.fasa === 'siang';
+// solat malam yang patut dihadiri sekarang: { k: kunci lawatan, nama }. Tanpa waktu solat sebenar mereka hanya melawat masjid sekali
+const JEMAAH = 17 * 6e4;
+function solatMalam(R) {
+  if (!R.islam || PINTU.fasa !== 'malam') return null; const d = kini(), w = waktuSolat(d), m = minit();
+  if (!w) { const k = jamDinding().d.toISOString().slice(0, 10); return R.malam !== k && m >= 18 * 60 + 5 + R.no * 9 && m < TUTUP_TETAP * 60 - 60 ? { k } : null; }
+  for (const n of ['Maghrib', 'Isyak']) if (w[n] - d < JEMAAH + R.no * 6e4 && w[n] - d > 2 * 6e4 && R.malam !== w.hari + n) return { k: w.hari + n, nama: n, kunci: w.hari + n }; return null;
+}
 const bolehDatang = (m = minit()) => m >= 8 * 60 && m < 17 * 60 + 5, masaBalik = (m = minit()) => m >= 17 * 60 + 25 || m < 7 * 60 + 30;
 // tempat melawat ikut susunan dari gerbang: [nod, sasaran gambar, ayat status, ruang di hadapan untuk bergaya, sisih kiri kanan]
 const TEMPAT = {
@@ -34,12 +42,23 @@ export class Pelawat extends Agent {
   ikutTangan() { const b = this.badan, h = b.vrm.humanoid; b.akar.updateMatrixWorld(true); const [p, q] = ['left', 'right'].map(s => b.akar.worldToLocal((h.getRawBoneNode(s + 'IndexProximal') || h.getRawBoneNode(s + 'Hand')).getWorldPosition(V()))); this.telefon.position.set((p.x + q.x) / 2, (p.y + q.y) / 2 + .028, (p.z + q.z) / 2 + .02); }
   tamat() { this.diDalam = 0; this.telefon = null; this.barang?.removeFromParent(); this.barang = null; if (this.duduk) { const t = this.duduk; t.guna = null; t.kembali = 1; this.duduk = null; } this.badan.lepas(); this.badan.pandang = null; this.keluarRumah = false; this.letakRumah(); this.badan.main('dengar', { pudar: 0 }); }
   *hari() { // satu lawatan: tunggu di rumah, datang, melawat, balik
-    const R = this.rom; this.keluarRumah = false; if (this.nod == null && !R.terus) { const u = Math.sin(R.no * 12.9 + (this.kali || 0) * 78.2) * 43758.5; let h = r(0, 3) + (this.kali ? 60 + (u - Math.floor(u)) * 180 : R.no * 14); while (h > 0 || !bolehDatang()) h -= yield; }
+    const R = this.rom; this.keluarRumah = false; if (this.nod == null && !R.terus) { const u = Math.sin(R.no * 12.9 + (this.kali || 0) * 78.2) * 43758.5; let h = r(0, 3) + (this.kali ? 60 + (u - Math.floor(u)) * 180 : R.no * 14); while (h > 0 || !bolehDatang()) { const t = solatMalam(R) || R.kini; if (t) { yield* this.keJemaah(t); return; } h -= yield; } }
     this.kali = (this.kali || 0) + 1; yield* this.serentak('mula', 90); if (this === R.ketua) R.rancang(); yield; const L = R.senarai; this.keluarRumah = true;
     if (R.terus) { const n = NOD[R.terus]; this.pos.set(n[0] + (this.i % 2) * .5, 0, n[1]); this.nod = R.terus; this.dalam = true; yield* this.serentak('terus'); if (this === R.ketua) R.terus = null; } // sebahagian sudah berada di dalam bila aplikasi dibuka
     else yield* this.masuk();
     for (const [i, k] of L.entries()) { if (masaBalik()) break; const s = TEMPAT[k]; if (k === 'tempah') yield* this.tempah(); else if (s.dalam) yield* this.lawatMasjid(s, i); else { this.buat = 'Berjalan ke ' + s.n; yield* this.keNod(s.nod); yield* this.gambar(s, i); } }
     yield* this.balik(); this.keluarRumah = false; if (this === R.ketua) R.kali++;
+  }
+  // malam: terus ke masjid ikut gerbang belakang, solat berjemaah, kemudian balik
+  *keJemaah(t) {
+    const R = this.rom, S = this.w.asas, wn = !this.lelaki, P = wn ? 'masjidbw' : 'masjidb'; R.kini = t; R.malam = t.k; yield* this.serentak('malam', 60); if (this === R.ketua) { R.tiba = {}; R.senarai = []; R.jemaah = t; R.giliranku = R.lulus = false; } yield; this.keluarRumah = true; yield* this.masuk();
+    this.buat = t.nama ? 'Ke masjid untuk solat ' + t.nama : 'Melawat masjid'; yield* this.keNod('bg2'); yield* this.jalur(cariNod('bg2', P)); this.nod = P; this.w = S.dunia.masjid; this.pos.y = this.w.peta.y; this.diDalam = 1;
+    try {
+      if (t.kunci) { let h = 0; const cari = () => S.sesi?.kunci === t.kunci && !S.sesi.mula ? S.sesi : null; yield* this.kasut(false); yield* this.wuduk(); yield* this.jalan(this.w.peta.lapang(MJ.x - 12, MJ.z + (wn ? 14 : 6)) ? { x: MJ.x - 12 + (this.i % 2), z: MJ.z + (wn ? 14 : 6) + (this.i >> 1) * 1.1 } : { x: this.pos.x + 4, z: this.pos.z }); this.buat = 'Tunggu waktu ' + t.nama; while (!cari() && h < 1500 && PINTU.utama && !S.sesi?.mula) h += yield; const s = cari(); if (s) yield* this.solat(s, true); else yield* this.kasut(true); }
+      else { this.badan.kasut(false); const q = TEMPAT.masjid; R.tiba.g90 = null; delete R.tiba.g90; if (!S.sesi) { const d = q.dalam[this.i % 2]; yield* this.jalan({ x: d[0], z: d[1] }, this.sasar(q)); yield* this.gambar({ ...q, depan: 0 }, 90); } }
+      yield* this.jalan(pintuDunia('masjid', wn, 1));
+    } finally { this.badan.kasut(true); this.w = S; this.diDalam = 0; if (R.kini === t && this === R.ketua) R.kini = null; }
+    yield* this.serentak('pulang', 60); this.buat = 'Balik dari masjid'; this.nod = 'bg2'; yield* this.jalur(cariNod(P, 'bg2')); yield* this.balik(); this.keluarRumah = false; if (this === R.ketua) R.jemaah = null;
   }
   // dua sekawan menunggu satu sama lain di setiap perhentian (ada had supaya tidak tersangkut)
   *serentak(k, had = 25) { const S = this.rom.tiba[k] ??= new Set(); S.add(this); let h = 0; while (S.size < this.rom.ahli.length && h < had) h += yield; if (h < had) yield; delete this.rom.tiba[k]; }
@@ -93,12 +112,12 @@ const ORANG = [['lelaki-jubah', 1], ['muslimah-sakura', 0], ['hud', 1, { warna: 
 export async function binaPelawat(W, sc, bil, rupa) {
   const L = W.pelawat = [], fr = new T.Frustum(), m = new T.Matrix4(), bo = new T.Sphere(V(), 2.8), RM = W.pj.bandar.istana.luar.rumah, dalam = bolehDatang();
   for (let j = 0; j < bil; j += 2) {
-    const R = { no: j / 2, ahli: [], tiba: {}, kali: 0, senarai: [], terus: dalam && j < 6 ? ['g3', 'a4', 'vg2'][j / 2] : null, get ketua() { return this.ahli[0]; }, jawab() { const n = this.senarai.filter(k => k !== 'tempah').map(k => TEMPAT[k].n), t = this.senarai.includes('tempah'), w = n.slice(0, t ? 1 : 2).join(' dan '); if (t) this.tetap = pilih(ACARA); return 'Waalaikumussalam. ' + (t ? `Kami nak buat tempahan ${this.tetap}` + (w ? `, kemudian melawat ${w}.` : '.') : `Kami nak melawat ${w}.`); }, rancang() { this.tiba = {}; this.staf = null; this.sedia = false; this.tetap = null; this.giliranku = false; this.lulus = false; const n = Math.round(r(3, 5)), S = new Set(); if (this.kali % 2 === this.no % 2) S.add('tempah'); if (this.no === 0) S.add('masjid'); while (S.size < n) S.add(pilih(URUT)); this.senarai = URUT.filter(k => S.has(k)); if (this.terus === 'a4') this.senarai.sort((a, b) => (/laman|istana|audi/.test(b) ? 1 : 0) - (/laman|istana|audi/.test(a) ? 1 : 0)); } };
+    const R = { no: j / 2, islam: j !== 2, ahli: [], tiba: {}, kali: 0, senarai: [], terus: dalam && j < 6 ? ['g3', 'a4', 'vg2'][j / 2] : null, get ketua() { return this.ahli[0]; }, jawab() { const J = this.jemaah; if (J) return 'Waalaikumussalam. Kami nak ' + (J.nama ? `solat ${J.nama} berjemaah di masjid.` : 'ke masjid.'); const n = this.senarai.filter(k => k !== 'tempah').map(k => TEMPAT[k].n), t = this.senarai.includes('tempah'), w = n.slice(0, t ? 1 : 2).join(' dan '); if (t) this.tetap = pilih(ACARA); return 'Waalaikumussalam. ' + (t ? `Kami nak buat tempahan ${this.tetap}` + (w ? `, kemudian melawat ${w}.` : '.') : `Kami nak melawat ${w}.`); }, rancang() { this.tiba = {}; this.staf = null; this.sedia = false; this.tetap = null; this.giliranku = false; this.lulus = false; const n = Math.round(r(3, 5)), S = new Set(); if (this.kali % 2 === this.no % 2) S.add('tempah'); if (this.no === 0) S.add('masjid'); while (S.size < n) S.add(pilih(URUT)); this.senarai = URUT.filter(k => S.has(k)); if (this.terus === 'a4') this.senarai.sort((a, b) => (/laman|istana|audi/.test(b) ? 1 : 0) - (/laman|istana|audi/.test(a) ? 1 : 0)); } };
     for (let i = j; i < Math.min(bil, j + 2); i++) { const [f, lk, op] = ORANG[i], b = await Watak.cipta(aset(`${f}.vrm`), op || rupa(f)); await W.siapkan(b.akar); b.akar.visible = false; sc.add(b.akar); b.genggam.left = b.genggam.right = .22; const a = new Pelawat(i, b, W, R, RM[R.no % RM.length], !!lk); R.ahli.push(a); L.push(a); b.vrm.springBoneManager?.reset(); for (let k = 0; k < 20; k++) b.maju(1 / 30); }
   }
   let tm = 0;
   W.majuPelawat = (dt, cam, had) => {
-    fr.setFromProjectionMatrix(m.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); if ((tm -= dt) < 0) { tm = 1; if (!gerbangBuka()) for (const a of L) if (a.dalam) { try { a.gen?.return(); } catch { } a.gen = null; a.tamat(); a.rom.tiba = {}; a.rom.staf = null; a.rom.kali++; } }
+    fr.setFromProjectionMatrix(m.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); if ((tm -= dt) < 0) { tm = 1; if (PINTU.habis) for (const a of L) if (a.dalam) { a.solatKini = false; try { a.gen?.return(); } catch { } a.gen = null; a.tamat(); a.rom.tiba = {}; a.rom.staf = null; a.rom.kali++; } }
     for (const a of L) { bo.center.copy(a.pos); bo.center.y += 1; a.nampak = !!a.keluarRumah && a.pos.distanceToSquared(cam.position) < had * had && fr.intersectsSphere(bo); try { a.maju(dt); } catch (e) { console.error(a.nama, e); a.gen = null; a.tamat(); } }
   };
 }

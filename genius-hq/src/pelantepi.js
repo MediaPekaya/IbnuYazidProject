@@ -16,6 +16,8 @@ const AK = 23.9, BK = 27.9; // tepi jalan utama
 // ---- asrama staf di seberang jalan raya istana
 export const ASR = { z1: 160.9, z2: 191, lelaki: { x1: 31.5, x2: 71 }, wanita: { x1: 74.4, x2: 113.9 } };
 
+// petak di sebelah gerbang belakang masjid (pusat z): empat petak bos paling dekat dengan gerbang, kemudian OKU, staf dan motor
+export const PMB = { x: -179.7, bos: [46.45, 58.95, 43.95, 61.45], oku: [41.45, 63.95], staf: [38.95, 66.45, 36.45, 68.95], motor: [34.75, 70.65, 33.95, 71.45, 33.15, 72.25] };
 export const JB = { x1: -186.2, x2: -182, z1: -21 }; // jalan barat di belakang masjid: dari jalan utara ke lorong parkir selatan
 // ---- pagar utama seluruh kompleks, gerbang utama tunggal, dan jalan awam bergelung di luarnya (JA = jarak garis tengah jalan awam dari pagar)
 export const PU = { x1: -193, x2: 128.5, z1: -31, z2: 236 }, GP = { x: JK, z: -31, w: 11 }, JA = 10, SEMPADAN_JA = { r1: 9, r2: 15 }, JU = { z1: -24, z2: -18 }, JT2 = { x1: 118, x2: 122 }; // JU: jalan utara dalam pagar, JT2: jalan timur di sebelah asrama

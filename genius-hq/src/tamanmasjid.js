@@ -6,7 +6,7 @@ import { gapura, LG } from './gapura.js';
 import { tumbuh } from './pokok.js';
 import { ktk, sld, bla, mesh, warnai, kulitLengkung } from './zon.js';
 import { MJ, PLIN, ESK, W, marmar, lancip, tolak, torus, bawang, teratai } from './masjid.js';
-import { JB, PM } from './pelantepi.js';
+import { JB, PM, PMB } from './pelantepi.js';
 import { tamanBunga } from './tamanbunga.js';
 import { PETAK_TASIK, TX } from './tamantasik.js';
 const PI = Math.PI, CZ = MJ.z;
@@ -37,7 +37,7 @@ export function tapakMasjid(H) {
   // lantai laluan di bawah semua petak taman dan bangsal: jarak antara petak sentiasa sama dan selari
   luas(kotak(-59.4, -24.3, 7.4, CZ - 12.9), .044, B.krim, 2); luas(kotak(-59.4, -24.3, CZ + 12.9, 98.6), .044, B.krim, 2); luas(kotak(-172, -24.6, -11.4, 7.4), .044, B.krim, 2); luas(kotak(-172, -24.6, 98.6, 117.4), .044, B.krim, 2); luas(kotak(-172, -152.5, 7.4, CZ - 14), .044, B.krim, 2); luas(kotak(-172, -152.5, CZ + 14, 98.6), .044, B.krim, 2);
   luas(kotak(MJ.x - S - 4.6, MJ.x + S + 4.6, CZ - S - 4.6, CZ + S + 4.6), .044, B.krim, 2, [kotak(MJ.x - S + .1, MJ.x + S - .1, CZ - S + .1, CZ + S - .1)]); bebendul(kotak(MJ.x - S - 4.6, MJ.x + S + 4.6, CZ - S - 4.6, CZ + S + 4.6), true, .2, .06, '#fff6e6');
-  luas(kotak(-11.6, -8.6, 88.2, 90.4), .05, B.krim, 2); luas(kotak(-11.6, -8.6, CZ + PM.p, 67.1), .056, B.krim, 2); luas(kotak(-11.6, -8.6, 73.3, 82.7), .056, B.krim, 2); luas(kotak(JB.x2 + .1, -177.3, 9.4, 96.6), .05, B.turap, 3); luas(kotak(-177.3, GK.x + .4, -13, 123), .052, B.krim, 2); luas(kotak(-170.5, TX - 1.8, 128.3, 132.9), .05, B.turap, 3); luas(kotak(TX + 1.8, -46, 128.3, 132.9), .05, B.turap, 3);
+  luas(kotak(-11.6, -8.6, 88.2, 90.4), .05, B.krim, 2); luas(kotak(-11.6, -8.6, CZ + PM.p, 67.1), .056, B.krim, 2); luas(kotak(-11.6, -8.6, 73.3, 82.7), .056, B.krim, 2); luas(kotak(JB.x2 - .25, -177.3, 9.4, 96.6), .05, B.turap, 3); luas(kotak(-177.3, GK.x + .4, -13, 123), .052, B.krim, 2); luas(kotak(-170.5, TX - 1.8, 128.3, 132.9), .05, B.turap, 3); luas(kotak(TX + 1.8, -46, 128.3, 132.9), .05, B.turap, 3);
   // ======== kolam pantulan, jalur bunga dan cemara, dataran air pancut
   kolam(H, A, L, KORI.x1 - .4, KORI.x2 + .4, 2.5, 8); for (const s of [-1, 1]) { const a = CZ + s * 5.1, b = CZ + s * 7.6, P = kotak(KORI.x1, KORI.x2, Math.min(a, b), Math.max(a, b)); luas(P, .07, B.rumput, 4); bebendul(P, true, .2, .22, '#f3ead8'); bunga([[KORI.x1 + .6, a + s * .55], [KORI.x2 - .6, a + s * .55]], .74, .66, s + 1); bunga([[KORI.x1 + .6, b - s * .5], [KORI.x2 - .6, b - s * .5]], .74, .66, 3); for (let x = KORI.x1 + 1.8; x < KORI.x2 - 1; x += 3.6) tumbuh('cemara', x, TN, CZ + s * 6.35, 1.15); }
   H.pancutBesar(PM.f, CZ, 4.2); H.pancutBesar(-164, CZ, 3); for (let i = 0; i < 8; i++) { const a = i / 8 * 2 * PI + PI / 8; lampu(PM.f + Math.cos(a) * 7, CZ + Math.sin(a) * 7, 3.4); } for (const [x, z] of [[-164, 5.4], [-164, -5.4], [-158.8, 3.6], [-158.8, -3.6]]) lampu(x, CZ + z, 3.4);
@@ -66,9 +66,12 @@ export function tapakMasjid(H) {
   // ======== petak kereta: barat dan selatan, garisan, anak panah, OKU
   const PB = []; for (let i = 0; i <= 34; i++) { const z = 10.2 + i * 2.5; if (Math.abs(z - CZ) < 6.2) continue; garis([JB.x2 + .2, z], [-177.4, z]); if (i < 34 && Math.abs(z + 2.5 - CZ) > 6.2) PB.push([-179.7, z + 1.25, PI / 2]); } garis([-177.4, 10.2], [-177.4, 47.2], .1); garis([-177.4, 58.8], [-177.4, 95.2], .1); for (let i = 0; i <= 49; i++) { const x = -168.6 + i * 2.5; if (Math.abs(x - TX) > 2.2) garis([x, 128.4], [x, 132.8]); if (i < 49) Math.abs(x + 1.25 - TX) > 3.2 && PB.push([x + 1.25, 130.7, 0]); } garis([-168.6, 132.8], [TX - 2.2, 132.8], .1); garis([TX + 2.2, 132.8], [-46.1, 132.8], .1);
   putus([[(JB.x1 + JB.x2) / 2, -16], [(JB.x1 + JB.x2) / 2, 123]], .13, 1.6, 1.7); for (const [a, b] of [[-181, -155.6], [-150.4, -63.1], [-58.1, -38]]) putus([[a, 126.2], [b, 126.2]], .13, 1.6, 1.7); panah(-185.2, 20, 0, .95); panah(-183, 32, PI, .95); panah(-185.2, 78, 0, .95); panah(-183, 86, PI, .95); for (const x of [-150, -110, -70]) { panah(x, 125.2, PI / 2 + PI, .9); panah(x + 6, 127.2, PI / 2, .9); }
-  for (const z of [44.95, 61.05]) oku(-179.7, z, 4.4, 2.3, PI / 2); PB.forEach(([x, z, r], i) => { if ((i * 7) % 5 < 3 && !(x < -177 && Math.abs(z - CZ) < 9.5)) parkir(x, z, r); });
+  for (const z of PMB.oku) oku(PMB.x, z, 4.4, 2.3, PI / 2); { const J = PMB.motor.concat(PMB.bos, PMB.oku, PMB.staf); PB.forEach(([x, z, r], i) => { if ((i * 7) % 5 < 3 && !(x < -177 && (J.some(q => Math.abs(q - z) < 1.3) || PMB.motor.some(q => Math.abs(q - z) < 2.6)))) parkir(x, z, r); }); }
+  // empat petak bos: garisan kuning berselang hitam dan tulisan di atas tar
+  { const a = PMB.x - 2.2, b = PMB.x + 2.3, belang = (p, q) => { garis(p, q, .2, B.kuning, .096); const l = Math.hypot(q[0] - p[0], q[1] - p[1]), n = Math.round(l / .36), f = u => [p[0] + (q[0] - p[0]) * u, p[1] + (q[1] - p[1]) * u]; for (let i = 0; i < n; i += 2) garis(f(i / n), f((i + 1) / n), .2, B.hitam, .108); }; for (const z of [42.7, 45.2, 47.7, 57.7, 60.2, 62.7]) belang([a, z], [b, z]); belang([b, 42.8], [b, 47.6]); belang([b, 57.8], [b, 62.6]); }
+  for (const z of PMB.bos) { A.tulisTar(PMB.x - .1, z, 1.9, 2.9 * .5, -PI / 2, 'PARKING BOS'); } for (const s of [-1, 1]) for (let i = 0; i < 6; i++) { const z = (s < 0 ? PMB.motor[4] : PMB.motor[1]) - .4 + i * .8; if (i < 4) garis([PMB.x - 1.2, z], [PMB.x + 1.2, z], .06); }
   // tiang lampu lima bola di sepanjang jalan dan parkir
-  for (let z = -10; z < 123; z += 9) { lampu(-187.1, z, 4.4); if (Math.abs(z - CZ) > 9) lampu(-176.4, z + 4, 4.2); } for (let x = -168; x < -44; x += 10) { lampu(x, 133.5, 4.4); lampu(x + (x + 5 === TX ? 8 : 5), 123.5, 4.2); } for (let x = -36; x < 20; x += 10.4) { lampu(x, 133.5, 4.4); if (x > -24) lampu(x + 4, 89, 3.8); }
+  for (let z = -10; z < 123; z += 9) { lampu(-187.1, z, 4.4); if (Math.abs(z - CZ) > 9) lampu(-175.62, z + 4, 4.2); } for (let x = -168; x < -44; x += 10) { lampu(x, 133.5, 4.4); lampu(x + (x + 5 === TX ? 8 : 5), 123.5, 4.2); } for (let x = -36; x < 20; x += 10.4) { lampu(x, 133.5, 4.4); if (x > -24) lampu(x + 4, 89, 3.8); }
   for (let u = -36; u <= 36; u += 12) lampu(MJ.x + u, CZ + S + 4, 3.4);
   // pokok besar di tepi pagar
   for (let i = 0; i < 26; i++) pokok(i % 3 ? 'pokok' : 'tua', -170 + i * 5.6, -13 + (i % 2) * .6, 1 + (i * 7 % 5) * .08); for (let i = 0; i < 26; i++) if (Math.abs(-170 + i * 5.6 + 60.6) > 4) pokok(i % 3 ? 'pokok' : 'tua', -170 + i * 5.6, 119 - (i % 2) * .6, 1 + (i * 7 % 5) * .08); for (let z = -8; z < 118; z += 7) if (Math.abs(z - CZ) > 16) pokok('pokok', -173, z, .95); 
