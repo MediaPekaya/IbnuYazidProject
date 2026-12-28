@@ -6,6 +6,7 @@ import { batu } from './gaya.js';
 import { tumbuh } from './pokok.js';
 import { rumputTx } from './tapak.js';
 import { XG, ZG, SJ } from './pelankota.js';
+import { binaLangit } from './suasana.js';
 const rng = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const kanvas = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t; };
 const PI = Math.PI; export const TN = -.07, JR = -21; // aras rumput, garis tengah jalan raya
@@ -30,18 +31,15 @@ export class Bandar {
     this.istana = binaIstana(this);
     this.jauh = new T.Mesh(mergeGeometries(J), batu({ vertexColors: true, side: T.DoubleSide })); this.g.add(this.jauh);
     // langit dan awan gebu
-    this.cv = document.createElement('canvas'); this.cv.width = 1024; this.cv.height = 512; this.lt = new T.CanvasTexture(this.cv); this.lt.colorSpace = T.SRGBColorSpace; this.lt.wrapS = T.RepeatWrapping; this.lt.repeat.x = 2; this.lt.offset.x = .12;
-    { const G = new T.SphereGeometry(430, 48, 20, 0, 2 * PI, 0, PI * .56), u = G.attributes.uv; const l = this.langit = new T.Mesh(G, new T.MeshBasicMaterial({ map: this.lt, fog: false, side: T.BackSide, depthWrite: false })); l.frustumCulled = false; l.renderOrder = -10; l.onBeforeRender = (r, s, c) => { const e = c.matrixWorld.elements; l.matrixWorld.makeTranslation(e[12], -20, e[14]); }; this.g.add(l); }
+    this.kubah = binaLangit();
+    { const G = new T.SphereGeometry(430, 48, 20, 0, 2 * PI, 0, PI * .56), u = G.attributes.uv; const l = this.langit = new T.Mesh(G, this.kubah.mat); l.frustumCulled = false; l.renderOrder = -10; l.onBeforeRender = (r, s, c) => { const e = c.matrixWorld.elements; l.matrixWorld.makeTranslation(e[12], -20, e[14]); }; this.g.add(l); }
     this.awan = []; for (let i = 0; i < 14; i++) { const q = rng(i * 31 + 5), t = kanvas(512, 256, (c, w, h) => { for (let L = 0; L < 3; L++) for (let k = 0; k < 26; k++) { const u = q(), x = 80 + u * 352, s = (28 + q() * 46) * Math.sin(PI * (.12 + u * .76)), y = 178 - q() * 86 * Math.sin(PI * u) + L * -7, g = c.createRadialGradient(x - s * .25, y - s * .35, s * .1, x, y, s); g.addColorStop(0, L ? 'rgba(255,255,255,.95)' : 'rgba(198,212,236,.9)'); g.addColorStop(.65, L ? 'rgba(250,252,255,.55)' : 'rgba(190,206,232,.55)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.beginPath(); c.arc(x, y, s, 0, 7); c.fill(); } }); const m = new T.Mesh(new T.PlaneGeometry(230 + q() * 150, 96 + q() * 46), new T.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, opacity: .95, fog: false })); m.userData.v = .5 + q() * .7; m.userData.t = i / 14 * 2 * PI; m.userData.y = 210 + q() * 150; this.g.add(m); this.awan.push(m); }
   }
   suasana(s) {
     this.maju(0); this.istana.suasana(s);
-    const c = this.cv.getContext('2d'), w = 1024, h = 512, W = { siang: ['#2f8fe6', '#7cc4f7', '#d9f0fc'], senja: ['#4a4aa8', '#f08a8f', '#ffd9a0'], malam: ['#070b2a', '#1a2058', '#4b3f86'] }[s]; const g = c.createLinearGradient(0, 0, 0, h * .8); W.forEach((x, i) => g.addColorStop(i / 2, x)); c.fillStyle = g; c.fillRect(0, 0, w, h); const r = rng(4);
-    if (s === 'malam') { for (let i = 0; i < 320; i++) { c.fillStyle = r() > .8 ? '#ffe9c0' : '#fff'; c.globalAlpha = .25 + r() * .75; c.beginPath(); c.arc(r() * w, r() * h * .62, .4 + r() * 1.1, 0, 7); c.fill(); } c.globalAlpha = 1; const m = c.createRadialGradient(600, 250, 5, 600, 250, 60); m.addColorStop(0, '#fffbe6'); m.addColorStop(.24, '#fff3c4'); m.addColorStop(.27, 'rgba(255,240,190,.28)'); m.addColorStop(1, 'rgba(255,240,190,0)'); c.fillStyle = m; c.fillRect(500, 150, 200, 200); }
-    else { const x = s === 'senja' ? 560 : 640, y = s === 'senja' ? 335 : 200, m = c.createRadialGradient(x, y, 5, x, y, 150); m.addColorStop(0, '#fffdf0'); m.addColorStop(.1, s === 'senja' ? '#ffe2a8' : '#fff6d2'); m.addColorStop(.14, 'rgba(255,232,180,.5)'); m.addColorStop(1, 'rgba(255,232,180,0)'); c.fillStyle = m; c.fillRect(0, 0, w, h); } this.lt.needsUpdate = true;
     const t = { siang: '#ffffff', senja: '#ffd3bd', malam: '#7f88c4' }[s]; for (const m of [this.jauh]) m.material.color.set(t); this.tanah.material.color.set({ siang: '#ffffff', senja: '#ffeadf', malam: '#a9b4dc' }[s]); this.kota?.suasana(s); this.skrg = s; for (const a of this.awan) { a.material.color.set({ siang: '#ffffff', senja: '#ffc9bd', malam: '#4c5290' }[s]); a.material.opacity = s === 'malam' ? .5 : .95; }
   }
   // kota dibina di belakang selepas aplikasi dibuka
   pasangKota(k) { this.kota = k; k.pasangIsyarat(this.istana.luar.lalu.J); if (this.skrg) k.suasana(this.skrg); return k; }
-  maju(dt, K) { this.istana.maju(dt, K); this.kota?.majuIsyarat(this.istana.luar.lalu.t); for (const a of this.awan) { const u = a.userData; u.t += u.v * dt / 520; a.position.set(Math.sin(u.t) * 860 - 30, u.y, 60 + Math.cos(u.t) * 860); a.rotation.y = u.t + PI; } }
+  maju(dt, K) { this.kubah.U.t.value += dt; this.istana.maju(dt, K); this.kota?.majuIsyarat(this.istana.luar.lalu.t); for (const a of this.awan) { const u = a.userData; u.t += u.v * dt / 520; a.position.set(Math.sin(u.t) * 860 - 30, u.y, 60 + Math.cos(u.t) * 860); a.rotation.y = u.t + PI; } }
 }

@@ -16,7 +16,9 @@ import { Azan } from './azan.js';
 import { binaPengawal } from './pengawal.js';
 import { binaJuruteknik } from './juruteknik.js';
 import { binaDron } from './dron.js';
+import * as SK from './suasana.js';
 import { MENARA } from './menara.js';
+import { GerakKamera } from './gerakkamera.js';
 import { majuPintuSiang, muatDalam, PINTU } from './pintusiang.js';
 import { binaPelawat } from './pelawat.js';
 import { aturGerbang, PINTU as PINTU_G } from './gerbang.js';
@@ -278,11 +280,12 @@ let tg = 0; kv.addEventListener('pointermove', e => { if (e.pointerType !== 'mou
 // bilik: tekan berulang untuk pusing dari satu bilik ke bilik lain
 let tuju = null;
 // penerbangan kamera gaya drone: naik sedikit, melengkung ke tempat baharu, kemudian berpusing perlahan di keliling pusat bangunan itu sehingga skrin disentuh
-let terbang = null, putar = 0; const hentiTerbang = () => { terbang = null; putar = 0; pulang = 0; tuju = null; }, kurangGerak = matchMedia('(prefers-reduced-motion: reduce)');
+// Gerak kamera sinematik ada dalam gerakkamera.js: laju kamera sentiasa bersambung (tiada mula atau henti mengejut).
+let terbang = null, putar = 0; const GM = new GerakKamera(cam, kw), hentiTerbang = () => { terbang = null; putar = 0; pulang = 0; tuju = null; }, kurangGerak = matchMedia('(prefers-reduced-motion: reduce)');
 // seluruh kompleks dari udara: jarak dikira supaya semua bangunan muat walaupun skrin menegak
 const UDARA = () => { const f = 2 * Math.tan(cam.fov * Math.PI / 360), tegak = cam.aspect < 1, c = tegak ? 1.12 : .82, d = Math.max(238 * Math.sin(c) / f + 30, (tegak ? 300 : 316) / (f * cam.aspect)); return ['Seluruh kompleks', [-36, Math.sin(c) * d, 104 + Math.cos(c) * d], [-36, 0, 104], 1, 1]; };
-function mulaTerbang([, p, t, luar, tepatK]) { const k = tepatK ? 1 : Math.max(1, (luar ? 1.25 : .85) * innerHeight / innerWidth), t1 = V(...t), p1 = V(...p).sub(t1).multiplyScalar(k).add(t1), j = t1.distanceTo(kw.target), g = p1.distanceTo(cam.position); terbang = { q: 0, p0: cam.position.clone(), t0: kw.target.clone(), p1, t1, lama: Math.min(2.8, 1.05 + g / 130), naik: j > 14 ? Math.min(46, j * .3) : 0, putar: !!luar }; pulang = 1; putar = 0; }
-function majuTerbang(dt) { const z = terbang; z.q = Math.min(1, z.q + dt / z.lama); const u = z.q, e = u * u * u * (u * (u * 6 - 15) + 10); kw.target.lerpVectors(z.t0, z.t1, e); cam.position.lerpVectors(z.p0, z.p1, e); cam.position.y += Math.sin(Math.PI * e) * z.naik; if (u === 1) { terbang = null; pulang = 0; putar = z.putar && !kurangGerak.matches ? 1 : 0; } }
+function mulaTerbang([, p, t, luar, tepatK]) { const k = tepatK ? 1 : Math.max(1, (luar ? 1.25 : .85) * innerHeight / innerWidth), t1 = V(...t), p1 = V(...p).sub(t1).multiplyScalar(k).add(t1), j = t1.distanceTo(kw.target), g = p1.distanceTo(cam.position); terbang = GM.mula(p1, t1, { lama: Math.min(3.4, 1.25 + g / 120), naik: j > 14 ? Math.min(46, j * .3) : 0, putar: !!luar && !kurangGerak.matches }); pulang = 1; putar = 0; }
+function majuTerbang(dt) { const z = terbang; if (GM.maju(z, dt)) { terbang = null; pulang = 0; putar = z.putar ? 1 : 0; } }
 const pergi = b => { if (b.length > 1 && b[0] === 'Seluruh kompleks') b = UDARA(); if (!b[1]) b = [b[0], ...PENUH(), 0, 1]; W.pj.luarSaja = !!b[3]; ikut(null); W.auto = false; $('#bAuto').classList.remove('hidup'); tuju = b; mulaTerbang(b); nota(b[0], 1800); if (/solat|wuduk/i.test(b[0]) && !W.agents.some(a => a.muslim)) nota('Belum ada agent Muslim. Tekan mana-mana agent, kemudian Tukar watak: pilih yang bertudung atau berkopiah.', 7000); };
 let PB = null; const siapPanel = () => { PB = binaPanelBangunan({ suis: { kerja: { n: 'Semua staf kerja sekarang', ada: () => kerja().semua, set: v => { simpanKerja({ semua: v }); beritaKerja(); Set2.segarHlm(); } }, solat: { n: 'Panggil ke masjid untuk solat', ada: () => !!panggilan(), set: setPanggil } }, pj: W.pj, terbang: DR.terbang, cam, kw, pergi, sedang: () => pulang > 0, ikutan: () => W.kejar && !W.kejar.jauh ? W.kejar.pusat() : null }); };
 $('#bBilik').onclick = () => PB?.togol();
@@ -309,11 +312,11 @@ const TEGAK = new T.Vector3(0, 1, 0);
 function kamera(dt) {
   if (zum) { majuZum(dt); return; }
   if (W.auto) { ta -= dt; if (ta <= 0 && W.agents.length) { ta = 11; const c = W.agents.filter(a => a !== W.kejar); const p = c.find(a => a.belon) || pilih(c.length ? c : W.agents); ikut(p); W.auto = true; $('#bAuto').classList.add('hidup'); $('#kad').hidden = true; } }
-  const a = W.kejar; if (a?.jauh) { } else if (a) { const p = a.pusat(); sasarR.set(p.x, a.pos.y + (a.badan.lena ? .55 : a.duduk ? .85 : 1) - (innerWidth < 760 && !$('#kad').hidden ? .55 : 0), p.z); const L = 1 - Math.exp(-dt * 3.2); camR.copy(cam.position).sub(kw.target); const j = camR.length(), mahu = a.dalamKend ? 12 : Math.min(j, innerWidth < 700 ? 6.2 : 5.6); camR.setLength(j + (mahu - j) * L); if (camR.y / mahu > .5) camR.y += (mahu * .4 - camR.y) * L * .7; kw.target.lerp(sasarR, L); cam.position.copy(kw.target).add(camR); }
-  else if (terbang) majuTerbang(dt); else if (putar) { v1.copy(cam.position).sub(kw.target).applyAxisAngle(TEGAK, dt * .065); cam.position.copy(kw.target).add(v1); }
+  const a = W.kejar; if (a?.jauh) { } else if (a) { const p = a.pusat(); sasarR.set(p.x, a.pos.y + (a.badan.lena ? .55 : a.duduk ? .85 : 1) - (innerWidth < 760 && !$('#kad').hidden ? .55 : 0), p.z); const L = 1 - Math.exp(-dt * 3.2); GM.kejar(kw.target, sasarR, dt, a.dalamKend ? 7 : 5); camR.copy(cam.position).sub(kw.target); const j = camR.length(), mahu = a.dalamKend ? 12 : Math.min(j, innerWidth < 700 ? 6.2 : 5.6); camR.setLength(j + (mahu - j) * L); if (camR.y / mahu > .5) camR.y += (mahu * .4 - camR.y) * L * .7; cam.position.copy(kw.target).add(camR); }
+  else if (terbang) majuTerbang(dt); else GM.pusing(dt, putar);
   kw.target.x = T.MathUtils.clamp(kw.target.x, -640, 580); kw.target.z = T.MathUtils.clamp(kw.target.z, -560, 660); kw.target.y = T.MathUtils.clamp(kw.target.y, -.1, Math.hypot(kw.target.x + 106, kw.target.z - 53) < 48 ? 40 : kw.target.x > 112 && kw.target.x < 135 && kw.target.z < 160 ? 44 : kw.target.x < -245 || kw.target.x > 180 || kw.target.z < -83 || kw.target.z > 288 ? 150 : 12);
   // boleh pusing satu bulatan penuh (360 darjah) pada semua jarak. Bila dekat, dinding yang menghalang dibuka.
-  const dkt = cam.position.distanceTo(kw.target) < 12.5; kw.update();
+  const dkt = cam.position.distanceTo(kw.target) < 12.5; kw.update(); GM.rekod(dt, !!a);
   const fk = TEMBUS.uFok.value; if (a) fk.set(sasarR.x, Math.max(a.pos.y + .75, sasarR.y), sasarR.z); else fk.copy(kw.target).setY(Math.max(.7, kw.target.y)); TEMBUS.uKam.value.copy(cam.position); TEMBUS.uJr.value += ((a ? 2.1 : 3.4) - TEMBUS.uJr.value) * Math.min(1, dt * 4); TEMBUS.uPtg.value += ((dkt ? 1 : 0) - TEMBUS.uPtg.value) * Math.min(1, dt * 4);
 }
 
@@ -342,7 +345,17 @@ function bingkai(t) {
   const mentah = Math.min(.05, ms / 1000); dtLicin += (mentah - dtLicin) * (Math.abs(mentah - dtLicin) > .012 ? .5 : .12); const dt = W.dron ? W.dron.dt(dtLicin) : dtLicin;
   maju(dt); const naikDrone = W.dron?.masuk; if (naikDrone) { TEMBUS.uPtg.value = 0; TEMBUS.uKam.value.copy(cam.position); TEMBUS.uFok.value.copy(W.dron.pusat); } else { kamera(dt); aturNear(); } { const f = naikDrone ? W.dron.pusat : W.kejar ? sasarR : kw.target; W.pj.ikutBayang(f, cam.position.distanceTo(f)); W.pj.paparZon(cam, f, dt, W.kejar ? 1 : 0); } aturTV(dt); aturBunyi(dt); PB?.maju(dt); W.dron ? W.dron.lukis() : lukisSemua(); if (W.keadaan === 'live' && diPC) lapor(dt, W, pr, sc, jawatan); W.belon.maju(dt, papar); kd += dt; if (kd > .4) { kd = 0; isiKad(); }
   bilFps++; masaFps += ms; if (masaFps > 1000) { $('#fps').textContent = Math.round(bilFps * 1000 / masaFps) + ' fps'; bilFps = masaFps = 0; }
+  aturLicin(ms, naikDrone);
   if (PL.langkah(ringan ? 3 : 4)) kira = 0; if (ms < 200 && !sedangMuat && !latar && !W.dron?.d) { purata += (ms - purata) * .03; if (++kira > 240 && purata > 18.6 && mod === 'auto' && tahap < 3) { setTahap(tahap + 1); SS('tahap', tahap); } }
+}
+// Kelancaran semasa kamera bergerak: jika kad grafik tak sempat, imej dilukis kecil sedikit HANYA ketika kamera bergerak, dan tajam penuh semula sebaik kamera berhenti.
+// Pilihan imej user (4K) tidak berubah. Bayang dari jauh dikira jarang sahaja kerana tidak kelihatan bergerak.
+const LC = { k: 1, pu: 16.7, n: 0, diam: 0, asas: 0, rehat: 0, p: new T.Vector3(), q: new T.Quaternion(), tb: 0 };
+function aturLicin(ms, drone) {
+  const jauh = !drone && cam.position.distanceTo(kw.target) > 150; if (jauh) { pr.shadowMap.autoUpdate = false; LC.tb += ms; if (LC.tb > 700 || W.pj.bayangBeralih) { LC.tb = 0; pr.shadowMap.needsUpdate = true; } } else pr.shadowMap.autoUpdate = true; W.pj.bayangBeralih = 0;
+  const g = LC.p.distanceToSquared(cam.position) > 1e-7 || LC.q.angleTo(cam.quaternion) > 1e-5; LC.p.copy(cam.position); LC.q.copy(cam.quaternion); LC.diam = g ? 0 : LC.diam + ms; if (ms > 200 || sedangMuat || latar) return; LC.rehat -= ms;
+  if (LC.diam > 260) { LC.k = 1; LC.n = 0; LC.asas = 0; LC.pu = 16.7; } else if (g && lk.ao && LC.rehat <= 0) { LC.pu += (ms - LC.pu) * .08; if (++LC.n > 26) { if (LC.pu > 19 && LC.k > .62) { if (!LC.asas) LC.asas = LC.pu; else if (LC.k < .8 && LC.pu > LC.asas * .93) { LC.k = 1; LC.rehat = 25000; LC.asas = 0; LC.n = 0; lk.k = 1; return; } LC.k = Math.max(.6, LC.k - (LC.pu > 26 ? .14 : .08)); LC.n = 0; } else if (LC.pu < 17.4 && LC.n > 420 && LC.k < 1) { LC.k = Math.min(1, LC.k + .06); LC.n = 0; LC.asas = 0; } } }
+  lk.k = LC.k;
 }
 let sedia = false;
 let sudah = 0, jumlah = 5; function kemajuan() { sudah++; $('#bar i').style.width = Math.min(98, 70 + sudah / jumlah * 26) + '%';  }
@@ -355,7 +368,7 @@ const bukaPapan = () => { lukisPapan(); buka('panelLog'); $('#bLog').classList.r
 const paparSuara = () => { $('#bSuara').classList.toggle('hidup', W.suara.hidup); $('#bSuara').setAttribute('aria-pressed', W.suara.hidup); }; paparSuara(); $('#bSuara').onclick = () => { const h = W.suara.togol(); paparSuara(); nota(!W.suara.ada ? 'Pelayar ini tiada enjin suara.' : !h ? 'Suara ditutup.' : W.suara.melayu ? 'Suara dibuka. Agent sebut mesej sebenar dari channel.' : 'Suara dibuka, tapi peranti ini tiada suara Melayu. Buka aplikasi ini dalam Microsoft Edge untuk dapat suara Melayu percuma.', 5500); if (h && W.suara.ada) W.suara.sebut({ nama: 'Genius', lelaki: false }, 'Suara dibuka.'); }; $('#bSet').onclick = () => { Set2.hlm('utama'); buka('set'); }; $('#status').onclick = () => { Set2.hlm('openbot'); buka('set'); }; let watakBaru = ''; $('#bTambah').onclick = () => { watakBaru = ''; lukisWatak($('#watakBaru'), '', m => watakBaru = m); buka('panelTambah'); }; document.querySelectorAll('.tutup').forEach(b => b.onclick = () => { const p = b.closest('.panel'); if (p) p.hidden = true; else tutupPanel(); });
 const watakRumah = (k, kini, lelaki, cb) => { lukisWatak(k, kini, m => m && cb(m)); [...k.children].forEach((x, i) => { const m = Object.keys(PILIHAN)[i - 1]; x.hidden = !m || (m in KOPIAH || LELAKI.has(m)) !== lelaki; }); };
 // drone di menara: SDK dan modelnya hanya dimuat bila tekan Terbang
-const lihatMenara = i => { const m = MENARA[i]; if (m.besar) return pergi([m.nama, [m.x - 13, 19.5, m.z + (m.z > 110 ? 8 : -8)], [m.x, 13.6, m.z], 1]); pergi(['Menara drone ' + (i + 1), [m.x - 9.5, 37.5, m.z - 5.5], [m.x + 1, 32, m.z], 1]); }, DR = { get menara() { return W.pj?.bandar.istana.luar.menara; }, terap: () => W.dron?.terap(), terbang: i => { if (panelBuka) tutupPanel(); W.dron?.terbang(i); } };
+const lihatMenara = i => { const m = MENARA[i]; if (m.besar) return pergi([m.nama, [m.x - 22, 43, m.z + (m.z > 110 ? 14 : -14)], [m.x, 31, m.z], 1]); pergi(['Menara drone ' + (i + 1), [m.x - 9.5, 37.5, m.z - 5.5], [m.x + 1, 32, m.z], 1]); }, DR = { get menara() { return W.pj?.bandar.istana.luar.menara; }, terap: () => W.dron?.terap(), cari: id => W.dron ? W.dron.cari(id) : Promise.reject(Error("Office masih dimuat. Cuba sekejap lagi.")), terbang: i => { if (panelBuka) tutupPanel(); W.dron?.terbang(i); } };
 Set2.pasang({ drone: DR, beritaKerja, live: () => W.live, papar: () => paparAwan(), imej: () => TAHAP[tahap][0], watak: watakRumah, keluarga: () => aturKeluarga(), agent: () => W.agents.filter(a => !a.pergi && !a.anak && !a.laman), stafLaman: () => W.agents.filter(a => a.laman), jawatan, setNama, KEND, ingatKend, tukarKend, lapor: LAPOR, laporHidup, setLapor, tv: () => { bt = 0; }, nota });
 // Kunci diisi sekali di PC yang ada OpenBot. Program di PC itu menyimpannya dan menghantar mesej ke Firebase untuk semua peranti.
 $('#borangKunci').onsubmit = async e => {
@@ -416,4 +429,4 @@ const tampak = () => { cam.updateMatrixWorld(); frA.setFromProjectionMatrix(mA.m
   if (!waktuPejabat()) nota((hariKerja() ? 'Luar waktu pejabat' : 'Hari cuti') + '. Staf semua di asrama. Nak panggil kerja, hidupkan suis dalam Tetapan > Hari kerja.', 9000);
   window.siap = true;
 })().catch(e => { console.error(e); $('#muat p').textContent = 'Pejabat gagal dibuka: ' + e.message + '. Cuba muat semula.'; });
-if (uji) window.HQ = { KM, PINTU_G, BATAS, ARAS, PINTU, SIKAP, binaKend, KEND, tukarKend, jawatan, setNama, tulisLaporan, gambarLaporan, bilikDi, pr, sc, W, tukarWatak, simpanWatak, pergi, get PB() { return PB; }, BANGUNAN, TEMBUS, waktuKini, T, cam, kw, maju, mulaTemu, senarai, data, log, ASAL, catat, giliran, lk, render() { aturNear(); W.pj.ikutBayang(kw.target, cam.position.distanceTo(kw.target)); W.pj.paparZon(cam, kw.target); lukisSemua(); W.belon.maju(0, papar); }, langkah(s, dt = 1 / 30) { for (let t = 0; t < s; t += dt) { maju(dt); W.belon.maju(dt, papar); } }, ikut, M, aturKeluarga, simpanBos, tetapBos, zumTV, zumJam, zumPapan, majuZum, aturTV, get zum() { return zum; }, balikZum, aturNear, buka, set: Set2, suruh, lihat(p, t) { kw.target.set(...t); cam.position.set(...p); kw.update(); }, kamera };
+if (uji) window.HQ = { SK, KM, PINTU_G, BATAS, ARAS, PINTU, SIKAP, binaKend, KEND, tukarKend, jawatan, setNama, tulisLaporan, gambarLaporan, bilikDi, pr, sc, W, tukarWatak, simpanWatak, pergi, get PB() { return PB; }, BANGUNAN, TEMBUS, waktuKini, T, cam, kw, maju, mulaTemu, senarai, data, log, ASAL, catat, giliran, lk, render() { aturNear(); W.pj.ikutBayang(kw.target, cam.position.distanceTo(kw.target)); W.pj.paparZon(cam, kw.target); lukisSemua(); W.belon.maju(0, papar); }, langkah(s, dt = 1 / 30) { for (let t = 0; t < s; t += dt) { maju(dt); W.belon.maju(dt, papar); } }, ikut, M, aturKeluarga, simpanBos, tetapBos, zumTV, zumJam, zumPapan, majuZum, aturTV, get zum() { return zum; }, balikZum, aturNear, buka, set: Set2, suruh, lihat(p, t) { kw.target.set(...t); cam.position.set(...p); kw.update(); }, kamera };

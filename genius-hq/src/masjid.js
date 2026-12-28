@@ -1,5 +1,6 @@
 // MASJID GENIUS DIGITAL gaya Taj Mahal: marmar putih atas tapak tinggi, kubah bawang besar, empat menara berpembesar suara azan, gerbang lengkung di empat muka,
 // eskalator di hadapan (timur) dan belakang (barat). Taman, gerbang luar, kolam dan parkir: tamanmasjid.js. Ruang dalam: dalammasjid.js.
+import { daftar } from './suasana.js';
 import * as T from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { zonBaru, tanam, kanvas, rn, bintang, ktk, sld, bla, warnai, kulitLengkung, mesh } from './zon.js';
@@ -12,7 +13,7 @@ export const HB = 6, MJ = { x: -106, z: 53 }, PLIN = 42, BD = 29, SR = 7; // ara
 export const ESK = { lorong: 1.7, j: 10.5, depan: { x1: MJ.x + PLIN, s: 1 }, belakang: { x1: MJ.x - PLIN, s: -1 } }, KELAJUAN = .75;
 export const MENARA = [[-37, 37], [37, 37], [-37, -37], [37, -37]].map(([x, z]) => ({ x: MJ.x + x, y: HB + 27.6, z: MJ.z + z })); // kedudukan pembesar suara
 export const W = { m: '#f5f2ec', m2: '#e6e0d4', m3: '#d5ccbc', emas: '#e8ae35', nila: '#1d3f8f', gelap: '#4a4f63' };
-const uM = { value: .05 };
+const uM = daftar({ value: .05 });
 // marmar: sambungan blok, urat halus dan cahaya lampu limpah pada waktu malam
 export const marmar = (o = {}, sendi = 1) => { const m = toon({ roughness: .34, ...o }), asal = T.Material.prototype.onBeforeCompile; m.onBeforeCompile = s => { asal(s); s.uniforms.uMm = uM; s.fragmentShader = 'uniform float uMm;\n' + s.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
  { float pt = smoothstep(.5, .75, min(diffuseColor.r, min(diffuseColor.g, diffuseColor.b))); vec3 q = abs(normalize(cross(dFdx(vGl), dFdy(vGl)))); vec2 uv = q.y > .75 ? vGl.xz : q.x > q.z ? vGl.zy : vGl.xy;
