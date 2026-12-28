@@ -8,9 +8,10 @@ import { tapakAuditorium } from './auditorium.js';
 import { tapakMasjid } from './tamanmasjid.js';
 import { tapakIstana } from './istanadigital.js';
 import { tapakAsrama } from './asrama.js';
-import { DU, ISTD } from './pelantepi.js';
+import { AUD, DU, ISTD } from './pelantepi.js';
 import { tapakLuar } from './pagarutama.js';
-import { lukisTepi } from './tapak.js';
+import { tapakTasik } from './tamantasik.js';
+import { lukisTepi, parkir } from './tapak.js';
 const PI = Math.PI;
 // petak kereta: [x, z, arah] arah 1 = muncung ke +x. Yang pertama petak khas bos.
 export const PETAK1 = { bos: [21.65, -5.1, -1], kereta: [[21.65, 10.6, -1], [21.65, 13, -1], [21.65, 15.4, -1], [21.65, 17.8, -1], [30, 2.2, 1], [30, 7.4, 1], [30, 9.8, 1], [30, 12.2, 1], [30, 14.6, 1], [30, 17, 1]], motor: Array.from({ length: 7 }, (_, i) => [29.5, -5.79 + i * 1.02, 1]) };
@@ -36,7 +37,7 @@ export function binaKawasan(H) {
   // ======== jalan utama lurus: gerbang depan -> gerbang tengah -> bahagian kedua -> istana
   const a = JT - 2, b = JT + 2;
   raya(a, b, -16.4, 27.1, 1, { celahA: [[-6.5, 8.4], [9.3, 19.1]], celahB: [[-6.6, 18.4]] });
-  raya(a, b, 27.1, 28.02, 1, { tengah: false }); for (let q = 28.5; q < 196; q += 3) if (![[64, 75], [90, 105], [107.5, 114], [146.5, 158.5]].some(([m, n]) => q > m && q < n)) garis(JT - .06, JT + .06, q, q + 1.5); lukisTepi(H); // jalan tar lain dan kaki lima: pelantepi.js
+  raya(a, b, 27.1, 28.02, 1, { tengah: false }); for (let q = 28.5; q < 196; q += 3) if (![[64, 75], [107.5, 129.5], [146.5, 158.5], [174, 185]].some(([m, n]) => q > m && q < n)) garis(JT - .06, JT + .06, q, q + 1.5); lukisTepi(H); // jalan tar lain dan kaki lima: pelantepi.js
   // ---- lot 1: petak staf belakang dan depan, satu petak khas bos
   lapis(mPetak, 19.35, a, 9.3, 19.1, .042, 3); lapis(mPetak, b, 32.35, -6.6, 18.4, .042, 3); lapis(mPetak, 19.35, a, -6.5, -3.8, .046, 3); petak(PETAK1.kereta); petak([PETAK1.bos], 2.6, 4.5, mEmasG); for (const [x, z] of PETAK1.motor) garis(x - 1.15, x + 1.15, z - .54, z - .48); garis(28.35, 30.65, 1.32, 1.38);
   papanKhas(kt, H, g, 19.55, -5.1, papanM, kv); jalan(19.25, a, -3.7, 8.4, TN + .045, 3); // halaman depan ruang tetamu
@@ -58,18 +59,18 @@ export function binaKawasan(H) {
   for (const z of [47, 53]) { tl(29.4, z); katil(32, z < 50 ? 45.9 : 55.7, 4.4, 1.5, z); } [[72.5, 40], [78, 46], [72.8, 53], [79, 59], [82.5, 35.5]].forEach(([x, z], i) => pokok(x, z, 1.05 + r() * .3, i % 3)); for (const x of [40, 47, 54, 61, 68]) { tl(x, 33.9); hijau(3.2, .55, .5, x + 3.4, 34); } for (const x of [41, 50, 59, 68, 77]) pokok(x, 62.4, .8, x % 2);
   papan(34.7, 34.2, 'DEWAN UTAMA', 'Sewaan majlis & program'); siram();
   // ---- sisi masjid: jalan dan laluan pejalan kaki di muka plaza, kemudian tiga baris parkir luas
-  jalan(-43.4, 22.2, 89.35, 91.05, TN + .045, 1); for (const v of [93.22, 102.2]) for (let q = -36.5; q < 20; q += 3) if (v < 100 && (q < PLX - 4.2 || q > PLX + 2.8)) garis(q, q + 1.5, v - .06, v + .06); lapis(mPetak, -37.6, 21.4, 95.4, 100.1, .042, 3); lapis(mPetak, -37.6, 21.4, 104.3, 108.9, .042, 3); const PM = []; for (let i = 0; i < 24; i++) { const x = -36.2 + i * 2.4; for (const v of [97.75, 106.6]) { PM.push([x, v, v < 100 ? -1 : 1]); for (const q of [-1, 1]) garis(x + q * 1.2 - .04, x + q * 1.2 + .04, v - 2.25, v + 2.25); } } for (const v of [95.45, 108.8]) garis(-37.4, 20.2, v - .04, v + .04);
+  for (const v of [117.22, 126.2]) for (let q = v < 120 ? -16.5 : -36.5; q < 20; q += 3) if (v < 120 && (q < PLX - 4.2 || q > PLX + 2.8)) garis(q, q + 1.5, v - .06, v + .06); lapis(mTurap, -17.6, 21.4, 119.4, 124.1, .042, 3); lapis(mTurap, -37.6, 21.4, 128.3, 132.9, .042, 3); const PM = []; for (let i = 0; i < 24; i++) { const x = -36.2 + i * 2.4; for (const v of [121.75, 130.6]) { if (v < 125 && x < -16) continue; PM.push([x, v]); if ((i * 7 + (v < 125 ? 0 : 3)) % 5 < 3) parkir(x, v, (i * 3) % 4 ? 0 : PI); for (const q of [-1, 1]) garis(x + q * 1.2 - .04, x + q * 1.2 + .04, v - 2.25, v + 2.25); } } for (const [v, u] of [[119.45, -17.4], [132.8, -37.4]]) garis(u, 20.2, v - .04, v + .04);
   // pokok di kiri kanan jalan utama dan sekeliling bukit
   for (let z = 31; z < 88; z += 7.2) { if (Math.abs(z - 53) < 10) continue; palma(20.2, z, 4.6, z | 0); tl(21.5, z + 3.6); } for (let z = 36; z < 45; z += 4.4) hijau(.6, .6, 3.4, 29, z); siram();
   // ======== sambungan jalan utama ke belakang: palma, bunga dan lampu di kiri kanan sampai ke jalan raya hadapan
-  for (let z = 67; z < 192; z += 8) for (const s of [-1, 1]) { if (s < 0 && (z < 112 || Math.abs(z + 1 - 155.45) < 13) || s > 0 && z < 163) continue; const x = JT + (s < 0 ? -4.8 : 3.7); palma(x, z, 5, z); if (z < 190) { tl(JT + (s < 0 ? -4.1 : 2.75), z + (s < 0 ? 1.9 : 4)); if (s < 0 || z > 160) katil(x, z + 4.4, 1.5, 3, z); } } siram();
-  H.papan = papan; const majuKolam = tapakMasjid(H); siram(); tapakAuditorium(H); siram(); tapakIstana(H); siram(); tapakAsrama(H); tapakPengawal(H);
+  for (let z = 67; z < 192; z += 8) for (const s of [-1, 1]) { if (s < 0 && (z < 136 || Math.abs(z + 1 - AUD.z) < 13) || s > 0 && z < 163) continue; const x = JT + (s < 0 ? -4.8 : 3.7); palma(x, z, 5, z); if (z < 190) { tl(JT + (s < 0 ? -4.1 : 2.75), z + (s < 0 ? 1.9 : 4)); if (s < 0 || z > 160) katil(x, z + 4.4, 1.5, 3, z); } } siram();
+  H.papan = papan; const majuKolam = tapakMasjid(H); siram(); const majuTasik = tapakTasik(H); siram(); tapakAuditorium(H); siram(); tapakIstana(H); siram(); tapakAsrama(H); tapakPengawal(H);
   // pokok di luar pagar
-  for (let i = 0; i < 34; i++) { const s = i % 2 ? 1 : -1; const X = r(), Z = r(); if (s > 0) pokok(89 + X * 16, 4 + Z * 56, 1 + r() * .7, i % 7 === 0 ? 1 : i % 3 ? 0 : 2); } for (let i = 0; i < 34; i++) pokok(-76 + i * 5.7 + r() * 2, 208 + (i % 2) * 1.2, .95 + r() * .4, i % 5 === 0 ? 1 : i % 3 ? 0 : 2); siram(); H.kt = kt; const luar = tapakLuar(H, bahan); siram();
+  for (let i = 0; i < 34; i++) { const s = i % 2 ? 1 : -1; const X = r(), Z = r(); if (s > 0) pokok(89 + X * 16, 4 + Z * 56, 1 + r() * .7, i % 7 === 0 ? 1 : i % 3 ? 0 : 2); } for (let i = 0; i < 34; i++) pokok(-76 + i * 5.7, 231.4, 1 + (i % 3) * .1, i % 5 === 0 ? 1 : i % 3 ? 0 : 2); siram(); H.kt = kt; const luar = tapakLuar(H, bahan); siram();
   // garisan jalan digabung ikut warna
   for (const [m, L] of Gs) { const P = []; for (const [x1, x2, z1, z2] of L) { const y = TN + .078; P.push(x1, y, z2, x2, y, z2, x2, y, z1, x1, y, z2, x2, y, z1, x1, y, z1); } const G = new T.BufferGeometry(); G.setAttribute('position', new T.Float32BufferAttribute(P, 3)); G.computeVertexNormals(); const M = new T.Mesh(G, m); M.receiveShadow = true; g.add(M); }
   // ---- kereta pelawat yang memang diletakkan di parkir awam
-  return { bahan, papanM, petakMasjid: PM, istanaL: H.istanaL, lalu: luar.LL, rumah: luar.rumah, suasana: luar.suasana, maju: (dt, t, K) => { luar.LL.maju(dt, K); majuKolam(H.t2 = (H.t2 || 0) + dt); H.majuCCTV(dt); return H.istanaL.maju(dt, t); } };
+  return { bahan, papanM, petakMasjid: PM, istanaL: H.istanaL, lalu: luar.LL, rumah: luar.rumah, suasana: luar.suasana, maju: (dt, t, K) => { luar.LL.maju(dt, K); majuKolam(H.t2 = (H.t2 || 0) + dt); majuTasik(H.t2); H.majuCCTV(dt); return H.istanaL.maju(dt, t); } };
 }
 const PLX = -10.1;
 // papan "PARKIR KHAS BOS"

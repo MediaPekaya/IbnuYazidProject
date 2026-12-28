@@ -1,6 +1,7 @@
 // Orang awam: datang berjalan kaki dari rumah jiran waktu gerbang utama dibuka, melawat dan ambil gambar bangunan, masuk masjid,
 // atau ke ruang tetamu pejabat utama untuk buat tempahan (staf melayan). Semua keluar sebelum gerbang ditutup pukul 6 petang.
 // Mereka tidak masuk pejabat, istana, auditorium, dewan atau asrama. Pelawat bukan agent OpenBot (tiada dalam W.agents) dan tidak menghantar mesej.
+import { aset } from './aset.js';
 import * as T from 'three';
 import { Agent } from './hidup.js';
 import { Watak } from './rangka.js';
@@ -18,7 +19,7 @@ const TEMPAT = {
   web: { nod: 'w2', arah: [55, 4.5, 5], n: 'pejabat laman web' }, dewan: { nod: 'mg', arah: [48, 4, 46], n: 'Dewan Utama' },
   air: { nod: 'g2', arah: [-90, 15, 53], n: 'Masjid Genius Digital', depan: 2.3 }, taman: { nod: 't3', arah: [-35.2, 1, 30.6], n: 'taman bunga masjid' },
   masjid: { dalam: [[-104.6, 57.5], [-106.4, 49.5]], arah: [-105, 9.6, 33], n: 'ruang dalam masjid', depan: 2.2 }, istana: { nod: 'a4', arah: [88, 7, 111], n: 'istana dari luar' },
-  laman: { nod: 'b1', arah: [88, 8, 111], n: 'laman hadapan istana' }, auditorium: { nod: 'a3', arah: [-18, 7, 155.4], n: 'Auditorium Genius Digital' }, tempah: { n: 'ruang tetamu' },
+  laman: { nod: 'b1', arah: [88, 8, 111], n: 'laman hadapan istana' }, auditorium: { nod: 'a3', arah: [-18, 7, 179.4], n: 'Auditorium Genius Digital' }, tempah: { n: 'ruang tetamu' },
 };
 const URUT = ['web', 'tempah', 'dewan', 'air', 'taman', 'masjid', 'laman', 'istana', 'auditorium'], ACARA = ['Dewan Utama', 'Auditorium Genius Digital', 'program masjid'];
 const LINTAS = { x: 16.5, z1: -36.65, z2: -45.35 };
@@ -87,7 +88,7 @@ export async function binaPelawat(W, sc, bil, rupa) {
   const L = W.pelawat = [], fr = new T.Frustum(), m = new T.Matrix4(), bo = new T.Sphere(V(), 2.8), RM = W.pj.bandar.istana.luar.rumah, dalam = bolehDatang();
   for (let j = 0; j < bil; j += 2) {
     const R = { no: j / 2, ahli: [], tiba: {}, kali: 0, senarai: [], terus: dalam && j < 6 ? ['g3', 'a4', 'vg2'][j / 2] : null, get ketua() { return this.ahli[0]; }, rancang() { this.tiba = {}; this.staf = null; this.sedia = false; const n = Math.round(r(3, 5)), S = new Set(); if (this.kali % 2 === this.no % 2) S.add('tempah'); if (this.no === 0) S.add('masjid'); while (S.size < n) S.add(pilih(URUT)); this.senarai = URUT.filter(k => S.has(k)); if (this.terus === 'a4') this.senarai.sort((a, b) => (/laman|istana|audi/.test(b) ? 1 : 0) - (/laman|istana|audi/.test(a) ? 1 : 0)); } };
-    for (let i = j; i < Math.min(bil, j + 2); i++) { const [f, lk, op] = ORANG[i], b = await Watak.cipta(`aset/${f}.vrm`, op || rupa(f)); b.akar.userData.sama = 1; b.akar.visible = false; sc.add(b.akar); b.genggam.left = b.genggam.right = .22; const a = new Pelawat(i, b, W, R, RM[R.no % RM.length], !!lk); R.ahli.push(a); L.push(a); b.vrm.springBoneManager?.reset(); for (let k = 0; k < 20; k++) b.maju(1 / 30); }
+    for (let i = j; i < Math.min(bil, j + 2); i++) { const [f, lk, op] = ORANG[i], b = await Watak.cipta(aset(`${f}.vrm`), op || rupa(f)); await W.siapkan(b.akar); b.akar.visible = false; sc.add(b.akar); b.genggam.left = b.genggam.right = .22; const a = new Pelawat(i, b, W, R, RM[R.no % RM.length], !!lk); R.ahli.push(a); L.push(a); b.vrm.springBoneManager?.reset(); for (let k = 0; k < 20; k++) b.maju(1 / 30); }
   }
   let tm = 0;
   W.majuPelawat = (dt, cam, had) => {
