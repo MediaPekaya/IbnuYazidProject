@@ -97,7 +97,7 @@ export class Drone {
 export class Dok {
   static async muat(asas, B, { ringan = false, model = 'helang' } = {}) { const R = MODEL[model].dok; if (R.pelantar) return new Dok(binaPelantar(R.pelantar, B), B, R); const g = await pemuat().loadAsync(`${asas}aset/${R.fail}${ringan ? '-ringan' : ''}.glb${VA}`); return new Dok(g.scene, B, R); }
   constructor(akar, B, R = MODEL.helang.dok) { this.R = R; this.g = new T.Group(); const p = new T.Group(); if (R.putar) p.rotation.y = Math.PI / 2; p.add(akar); this.g.add(p); pasang(akar, B); this.ka = akar.getObjectByName('PintuKa'); this.ki = akar.getObjectByName('PintuKi'); this.buka = 0; cantum(akar).urai(false); this.set(0); }
-  set(b) { this.buka = b; const e = b * b * (3 - 2 * b), a = e * this.R.buka; this.ka.rotation.z = -a; this.ki.rotation.z = a; }
+  set(b) { this.buka = b; const e = b * b * (3 - 2 * b), a = e * this.R.buka; if (this.R.pelantar && this.R.pelantar.kubah) { this.ka.rotation.x = -a; this.ki.rotation.x = a; this.ka.visible = this.ki.visible = b < .999; } else { this.ka.rotation.z = -a; this.ki.rotation.z = a; } }
   buang() { this.g.removeFromParent(); this.g.traverse(o => { if (o.isMesh) o.geometry.dispose(); }); }
 }
 export async function muatKokpit(asas, B, { ringan = false } = {}) { const g = await pemuat().loadAsync(`${asas}aset/kokpit${ringan ? '-ringan' : ''}.glb${VA}`); pasang(g.scene, B, false); g.scene.traverse(o => { const c = o.isMesh && /^(Karbon|Kulit|CatGelap)$/.test(o.material.name) && o.geometry.attributes.color; if (c) { const n = c.count, w = new Uint8Array(n * 3).fill(255); o.geometry.setAttribute('color', new T.BufferAttribute(w, 3, true)); } }); const skrin = [0, 1, 2].map(i => g.scene.getObjectByName('Skrin_' + i)); return { g: g.scene, skrin }; }

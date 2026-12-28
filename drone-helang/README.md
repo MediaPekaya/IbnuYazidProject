@@ -70,3 +70,9 @@ Bina `npm run bina`, terbitkan `./terbit.sh` (memerlukan `FIREBASE_TOKEN`). `ala
 Had pelan percuma: gambar dan video sehingga 90 MB dihantar ke awan, 400 MB untuk HELANG X dan 50 MB untuk setiap drone lain (jumlah di bawah 1 GB percuma Firestore), yang lama dibuang dahulu. Video lebih besar kekal dalam peranti; dari bandar ia dipindah melalui butang Galeri. API key tidak pernah dihantar atau disimpan dalam repo.
 
 Bahan CC0 daripada Poly Haven (langit, tekstur, pokok, batu). Fon Michroma dan Saira (OFL).
+
+## Pulau, tanah besar dan trafik
+- `src/pangkalan.js` menyusun semua tapak drone di pulau (`PETAK`), meratakan tanah dan laluan; `src/pelantar.js` membina kawasan diraja. NUSANTARA memakai kubah dua kelopak (bentuk pusingan) yang masuk ke bawah tanah bila dibuka; `rk`, `hw`, `n`, `zc` dalam `src/model.js` mesti lebih besar daripada hujung sayap.
+- `src/daratan.js` mengira tanah besar daripada fungsi tentu (tiada fail besar): pantai, teluk, sungai, gunung, ladang, jalan luar bandar, jambatan dan kampung. Rumah kampung ada dalam senarai bangunan bandar (`kp`), jadi boleh rosak, dipadamkan dan dibina semula.
+- Grid bandar 24 × 24 (`PB`), blok jenis 0 = tiada bandar. `OI` = lajur mula pusat bandar.
+- `src/hidup.js`: `trafik` (lorong kiri, lampu isyarat, simpang dikosongkan, beri laluan kepada siren), `pandu` (kenderaan kecemasan). Kereta baharu muncul hanya jauh dari drone.

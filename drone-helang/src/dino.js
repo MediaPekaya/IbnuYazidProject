@@ -1,12 +1,12 @@
 // Taman Dinosaur: tingkah laku haiwan (data biasa dalam K, boleh disalin dan dimainkan semula). Lukisan ada dalam haiwan.js.
 import { PB, rawak, X1, Z1 } from './bandar.js'; import { zarah, Z } from './zarah.js'; import { berita, laluan, takut, hempasKereta } from './hidup.js';
-const { x0, z0, PX, PZ, y: YB } = PB, TAU = Math.PI * 2, hyp = Math.hypot, bungkus = a => Math.atan2(Math.sin(a), Math.cos(a));
-export const TAMAN = { x0: x0 + 12 * PX + 13, z0: z0 + 12 * PZ + 13, x1: X1 - 13, z1: Z1 - 13 };
+const { x0, z0, PX, PZ, OI, y: YB } = PB, TAU = Math.PI * 2, hyp = Math.hypot, bungkus = a => Math.atan2(Math.sin(a), Math.cos(a));
+export const TAMAN = { x0: x0 + (OI + 12) * PX + 13, z0: z0 + 12 * PZ + 13, x1: x0 + (OI + 16) * PX - 13, z1: z0 + 16 * PZ - 13 };
 // panjang satu kitaran langkah (m) dan bilangan bingkai, laju berjalan dan berlari
 export const SIFAT = { trex: { n: 'T-Rex', j: 4.35, l: 7.56, vj: 2.6, vl: 9, t: 5.6, r: 5, p: 1.1 }, brakio: { n: 'Brachiosaurus', j: 3.43, l: 4.86, vj: 1.6, vl: 3.4, t: 12, r: 7, p: .4 }, trike: { n: 'Triceratops', j: 1.74, l: 3.4, vj: 1.4, vl: 6.5, t: 3, r: 3.6, p: .9 }, raptor: { n: 'Velociraptor', j: 1.03, l: 3.47, vj: 1.5, vl: 10, t: 1.7, r: 1.4, p: 2.6 }, ptera: { n: 'Pteranodon', j: 0, l: 0, vj: 11, vl: 17, t: 1.2, r: 0, p: .8 } };
 const acak = (K, d) => { d.tx = TAMAN.x0 + 25 + rawak(K) * (TAMAN.x1 - TAMAN.x0 - 50); d.tz = TAMAN.z0 + 25 + rawak(K) * (TAMAN.z1 - TAMAN.z0 - 50); };
 export function dinoBaru(K) { K.dino = []; K.lepas = 0; const cx = (TAMAN.x0 + TAMAN.x1) / 2, cz = (TAMAN.z0 + TAMAN.z1) / 2; for (const [j, n, x, z, s] of [['trex', 2, .2, .2, .2], ['brakio', 4, .55, .35, .5], ['trike', 6, .35, .7, .3], ['raptor', 10, .75, .75, .2], ['ptera', 7, .5, .5, .6]]) for (let i = 0; i < n; i++) { const d = { j, nama: SIFAT[j].n, x: TAMAN.x0 + (x + (rawak(K) - .5) * s) * (cx - TAMAN.x0) * 2, y: YB, z: TAMAN.z0 + (z + (rawak(K) - .5) * s) * (cz - TAMAN.z0) * 2, yaw: rawak(K) * TAU, v: 0, f: 'jalan', k: 'jalan', fs: rawak(K) * 9, tk: 0, t: K.t + rawak(K) * 20, sk: .9 + rawak(K) * .2, w: rawak(K), tinggi: SIFAT[j].t, id: i }; acak(K, d); if (j === 'ptera') { d.y = YB + 35 + rawak(K) * 40; d.r = 50 + rawak(K) * 90; } K.dino.push(d); } }
-let pokokT = null; const siapPokok = P => { pokokT = P.pokok.filter(p => p[0] > TAMAN.x0 - 9 && p[1] > TAMAN.z0 - 9); };
+let pokokT = null; const siapPokok = P => { pokokT = P.pokok.filter(p => p[0] > TAMAN.x0 - 9 && p[1] > TAMAN.z0 - 9 && p[0] < TAMAN.x1 + 9 && p[1] < TAMAN.z1 + 9); };
 const klip = (K, d, k) => { if (d.k !== k) { d.k = k; d.tk = K.t; } };
 export function langkahDino(K, P, dt, ringan) { if (!K.dino.length) return; if (!pokokT) siapPokok(P); const t = K.t;
   for (const d of K.dino) { const s = SIFAT[d.j];
@@ -14,7 +14,7 @@ export function langkahDino(K, P, dt, ringan) { if (!K.dino.length) return; if (
     if (d.f === 'mati' || d.f === 'tidur') { klip(K, d, 'mati'); if (t - d.tk > (d.f === 'tidur' ? 45 : 90)) { acak(K, d); d.x = d.tx; d.z = d.tz; d.f = 'jalan'; d.t = t; d.L = null; acak(K, d); if (d.lepas) { d.lepas = 0; K.lepas = 0; berita(K, 'T-Rex sudah dihantar pulang ke Taman Dinosaur. Pagar dibaiki.', 'info'); } } continue; }
     // T-Rex terlepas: ikut jalan raya ke dataran, meragut kereta di laluannya, kemudian ditidurkan renjer
     if (K.lepas && d.j === 'trex' && d.id === 0 && !d.lepas) { d.lepas = 1; d.f = 'ngaum'; d.t = t; d.L = null; K.lx = K.lx || TAMAN.x0; K.bunyi.push(['ngaum', d.x, d.z, 1, YB + 4]); }
-    if (d.f === 'ngaum') { klip(K, d, 'ngaum'); d.v = 0; if (t - d.tk > 2.5) { d.f = d.lepas ? 'buru' : 'jalan'; d.t = t; if (d.lepas && !d.L) { const px = x0 + 12 * PX, pz = z0 + 14 * PZ; d.L = [[TAMAN.x0 + 14, pz + 40], [px, pz + 40], ...laluan(px, pz + 40, x0 + 8 * PX, z0 + 8 * PZ + 56)]; d.i = 0; } } continue; }
+    if (d.f === 'ngaum') { klip(K, d, 'ngaum'); d.v = 0; if (t - d.tk > 2.5) { d.f = d.lepas ? 'buru' : 'jalan'; d.t = t; if (d.lepas && !d.L) { const px = x0 + (OI + 12) * PX, pz = z0 + 14 * PZ; d.L = [[TAMAN.x0 + 14, pz + 40], [px, pz + 40], ...laluan(px, pz + 40, x0 + (OI + 8) * PX, z0 + 8 * PZ + 56)]; d.i = 0; } } continue; }
     let v, tx = d.tx, tz = d.tz, bel = d.j === 'raptor' ? 3 : d.j === 'brakio' ? .35 : 1.3;
     if (d.f === 'buru') { const q = d.L[d.i]; if (!q || t - d.t > 170) { d.f = 'tidur'; d.t = t; berita(K, 'Renjer berjaya menidurkan T-Rex dengan dart penenang.', 'info'); continue; } tx = q[0]; tz = q[1]; if (hyp(tx - d.x, tz - d.z) < 7) d.i++; v = 8.5; if (rawak(K) < dt * .07) { d.f = 'ngaum'; K.bunyi.push(['ngaum', d.x, d.z, 1, YB + 4]); } if ((d.tt = (d.tt || 0) - dt) < 0) { d.tt = 1.2; takut(K, P, d.x, d.z, 48, ringan); hempasKereta(K, d.x + Math.sin(d.yaw) * 3, d.z + Math.cos(d.yaw) * 3, 4.6); } }
     else if (d.f === 'lari') { v = s.vl; tx = d.x + Math.sin(d.yawS) * 30; tz = d.z + Math.cos(d.yawS) * 30; if (t - d.t > 9 + d.w * 6) { d.f = 'jalan'; d.t = t; acak(K, d); } }

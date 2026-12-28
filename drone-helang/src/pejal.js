@@ -1,5 +1,5 @@
 // Bentuk pejal berulang (kereta, rumah, kren, kenderaan kecemasan): tiga aras butiran, warna cat setiap satu, lampu berkelip, dan hancur atau dibina semula dalam shader.
-import * as T from 'three';
+import * as T from 'three'; import { PB } from './bandar.js';
 const VS = `attribute vec4 iP, iT; attribute vec3 iW; attribute vec4 iE; attribute vec4 warna; uniform float skala, masa, malam, tinggiB; varying vec4 vW; varying vec3 vCat, vL; varying float vPn, vBn;
   mat3 putarP(vec3 r){ float a = cos(r.x), b = sin(r.x), c = cos(r.y), d = sin(r.y), e = cos(r.z), f = sin(r.z); return mat3(c, 0., -d, 0., 1., 0., d, 0., c) * mat3(1., 0., 0., 0., a, b, 0., -b, a) * mat3(e, f, 0., -f, e, 0., 0., 0., 1.); }
   float hc(vec3 p){ return fract(sin(dot(floor(p), vec3(12.99, 78.23, 37.72))) * 43758.5); }
@@ -20,4 +20,12 @@ export class Pejal {
   mula() { for (const j of this.jenis) j.n[0] = j.n[1] = j.n[2] = 0; }
   tambah(j, aras, x, y, z, yaw, warna = 0xffffff, panas = 0, pitch = 0, roll = 0, hancur = 0, bina = 1, skala = 1) { const J = this.jenis[j], n = J.n[aras]; if (n >= J.N) return; J.n[aras] = n + 1; const A = J.aras[aras].geometry.attributes, a = A.iP.array, b = A.iT.array, c = A.iW.array, e = A.iE.array, i = n * 4, k = n * 3; a[i] = x; a[i + 1] = y; a[i + 2] = z; a[i + 3] = yaw; b[i] = pitch; b[i + 1] = roll; b[i + 2] = skala; b[i + 3] = panas; c[k] = warna >> 16; c[k + 1] = warna >> 8 & 255; c[k + 2] = warna & 255; e[i] = hancur; e[i + 1] = bina; }
   siap() { for (const j of this.jenis) j.aras.forEach((o, i) => { const n = j.n[i], A = o.geometry.attributes; o.visible = n > 0; o.geometry.instanceCount = n; if (n) for (const k of ['iP', 'iT', 'iW', 'iE']) { const a = A[k]; a.clearUpdateRanges(); a.addUpdateRange(0, n * a.itemSize); a.needsUpdate = true; } }); }
+}
+
+// rumah dari jauh: bentuk ringkas (dinding dan bumbung) yang sentiasa ada, jadi kawasan perumahan tidak pernah kelihatan kosong dari udara
+export class RumahJauh {
+  constructor(L, dunia, jarak) { this.L = L; this.v = -1; const G = (P, I) => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(I.flatMap(i => P[i]), 3)); g.computeVertexNormals(); return g; }, x = 7.2, a = -19, b = -4.5, h = 5.2, X = 8, A = -19.8, B = -3.7, t = 8.7, m = (A + B) / 2;
+    const tembok = G([[-x, 0, a], [x, 0, a], [x, 0, b], [-x, 0, b], [-x, h, a], [x, h, a], [x, h, b], [-x, h, b]], [3, 2, 6, 3, 6, 7, 1, 0, 4, 1, 4, 5, 0, 3, 7, 0, 7, 4, 2, 1, 5, 2, 5, 6]), atap = G([[-X, h, A], [X, h, A], [X, h, B], [-X, h, B], [-4.6, t, m], [4.6, t, m]], [3, 2, 5, 3, 5, 4, 1, 0, 4, 1, 4, 5, 0, 3, 4, 2, 1, 5]);
+    const w1 = ['#a39c8b', '#8d6a4c', '#a59b80', '#76726a', '#a58c68'], w2 = ['#6c675e', '#54301f', '#413f3e', '#403e3c', '#6e3524'], c = new T.Color(); this.g = [[tembok, w1], [atap, w2]].map(([g, w]) => { const m = new T.MeshStandardMaterial({ roughness: .85 }); m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\n{ float zum = max(1., 41. / (114.59 * atan(1. / projectionMatrix[1][1]))); if (distance((modelMatrix * instanceMatrix * vec4(0., 0., 0., 1.)).xyz, cameraPosition) < ${jarak.toFixed(1)} * zum) transformed = vec3(0., -60., 0.); }`); }; dunia.kabutkan(m); m.customProgramCacheKey = () => 'rumahjauh'; const o = new T.InstancedMesh(g, m, L.length); o.frustumCulled = false; L.forEach((b, i) => o.setColorAt(i, c.set(w[b.rumah]))); return o; }); }
+  kini(K) { if (this.v === K.vG) return; this.v = K.vG; const D = new T.Object3D(); this.L.forEach((b, i) => { const R = K.rosak[b.id], ada = !R || R.hancur < .5 && R.bina > .6; D.position.set(b.xk ?? b.x, PB.y, b.zk); D.rotation.set(0, b.yaw, 0); D.scale.setScalar(ada ? 1 : 1e-4); D.updateMatrix(); for (const o of this.g) o.setMatrixAt(i, D.matrix); }); for (const o of this.g) o.instanceMatrix.needsUpdate = true; }
 }
