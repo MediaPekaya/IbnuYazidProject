@@ -1,3 +1,4 @@
+import { aset } from './aset.js';
 import { SIKAP, RAKAAT } from './solat.js';
 import * as T from 'three';
 import { Lukis } from './gaya.js';
@@ -26,7 +27,7 @@ import { pintuDunia } from './laluan.js';
 import { Belon, pilih } from './dialog.js';
 import * as Segerak from './segerak.js';
 import { Skrin } from './skrin.js';
-import { panaskan } from './pudar.js';
+import { panaskan, siapShader, shaderBelakang, sasarKecil, PanasLatar } from './pudar.js';
 import { Sambungan, ASAL, LS, SS, kekalkan, duaKali, diPC } from './data.js';
 import { Suara } from './suara.js';
 
@@ -80,12 +81,12 @@ function setNama(a, n, j) { n = n.trim().slice(0, 26); j = j.trim().slice(0, 40)
 // tukar watak di tempat: tunggu dia lapang, kemudian badan baharu ambil alih kedudukan yang sama
 const simpanWatak = (n, m) => { const L = LS('watak') || {}; if (m) L[n.trim().toLowerCase()] = m; else delete L[n.trim().toLowerCase()]; SS('watak', L); };
 async function tukarWatak(a) {
-  const no = a.tukarKe = (a.tukarKe || 0) + 1, r = rupaDia(a); if (r.model === a.model) return; let b; try { b = await Watak.cipta(`aset/${r.fail || r.model}.vrm`, r.op); } catch { nota('Watak tak dapat dimuatkan. Semak internet dan cuba lagi.'); return; }
-  while (!a.bolehGanggu && !a.pergi && no === a.tukarKe) await new Promise(z => setTimeout(z, 400)); if (a.pergi || no !== a.tukarKe) { b.buang(); return; }
+  const no = a.tukarKe = (a.tukarKe || 0) + 1, r = rupaDia(a); if (r.model === a.model) return; let b; try { b = await Watak.cipta(aset(`${r.fail || r.model}.vrm`), r.op); } catch { nota('Watak tak dapat dimuatkan. Semak internet dan cuba lagi.'); return; }
+  while (!a.bolehGanggu && !a.pergi && no === a.tukarKe) await new Promise(z => setTimeout(z, 400)); await W.siapkan(b.akar); if (a.pergi || no !== a.tukarKe) { b.buang(); return; }
   const l = a.badan; b.posisi.copy(l.posisi); b.akar.rotation.y = l.akar.rotation.y; b.main(a.duduk ? 'dudukdiam' : 'dengar', { pudar: .01 }); a.badan = b; a.berjalan = false; a.model = r.model; a.lelaki = jantan(r); if (a.anak) kecilkan(a); sc.add(b.akar); l.buang(); beriBilik(W, a); a.mulaKan(a.rumah || a.patutDi !== 'utama' ? a.fikirSeterusnya() : a.kerja());
   b.maju(.02); b.vrm.springBoneManager?.reset(); for (let i = 0; i < 45; i++) b.maju(1 / 30); a.potret = potret(a); lukisSenarai(); nota((a.label || a.nama) + ' dah tukar watak.');
 }
-function lukisWatak(kotak, kini, cb) { kotak.replaceChildren(...[['', ['Asal']], ...Object.entries(PILIHAN)].map(([m, [n]]) => { const b = el('button', 'wtk' + (m === kini ? ' pilih' : '')); b.type = 'button'; b.setAttribute('aria-pressed', m === kini); if (m) { const i = el('img'); i.src = `aset/${m}.webp`; i.alt = ''; i.loading = 'lazy'; b.append(i); } else b.append(el('i', '', '★')); b.append(el('span', '', n)); b.onclick = () => { lukisWatak(kotak, m, cb); cb(m); }; return b; })); }
+function lukisWatak(kotak, kini, cb) { kotak.replaceChildren(...[['', ['Asal']], ...Object.entries(PILIHAN)].map(([m, [n]]) => { const b = el('button', 'wtk' + (m === kini ? ' pilih' : '')); b.type = 'button'; b.setAttribute('aria-pressed', m === kini); if (m) { const i = el('img'); i.src = aset(`${m}.webp`); i.alt = ''; i.loading = 'lazy'; b.append(i); } else b.append(el('i', '', '★')); b.append(el('span', '', n)); b.onclick = () => { lukisWatak(kotak, m, cb); cb(m); }; return b; })); }
 // setiap agent ada kenderaan mewah sendiri. Bos di petak BOS; pengguna boleh tukar dalam Tetapan
 const GILIR = ['gtr', 'motogp', 'mclaren', 'ducati', 'alfa', 'velfire', 'ducati', 'motogp'], CAT = { gtr: ['#3f6fe0', '#e9ecf5', '#8a2be2'], mclaren: ['#ff7a1a', '#18b6c9', '#f4f4fa'], alfa: ['#c3122f', '#1e6b4f'], velfire: ['#17161f', '#f3f1ee'], lambo: ['#7ac52a', '#f2b21b', '#8b3ff0'], ducati: ['#d5121e', '#f2f2f6'], motogp: ['#1f49c9', '#ff6a1f', '#20232e'] };
 const kunciKend = a => a.rumah ? '@' + a.rumah : a.nama.toLowerCase(), ingatKend = a => (LS('kend') || {})[kunciKend(a)];
@@ -106,7 +107,7 @@ function buangGarasi() { for (const k of W.garasi) { k.petak.guna = k.rumah.guna
 W.pilihKereta = a => { const k = a.kend; if (a.rumah !== 'bos' || ingatKend(a) || !W.garasi.includes(k) || k.guna || k.petak !== k.rumah) return; a.kend = pilih(W.garasi.filter(x => x !== k && !x.guna)) || k; };
 // ---- bos, isteri dan anak: ikut Tetapan dan kalendar sebenar
 const kecilkan = a => { const s = tinggiUmur(a.umur); a.badan.akar.scale.setScalar(s); a.kadarJalan = Math.min(1.5, .92 / Math.sqrt(s)); const hd = a.badan.h.getRawBoneNode('head'); hd.scale.setScalar(1 + (1 - s) * .62); };
-async function tambahRumah(d) { const r = rupaWatak(d.watak, d.warna), b = await Watak.cipta(`aset/${r.fail || r.model}.vrm`, r.op); const a = new Agent(d, b, W); a.model = r.model; a.lelaki = d.anak ? d.lelaki : jantan(r); if (a.anak) kecilkan(a); sc.add(b.akar); bacaSuara(a); W.agents.push(a); const j = jamDinding().j, kerja = !a.anak && hariKerja() && j >= 8 && j < 17 && !jadualTidur(a); a.w = kerja ? W : W.dunia.istana; const [x, z] = kerja ? { bos: [9.4, -.6], isteri: [10.3, -1] }[d.rumah] : W.dunia.istana.pj.ke(...({ bos: [-2.6, 1.6], isteri: [-1.6, 1.9] }[d.rumah] || [2.5, 1.8])); b.posisi.set(x, a.w.peta.y, z); beriKend(a); b.maju(.02); b.vrm.springBoneManager?.reset(); for (let i = 0; i < 45; i++) b.maju(1 / 30); a.potret = potret(a); lukisSenarai(); return a; }
+async function tambahRumah(d) { const r = rupaWatak(d.watak, d.warna), b = await Watak.cipta(aset(`${r.fail || r.model}.vrm`), r.op); const a = new Agent(d, b, W); a.model = r.model; a.lelaki = d.anak ? d.lelaki : jantan(r); if (a.anak) kecilkan(a); await W.siapkan(b.akar); sc.add(b.akar); bacaSuara(a); W.agents.push(a); const j = jamDinding().j, kerja = !a.anak && hariKerja() && j >= 8 && j < 17 && !jadualTidur(a); a.w = kerja ? W : W.dunia.istana; const [x, z] = kerja ? { bos: [9.4, -.6], isteri: [10.3, -1] }[d.rumah] : W.dunia.istana.pj.ke(...({ bos: [-2.6, 1.6], isteri: [-1.6, 1.9] }[d.rumah] || [2.5, 1.8])); b.posisi.set(x, a.w.peta.y, z); beriKend(a); b.maju(.02); b.vrm.springBoneManager?.reset(); for (let i = 0; i < 45; i++) b.maju(1 / 30); a.potret = potret(a); lukisSenarai(); return a; }
 // dunia: setiap bangunan ada peta dan perabot sendiri. a.w ialah bangunan tempat agent itu berada sekarang
 function binaDunia() { W.asas = W; W.nama = 'utama'; W.dunia = { utama: W }; for (const n of ['masjid', 'istana', 'web', 'asramal', 'asramap']) { const w = W.dunia[n] = Object.create(W); w.nama = n; w.pj = W.pj.zon[n]; w.peta = new Peta(w.pj, n); } { const w = W.dunia['istana-atas'] = Object.create(W); w.nama = 'istana-atas'; w.pj = W.pj.zon.istana.atas; w.peta = new Peta(w.pj, 'istana-atas'); } { const w = W.dunia.bangsal = Object.create(W); w.nama = 'bangsal'; w.pj = Object.assign(Object.create(W.pj), dalamBangsal()); w.peta = new Peta(w.pj, 'bangsal'); } W.zonDuduk = [W.pj, W.pj.zon.istana, W.pj.zon.istana.atas, W.pj.zon.web, W.dunia.bangsal.pj, W.pj.zon.asramal, W.pj.zon.asramap]; W.tvSolat = [...new Set([...W.pj.tvSolat, ...W.pj.zon.masjid.tvSolat, W.pj.zon.web.tvUkur])].filter(Boolean); }
 const duduk = (...k) => W.zonDuduk.flatMap(z => k.flatMap(q => Object.hasOwn(z, q) ? z[q]?.slot || z[q] || [] : []));
@@ -122,7 +123,7 @@ let atur = Promise.resolve(); const aturKeluarga = () => atur = atur.then(async 
 const tulisLaman = () => W.pj && lukisSemuaLaman(W, o => (LS('label') || {})[o.nama.toLowerCase()] || o.nama);
 async function tambahStafLaman() {
   const Z = W.pj.zon.web, ada = new Set(); for (const [i, d] of ORANG_LAMAN.entries()) {
-    const r = rupaLaman(d), b = await Watak.cipta(`aset/${r.fail || r.model}.vrm`, r.op), a = new Agent({ ...d }, b, W.dunia.web); a.model = r.model; a.lelaki = jantan(r); b.akar.userData.sama = ada.has(r.model); if (sedia && !b.akar.userData.sama) { b.akar.visible = false; sc.add(b.akar); await panaskan(pr, sc, cam, [b.akar]); b.akar.visible = true; } ada.add(r.model); a.mejaKu = Z.meja.find(m => m.no === a.noMeja); a.label = label(a); sc.add(b.akar); bacaSuara(a); W.agents.push(a); beriBilik(W, a);
+    const r = rupaLaman(d), b = await Watak.cipta(aset(`${r.fail || r.model}.vrm`), r.op), a = new Agent({ ...d }, b, W.dunia.web); a.model = r.model; a.lelaki = jantan(r); b.akar.userData.sama = ada.has(r.model); await W.siapkan(b.akar); ada.add(r.model); a.mejaKu = Z.meja.find(m => m.no === a.noMeja); a.label = label(a); sc.add(b.akar); bacaSuara(a); W.agents.push(a); beriBilik(W, a);
     if (a.patutDi === 'web' || !a.bilik) { const t = a.mejaKu, q = Z.tempatJalan[i % Z.tempatJalan.length]; if (i % 6 !== 5) { t.guna = a; a.duduk = t; b.posisi.set(t.x, W.dunia.web.peta.y, t.z); b.akar.rotation.y = t.yaw; b.main('dudukdiam', { pudar: .01 }); a.mulaKan(a.kerja()); } else { b.posisi.set(q.x, W.dunia.web.peta.y, q.z); a.mulaKan(a.fikirSeterusnya()); } } else { letakBilik(a); a.mulaKan(a.fikirSeterusnya()); }
     b.maju(.02); b.vrm.springBoneManager?.reset(); for (let k = 0; k < 30; k++) b.maju(1 / 30); a.potret = potret(a);
   }
@@ -131,8 +132,8 @@ async function tambahStafLaman() {
 const bekas = [];
 const antri = []; let sedangMuat = false;
 async function tambah(d, terus) {
-  const r = rupa(d.nama), b = await Watak.cipta(`aset/${r.fail || r.model}.vrm`, r.op); if (d.batal) { b.buang(); return; }
-  const a = new Agent({ ...d, warna: r.warna }, b, W); sc.add(b.akar); const ketua = /ketua/i.test(d.nama) || (d.ketua && !W.agents.some(x => /ketua/i.test(x.nama)) && !antri.some(x => /ketua/i.test(x[0].nama))); a.model = r.model; a.lelaki = jantan(r); a.mejaKu = (!ketua && bekas.pop()) || W.pj.tambahMeja(r.warna, ketua); if (a.mejaKu) { a.mejaKu.guna = null; a.mejaKu.meja.visible = a.mejaKu.kerusi.visible = true; } pasangLabel(a); beriKend(a);
+  const r = rupa(d.nama), b = await Watak.cipta(aset(`${r.fail || r.model}.vrm`), r.op); if (d.batal) { b.buang(); return; }
+  const a = new Agent({ ...d, warna: r.warna }, b, W); await W.siapkan(b.akar); sc.add(b.akar); const ketua = /ketua/i.test(d.nama) || (d.ketua && !W.agents.some(x => /ketua/i.test(x.nama)) && !antri.some(x => /ketua/i.test(x[0].nama))); a.model = r.model; a.lelaki = jantan(r); a.mejaKu = (!ketua && bekas.pop()) || W.pj.tambahMeja(r.warna, ketua); if (a.mejaKu) { a.mejaKu.guna = null; a.mejaKu.meja.visible = a.mejaKu.kerusi.visible = true; } pasangLabel(a); beriKend(a);
   bacaSuara(a); W.peta.binaSemula(); W.agents.push(a); beriBilik(W, a); aturIzin();
   if (a.patutDi !== 'utama') { letakBilik(a); a.mulaKan(a.fikirSeterusnya()); } else if (terus) { const n = W.agents.length - 1, t = a.mejaKu; if (t && n % 5 !== 3) { t.guna = a; a.duduk = t; b.posisi.set(t.x, 0, t.z); b.akar.rotation.y = t.yaw; b.main('dudukdiam', { pudar: .01 }); a.mulaKan(a.kerja()); } else b.posisi.set(-2 + n * .5, 0, 1); }
   else { b.posisi.set(11.5, 0, -1.3); b.akar.rotation.y = -1.57; a.mulaKan(a.masuk()); }
@@ -218,9 +219,10 @@ const data = new Sambungan({
 const papanTulis = () => W.pj && W.pj.tulisPapan(W.agents.map(a => { const m = log.findLast(m => orang(m.siapa) === a); return m && { nama: (a.label || a.nama).toUpperCase(), warna: a.warna, teks: m.teks, masa: jam(m.masa), t: +new Date(m.masa) }; }).filter(Boolean).sort((a, b) => b.t - a.t));
 
 // ---- potret muka untuk senarai
-function potret(a) {
+let rtP; function potret(a) {
   const n = 160, c = el('canvas'); c.width = c.height = n; const s = [], bg = sc.background; sc.children.forEach(o => { if (o !== a.badan.akar && !o.isLight) { s.push([o, o.visible]); o.visible = false; } }); sc.background = new T.Color(a.warna).lerp(new T.Color('#fff'), .55); const p = a.badan.kepala(V()), y = a.badan.akar.rotation.y, k = new T.PerspectiveCamera(20, 1, .1, 10); k.position.set(p.x + Math.sin(y + .3) * 1.5, p.y + .12, p.z + Math.cos(y + .3) * 1.5); k.lookAt(p.x, p.y + .05, p.z);
-  const sh = pr.shadowMap.enabled; pr.shadowMap.enabled = false; pr.setPixelRatio(1); pr.setSize(n, n, false); pr.render(sc, k); c.getContext('2d').drawImage(kv, 0, 0); pr.shadowMap.enabled = sh; saiz(); s.forEach(([o, v]) => o.visible = v); sc.background = bg; return c;
+  const l = pr.getRenderTarget(), au = pr.shadowMap.autoUpdate; rtP ??= sasarKecil(n); pr.shadowMap.autoUpdate = false; pr.setRenderTarget(rtP); pr.clear(); pr.render(sc, k); pr.setRenderTarget(l); pr.shadowMap.autoUpdate = au; s.forEach(([o, v]) => o.visible = v); sc.background = bg;
+  const u = new Uint8Array(n * n * 4); pr.readRenderTargetPixelsAsync(rtP, 0, 0, n, n, u).then(() => { const x = c.getContext('2d'), d = x.createImageData(n, n); for (let j = 0; j < n; j++) d.data.set(u.subarray((n - 1 - j) * n * 4, (n - j) * n * 4), j * n * 4); x.putImageData(d, 0, 0); }).catch(e => console.warn('potret', e)); return c;
 }
 const PENDEK = { 'Ketua Pejabat': 'Ketua' };
 // barisan staf di bawah: leret dengan jari, tarik atau roda tetikus, atau tekan anak panah
@@ -306,6 +308,9 @@ function kamera(dt) {
 // ---- gelung utama
 let akhir = 0, purata = 16.7, kira = 0, kd = 0, dtLicin = 1 / 60, bilFps = 0, masaFps = 0;
 function setTahap(t) { tahap = t; const r = t === 3; lk.ao = !r; if (pr.shadowMap.enabled === r) { pr.shadowMap.enabled = !r; sc.traverse(o => { if (o.material) [].concat(o.material).forEach(m => m.needsUpdate = true); }); } saiz(); kira = 0; purata = 16.7; paparImej(); }
+// orang yang masuk selepas office dibuka: shader dan bentuk disiapkan dahulu, kemudian baru dia muncul, seorang setiap giliran
+const rehat = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0))); let latar = 0; const PL = new PanasLatar(pr);
+W.siapkan = async o => { if (!sedia) return; await siapShader(pr, o, cam, sc); await rehat(); if (!o.userData.sama) { o.visible = false; sc.add(o); await panaskan(pr, sc, cam, [o]); o.visible = true; } await rehat(); };
 function paparImej() { document.querySelectorAll('#imej button').forEach(b => b.classList.toggle('pilih', b.dataset.t === String(mod))); $('#imejKini').textContent = `Sekarang ${TAHAP[tahap][0]} (${pr.domElement.width} × ${pr.domElement.height})`; }
 document.querySelectorAll('#imej button').forEach(b => b.onclick = () => { mod = b.dataset.t === 'auto' ? 'auto' : +b.dataset.t; SS('imej', mod); if (mod === 'auto') { SS('tahap', null); ukur(); } else setTahap(mod); });
 // uji kad grafik: lukis beberapa bingkai penuh dan paksa GPU siapkan, pilih imej paling tajam yang masih muat 60fps
@@ -322,10 +327,10 @@ function bingkai(t) {
   const mentah = Math.min(.05, ms / 1000); dtLicin += (mentah - dtLicin) * (Math.abs(mentah - dtLicin) > .012 ? .5 : .12); const dt = dtLicin;
   maju(dt); kamera(dt); aturNear(); { const f = W.kejar ? sasarR : kw.target; W.pj.ikutBayang(f, cam.position.distanceTo(f)); W.pj.paparZon(cam, f, dt, W.kejar ? 1 : 0); } aturTV(dt); aturBunyi(dt); PB?.maju(dt); lukisSemua(); if (W.keadaan === 'live' && diPC) lapor(dt, W, pr, sc, jawatan); W.belon.maju(dt, papar); kd += dt; if (kd > .4) { kd = 0; isiKad(); }
   bilFps++; masaFps += ms; if (masaFps > 1000) { $('#fps').textContent = Math.round(bilFps * 1000 / masaFps) + ' fps'; bilFps = masaFps = 0; }
-  if (ms < 200 && !sedangMuat) { purata += (ms - purata) * .03; if (++kira > 240 && purata > 18.6 && mod === 'auto' && tahap < 3) { setTahap(tahap + 1); SS('tahap', tahap); } }
+  if (PL.langkah(ringan ? 3 : 4)) kira = 0; if (ms < 200 && !sedangMuat && !latar) { purata += (ms - purata) * .03; if (++kira > 240 && purata > 18.6 && mod === 'auto' && tahap < 3) { setTahap(tahap + 1); SS('tahap', tahap); } }
 }
 let sedia = false;
-let sudah = 0, jumlah = 5; function kemajuan() { sudah++; $('#bar i').style.width = Math.min(100, 20 + sudah / jumlah * 80) + '%';  }
+let sudah = 0, jumlah = 5; function kemajuan() { sudah++; $('#bar i').style.width = Math.min(98, 70 + sudah / jumlah * 26) + '%';  }
 
 // ---- panel & tetapan
 let panelBuka = null; const tirai = $('#tirai');
@@ -374,13 +379,21 @@ function paparAwan() {
 }
 if (!navigator.webdriver && !uji || localStorage.emu === '1') Segerak.mula({ papar: paparAwan, terap: terapAwan, langsung: o => data.terima(o) }); else paparAwan();
 
+// yang kelihatan pada bukaan pertama sahaja; selebihnya disiapkan di belakang
+const tampak = () => { cam.updateMatrixWorld(); frA.setFromProjectionMatrix(mA.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); const L = []; sc.updateMatrixWorld(); sc.traverseVisible(o => { if ((o.isMesh || o.isPoints || o.isLine || o.isSprite) && (!o.frustumCulled || frA.intersectsObject(o))) L.push(o); }); return { traverse: f => L.forEach(f), traverseVisible() { } }; }, tanda = n => { (W.masaBuka ??= {})[n] = Math.round(performance.now()); if (location.port) console.debug('T', n, W.masaBuka[n]); };
 (async () => {
-  try { await Promise.all([document.fonts.load('60px Bangers'), document.fonts.load('800 60px Montserrat'), document.fonts.load('700 40px "Comic Neue"')]); } catch { }
-  W.pj = new Pejabat(sc); W.luarM = binaLuar(W.pj); W.peta = new Peta(W.pj); binaDunia(); siapPanel(); await muatGerak('aset/gerak.json'); $('#bar i').style.width = '20%'; requestAnimationFrame(bingkai);
-  const ingat = LS('ahli'), L = ingat || tempatan(), failStaf = Promise.all([...new Set(ORANG_LAMAN.map(o => { const r = rupaLaman(o); return `aset/${r.fail || r.model}.vrm`; }))].map(muatDulu)); failStaf.catch(() => { }); jumlah = L.length; await senarai(L, true); await aturKeluarga(); 
-  // staf laman web: kalau fail wataknya dah ada, masuk sekali. Kalau internet perlahan, office dibuka dulu dan mereka menyusul
-  const staf = () => tambahStafLaman().catch(e => console.warn('Staf laman web gagal dimuat', e)), turun = await Promise.race([failStaf.then(() => 1), new Promise(r => setTimeout(r, uji ? 3e4 : 1500))]); if (uji && /tanpastaf/.test(location.search)) ; else if (turun) await staf(); else failStaf.then(async () => { while (!sedia) await new Promise(r => setTimeout(r, 300)); await staf(); }).catch(e => console.warn('Staf laman web gagal dimuat', e));
-   try { await binaPengawal(W, sc, ringan ? 4 : 6); } catch (e) { console.warn('Pengawal gagal dimuat', e); } try { await binaPelawat(W, sc, ringan ? 4 : 8, m => rupaWatak(m).op); } catch (e) { console.warn('Pelawat gagal dimuat', e); } if (uji) setTahap(2); else ukur(); if (!uji || /[?&]panas/.test(location.search)) await panaskan(pr, sc, cam, sc.children.filter(o => !o.isLight && !o.userData.sama)); $('#bar i').style.width = '100%'; sedia = true; akhir = performance.now(); $('#muat').classList.add('siap'); data.mula(); if (tunggak.length) { const K = tunggak; tunggak = []; terapAwan(K); }
+  // fail orang yang mula-mula kelihatan diminta sebelum bangunan dibina, jadi internet dan pemproses bekerja serentak
+  const L = LS('ahli') || tempatan(), failW = r => aset(`${r.fail || r.model}.vrm`), tb = tetapBos(), awal = [...L.filter(d => !perananRumah(d.nama)).map(d => failW(rupa(d.nama))), ...(tb.hidup ? [tb.watak || 'lelaki-hakim', tb.isteri && (tb.watakIsteri || 'muslimah-salwani')].filter(k => k && PILIHAN[k]).map(k => failW(rupaWatak(k))) : [])];
+  for (const u of new Set(awal)) muatDulu(u).catch(() => { }); const gerak = muatGerak(aset('gerak.json')), tunggu = t => new Promise(r => setTimeout(r, t)), bar = x => { $('#bar i').style.width = x + '%'; };
+  try { await Promise.race([Promise.all([document.fonts.load('60px Bangers'), document.fonts.load('800 60px Montserrat'), document.fonts.load('700 40px "Comic Neue"')]), tunggu(4000)]); } catch { } bar(12); tanda('fon'); await rehat();
+  W.pj = new Pejabat(sc); tanda('pejabat'); bar(45); await rehat(); tanda('rehat'); W.luarM = binaLuar(W.pj); W.peta = new Peta(W.pj); binaDunia(); siapPanel(); bar(58); tanda('dunia'); if (!uji) pr.debug.checkShaderErrors = false; await Promise.all([gerak, uji ? 0 : siapShader(pr, tampak(), cam, sc)]); tanda('shader'); bar(70); requestAnimationFrame(bingkai);
+  jumlah = L.length; const orang = (async () => { await senarai(L, true); await aturKeluarga(); })(); await (uji ? orang : Promise.race([orang, tunggu(2500)]));
+  const staf = async () => { if (!(uji && /tanpastaf/.test(location.search))) await tambahStafLaman().catch(e => console.warn('Staf laman web gagal dimuat', e)); }, luar = async () => { try { await binaPengawal(W, sc, ringan ? 4 : 6); } catch (e) { console.warn('Pengawal gagal dimuat', e); } try { await binaPelawat(W, sc, ringan ? 4 : 8, m => rupaWatak(m).op); } catch (e) { console.warn('Pelawat gagal dimuat', e); } };
+  if (uji) { await staf(); await luar(); setTahap(2); if (/[?&]panas/.test(location.search)) await panaskan(pr, sc, cam, sc.children.filter(o => !o.isLight && !o.userData.sama)); } else { await siapShader(pr, tampak(), cam, sc); tanda('orang'); ukur(); tanda('ukur'); }
+  bar(100); sedia = true; akhir = performance.now(); $('#muat').classList.add('siap'); data.mula(); if (tunggak.length) { const K = tunggak; tunggak = []; terapAwan(K); }
+  // selebihnya masuk di belakang, seorang demi seorang, semasa office dah boleh digunakan
+  if (!uji) { latar = 1; orang.then(async () => { PL.tambah(sc); await shaderBelakang(pr, sc, cam, rehat); await luar(); await staf(); }).catch(e => console.warn(e)).finally(() => { latar = 0; window.penuh = true; tanda('penuh'); }); }
+  window.masaBuka = W.masaBuka;
   setInterval(() => { if (W.live) SS('ahli', W.agents.filter(a => !a.rumah && !a.laman).map(({ id, nama, tugas }) => ({ id, nama, tugas }))); }, 15000);
   if (!waktuPejabat()) nota((hariKerja() ? 'Luar waktu pejabat' : 'Hari cuti') + '. Staf semua di asrama. Nak panggil kerja, hidupkan suis dalam Tetapan > Hari kerja.', 9000);
   window.siap = true;

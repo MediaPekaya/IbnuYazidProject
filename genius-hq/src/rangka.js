@@ -2,6 +2,8 @@
 import * as T from 'three';
 import { toon as toonB } from './gaya.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'meshoptimizer/decoder';
+import { MeshoptDecoder as DekodJS } from '../node_modules/meshoptimizer/meshopt_decoder_reference.js';
 import { VRMLoaderPlugin, VRMUtils } from '@pixiv/three-vrm';
 import { GELAP, gelapkan } from './pejabat.js';
 
@@ -10,6 +12,8 @@ const TINGGI_PINGGANG = 0.86; // semua watak diskala supaya kerusi & meja muat
 export const KLIP = {};
 const fail = {};
 const muat = new GLTFLoader(); muat.register(p => new VRMLoaderPlugin(p));
+// fail watak dipadatkan (alat/padat.mjs). Pelayar lama yang menyekat WebAssembly guna pembuka JavaScript biasa
+const dekod = MeshoptDecoder.supported ? MeshoptDecoder.ready.then(() => muat.setMeshoptDecoder(MeshoptDecoder)).catch(() => muat.setMeshoptDecoder(DekodJS)) : Promise.resolve(muat.setMeshoptDecoder(DekodJS));
 // watak yang guna fail sama berkongsi gambar dan bentuk, jadi sepuluh orang pun memori hampir sama dengan seorang
 const TEKSTUR = {}, BENTUK = {}, dikongsi = new WeakSet();
 muat.register(p => ({ name: 'KONGSI_TEKSTUR', loadTexture(i) { const k = p.options.path + '#' + i; return TEKSTUR[k] ??= p.loadTextureImage(i, p.json.textures[i].source, p.textureLoader).then(t => { if (t) dikongsi.add(t); return t; }); } }));
@@ -85,7 +89,7 @@ function mukaJam() { if (jamTek) return jamTek; const c = document.createElement
 export const muatDulu = url => fail[url] ??= fetch(url).then(r => { if (!r.ok) throw Error('Model gagal dimuat'); return r.arrayBuffer(); }).catch(e => { delete fail[url]; throw e; });
 export class Watak {
   static async cipta(url, op = {}) {
-    muatDulu(url);
+    muatDulu(url); await dekod;
     const g = await muat.parseAsync((await fail[url]).slice(0), url); kongsiBentuk(url, g.userData.vrm.scene);
     return new Watak(g.userData.vrm, op);
   }

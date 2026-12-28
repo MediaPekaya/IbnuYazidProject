@@ -1,4 +1,5 @@
 // AUDITORIUM GENIUS DIGITAL: bangunan bujur berbumbung jalur biru putih, kubah biru berjalur emas, anjung klasik krim, dan tapaknya sendiri (ikut rekaan pengguna).
+import { aset } from './aset.js';
 import * as T from 'three';
 import { toon, licin } from './gaya.js';
 import { zonBaru, tanam, warnai, ktk, sld, bla, mesh, kanvas } from './zon.js';
@@ -10,7 +11,7 @@ const PI = Math.PI;
 export const AU = { x: AUD.x, z: AUD.z, a: 24, b: 22.7, h: 6.3 }; // pusat bangunan dan separuh paksi: luas dua kali Dewan Utama
 export const TAPAK_AU = { x1: -112, x2: 20, z1: 112.6, z2: 195.4, jalan: 201 }, JUDUL = 'AUDITORIUM GENIUS DIGITAL';
 const KRIM = '#f4e6cb', KRIM2 = '#e4cfa8', EMAS = '#e8ae35', NILA = '#143a9c', NILA2 = '#0f2a72', PUTIH = '#f7f8fb', KACA = '#2f9bd8';
-let lgo; const logo = f => { lgo ??= new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = 'aset/logo.webp'; }); lgo.then(f); };
+let lgo; const logo = f => { lgo ??= new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = aset('logo.webp'); }); lgo.then(f); };
 // lencana bunga emas atas bulatan nila
 export const lencana = (c, x, y, R) => { c.fillStyle = '#e8ae35'; c.beginPath(); c.arc(x, y, R, 0, 7); c.fill(); c.fillStyle = '#0f2a72'; c.beginPath(); c.arc(x, y, R * .9, 0, 7); c.fill(); c.fillStyle = '#f2c14e'; for (let i = 0; i < 8; i++) { c.save(); c.translate(x, y); c.rotate(i * PI / 4); c.beginPath(); c.moveTo(0, -R * .16); c.quadraticCurveTo(R * .26, -R * .46, 0, -R * .76); c.quadraticCurveTo(-R * .26, -R * .46, 0, -R * .16); c.fill(); c.fillStyle = '#0f2a72'; c.beginPath(); c.ellipse(0, -R * .47, R * .045, R * .15, 0, 0, 7); c.fill(); c.fillStyle = '#f2c14e'; c.restore(); } c.beginPath(); c.arc(x, y, R * .16, 0, 7); c.fill(); };
 export const plat = (teks, w = 2048, h = 300, denganLogo = true) => { const t = kanvas(w, h, () => { }), lk = L => { const c = t.image.getContext('2d'); c.clearRect(0, 0, w, h); const r = h * .42; c.fillStyle = '#e8ae35'; c.beginPath(); c.roundRect(4, 4, w - 8, h - 8, r); c.fill(); const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#1b46a8'); g.addColorStop(1, '#0c2468'); c.fillStyle = g; c.beginPath(); c.roundRect(18, 18, w - 36, h - 36, r * .86); c.fill(); let x = 0; if (L) { c.save(); c.beginPath(); c.roundRect(h * .32, h * .16, h * .68, h * .68, h * .12); c.clip(); c.drawImage(L, h * .32, h * .16, h * .68, h * .68); c.restore(); x = h * .78; } c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.letterSpacing = '5px'; c.font = `800 ${h * .47}px Montserrat`; c.fillText(teks, (w + x) / 2, h * .53, w - x - h * .8); t.needsUpdate = true; }; lk(); if (denganLogo) logo(lk); return t; };
