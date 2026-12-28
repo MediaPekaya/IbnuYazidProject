@@ -1,10 +1,11 @@
 // TV tayangan kompleks: gambar sebenar setiap ruang, senarai laman web dan servis. Tiada data rekaan.
+import { aset } from './aset.js';
 import * as T from 'three';
 import { LAMAN } from './datalaman.js';
 const W = 1280, H = 720, SLAID = [
   ['utama', 'GENIUS DIGITAL HQ', 'Selamat datang ke kompleks kami'], ['tetamu', 'Ruang Tetamu', 'Tempat berbincang sebelum masuk ke pejabat'], ['pejabat', 'Pejabat Utama', 'Ruang kerja agent, studio media dan bilik mesyuarat'], ['web', 'Pejabat Laman Web', 'Seorang staf jaga satu laman web'], ['dewan', 'Dewan Utama', 'Untuk majlis, kursus dan program'], ['auditorium', 'Auditorium', 'Pentas, sistem PA dan tempat duduk bertingkat'], ['masjid', 'Masjid Genius Digital', 'Marmar putih, empat menara dan taman air'], ['istana', 'Istana Genius', 'Taman, tasik dan air pancut'], ['senarai', 'Laman web kami', ''] ];
 export class Tayangan {
-  constructor() { const c = this.cv = document.createElement('canvas'); c.width = W; c.height = H; this.tek = new T.CanvasTexture(c); this.tek.colorSpace = T.SRGBColorSpace; this.tek.anisotropy = 8; this.i = 0; this.t = 0; this.g = SLAID.map(([f]) => { if (f === 'senarai') return null; const i = new Image(); i.onload = () => { i.sedia = 1; if (SLAID[this.i][0] === f) this.lukis(1); }; i.src = 'aset/tayang/' + f + '.webp'; return i; }); this.lukis(1); }
+  constructor() { const c = this.cv = document.createElement('canvas'); c.width = W; c.height = H; this.tek = new T.CanvasTexture(c); this.tek.colorSpace = T.SRGBColorSpace; this.tek.anisotropy = 8; this.i = 0; this.t = 0; this.g = SLAID.map(([f]) => { if (f === 'senarai') return null; const i = new Image(); i.onload = () => { i.sedia = 1; if (SLAID[this.i][0] === f) this.lukis(1); }; i.src = aset('tayang/' + f + '.webp'); return i; }); this.lukis(1); }
   slaid(i, a) {
     const c = this.cv.getContext('2d'), [f, tajuk, anak] = SLAID[i], g = this.g[i]; c.globalAlpha = a; const q = c.createLinearGradient(0, 0, W, H); q.addColorStop(0, '#0d2f7a'); q.addColorStop(1, '#0a1a48'); c.fillStyle = q; c.fillRect(0, 0, W, H); c.textBaseline = 'middle';
     if (f === 'senarai') { c.fillStyle = '#ffe7a8'; c.font = '800 58px Montserrat'; c.textAlign = 'left'; c.fillText(tajuk, 60, 74); LAMAN.forEach((l, k) => { const x = 60 + Math.floor(k / 7) * 400, y = 158 + (k % 7) * 76; c.fillStyle = l.warna; c.beginPath(); c.roundRect(x, y - 24, 12, 48, 6); c.fill(); c.fillStyle = '#ffffff'; c.font = '700 30px Montserrat'; c.fillText(l.laman, x + 28, y, 350); }); }

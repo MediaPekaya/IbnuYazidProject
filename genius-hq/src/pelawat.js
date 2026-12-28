@@ -1,6 +1,7 @@
 // Orang awam: datang berjalan kaki dari rumah jiran waktu gerbang utama dibuka, melawat dan ambil gambar bangunan, masuk masjid,
 // atau ke ruang tetamu pejabat utama untuk buat tempahan (staf melayan). Semua keluar sebelum gerbang ditutup pukul 6 petang.
 // Mereka tidak masuk pejabat, istana, auditorium, dewan atau asrama. Pelawat bukan agent OpenBot (tiada dalam W.agents) dan tidak menghantar mesej.
+import { aset } from './aset.js';
 import * as T from 'three';
 import { Agent } from './hidup.js';
 import { Watak } from './rangka.js';
@@ -87,7 +88,7 @@ export async function binaPelawat(W, sc, bil, rupa) {
   const L = W.pelawat = [], fr = new T.Frustum(), m = new T.Matrix4(), bo = new T.Sphere(V(), 2.8), RM = W.pj.bandar.istana.luar.rumah, dalam = bolehDatang();
   for (let j = 0; j < bil; j += 2) {
     const R = { no: j / 2, ahli: [], tiba: {}, kali: 0, senarai: [], terus: dalam && j < 6 ? ['g3', 'a4', 'vg2'][j / 2] : null, get ketua() { return this.ahli[0]; }, rancang() { this.tiba = {}; this.staf = null; this.sedia = false; const n = Math.round(r(3, 5)), S = new Set(); if (this.kali % 2 === this.no % 2) S.add('tempah'); if (this.no === 0) S.add('masjid'); while (S.size < n) S.add(pilih(URUT)); this.senarai = URUT.filter(k => S.has(k)); if (this.terus === 'a4') this.senarai.sort((a, b) => (/laman|istana|audi/.test(b) ? 1 : 0) - (/laman|istana|audi/.test(a) ? 1 : 0)); } };
-    for (let i = j; i < Math.min(bil, j + 2); i++) { const [f, lk, op] = ORANG[i], b = await Watak.cipta(`aset/${f}.vrm`, op || rupa(f)); b.akar.userData.sama = 1; b.akar.visible = false; sc.add(b.akar); b.genggam.left = b.genggam.right = .22; const a = new Pelawat(i, b, W, R, RM[R.no % RM.length], !!lk); R.ahli.push(a); L.push(a); b.vrm.springBoneManager?.reset(); for (let k = 0; k < 20; k++) b.maju(1 / 30); }
+    for (let i = j; i < Math.min(bil, j + 2); i++) { const [f, lk, op] = ORANG[i], b = await Watak.cipta(aset(`${f}.vrm`), op || rupa(f)); await W.siapkan(b.akar); b.akar.visible = false; sc.add(b.akar); b.genggam.left = b.genggam.right = .22; const a = new Pelawat(i, b, W, R, RM[R.no % RM.length], !!lk); R.ahli.push(a); L.push(a); b.vrm.springBoneManager?.reset(); for (let k = 0; k < 20; k++) b.maju(1 / 30); }
   }
   let tm = 0;
   W.majuPelawat = (dt, cam, had) => {
