@@ -5,7 +5,7 @@ import { aset } from './aset.js';
 import { Agent } from './hidup.js';
 import { Watak } from './rangka.js';
 import { SIKAP } from './solat.js';
-import { MENARA, YT, YL, LIF, CX, DX, ANAK, xTangga } from './menara.js';
+import { MENARA, BIL_MENARA, YT, YL, LIF, CX, DX, ANAK, xTangga } from './menara.js';
 const PI = Math.PI, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), r = (a, b) => a + Math.random() * (b - a), hl = t => t * t * (3 - 2 * t), JB = .4, XJ = 115.05;
 export class Juruteknik extends Agent {
   constructor(i, badan, W, MN) { super({ id: 'teknisyen-' + (i + 1), nama: 'Juruteknik ' + (i + 1), tugas: 'Juruteknik menara drone', warna: '#ff7a1c' }, badan, W); this.lelaki = true; this.i = i; this.MN = MN; this.TN = MN.TN; this.nampak = true; this.perjalanan = 'menara'; this.di = i ? 6 : 2; this.arahM = i ? -1 : 1; this.kali = i;
@@ -19,7 +19,7 @@ export class Juruteknik extends Agent {
       const lif = this.kali++ % 2 === 0; if (!mula) { yield* this.kabinet(); if (lif) yield* this.naikLif(1); else yield* this.panjat(1); } mula = false;
       yield* this.periksaAtas(); if (lif) yield* this.panjat(-1); else yield* this.naikLif(-1);
       this.buat = 'Ke menara seterusnya'; const lain = this.w.juruteknik.find(o => o !== this); yield* this.jalur([this.t(-3.9, 0), this.t(-4.45, 0, .16), this.t(-5.1, 0, .07), { x: XJ, y: 0, z: MENARA[this.di].z, l: .3 }]);
-      let n = this.di; do { if (n + this.arahM < 0 || n + this.arahM > 9) this.arahM *= -1; n += this.arahM; } while (lain && lain.di === n); this.di = n;
+      let n = this.di; do { if (n + this.arahM < 0 || n + this.arahM >= BIL_MENARA) this.arahM *= -1; n += this.arahM; } while (lain && lain.di === n); this.di = n;
       yield* this.jalur([{ x: XJ, y: 0, z: MENARA[n].z, l: .3 }, this.t(-5.1, 0, .07), this.t(-4.45, 0, .16), this.t(-3.9, 0)]);
     }
   }
