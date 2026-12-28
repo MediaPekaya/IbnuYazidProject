@@ -5,12 +5,35 @@ Drone 3D sebenar milik Genius Digital: boleh dilihat 360 darjah, diterbangkan da
 | Bahagian | Fail |
 |---|---|
 | Model (ukiran SDF, dipasang dan dipanggang AO dalam Blender) | `alat/sdf.py`, `bentuk.py`, `dok.py`, `bina.py`, `blender.py`, `eksport.sh` → `aset/*.glb` |
+| Armada lima drone lain | `alat/armada/*.py` (satu fail setiap drone, bahagian kongsi `kit.py`), `alat/armada_bina.py`, ukuran sebenar `alat/ukur.py`; sifat terbang, kamera dan spesifikasi `src/model.js` |
 | Dunia (pulau, pokok 64 arah, langit HDRI) | `alat/pulau.py`, `impostor.py`, `langit.py`, `bumi.py` → `aset/dunia`, `aset/langit`; `src/dunia.js` |
 | Fizik, kawalan | `src/terbang.js` (langkah tetap 1/120 s), `src/kawalan.js` |
 | Rakaman | `src/rakam.js`, `src/main.js` (`janaVideo`): keadaan drone direkod 120 kali sesaat, kemudian setiap bingkai dilukis semula pada resolusi penuh. Jadi video sentiasa tepat 60 / 120 fps walaupun peranti perlahan |
 | Galeri | `src/simpan.js` (IndexedDB + OPFS dalam peranti), `src/galeri.js` |
 | API awan | `src/awan.js`, `firestore.rules`: dokumen `drone/{sha256(API key)}`, arahan, telemetri, media |
 | SDK bandar | `sdk.js` (`src/sdk.js`, `sdk-inti.js`, `sdk-hud.js`), kawalan jauh `klien.js`, contoh `contoh/` |
+
+## Armada
+
+| Drone | Jenis | Saiz |
+|---|---|---|
+| HELANG X | pro, empat kipas, kamera tiga lensa | 637 mm antara motor |
+| PIPIT | saku, empat kipas | 251 mm |
+| LAYANG | FPV, kipas dalam saluran | 163 mm |
+| RAJAWALI | sinema, enam kipas | 1,140 mm |
+| ENGGANG | kargo, lapan kipas berkembar | 1,230 mm |
+| CAMAR | sayap tetap, naik menegak (kipas angkat berhenti bila laju) | sayap 2,426 mm |
+
+Pilih melalui butang nama drone di atas kanan. Drone dimuat bila dipilih sahaja dan yang lama dibuang daripada memori. API: arahan `drone {nama}`; SDK: `pasangDrone({ model: 'pipit', ... })`. Drone besar (`dok: false`) bermula di atas pelantar, bukan dalam dok.
+
+Tambah drone: ukir `alat/armada/<nama>.py`, `python3 alat/armada_bina.py <nama>`, `alat/eksport.sh <nama>`, tambah entri dalam `src/model.js` dan gambar `aset/armada/<nama>.webp`.
+
+## Aplikasi
+
+- PC, Mac, iPad, iPhone: PWA (`manifest.webmanifest`, `sw.js`), dipasang dari tab Pasang (`#pasang`, `src/pasang.js`). Boleh dibuka tanpa internet selepas bukaan pertama.
+- Android: `android/` (WebView skrin penuh yang memuat laman langsung), dibina dengan `android/bina.sh` ke `apk/HelangX.apk` dan disalin ke GitHub Pages oleh workflow: https://mediapekaya.github.io/IbnuYazidProject/helang-x/HelangX.apk. Firebase pelan percuma tidak menerima fail APK. Jangan tukar `applicationId` atau kunci tandatangan, dan jangan commit kunci; pemilik menyimpannya.
+- Semua versi kemas kini sendiri melalui `version.json`. APK hanya perlu dibina semula bila kod dalam `android/` berubah.
+- Ikon: `blender.py render ikon.png ikon 1024 40`, kemudian `alat/ikon.py`.
 
 ## Lancar di telefon, tablet dan PC
 

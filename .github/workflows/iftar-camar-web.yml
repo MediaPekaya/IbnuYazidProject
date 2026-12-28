@@ -10,6 +10,7 @@ on:
       - 'sistem-sumbangan-iftar/**'
       - 'templates/carousel-permata-camar/**'
       - 'sistem-kalendar-nota/apk/**'
+      - 'drone-helang/apk/**'
       - '.github/workflows/iftar-camar-web.yml'
 
 permissions:
@@ -45,6 +46,8 @@ jobs:
           echo "{\"v\":\"${GITHUB_SHA}\"}" > pages/docs/medsocpermatacamar/version.json
           # Aplikasi Android Kalendar Nota (muat turun terus, tanpa Play Store)
           mkdir -p pages/docs/kalendar-nota && cp src/sistem-kalendar-nota/apk/KalendarNota.apk pages/docs/kalendar-nota/
+          # Aplikasi Android HELANG X (Firebase pelan percuma tidak menerima fail APK)
+          mkdir -p pages/docs/helang-x && cp src/drone-helang/apk/HelangX.apk pages/docs/helang-x/
           # GENIUS DIGITAL HQ kini di Firebase Hosting; link lama ubah hala sahaja
           rm -rf pages/docs/genius-hq && mkdir -p pages/docs/genius-hq
           printf '<!DOCTYPE html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=%s"><script>navigator.serviceWorker&&navigator.serviceWorker.getRegistrations().then(function(r){r.forEach(function(x){if(x.scope.indexOf("/genius-hq/")>0)x.unregister()})});location.replace("%s")</script><a href="%s">GENIUS DIGITAL HQ</a>' https://genius-digital-hq.web.app/ https://genius-digital-hq.web.app/ https://genius-digital-hq.web.app/ > pages/docs/genius-hq/index.html
@@ -57,6 +60,6 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898333+github-actions[bot]@users.noreply.github.com"
-          git add -A docs/iftar-camar docs/carousel-camar docs/medsocpermatacamar docs/kalendar-nota docs/genius-hq
+          git add -A docs/iftar-camar docs/carousel-camar docs/medsocpermatacamar docs/kalendar-nota docs/helang-x docs/genius-hq
           git commit -m "Kemas kini laman Iftar Camar (${GITHUB_SHA::7})" || { echo "Tiada perubahan"; exit 0; }
           git push origin HEAD:${PAGES_BRANCH}

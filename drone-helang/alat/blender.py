@@ -49,10 +49,33 @@ def jejaring(nama, v, t, n, uv_sk=1 / 8.):
     f = np.cross(v[t[:, 1]] - v[t[:, 0]], v[t[:, 2]] - v[t[:, 0]]); d = np.abs(f).argmax(1); P = v[t]; uv = np.empty((len(t), 3, 2))
     for i, (a, b) in enumerate(((1, 2), (0, 2), (0, 1))): m = d == i; uv[m, :, 0] = P[m][:, :, a]; uv[m, :, 1] = P[m][:, :, b]
     l = me.uv_layers.new(name='UVMap'); l.data.foreach_set('uv', (uv * uv_sk).astype(np.float32).ravel()); me.update(); me.validate(clean_customdata=False); me.normals_split_custom_set_from_vertices(np.asarray(n, float)); return me
-OB = []
-for f in sorted(glob.glob(K + '/*.npz')):
+OB = []; MODEL = os.environ.get('MODEL', '')
+def armada():  # drone lain dalam armada: senarai bahagian daripada armada/<model>.py
+    import importlib; sys.path.insert(0, A + '/armada'); M = importlib.import_module(MODEL).M; N['GimbalTetap'].location = Vector(M.gp) * MM; akar.name = MODEL.upper(); N['GimbalYaw'].name = 'GimbalYaw'
+    def pasang(nama, D, nod_, di, bh):
+        D = {k: D[k] for k in ('v', 't', 'n')}; J = {}
+        for i, m in enumerate(di):
+            c = np.linalg.det(m[:3, :3]) < 0
+            if c not in J: z = [-1, 1, 1] if c else [1, 1, 1]; J[c] = jejaring(nama + ('_c' if c else ''), D['v'] * z, D['t'][:, ::-1] if c else D['t'], D['n'] * z); J[c].materials.append(BH[bh])
+            q = m @ np.diag([-1, 1, 1, 1]) if c else m.copy(); q = Matrix(q.tolist()); q.translation *= MM; o = bpy.data.objects.new(nama if len(di) == 1 else f'{nama}_{i}', J[c]); S.collection.objects.link(o); o.parent = nod_; o.matrix_local = q; OB.append(o)
+    for k, m in M.motor_.items():
+        induk = akar
+        if m['rx']: induk = kosong('Paksi_' + k, akar, m['pos']); induk.rotation_euler.x = math.radians(m['rx'])
+        for q in ('Kipas_', 'Stator_'): N[q + k] = kosong(q + k, induk, (0, 0, 0) if m['rx'] else m['pos'])
+        N['Kipas_' + k]['arah'] = m['arah']; N['Kipas_' + k]['jejari'] = m['R'] * MM; N['Kipas_' + k]['paras'] = m['z'] * MM
+        for q in ['loceng', 'gelung', 'stator'] + (['hab', 'skru_hab'] if m['hab'] else []): D = np.load(f'{K}/{q}.npz'); u = np.diag([m['k']] * 3 + [1.]); pasang(f'{q}_{k}', D, N[('Kipas_' if q in ('loceng', 'hab', 'skru_hab') else 'Stator_') + k], [u], str(D['bahan']))
+    L = [(os.path.basename(f)[:-4], np.load(f)) for f in sorted(glob.glob(f'{K}/{MODEL}/*.npz'))]; L = [(n, D, str(D['nod']), D['di'], str(D['bahan'])) for n, D in L]
+    for fail, nama, nd, di, bh in M.K: D = np.load(f'{K}/{fail}.npz'); L.append((nama, D, nd, np.array(di), bh or str(D['bahan'])))
+    for nama, D, nd, di, bh in L:
+        if nd == 'Motor' or nd.startswith('Motor:'):
+            for k, m in M.motor_.items():
+                if nd == 'Motor' or k in nd[6:].split(','): pasang(f'{nama}_{k}', D, N['Kipas_' + k], [np.array([[1., 0, 0, 0], [0, m['arah'], 0, 0], [0, 0, -1 if m['rx'] else 1, 2 * m['z'] if m['rx'] else 0], [0, 0, 0, 1]])] if nama.startswith(('bilah', 'hujung')) else [np.eye(4)], bh)
+        else: pasang(nama, D, N[nd], di, bh)
+    return M
+MD = armada() if MODEL else None
+for f in [] if MODEL else sorted(glob.glob(K + '/*.npz')):
     nama = os.path.basename(f)[:-4]; D = np.load(f)
-    if nama.startswith(('dok_', 'kok_')): continue
+    if nama.startswith(('dok_', 'kok_', '_')): continue
     b, nd = str(D['bahan']), str(D['nod']); me = jejaring(nama, D['v'], D['t'], D['n']); me.materials.append(BH[b])
     if nd in ('Motor', 'MotorTetap'):
         for k, p in MOT.items():
@@ -66,7 +89,8 @@ for f in sorted(glob.glob(K + '/*.npz')):
     else: o = bpy.data.objects.new(nama, me); S.collection.objects.link(o); o.parent = N[nd]; OB.append(o)
 mod = sys.argv[1]; SET = os.environ.get('SET', 'drone')
 import tulisan
-if SET == 'drone': tulisan.tambah(S, N, BH, jejaring, OB)
+if MODEL: tulisan.model(MD, S, N, BH, jejaring, OB)
+elif SET == 'drone': tulisan.tambah(S, N, BH, jejaring, OB)
 else:  # dok atau kokpit menggantikan drone
     for o in list(OB): bpy.data.objects.remove(o)
     for e in list(N.values()) + [akar]: bpy.data.objects.remove(e)
@@ -92,14 +116,15 @@ else:  # dok atau kokpit menggantikan drone
 if mod == 'render':
     kel, pand = sys.argv[2], (sys.argv[3] if len(sys.argv) > 3 else 'depan'); lebar = int(sys.argv[4]) if len(sys.argv) > 4 else 1280; smp = int(sys.argv[5]) if len(sys.argv) > 5 else 48
     if SET == 'drone':
-     for i, (k, a) in enumerate({'HKa': 24, 'HKi': 160, 'BKa': 75, 'BKi': 118}.items()): N['Kipas_' + k].rotation_euler.z = math.radians(a)
-    V = {'depan': ((.62, 1.02, .42), (0, .02, -.02), 58), 'bawah': ((-.62, .95, -.36), (0, .03, -.02), 55), 'belakang': ((-.70, -.98, .5), (0, 0, -.02), 58), 'atas': ((.02, .30, 1.35), (0, 0, 0), 55), 'gimbal': ((.20, .52, -.02), (0, .13, -.03), 70), 'sisi': ((1.3, .06, .12), (0, 0, -.02), 60), 'motor': ((.44, .50, .20), (.225, .205, .03), 80), 'badan': ((.22, .40, .34), (.0, .05, .01), 60), 'dok': ((1.7, -2.3, 1.35), (0, 0, .33), 42), 'dokd': ((.9, -1.5, .75), (.2, -.4, .3), 42), 'kokpit': ((0, 0, 0), (0, 1, -.22), 17), 'ekor': ((-.24, -.46, .22), (0, -.08, .01), 60)}[pand]
-    c = bpy.data.cameras.new('K'); co = bpy.data.objects.new('K', c); S.collection.objects.link(co); co.location = V[0]; co.rotation_euler = (Vector(V[1]) - Vector(V[0])).to_track_quat('-Z', 'Y').to_euler(); c.lens = V[2]; c.clip_start = .01; S.camera = co; c.dof.use_dof = True; c.dof.focus_distance = (Vector(V[1]) - Vector(V[0])).length * .93; c.dof.aperture_fstop = 11
+     for i, (k, a) in enumerate(({k: 24 + 57 * j for j, k in enumerate(MD.motor_)} if MODEL else {'HKa': 24, 'HKi': 160, 'BKa': 75, 'BKi': 118}).items()): N['Kipas_' + k].rotation_euler.z = math.radians(a)
+    V = {'depan': ((.62, 1.02, .42), (0, .02, -.02), 58), 'bawah': ((-.62, .95, -.36), (0, .03, -.02), 55), 'belakang': ((-.70, -.98, .5), (0, 0, -.02), 58), 'atas': ((.02, .30, 1.35), (0, 0, 0), 55), 'gimbal': ((.20, .52, -.02), (0, .13, -.03), 70), 'sisi': ((1.3, .06, .12), (0, 0, -.02), 60), 'motor': ((.44, .50, .20), (.225, .205, .03), 80), 'badan': ((.22, .40, .34), (.0, .05, .01), 60), 'dok': ((1.7, -2.3, 1.35), (0, 0, .33), 42), 'dokd': ((.9, -1.5, .75), (.2, -.4, .3), 42), 'kokpit': ((0, 0, 0), (0, 1, -.22), 17), 'ikon': ((0, -.42, 1.55), (0, .0, 0), 74), 'ekor': ((-.24, -.46, .22), (0, -.08, .01), 60)}[pand]
+    if MODEL: SK = float(os.environ.get('SK', 1)); V = (tuple(q * SK for q in V[0]), tuple(q * SK for q in V[1]), V[2])
+    c = bpy.data.cameras.new('K'); co = bpy.data.objects.new('K', c); S.collection.objects.link(co); co.location = V[0]; co.rotation_euler = (Vector(V[1]) - Vector(V[0])).to_track_quat('-Z', 'Y').to_euler(); c.lens = V[2]; c.clip_start = .002; S.camera = co; c.dof.use_dof = True; c.dof.focus_distance = (Vector(V[1]) - Vector(V[0])).length * .93; c.dof.aperture_fstop = 11
     w = bpy.data.worlds.new('W'); S.world = w; w.use_nodes = True; nt = w.node_tree; bg = nt.nodes['Background']; e = nt.nodes.new('ShaderNodeTexEnvironment'); e.image = bpy.data.images.load(HDR); mp = nt.nodes.new('ShaderNodeMapping'); tc = nt.nodes.new('ShaderNodeTexCoord'); mp.inputs['Rotation'].default_value = (0, 0, math.radians(float(os.environ.get('PUTAR', 60)))); nt.links.new(tc.outputs['Generated'], mp.inputs[0]); nt.links.new(mp.outputs[0], e.inputs[0]); nt.links.new(e.outputs[0], bg.inputs[0]); bg.inputs[1].default_value = float(os.environ.get('TERANG', .9))
     lp = nt.nodes.new('ShaderNodeLightPath'); mx = nt.nodes.new('ShaderNodeMixShader'); b2 = nt.nodes.new('ShaderNodeBackground'); g = [float(q) for q in os.environ.get('LATAR', '.05,.055,.065').split(',')]; b2.inputs[0].default_value = (*g, 1); nt.links.new(lp.outputs['Is Camera Ray'], mx.inputs[0]); nt.links.new(bg.outputs[0], mx.inputs[1]); nt.links.new(b2.outputs[0], mx.inputs[2]); nt.links.new(mx.outputs[0], nt.nodes['World Output'].inputs[0])
     def lampu(pos, kuasa, saiz, warna=(1, 1, 1)): l = bpy.data.lights.new('L', 'AREA'); l.energy = kuasa; l.size = saiz; l.size_y = saiz * .25; l.shape = 'RECTANGLE'; l.color = warna; o = bpy.data.objects.new('L', l); S.collection.objects.link(o); o.location = pos; o.rotation_euler = (-Vector(pos)).to_track_quat('-Z', 'Y').to_euler(); o.visible_camera = False
-    lampu((-.9, .5, 1.1), 26, 1.2); lampu((1.2, -.8, .5), 22, 1.0, (1, .86, .7)); lampu((.3, 1.4, -.5), 7, .8, (.75, .87, 1))
-    S.render.engine = 'CYCLES'; cy = S.cycles; cy.samples = smp; cy.use_denoising = True; cy.denoiser = 'OPENIMAGEDENOISE'; cy.max_bounces = 7; cy.use_adaptive_sampling = True; S.render.resolution_x = lebar; S.render.resolution_y = int(lebar * 9 / 16); S.view_settings.view_transform = 'AgX'; S.view_settings.look = 'AgX - Medium High Contrast'; S.render.filepath = kel; bpy.ops.render.render(write_still=True)
+    sk = float(os.environ.get('SK', 1)); lampu(tuple(q * sk for q in (-.9, .5, 1.1)), 26 * sk ** 2, 1.2 * sk); lampu(tuple(q * sk for q in (1.2, -.8, .5)), 22 * sk ** 2, 1.0 * sk, (1, .86, .7)); lampu(tuple(q * sk for q in (.3, 1.4, -.5)), 7 * sk ** 2, .8 * sk, (.75, .87, 1))
+    S.render.engine = 'CYCLES'; cy = S.cycles; cy.samples = smp; cy.use_denoising = True; cy.denoiser = 'OPENIMAGEDENOISE'; cy.max_bounces = 7; cy.use_adaptive_sampling = True; S.render.resolution_x = lebar; S.render.resolution_y = lebar if pand == 'ikon' else int(lebar * 9 / 16); S.render.film_transparent = pand == 'ikon'; S.render.image_settings.color_mode = 'RGBA' if pand == 'ikon' else 'RGB'; S.view_settings.view_transform = 'AgX'; S.view_settings.look = 'AgX - Medium High Contrast'; S.render.filepath = kel; bpy.ops.render.render(write_still=True)
 elif mod == 'glb':
     S.render.engine = 'CYCLES'; S.cycles.samples = int(os.environ.get('AO', 40)); w = bpy.data.worlds.new('W'); S.world = w; w.light_settings.distance = .06
     # AO dipanggang ke warna bucu; kipas disembunyikan supaya bayang tidak kekal di badan
@@ -116,5 +141,5 @@ elif mod == 'glb':
     for me in bpy.data.meshes:  # bahan sebenar dibina dalam enjin; GLB hanya bawa bentuk, UV, AO dan nama bahan
         if not me.materials: continue
         n = me.materials[0].name; q = bpy.data.materials.get('_' + n) or bpy.data.materials.new('_' + n); me.materials[0] = q
-    bpy.ops.object.select_all(action='SELECT'); bpy.ops.export_scene.gltf(filepath=sys.argv[2], export_format='GLB', export_apply=False, export_yup=True, export_vertex_color='ACTIVE', export_all_vertex_colors=False, export_active_vertex_color_when_no_material=True, export_animations=False, export_cameras=False, export_lights=False)
+    bpy.ops.object.select_all(action='SELECT'); bpy.ops.export_scene.gltf(filepath=sys.argv[2], export_format='GLB', export_apply=False, export_yup=True, export_vertex_color='ACTIVE', export_all_vertex_colors=False, export_active_vertex_color_when_no_material=True, export_animations=False, export_cameras=False, export_extras=True, export_lights=False)
 elif mod == 'blend': bpy.ops.file.pack_all(); bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(sys.argv[2]), compress=True)

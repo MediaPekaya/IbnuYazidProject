@@ -4,8 +4,8 @@ import bentuk as b
 from mathutils import Vector
 from sdf import Rangka
 FON = os.environ.get('FON', '')
-def tambah(S, N, BH, jejaring, OB):
-    if not FON: return
+def penulis(S, N, BH, jejaring, OB):
+    if not FON: return None
     fon = bpy.data.fonts.load(FON)
     def teks(nama, isi, saiz, pos, ux, uy, bahan='Tulisan', jarak=1.25, medan=None, nod='Badan', angkat=.06):
         c = bpy.data.curves.new(nama, 'FONT'); c.body = isi; c.font = fon; c.size = saiz * 1.0; c.align_x = 'CENTER'; c.align_y = 'CENTER'; c.space_character = jarak; c.resolution_u = 4; o = bpy.data.objects.new(nama, c); S.collection.objects.link(o); dg = bpy.context.evaluated_depsgraph_get(); me = bpy.data.meshes.new_from_object(o.evaluated_get(dg)); bpy.data.objects.remove(o)
@@ -16,6 +16,13 @@ def tambah(S, N, BH, jejaring, OB):
             P = P + n * (s[:, None] + angkat)
         if np.cross(P[t[:, 1]] - P[t[:, 0]], P[t[:, 2]] - P[t[:, 0]]).sum(0) @ n < 0: t = t[:, ::-1]
         me2 = jejaring(nama, P, t, np.tile(n, (len(P), 1))); me2.materials.append(BH[bahan]); q = bpy.data.objects.new(nama, me2); S.collection.objects.link(q); q.parent = N[nod]; OB.append(q)
+    return teks
+def model(M, S, N, BH, jejaring, OB):
+    teks = penulis(S, N, BH, jejaring, OB)
+    for q in M.teks if teks else []: teks(**q)
+def tambah(S, N, BH, jejaring, OB):
+    teks = penulis(S, N, BH, jejaring, OB)
+    if not teks: return
     for sx, R, nm in ((1, b.AH, 'h'), (-1, b.AH, 'h')):
         p = R.titik(R.L * .53, 0, 0) * [sx, 1, 1]; u = R.u * [sx, 1, 1] * sx; w = np.cross([0, 0, 1], u); teks(f'txt_lengan_{sx}', 'HELANG X', 11, p, u, np.cross(np.cross(u, w), u) * 1.0, medan=lambda x, y, z: b.lengan(b.AH, x, y, z, 1), jarak=1.45)
     for sx in (1, -1):
