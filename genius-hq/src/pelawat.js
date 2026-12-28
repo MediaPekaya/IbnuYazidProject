@@ -108,7 +108,7 @@ function* layanTetamu(R, t) { // dijalankan oleh staf pejabat utama
   b.emosi = 'happy'; yield* this.berdiri(); b.emosi = 'relaxed';
 }
 // watak pelawat: berpasangan. Perempuan bertudung, lelaki berpakaian sopan
-const ORANG = [['lelaki-jubah', 1], ['muslimah-sakura', 0], ['hud', 1, { warna: { baju: '#ffe0a8' } }], ['rompi', 1, { warna: { baju: '#a8d8c0' } }], ['muslimah-raya', 0], ['muslimah-biru', 0], ['lelaki-kafiyeh', 1], ['muslimah-puteri', 0]];
+const ORANG = [['lelaki-jubah', 1], ['muslimah-sakura', 0], ['staf-b', 1], ['staf-a', 1], ['muslimah-raya', 0], ['muslimah-biru', 0], ['lelaki-kafiyeh', 1], ['muslimah-puteri', 0]];
 export async function binaPelawat(W, sc, bil, rupa) {
   const L = W.pelawat = [], fr = new T.Frustum(), m = new T.Matrix4(), bo = new T.Sphere(V(), 2.8), RM = W.pj.bandar.istana.luar.rumah, dalam = bolehDatang();
   for (let j = 0; j < bil; j += 2) {
