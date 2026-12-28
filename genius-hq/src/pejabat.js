@@ -114,7 +114,7 @@ export class Pejabat {
     const sisi = (s, a, b, c, h = TW) => { this.kotak(bw, h, b - a, s * (W + bw / 2), 0, (a + b) / 2, c, .01); this.kotak(bw + .06, .1, b - a, s * (W + bw / 2 - .02), 0, (a + b) / 2, dk, .01); this.kotak(bw + .1, .1, b - a, s * (W + bw / 2), h, (a + b) / 2, dk, .02); };
     sisi(-1, -D, -4.6, '#ebe2ff'); this.dinding(-W - .1, -4.6, -W - .1, .44, '#ebe2ff', { bawah: .75, h: 2.35 }); this.kotak(.14, 2.35, .2, -W - .1, 0, 1.9, '#5b4b9a', .02); this.binaPintu(-W - .1, 1.12, PI / 2, 1.24, '#ff9f7a', '#3a3166', 2.3, true); this.dinding(-W - .1, 2, -W - .1, D, '#dfeaff', { bawah: 1.15, h: 2.35 }); sisi(1, -D, -2.05, '#ffe9ee'); sisi(1, -.55, 1.2, '#ffe9ee'); sisi(1, 1.2, D, '#ffe3d2', 1.5);
     // pintu utama
-    this.kotak(bw, TW - 2.35, 1.5, W + bw / 2, 2.35, -1.3, '#ffe9ee', .01); this.kotak(bw + .1, .1, 1.5, W + bw / 2, TW, -1.3, dk, .02); this.binaPintu(W + .1, -1.3, PI / 2, 1.24, '#ffb8cf', '#7c5cff', 2.35, true);
+    this.kotak(bw, TW - 2.35, 1.5, W + bw / 2, 2.35, -1.3, '#ffe9ee', .01); this.kotak(bw + .1, .1, 1.5, W + bw / 2, TW, -1.3, dk, .02); this.binaPintu(W + .1, -1.3, PI / 2, 1.24, '#ffb8cf', '#7c5cff', 2.35, true).siang = 1;
     this.papanNama(); this.aras = undefined;
   }
   // pintu gelangsar yang terbuka sendiri bila orang dekat
@@ -303,7 +303,7 @@ export class Pejabat {
     this.t += dt; this.cahayaPapan.intensity = this.malam ? 7 : 2;
     this.led.forEach((m, i) => m.visible = Math.sin(this.t * (3 + i % 5) + i * 1.9) > -.35); const d = jamDinding(), mn = d.m + d.s / 60; this.jarum[0].rotation.z = -(d.j % 12 + mn / 60) / 12 * 6.2832; this.jarum[1].rotation.z = -mn / 60 * 6.2832; this.jarum[2].rotation.z = -d.s / 60 * 6.2832; if (this._jd !== d.s) { this._jd = d.s; this.lukisDigital(d); }
     this.tl = (this.tl || 0) + dt; if (this.tl > 120) { this.tl = 0; this.lukisLangit(); } this.tidur.forEach(k => { if (k.tuju || k.tarik > .01) this.selimut(k, dt); });
-    for (const p of this.semuaPintu ??= [this, ...Object.values(this.zon)].flatMap(z => z.pintu)) { p.paksa -= dt; const b = p.paksa > 0 || this.orang?.some(o => Math.hypot(o.x - p.x, o.z - p.z) < 1.25 && (p.lantai == null || Math.abs(o.y - p.lantai) < 1.5)); p.q += ((b ? 1 : 0) - p.q) * Math.min(1, dt * 5); p.m.position.x = p.x + p.dx * p.w * .96 * p.q; p.m.position.z = p.z + p.dz * p.w * .96 * p.q; }
+    for (const p of this.semuaPintu ??= [this, ...Object.values(this.zon)].flatMap(z => z.pintu)) { p.paksa -= dt; const b = p.paksa > 0 || p.siang && this.siang || this.orang?.some(o => Math.hypot(o.x - p.x, o.z - p.z) < 1.25 && (p.lantai == null || Math.abs(o.y - p.lantai) < 1.5)); p.q += ((b ? 1 : 0) - p.q) * Math.min(1, dt * 5); p.m.position.x = p.x + p.dx * p.w * .96 * p.q; p.m.position.z = p.z + p.dz * p.w * .96 * p.q; }
     this.lb.maju(dt, TEMBUS.uFok.value); this.bandar.maju(dt, this.kenderaan); majuSolat(this.zon.masjid, dt); majuMasjid(this.zon.masjid, dt); majuAuditorium(this.zon.auditorium, this.t); this.zon.istana.t = this.t; this.zon.istana.malam = this.malam; majuIstana(this.zon.istana, dt); this.zon.asramal.maju(dt); this.zon.asramap.maju(dt); majuTetamu(this, dt); majuPejabat2(this.zon.web, dt); majuLangsir(this, dt); majuAircon(this, dt); majuSayap(this, dt); this.almari.maju(dt); const tv = this.tv; tv.maju(dt); this.cahayaTV.intensity = (tv.hidup || tv.main ? 1 : .25) * (this.malam ? 7 : 1.6) * (.85 + Math.sin(this.t * 7) * .1 + Math.sin(this.t * 2.3) * .08);
     this.majuBuih(this, [11.46, this.sinki.z]);
   }

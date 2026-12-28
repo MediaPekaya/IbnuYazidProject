@@ -86,6 +86,7 @@ const TALI = [['#2a2438', '#f0c766'], ['#7a4326', '#f3e3c2'], ['#e8b4a0', '#fff4
 function mukaJam() { if (jamTek) return jamTek; const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 128, 128); x.translate(64, 64); x.strokeStyle = '#3a3454'; x.lineCap = 'round'; for (let i = 0; i < 12; i++) { x.lineWidth = i % 3 ? 4 : 8; const a = i * Math.PI / 6; x.beginPath(); x.moveTo(Math.cos(a) * 44, Math.sin(a) * 44); x.lineTo(Math.cos(a) * 54, Math.sin(a) * 54); x.stroke(); } for (const [a, l, w, k] of [[-2.6, 26, 9, '#221d38'], [-.55, 40, 6, '#221d38'], [1.4, 44, 3, '#e0526a']]) { x.strokeStyle = k; x.lineWidth = w; x.beginPath(); x.moveTo(0, 0); x.lineTo(Math.cos(a) * l, Math.sin(a) * l); x.stroke(); } jamTek = new T.CanvasTexture(c); jamTek.colorSpace = T.SRGBColorSpace; jamTek.anisotropy = 8; return jamTek; }
 
 // muat turun fail watak lebih awal, serentak, tanpa menunggu giliran
+export const muatGLB = async url => { await dekod; return muat.loadAsync(url); }; // model biasa (bukan watak)
 export const muatDulu = url => fail[url] ??= fetch(url).then(r => { if (!r.ok) throw Error('Model gagal dimuat'); return r.arrayBuffer(); }).catch(e => { delete fail[url]; throw e; });
 export class Watak {
   static async cipta(url, op = {}) {
@@ -142,14 +143,14 @@ export class Watak {
   // ---- sikap badan (solat, membongkok, melutut): pinggang dan kaki dikawal terus, kaki ikut IK
   sikap(P, s = 1) { if (this.gw < .001 || !this.G) this.G = { y: this.pp.y * TINGGI_PINGGANG, z: 0, p: 0, s: 0, c: 0, n: 0, h: 0, ay: this.kakiY, az: -.025, ax: .07, t: 0, ly: 0, lz: 1, lx: 0 }; this.G0 = { ...this.G }; this.G1 = { lx: 0, ...P }; this.gq = 0; this.gl = Math.max(.01, s); this.gk = 1; }
   *tamatSikap(a) { this.gk = 0; yield* a.tunggu(.5); }
-  gayaMati() { this.gk = 0; this.toleh = 0; }
+  gayaMati() { this.gk = 0; this.kakiTuju = null; this.toleh = 0; }
   _sikapMaju(dt) {
     this.gw += Math.sign(this.gk - this.gw) * Math.min(Math.abs(this.gk - this.gw), dt * 3.2); if (this.gw < .001 || !this.G) return; this.gq = Math.min(1, this.gq + dt / this.gl); const u = this.gq * this.gq * this.gq * (this.gq * (this.gq * 6 - 15) + 10), G = this.G; for (const k in this.G1) G[k] = this.G0[k] + (this.G1[k] - this.G0[k]) * u;
     const w = this.gw * this.gw * (3 - 2 * this.gw), rx = (b, x) => this.pose[b]?.slerp(_q.setFromAxisAngle(_a.set(1, 0, 0), x), w); rx('hips', G.p); rx('spine', G.s); rx('chest', G.c); rx('upperChest', 0); rx('neck', G.n); rx('head', G.h); const h = TINGGI_PINGGANG; this.pp.x *= 1 - w; this.pp.y += (G.y / h - this.pp.y) * w; this.pp.z += (G.z / h - this.pp.z) * w; this._gw = w;
   }
   _kaki(sisi, w) {
     const G = this.G, q = sisi === 'left' ? 1 : -1, U = this.tulang[sisi + 'UpperLeg'], L = this.tulang[sisi + 'LowerLeg'], F = this.tulang[sisi + 'Foot']; U.updateWorldMatrix(true, true); const S = U.getWorldPosition(V()), E = L.getWorldPosition(V()), W = F.getWorldPosition(V()), a = S.distanceTo(E), b = E.distanceTo(W);
-    const d0 = this.titik(q * G.ax, G.ay, G.az, V()).sub(S), d = T.MathUtils.clamp(d0.length(), .08, a + b - .002), n = d0.normalize(), l = this.arah(q * (.06 + G.lx), G.ly, G.lz, V()), p = l.addScaledVector(n, -l.dot(n)).normalize(), cs = T.MathUtils.clamp((a * a + d * d - b * b) / (2 * a * d), -1, 1);
+    const kt = this.kakiTuju?.[sisi], d0 = (kt ? kt.clone() : this.titik(q * G.ax, G.ay, G.az, V())).sub(S), d = T.MathUtils.clamp(d0.length(), .08, a + b - .002), n = d0.normalize(), l = this.arah(q * (.06 + G.lx), G.ly, G.lz, V()), p = l.addScaledVector(n, -l.dot(n)).normalize(), cs = T.MathUtils.clamp((a * a + d * d - b * b) / (2 * a * d), -1, 1);
     const E2 = S.clone().addScaledVector(n, a * cs).addScaledVector(p, a * Math.sqrt(1 - cs * cs)), T2 = S.clone().addScaledVector(n, d); this._putar(U, E.clone().sub(S), E2.sub(S), w); L.getWorldPosition(E); F.getWorldPosition(W); this._putar(L, W.sub(E), T2.sub(E), w);
     const qw = Q().copy(this.akar.quaternion).multiply(_q.setFromAxisAngle(_a.set(1, 0, 0), G.t)).multiply(this.vrm.scene.quaternion); L.getWorldQuaternion(_q2).invert(); F.quaternion.slerp(_q2.multiply(qw), w); F.updateWorldMatrix(false, true);
   }
@@ -191,7 +192,7 @@ export class Watak {
 
   maju(dt) {
     if (this.katil) { const k = this.katil; this.selimutX.value = k.tarik > .55 ? this.selimutX.paksi.value.set(Math.cos(k.yaw), -Math.sin(k.yaw)).dot({ x: k.tidurPada.x, y: k.tidurPada.z }) - .1 + (1 - k.tarik) * 1.4 : 1e6; if (!this.lena && k.tarik < .5) { this.katil = null; this.selimutX.value = 1e6; } const by = this.selimutX.value > 1e5; if (this._by !== by) { this._by = by; this.vrm.scene.traverse(o => { if (o.isMesh) o.castShadow = by; }); if (this.jamT) this.jamT.visible = by; } }
-    const k = KLIP[this.klip]; this.t += dt * this.kadar; if (k.ulang) this.t %= k.lama; else this.t = Math.min(this.t, k.lama - .001);
+    const k = KLIP[this.klip]; this.t += dt * this.kadar; if (k.ulang) this.t = (this.t % k.lama + k.lama) % k.lama; else this.t = Math.min(this.t, k.lama - .001);
     const f = this.t * 30, i = Math.min(k.n - 1, Math.floor(f)), j = k.ulang ? (i + 1) % k.n : Math.min(k.n - 1, i + 1), s = f - i;
     this.pudar = Math.min(1, this.pudar + dt / this.lamaPudar); const w = this.pudar * this.pudar * (3 - 2 * this.pudar);
     for (const b in this.pose) { _q.fromArray(k.q[b], i * 4); _q2.fromArray(k.q[b], j * 4); _q.slerp(_q2, s).normalize(); if (w < 1) _q.slerpQuaternions(this.dari[b], _q3.copy(_q), w); this.pose[b].copy(_q); }

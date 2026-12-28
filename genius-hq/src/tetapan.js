@@ -4,21 +4,36 @@ import { MY, LAIN } from './wilayah.js';
 import * as M from './masa.js';
 import { tetapBos, simpanBos, anakBos } from './keluarga.js';
 import { kerja, simpanKerja, waktuPejabat, hariKerja } from './waktukerja.js';
+import { MENARA } from './menara.js';
+import { tetapDrone, simpanDrone, dariUrl, urlDrone, kunciDrone, simpanKunci } from './dron.js';
 import { LS, SS, kekalkan, duaKali } from './data.js';
 const $ = s => document.querySelector(s), op = (L, k) => L.map(x => { const o = document.createElement('option'); o.value = o.textContent = x; o.selected = x === k; return o; });
 export const tv = () => { const p = M.pautan(); return p.laman ? p.url : ''; }; // URL berupa laman: dipapar terus pada TV
-const TAJUK = { utama: 'Tetapan', akaun: 'Semua peranti', openbot: 'Sambung OpenBot', solat: 'Smart Solat TV', masa: 'Masa & wilayah', laman: 'Laman web', agent: 'Nama & jawatan', kerja: 'Hari kerja & cuti', bos: 'Bos & keluarga', imej: 'Imej' };
+const TAJUK = { utama: 'Tetapan', akaun: 'Semua peranti', openbot: 'Sambung OpenBot', solat: 'Smart Solat TV', masa: 'Masa & wilayah', laman: 'Laman web', agent: 'Nama & jawatan', kerja: 'Hari kerja & cuti', bos: 'Bos & keluarga', imej: 'Imej', drone: 'Drone & menara' };
 let asal = 'utama';
-export function hlm(h) { document.querySelectorAll('#set .hlm').forEach(x => { x.hidden = x.dataset.h !== h; }); $('#setTajuk').textContent = TAJUK[h]; $('#setBalik').hidden = h === 'utama'; $('#set').scrollTop = 0; asal = h; ringkas(); if (h === 'masa') isiMasa(); if (h === 'solat') isiSolat(); if (h === 'bos') isiBos(); if (h === 'agent') isiAgent(); if (h === 'kerja') isiKerja(); if (h === 'laman') isiLaman(); }
+export function hlm(h) { document.querySelectorAll('#set .hlm').forEach(x => { x.hidden = x.dataset.h !== h; }); $('#setTajuk').textContent = TAJUK[h]; $('#setBalik').hidden = h === 'utama'; $('#set').scrollTop = 0; asal = h; ringkas(); if (h === 'masa') isiMasa(); if (h === 'solat') isiSolat(); if (h === 'bos') isiBos(); if (h === 'agent') isiAgent(); if (h === 'kerja') isiKerja(); if (h === 'laman') isiLaman(); if (h === 'drone') isiDrone(); }
 export const segarHlm = () => { if (!$('#set').hidden && !document.activeElement?.matches('#set input, #set select')) { const y = $('#set').scrollTop; hlm(asal); $('#set').scrollTop = y; } };
 let alat = {};
-function ringkas() { alat.papar(); { const k = kerja(); $('#rKerja').textContent = k.semua ? 'Semua kerja' : k.hari.length + ' hari'; } $('#rSolat').textContent = M.pautan().url ? 'Tersambung' : 'Belum'; $('#rMasa').textContent = M.teksJam(); const t = tetapBos(); $('#rBos').textContent = t.hidup ? t.nama : 'Tutup'; $('#rImej').textContent = alat.imej(); { const n = ORANG_LAMAN.filter(o => urlLaman(o.id)).length; $('#rLaman').textContent = n ? n + ' URL diisi' : 'Belum diisi'; } $('#rAgent').textContent = alat.agent().length + ' orang'; }
+function ringkas() { alat.papar(); { const k = kerja(); $('#rKerja').textContent = k.semua ? 'Semua kerja' : k.hari.length + ' hari'; } $('#rSolat').textContent = M.pautan().url ? 'Tersambung' : 'Belum'; $('#rMasa').textContent = M.teksJam(); const t = tetapBos(); $('#rBos').textContent = t.hidup ? t.nama : 'Tutup'; $('#rImej').textContent = alat.imej(); { const n = ORANG_LAMAN.filter(o => urlLaman(o.id)).length; $('#rLaman').textContent = n ? n + ' URL diisi' : 'Belum diisi'; } $('#rDrone').textContent = MENARA.filter((_, i) => alat.drone.menara?.di(i)).length + ' drone'; $('#rAgent').textContent = alat.agent().length + ' orang'; }
 // ---- hari kerja dan cuti, serta suis panggil semua staf bekerja
 const HARI = ['Ahad', 'Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat', 'Sabtu'];
 function isiKerja() {
   const k = kerja(), s = $('#kSemua'); s.checked = k.semua; s.onchange = () => { simpanKerja({ semua: s.checked }); alat.beritaKerja(); isiKerja(); ringkas(); };
   $('#kHari').replaceChildren(...[1, 2, 3, 4, 5, 6, 0].map(h => { const b = document.createElement('button'), t = document.createElement('span'), q = document.createElement('small'), on = k.hari.includes(h); b.type = 'button'; b.setAttribute('aria-pressed', on); t.textContent = HARI[h]; q.textContent = on ? 'Kerja' : 'Cuti'; b.append(t, q); b.onclick = () => { simpanKerja({ hari: on ? k.hari.filter(x => x !== h) : [...k.hari, h] }); alat.beritaKerja(); isiKerja(); ringkas(); $('#kHari').children[[1, 2, 3, 4, 5, 6, 0].indexOf(h)].focus(); }; return b; }));
   $('#kKini').textContent = k.semua ? 'Sekarang: semua staf dipanggil bekerja.' : waktuPejabat() ? 'Sekarang: waktu pejabat.' : 'Sekarang: ' + (hariKerja() ? 'luar waktu pejabat.' : 'hari cuti.');
+}
+// ---- drone: URL, API key dan drone bagi setiap menara
+function isiDrone() {
+  const M = alat.drone.menara, m = tetapDrone().m, el = (n, o = {}) => Object.assign(document.createElement(n), o), buka = new Set([...document.querySelectorAll('#senaraiDrone details[open]')].map(x => x.dataset.i));
+  const ubah = (i, v) => { const q = { ...tetapDrone().m }; if (v === '*') delete q[i]; else q[i] = v === '-' ? '' : v; simpanDrone(q); alat.drone.terap(); isiDrone(); ringkas(); };
+  $('#senaraiDrone').replaceChildren(...MENARA.map((_, i) => {
+    const d = el('div', { className: 'mnr' }), a = M.jenis[i], J = M.di(i), s = el('select'), g = el('button', { type: 'button', textContent: 'Terbang', disabled: !J, onclick: () => alat.drone.terbang(i) }), p = (value, textContent) => el('option', { value, textContent }); s.setAttribute('aria-label', 'Drone di menara ' + (i + 1)); s.append(p('*', a ? a.nama + ' (ikut urutan)' : 'Kosong, tunggu drone baharu'), ...M.jenis.filter(j => j !== a).map(j => p(j.id, j.nama)), ...(a ? [p('-', 'Kosongkan')] : [])); const v = m[i]; s.value = v === '' ? '-' : v && v !== a?.id && M.jenis.some(j => j.id === v) ? v : '*'; s.onchange = () => ubah(i, s.value);
+    const t = el('details'), f = el('form', { autocomplete: 'off' }), u = el('input', { inputMode: 'url', autocapitalize: 'none', spellcheck: false, placeholder: J ? urlDrone(J.id) : 'https://', value: v ? urlDrone(v) : '' }), k = el('input', { type: 'password', autocomplete: 'new-password', placeholder: J && kunciDrone(J.id) ? 'Key dah disimpan. Isi untuk tukar.' : 'hlx_…' }), h = el('p'), lu = el('label', { textContent: 'URL drone' }), lk = el('label', { textContent: 'API key' }); t.dataset.i = i; t.open = buka.has(String(i)); h.setAttribute('role', 'status'); lu.append(u); lk.append(k);
+    t.append(el('summary', { textContent: J && kunciDrone(J.id) ? 'URL & API key: key disimpan' : 'URL & API key' }), f); f.append(lu, lk, el('button', { type: 'submit', textContent: 'Simpan' }), h);
+    const kata = (x, ok) => { const q = document.querySelector(`#senaraiDrone details[data-i="${i}"] p`) || h; q.textContent = x; q.className = ok ? 'ok' : ''; };
+    if (J && kunciDrone(J.id)) f.insertBefore(el('button', { type: 'button', className: 'buang', textContent: 'Buang key', onclick: () => { simpanKunci(J.id, ''); isiDrone(); kata('API key ' + J.nama + ' dibuang dari peranti ini.', 1); } }), h);
+    f.onsubmit = e => { e.preventDefault(); let id = J?.id; const q = k.value.trim(); try { if (u.value.trim()) id = dariUrl(u.value, M.jenis); if (!id) throw Error('Isi URL drone dahulu.'); if (q && !/^hlx_[\w-]{8,200}$/.test(q)) throw Error('API key drone bermula dengan hlx_'); } catch (x) { kata(x.message); return; } if (q) simpanKunci(id, q); ubah(i, u.value.trim() ? id : m[i] === undefined ? '*' : m[i] || '-'); kata('Disimpan.', 1); };
+    d.append(el('b', { textContent: 'Menara ' + (i + 1) }), s, g, t); return d; }));
 }
 // ---- laman web: nama staf, URL dan API key bagi setiap laman
 const titik = (d, id) => { const k = keadaanLaman(id), s = d.querySelector('.kdn'); if (!s) return; s.textContent = k || 'URL belum diisi'; s.dataset.k = k === 'Dalam talian' ? 'ok' : k === 'Tak dapat dicapai' ? 'tak' : ''; };

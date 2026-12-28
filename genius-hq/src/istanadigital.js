@@ -1,4 +1,5 @@
 // ISTANA GENIUS DIGITAL: istana dua tingkat berkubah biru jalur emas, laman bulatan air pancut, taman, kolam koi dan parkir diraja (ikut empat gambar rekaan pengguna).
+import { pintuSiang } from './pintusiang.js';
 import * as T from 'three';
 import { toon, licin } from './gaya.js';
 import { warnai, ktk, sld, bla, mesh, kanvas, rn } from './zon.js';
@@ -44,7 +45,7 @@ export function binaIstanaDigital(pj, malam) {
   for (const s of [-1, 1]) for (const v of [-6.6, -3.4, -.2, 3, 6.2]) { tingkap(L, K, s * a, y0 + .75, v, s * PI / 2, 1.3, 2.3); kt(.08, 1.5, 1.7, s * (a + .03), y1 + 1.0, v, PUTIH); kt(.1, 1.32, 1.52, s * (a + .04), y1 + 1.09, v, KRIM2); tingkap(L, K, s * (a + .04), y1 + 1.2, v, s * PI / 2, .8, 1.05, 0); }
   // belakang: blok tengah kosong berpintu, tiga tingkap di kiri kanan
   kt(8.8, yr - y0 + .5, .7, 0, y0 - .4, -b - .3, KRIM); kt(9.2, .3, 1, 0, yr - .2, -b - .3, PUTIH); kt(9.3, .1, 1.1, 0, yr + .1, -b - .3, EMAS); for (const s of [-1, 1]) for (const x of [5.9, 8.2, 10.5]) { tingkap(L, K, s * x, y0 + .75, -b, PI, 1.2, 2.25); tingkap(L, K, s * x, y1 + .8, -b, PI, 1.12, 2.0); } for (const s of [-1, 1]) { tingkap(L, K, s * 2.9, y0 + .8, -b - .65, PI, .95, 2.2); tingkap(L, K, s * 2.9, y1 + .9, -b - .65, PI, .95, 1.8); }
-  const pintuBesar = (x, v, ry, w, h) => { const f = Math.cos(ry); kt(w + .9, h + .5, .2, x, y0, v, PUTIH); kt(w + .55, h + .3, .3, x, y0, v, EMAS); kt(w + .2, h + .1, .36, x, y0, v, KAYU2); for (const s of [-1, 1]) { kt(w / 2 - .06, h - .04, .44, x + s * w / 4, y0 + .02, v, KAYU); for (const [y, hh] of [[.18, h * .36], [h * .47, h * .44]]) { kt(w / 2 - .34, hh, .5, x + s * w / 4, y0 + y, v, KAYU2); kt(w / 2 - .5, hh - .16, .53, x + s * w / 4, y0 + y + .08, v, '#8b5128'); } bla(L, .08, x + s * .14, y0 + h * .44, v + f * .3, EMAS); } };
+  const pintuBesar = (x, v, ry, w, h) => { const f = Math.cos(ry); kt(w + .9, h + .5, .2, x, y0, v, PUTIH); kt(w + .55, h + .3, .3, x, y0, v, EMAS); kt(w + .2, h + .1, .36, x, y0, v, KAYU2); pintuSiang(G, f > 0 ? 'istana' : 'istana2', { x, y: y0 + .02, z: v + f * .2, ry, w, h, jenis: 'kayu', R: f > 0 ? { x1: -6, x2: 6, y1: 0, y2: 3.6, d: 13, o: [0, 1.75, -3] } : { x1: -4, x2: 4, y1: 0, y2: 3.6, d: 9, o: [0, 1.75, -3.4] } }); };
   pintuBesar(0, -b - .72, PI, 1.9, 2.7); for (let i = 0; i < 5; i++) kt(4.4 + i * .5, .18, .5, 0, IB - .18 * (i + 1), -b - 1.15 - i * .36, '#fff6e4'); kt(4.4, .18, 1.2, 0, IB - .18, -b - .8, '#fff6e4');
   // ======== menara dan kubah
   const tm = F + HA + .25; for (const s of [-1, 1]) { menara(L, K, s * 15.35, 9.35, 2.4, y0, tm, 1, s > 0 ? -.55 : -2.15, s > 0 ? 2.15 : .55); menara(L, K, s * 15.0, -10.2, 1.95, y0, tm, .85, s > 0 ? PI * .28 : -PI * 1.12, s > 0 ? PI * 1.12 : -PI * .28); }
