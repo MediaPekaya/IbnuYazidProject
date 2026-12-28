@@ -6,6 +6,7 @@ import { MeshoptDecoder } from 'meshoptimizer/decoder';
 import { MeshoptDecoder as DekodJS } from '../node_modules/meshoptimizer/meshopt_decoder_reference.js';
 import { VRMLoaderPlugin, VRMUtils } from '@pixiv/three-vrm';
 import { GELAP, gelapkan } from './pejabat.js';
+import { bergerak } from './nyata.js';
 
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), Q = () => new T.Quaternion();
 const TINGGI_PINGGANG = 0.86; // semua watak diskala supaya kerusi & meja muat
@@ -53,11 +54,30 @@ const _a = V(), _b = V(), _c = V(), _d = V(), _e = V(), _q = Q(), _q2 = Q(), _q3
 const kedut = { value: 0 };
 export const detikKain = d => { kedut.value += d; };
 
-function hiasKain(m, kibar, stokin, warna, pinggang, labuh, selimut) {
+// watak manusia sebenar (alat/orang.py): kulit, kain dan rambut bahan biasa bercahaya, bukan kartun
+// baju yang boleh diwarnakan: 1 = bahagian atas sahaja, 2 = seluruh baju labuh
+const CATBAJU = { hud: 1, putih: 1, 'staf-b': 1, 'lelaki-ridak': 2, 'lelaki-jubah': 2, 'muslimah-salju': 2, 'muslimah-raya': 2, 'muslimah-sakura': 2 };
+function hiasNyata(m, kibar, warna, selimut, nama) {
+  const n = m.name, kain = /Baju|Tudung|Telekung|Pelitup|Kopiah|Kasut|Alat/.test(n); bergerak(m); m.defines.MANUSIA = ''; m.envMapIntensity = n === 'Muka' ? 2 : 1.8; if (n === 'Rambut') m.alphaToCoverage = true;
+  const cat = n === 'Baju' && warna?.baju && CATBAJU[nama] ? new T.Color(warna.baju).convertLinearToSRGB() : null;
+  if (!kain) return; const dulu = m.onBeforeCompile; m.customProgramCacheKey = () => 'nyata' + (n === 'Baju' ? 0 : /Kasut|Alat/.test(n) ? 2 : 1) + (cat ? cat.getHexString() + CATBAJU[nama] : '');
+  m.onBeforeCompile = (s, r) => { dulu?.call(m, s, r); Object.assign(s.uniforms, { uSelimut: selimut, uSelP: selimut.paksi, uT: kedut, uKibar: kibar });
+    s.vertexShader = s.vertexShader.replace('void main() {', 'varying float vWx; uniform vec2 uSelP; uniform float uT, uKibar;\nvoid main() {').replace('#include <begin_vertex>', `#include <begin_vertex>
+ { float g1 = sin(position.y * 9. + uT * 3.1 + position.x * 7.) * .5 + .5, g2 = sin(position.x * 11. - uT * 2.3 + position.z * 9. + position.y * 5.) * .5 + .5; transformed += normal * g1 * g2 * uKibar * ${n === 'Baju' ? '.5' : /Kasut|Alat/.test(n) ? '0.' : '1.6'}; }`).replace('#include <project_vertex>', 'vWx = dot((modelMatrix * vec4(transformed, 1.)).xz, uSelP);\n vYb = position.y;\n#include <project_vertex>').replace('varying float vWx;', 'varying float vWx, vYb;');
+    s.fragmentShader = s.fragmentShader.replace('void main() {', 'varying float vWx, vYb; uniform float uSelimut;\nvoid main() {\n if (vWx > uSelimut) discard;');
+    // warna baju pilihan: kain bahagian atas sahaja, lipatan kekal, kulit tidak disentuh
+    if (cat) s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+ { vec3 c0 = diffuseColor.rgb; float kulit = step(c0.g * 1.45, c0.r) * step(c0.b * 1.12, c0.g) * step(.13, c0.r); vec3 w = pow(vec3(${cat.r.toFixed(3)}, ${cat.g.toFixed(3)}, ${cat.b.toFixed(3)}), vec3(3.)); diffuseColor.rgb = mix(c0, w * (.25 + 1.5 * sqrt(dot(c0, vec3(.33)))), .85 * (1. - kulit) * step(${CATBAJU[nama] === 2 ? '0.' : '.93'}, vYb)); }`); }; m.needsUpdate = true;
+}
+function hiasKain(m, kibar, stokin, warna, pinggang, labuh, selimut, nama) {
+  if (m.isMeshStandardMaterial) return hiasNyata(m, kibar, warna, selimut, nama);
   if (!m.isMToonMaterial) return;
   const n = m.name;
   if (/Tops|Onepiece|Bottoms|Body|Shoes|Aksesori|Abaya|Bisht/.test(n)) { // bawah selimut: kain tidak tertembus keluar
-    m.uniforms.uSelimut = selimut; m.uniforms.uSelP = selimut.paksi; m.vertexShader = m.vertexShader.replace('void main() {', 'varying float vWx; uniform vec2 uSelP;\nvoid main() {').replace('#include <project_vertex>', 'vWx = dot((modelMatrix * vec4(transformed, 1.)).xz, uSelP);\n#include <project_vertex>'); m.fragmentShader = m.fragmentShader.replace('void main() {', 'varying float vWx; uniform float uSelimut;\nvoid main() {\n if (vWx > uSelimut) discard;');
+    m.uniforms.uSelimut = selimut; m.uniforms.uSelP = selimut.paksi; m.vertexShader = m.vertexShader.replace('void main() {', 'varying float vWx; uniform vec2 uSelP;\nvoid main() {').replace('#include <project_vertex>', 'vWx = dot((modelMatrix * vec4(transformed, 1.)).xz, uSelP);\n vYb = position.y;\n#include <project_vertex>').replace('varying float vWx;', 'varying float vWx, vYb;'); m.fragmentShader = m.fragmentShader.replace('void main() {', 'varying float vWx, vYb; uniform float uSelimut;\nvoid main() {\n if (vWx > uSelimut) discard;');
+    // warna baju pilihan: kain bahagian atas sahaja, lipatan kekal, kulit tidak disentuh
+    if (cat) s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+ { vec3 c0 = diffuseColor.rgb; float kulit = step(c0.g * 1.45, c0.r) * step(c0.b * 1.12, c0.g) * step(.13, c0.r); vec3 w = pow(vec3(${cat.r.toFixed(3)}, ${cat.g.toFixed(3)}, ${cat.b.toFixed(3)}), vec3(3.)); diffuseColor.rgb = mix(c0, w * (.25 + 1.5 * sqrt(dot(c0, vec3(.33)))), .85 * (1. - kulit) * step(${CATBAJU[nama] === 2 ? '0.' : '.93'}, vYb)); }`);
   }
   if (/Tops|Onepiece|Bottoms|Abaya|Bisht/.test(n)) {
     m.uniforms.uT = kedut; m.uniforms.uKibar = kibar;
@@ -90,6 +110,7 @@ export const muatGLB = async url => { await dekod; return muat.loadAsync(url); }
 export const muatDulu = url => fail[url] ??= fetch(url).then(r => { if (!r.ok) throw Error('Model gagal dimuat'); return r.arrayBuffer(); }).catch(e => { delete fail[url]; throw e; });
 export class Watak {
   static async cipta(url, op = {}) {
+    op = { ...op, nama: url.split('/').pop().split('.')[0] };
     muatDulu(url); await dekod;
     const g = await muat.parseAsync((await fail[url]).slice(0), url); kongsiBentuk(url, g.userData.vrm.scene);
     return new Watak(g.userData.vrm, op);
@@ -97,10 +118,10 @@ export class Watak {
   constructor(vrm, op) {
     this.vrm = vrm; this.akar = new T.Group(); VRMUtils.rotateVRM0(vrm); this.akar.add(vrm.scene); this.akar.userData.orang = 1; const asalM = this.akar.updateMatrixWorld; this.akar.updateMatrixWorld = f => { if (this.selang && !this._segar && !f) return; this._segar = 0; asalM.call(this.akar, f); };
     const h = this.h = vrm.humanoid, hy = h.getNormalizedBoneNode('hips').position.y;
-    this.skala = TINGGI_PINGGANG / hy; vrm.scene.scale.setScalar(this.skala); this.hy = hy;
-    this.kibar = { value: .002 }; this.selimutX = { value: 1e6, paksi: { value: new T.Vector2(1, 0) } }; const labuh = this.uBahu = vrm.scene.getObjectByName('Tudung') ? { value: 0 } : null; const siap = new Set();
-    vrm.scene.traverse(o => { if (!o.isMesh) return; o.frustumCulled = false; o.castShadow = true; o.receiveShadow = false;
-      for (const m of [].concat(o.material)) if (!siap.has(m)) { siap.add(m); hiasKain(m, this.kibar, op.stokin, op.warna, hy + .14, labuh, this.selimutX); if (m.map) m.map.anisotropy = 8; } });
+    vrm.scene.traverse(o => { if (o.userData.nyata) this.nyata = o.userData; }); this.skala = TINGGI_PINGGANG / hy; vrm.scene.scale.setScalar(this.skala); this.hy = hy;
+    this.kibar = { value: .002 }; this.selimutX = { value: 1e6, paksi: { value: new T.Vector2(1, 0) } }; this._stokin = m => { m.name = 'Kasut'; hiasNyata(m, this.kibar, null, this.selimutX, op.nama); return m; }; const labuh = this.uBahu = vrm.scene.getObjectByName('Tudung') ? { value: 0 } : null; const siap = new Set();
+    vrm.scene.traverse(o => { if (!o.isMesh) return; o.frustumCulled = false; o.castShadow = true; o.receiveShadow = !!this.nyata;
+      for (const m of [].concat(o.material)) if (!siap.has(m)) { siap.add(m); hiasKain(m, this.kibar, op.stokin, op.warna, hy + .14, labuh, this.selimutX, op.nama); if (m.map) m.map.anisotropy = 8; } });
     this.tulang = {}; for (const b in KLIP.jalan.q) { const n = h.getNormalizedBoneNode(b); if (n) this.tulang[b] = n; }
     this.jari = { left: [], right: [] };
     for (const s of ['left', 'right']) { for (const j of JARI) for (const r of RUAS) { const n = h.getNormalizedBoneNode(s + j + r); if (n) this.jari[s].push([n, j, r]); }
@@ -114,23 +135,29 @@ export class Watak {
     this.cakap = 0; this._mulut = 0; this.kunyah = 0; this.buka = 0; this.emosi = 'relaxed'; this.kelip = 2; this._em = {}; this.goyang = Math.random() * 99;
     // tudung, rambut dan telekung ialah mesh berasingan supaya boleh ditukar
     this.ada = {}; for (const n of ['Tudung', 'Rambut', 'Telekung', 'Kopiah', 'Pelitup', 'Abaya', 'Bisht']) { const o = vrm.scene.getObjectByName(n); if (o) this.ada[n] = o; } this.tinggiBadan = h.getNormalizedBoneNode('head').getWorldPosition(V()).y - TINGGI_PINGGANG; this.kasutM = []; vrm.scene.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) { if (/Shoes/.test(m.name)) this.kasutM.push([o, m]); if (/Telekung/.test(m.name) && !m._tl) { m._tl = 1; m.color?.setRGB(.86, .85, .9); m.shadeColorFactor?.setRGB(.62, .6, .74); } } }); this.kakiY = h.getNormalizedBoneNode('leftFoot').getWorldPosition(V()).y;
-    this.ukurMulut(); this.binaJam(op.jam); if (op.kopiah) this.binaKopiah(op.kopiah); else if (this.ada.Kopiah) { this.kopiah = this.ada.Kopiah; this.uKopiah = { value: 1 }; } this.pakai(this.ada.Tudung ? 'tudung' : this.kopiah ? 'kopiah' : 'rambut'); this.gw = 0; this.gk = 0; this.toleh = 0; this._toleh = 0;
+    if (this.nyata) { this.bahagian = []; vrm.scene.traverse(o => { if (o.userData.pakai) this.bahagian.push([o, o.userData.pakai.split(' ')]); if (o.userData.kasut) this.kasutM.push([o]); }); this.adaTudung = this.bahagian.some(b => b[1].includes('tudung')); this.adaKopiah = this.bahagian.some(b => b[1].includes('kopiah')); if (this.adaKopiah) { this.kopiah = V(); this.uKopiah = { value: 1 }; } }
+    this.ukurMulut(); this.binaJam(op.jam); if (op.kopiah && !this.nyata) this.binaKopiah(op.kopiah); else if (this.ada.Kopiah) { this.kopiah = this.ada.Kopiah; this.uKopiah = { value: 1 }; } this.pakai(this.ada.Tudung || this.adaTudung ? 'tudung' : this.kopiah ? 'kopiah' : 'rambut'); this.gw = 0; this.gk = 0; this.toleh = 0; this._toleh = 0;
     this.maju(0);
   }
   // tempat bibir sebenar model ini (ruang tulang kepala)
-  ukurMulut() { this.mL = V(0, .033, -.09); let q = null; const H = this.h.getRawBoneNode('head'); this.vrm.scene.traverse(o => { if (q || !o.isSkinnedMesh || !/FaceMouth/.test([].concat(o.material)[0].name)) return; const i = o.skeleton.bones.indexOf(H); if (i < 0) return; const A = o.geometry.attributes.position, S = new Set(o.geometry.index.array); let y = 0, n = 0, z = 9; for (const k of S) { y += A.getY(k); n++; z = Math.min(z, A.getZ(k)); } q = V(0, y / n, z).applyMatrix4(o.skeleton.boneInverses[i]); }); if (q && Math.abs(q.y) < .08) this.mL.copy(q); }
+  ukurMulut() { this.mL = V(0, .033, -.09); if (this.nyata) { this.mL.fromArray(this.nyata.bibir); return; } let q = null; const H = this.h.getRawBoneNode('head'); this.vrm.scene.traverse(o => { if (q || !o.isSkinnedMesh || !/FaceMouth/.test([].concat(o.material)[0].name)) return; const i = o.skeleton.bones.indexOf(H); if (i < 0) return; const A = o.geometry.attributes.position, S = new Set(o.geometry.index.array); let y = 0, n = 0, z = 9; for (const k of S) { y += A.getY(k); n++; z = Math.min(z, A.getZ(k)); } q = V(0, y / n, z).applyMatrix4(o.skeleton.boneInverses[i]); }); if (q && Math.abs(q.y) < .08) this.mL.copy(q); }
   binaJam(no) {
+    if (this.nyata) { const [d, cy, cz, ry, rz] = this.nyata.jam, g = this.jamBaru(no, ry + .001, rz + .001); g.position.set(-d, cy, cz); this.h.getRawBoneNode('leftHand').add(g); this.jamT = g; return; }
     const H = this.h.getRawBoneNode('leftHand'), Lw = this.h.getRawBoneNode('leftLowerArm'), kulit = [], kain = []; let hx = null, sk = null, iH = -1; this.vrm.scene.traverse(o => { if (!o.isSkinnedMesh) return; const nm = [].concat(o.material)[0].name, i = o.skeleton.bones.indexOf(H); if (i < 0 || !/Body|Tops|Onepiece/.test(nm) || /Telekung|Tudung/.test(nm)) return; if (!hx) { hx = V().setFromMatrixPosition(o.skeleton.boneInverses[i].clone().invert()); sk = o.skeleton; iH = i; } const A = o.geometry.attributes.position, s = Math.sign(hx.x), L = /Body/.test(nm) ? kulit : kain, dah = new Set(); for (const k of o.geometry.index.array) { if (dah.has(k)) continue; dah.add(k); const d = (A.getX(k) - hx.x) * s; if (d > -.08 && d < .06) L.push([d, A.getY(k) - hx.y, A.getZ(k) - hx.z]); } }); if (!hx) return;
     const jalur = (L, d, w = .013) => { const q = L.filter(v => Math.abs(v[0] - d) < w); if (q.length < 4) return null; const y = q.map(v => v[1]), z = q.map(v => v[2]); return [Math.min(...y), Math.max(...y), Math.min(...z), Math.max(...z)]; }, hujung = Math.max(-1, ...kain.map(v => v[0])); let d, B; if (hujung < -.03) { d = -.022; B = jalur(kulit, d); } else if (hujung < .012) { d = Math.max(.012, hujung + .014); B = jalur(kulit, d, .016); if (B) B[2] = Math.max(B[2], -.032); } else { let best = 9; for (const e of [-.05, -.04, -.03, -.02, -.01]) { const q = jalur(kain, e, .02); if (q) { q[0] -= .003; q[1] += .004; q[2] -= .003; q[3] += .003; const u = q[1] - q[0] + q[3] - q[2]; if (u < best) { best = u; d = e; B = q; } } } } if (!B) return;
-    const [w1, w2] = TALI[(no ?? noJam++) % TALI.length], sx = Math.sign(hx.x), k = 1 / this.skala, cy = (B[0] + B[1]) / 2, cz = (B[2] + B[3]) / 2, ry = (B[1] - B[0]) / 2 + .0018, rz = (B[3] - B[2]) / 2 + .0018, n = 40, lb = .0085 * k, tb = .0032 * k, P = [], I = []; for (let i = 0; i <= n; i++) { const a = i / n * Math.PI * 2, c = Math.cos(a), s = Math.sin(a); for (const [r, x] of [[0, -lb], [tb, -lb * .86], [tb, lb * .86], [0, lb]]) P.push(x, c * (ry + r), s * (rz + r)); if (i < n) for (let j = 0; j < 3; j++) { const a0 = i * 4 + j, b0 = a0 + 4; I.push(a0, a0 + 1, b0, b0, a0 + 1, b0 + 1); } }
-    const G = new T.BufferGeometry(); G.setAttribute('position', new T.Float32BufferAttribute(P, 3)); G.setIndex(I); G.computeVertexNormals(); const g = new T.Group(), mt = toonB({ color: w1, side: T.DoubleSide }), me = toonB({ color: w2 }), R = .0175 * k, tg = .0062 * k, y = ry + tb * .4; g.add(new T.Mesh(G, mt)); const c = new T.Mesh(new T.CylinderGeometry(R, R * 1.06, tg, 28), me), m = new T.Mesh(new T.CircleGeometry(R * .86, 28), new T.MeshBasicMaterial({ map: mukaJam() })), t = new T.Mesh(new T.CylinderGeometry(R * .16, R * .16, R * .3, 10), me); c.position.y = y + tg / 2; m.rotation.x = -Math.PI / 2; m.position.y = y + tg * 1.04; t.rotation.x = Math.PI / 2; t.position.set(0, y + tg * .5, R * 1.12); g.add(c, m, t); for (const x of g.children) x.castShadow = true;
+    const sx = Math.sign(hx.x), cy = (B[0] + B[1]) / 2, cz = (B[2] + B[3]) / 2, g = this.jamBaru(no, (B[1] - B[0]) / 2 + .0018, (B[3] - B[2]) / 2 + .0018);
     const tl = d > 0 ? H : Lw, iv = sk.boneInverses[sk.bones.indexOf(tl)]; if (!iv) return; g.position.set(hx.x + d * sx, hx.y + cy, hx.z + cz).applyMatrix4(iv); g.quaternion.setFromRotationMatrix(new T.Matrix4().extractRotation(iv)); tl.add(g); this.jamT = g;
   }
-  kasut(ada) { for (const [o] of this.kasutM) o.visible = ada; }
-  get bolehTanggal() { return !!(this.ada.Tudung || this.kopiah); }
-  pakai(k) { this.kepalaKini = k; const a = this.ada; if (a.Tudung) { this.uBahu.value = k === 'telekung' ? .34 : k === 'tudung' ? .2 : 0; a.Tudung.visible = k === 'tudung'; a.Telekung && (a.Telekung.visible = k === 'telekung'); a.Rambut && (a.Rambut.visible = k === 'rambut'); if (a.Abaya) a.Abaya.visible = k === 'tudung'; if (a.Pelitup) a.Pelitup.visible = k === 'tudung' && !this.minum; } if (this.kopiah) { this.kopiah.visible = k !== 'rambut'; if (a.Kopiah && a.Rambut) a.Rambut.visible = k === 'rambut'; if (a.Pelitup) a.Pelitup.visible = k !== 'rambut' && !this.minum; this.uKopiah.value = k === 'rambut' ? 0 : 1; if (a.Bisht) a.Bisht.visible = k !== 'rambut'; } }
+  jamBaru(no, ry, rz) {
+    const [w1, w2] = TALI[(no ?? noJam++) % TALI.length], k = 1 / this.skala, n = 40, lb = .0085 * k, tb = .0032 * k, P = [], I = []; for (let i = 0; i <= n; i++) { const a = i / n * Math.PI * 2, c = Math.cos(a), s = Math.sin(a); for (const [r, x] of [[0, -lb], [tb, -lb * .86], [tb, lb * .86], [0, lb]]) P.push(x, c * (ry + r), s * (rz + r)); if (i < n) for (let j = 0; j < 3; j++) { const a0 = i * 4 + j, b0 = a0 + 4; I.push(a0, a0 + 1, b0, b0, a0 + 1, b0 + 1); } }
+    const G = new T.BufferGeometry(); G.setAttribute('position', new T.Float32BufferAttribute(P, 3)); G.setIndex(I); G.computeVertexNormals(); const g = new T.Group(), mt = toonB({ color: w1, side: T.DoubleSide }), me = toonB({ color: w2 }), R = .0175 * k, tg = .0062 * k, y = ry + tb * .4; g.add(new T.Mesh(G, mt)); const c = new T.Mesh(new T.CylinderGeometry(R, R * 1.06, tg, 28), me), m = new T.Mesh(new T.CircleGeometry(R * .86, 28), new T.MeshBasicMaterial({ map: mukaJam() })), t = new T.Mesh(new T.CylinderGeometry(R * .16, R * .16, R * .3, 10), me); c.position.y = y + tg / 2; m.rotation.x = -Math.PI / 2; m.position.y = y + tg * 1.04; t.rotation.x = Math.PI / 2; t.position.set(0, y + tg * .5, R * 1.12); g.add(c, m, t); for (const x of g.children) x.castShadow = true; return g;
+  }
+  // tanpa kasut: watak sebenar berstoking (bahan kasut ditukar), watak lama kasut disembunyikan
+  kasut(ada) { for (const [o] of this.kasutM) { if (!this.nyata) { o.visible = ada; continue; } o.userData.asal ??= o.material; if (!ada) o.userData.stk ??= this._stokin(new T.MeshStandardMaterial({ color: new T.Color(...o.userData.stokin), roughness: .95 })); o.material = ada ? o.userData.asal : o.userData.stk; } }
+  get bolehTanggal() { return !!(this.ada.Tudung || this.adaTudung || this.kopiah); }
+  pakai(k) { this.kepalaKini = k; if (this.nyata) { for (const [o, L] of this.bahagian) o.visible = L.includes(k) && !(o.name === 'Pelitup' && this.minum); if (this.uKopiah) this.uKopiah.value = k === 'rambut' ? 0 : 1; return; } const a = this.ada; if (a.Tudung) { this.uBahu.value = k === 'telekung' ? .34 : k === 'tudung' ? .2 : 0; a.Tudung.visible = k === 'tudung'; a.Telekung && (a.Telekung.visible = k === 'telekung'); a.Rambut && (a.Rambut.visible = k === 'rambut'); if (a.Abaya) a.Abaya.visible = k === 'tudung'; if (a.Pelitup) a.Pelitup.visible = k === 'tudung' && !this.minum; } if (this.kopiah) { this.kopiah.visible = k !== 'rambut'; if (a.Kopiah && a.Rambut) a.Rambut.visible = k === 'rambut'; if (a.Pelitup) a.Pelitup.visible = k !== 'rambut' && !this.minum; this.uKopiah.value = k === 'rambut' ? 0 : 1; if (a.Bisht) a.Bisht.visible = k !== 'rambut'; } }
   // kopiah: ukur kepala dan rambut sebenar, rambut di bawah kopiah dipotong supaya duduk kemas
-  set suap(v) { this.minum = v; if (this.ada.Pelitup) this.ada.Pelitup.visible = this.kepalaKini !== 'rambut' && this.kepalaKini !== 'telekung' && !v; } // pelitup muka dibuka masa makan minum
+  set suap(v) { this.minum = v; if (this.nyata) return this.pakai(this.kepalaKini); if (this.ada.Pelitup) this.ada.Pelitup.visible = this.kepalaKini !== 'rambut' && this.kepalaKini !== 'telekung' && !v; } // pelitup muka dibuka masa makan minum
   binaKopiah(warna) {
     const hd = this.h.getRawBoneNode('head'), s = this.skala, p = V(), P = []; this.vrm.scene.updateWorldMatrix(true, true); const H = hd.getWorldPosition(V()); this.vrm.scene.traverse(o => { if (!o.isMesh || !/HAIR|Hair/.test([].concat(o.material)[0].name)) return; const a = o.geometry.attributes.position, ix = o.geometry.index.array; for (let i = 0; i < ix.length; i++) { p.fromBufferAttribute(a, ix[i]).applyMatrix4(o.matrixWorld).sub(H); if (p.y > .1) P.push([p.x, p.y, p.z]); } });
     const atas = P.map(q => q[1]).sort((a, b) => a - b)[Math.floor(P.length * .985)] || .26, putih = warna === '#ffffff', y0 = atas - (putih ? .092 : .094), cz = P.filter(q => q[1] > y0).reduce((a, q, i, A) => a + q[2] / A.length, 0), jr = P.filter(q => q[1] > y0 - .01 && q[1] < y0 + .02).map(q => Math.hypot(q[0], q[2] - cz)).sort((a, b) => a - b), R = .104;
@@ -193,7 +220,7 @@ export class Watak {
   // selang: jarak masa antara gerakan (saat). 0 = setiap bingkai; yang jauh atau di luar pandangan dikira lebih jarang (ditetapkan dalam main.js)
   maju(dt) {
     this._ak = (this._ak || 0) + dt; if (this.selang && this._ak < this.selang) return; dt = Math.min(.14, this._ak); this._ak = 0; this._segar = 1;
-    if (this.katil) { const k = this.katil; this.selimutX.value = k.tarik > .55 ? this.selimutX.paksi.value.set(Math.cos(k.yaw), -Math.sin(k.yaw)).dot({ x: k.tidurPada.x, y: k.tidurPada.z }) - .1 + (1 - k.tarik) * 1.4 : 1e6; if (!this.lena && k.tarik < .5) { this.katil = null; this.selimutX.value = 1e6; } const by = this.selimutX.value > 1e5; if (this._by !== by) { this._by = by; this.vrm.scene.traverse(o => { if (o.isMesh) o.castShadow = by; }); if (this.jamT) this.jamT.visible = by; } }
+    if (this.katil) { const k = this.katil; this.selimutX.value = k.tarik > .55 ? this.selimutX.paksi.value.set(Math.cos(k.yaw), -Math.sin(k.yaw)).dot({ x: k.tidurPada.x, y: k.tidurPada.z }) - .1 + (1 - k.tarik) * 1.4 : 1e6; if (!this.lena && k.tarik < .5) { this.katil = null; this.selimutX.value = 1e6; } const by = this.selimutX.value > 1e5; if (this._by !== by) { this._by = by; this.kasut(by); this.vrm.scene.traverse(o => { if (o.isMesh) o.castShadow = by; }); if (this.jamT) this.jamT.visible = by; } }
     const k = KLIP[this.klip]; this.t += dt * this.kadar; if (k.ulang) this.t = (this.t % k.lama + k.lama) % k.lama; else this.t = Math.min(this.t, k.lama - .001);
     const f = this.t * 30, i = Math.min(k.n - 1, Math.floor(f)), j = k.ulang ? (i + 1) % k.n : Math.min(k.n - 1, i + 1), s = f - i;
     this.pudar = Math.min(1, this.pudar + dt / this.lamaPudar); const w = this.pudar * this.pudar * (3 - 2 * this.pudar);
@@ -255,7 +282,7 @@ export class Watak {
     this._mulut += (m - this._mulut) * Math.min(1, dt * 18); const oo = this.cakap ? Math.max(0, Math.sin(kedut.value * 4.7)) : 0;
     e.setValue('aa', this._mulut * (1 - oo * .6)); e.setValue('ou', this._mulut * oo * .7);
     for (const x of ['happy', 'relaxed', 'sad', 'angry']) { const v = this._em[x] = (this._em[x] || 0) + ((this.emosi === x ? (x === 'happy' ? 1 : .55) : 0) - (this._em[x] || 0)) * Math.min(1, dt * 5); e.setValue(x, v); }
-    e.setValue('blink', this._em.happy > .5 ? 0 : kl);
+    e.setValue('blink', this._em.happy > .5 && !this.nyata ? 0 : kl);
   }
   buang() { this.akar.removeFromParent(); this.vrm.scene.traverse(o => { if (!o.isMesh) return; if (!dikongsi.has(o.geometry)) o.geometry.dispose(); o.skeleton?.dispose(); for (const m of [].concat(o.material)) m.dispose(); }); }
 }
