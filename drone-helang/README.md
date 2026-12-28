@@ -91,3 +91,6 @@ Setiap drone ada kabin sendiri yang tertutup 360 darjah: `alat/kabin.py` (alat: 
 ## Kawalan
 `src/kawalan.js` membaca papan kekunci, tetikus, sentuhan dan gamepad; `src/letak.js` menguruskan kayu yang muncul di mana jari menyentuh, susunan dan saiz butang sendiri (disimpan mengikut jenis peranti sebagai pecahan skrin) dan penukaran kekunci. Mod Mudah (asal): satu kayu, kiri kanan membelok sambil bergerak. Mod Pro: dua kayu. Tekan lama atau klik kanan pada satu tempat: drone terbang ke situ (`tuju` dalam `src/hudkota.js`).
 Ketajaman: telefon dan tablet tidak turun melebihi `LANTAI` dalam `src/main.js` selagi kesan belum dikurangkan; peranti lemah dikunci pada 30 fps, bukan dikaburkan.
+
+## Bangunan dan tumbuhan
+Muka bangunan (`src/bandar.js`, pelorek `BILIK` dan `MUKA`): bilik di sebalik kaca dikira dengan menjejak sinar ke dinding, siling dan perabot; papan kedai daripada kanvas `tNama`. Birai dan bumbung kaki lima (`rias`) sentiasa ada; balkoni, ambang dan penyaman udara (`kiniDekat`, `butir`) hanya dibina di sekitar kamera. Sel yang pecah dilukis oleh `src/rangka.js` (papak bergerigi, tetulang, tiang, dinding dalam) dan dinding bergerigi `GERIGI`. Semuanya fungsi tentu daripada benih, jadi video tetap boleh diulang tepat. Rumput dan bunga: `src/rumput.js`, sekitar kamera sahaja.
