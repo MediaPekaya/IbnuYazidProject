@@ -116,5 +116,5 @@ html:not(.sentuh) #tetapan{max-height:calc(100vh - 230px*var(--u,1))}html:not(.s
 html:not(.sentuh):has(#tempat:not([hidden])) #kunci{visibility:hidden}
 .pendek.sentuh body.khas #beritaK{display:none}
 .pendek.sentuh body.khas #bIkut{display:none}
-
-#namaP{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:1}#namaP[hidden]{display:none}#namaP button{position:absolute;left:0;top:0;pointer-events:auto;padding:4px 10px;border-radius:7px;background:rgba(12,14,18,.72);color:#fff;font:500 13px Saira;letter-spacing:.04em;white-space:nowrap;border:1px solid rgba(226,179,111,.55)}#namaP button:hover{background:var(--e);color:#17130c}
+/* di pulau (pilih drone atau jalan kaki): sembunyikan alat terbang supaya pemandangan bersih */
+body.pulau #senjata,body.pulau #tele,body.pulau #bMod,body.pulau #bMendarat{display:none}
