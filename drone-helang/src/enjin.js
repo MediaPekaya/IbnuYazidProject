@@ -25,6 +25,10 @@ export const PROFIL = {
   kilat: { kuat: .52, lekas: .45, turbin: { f0: 1350, f1: 4700, nada: [[1, .7], [1.31, .35], [2.02, .3], [.5, .3]], getar: .0015, kuat: .24 }, deru: { bawah: 2600, atas: 45, f0: .22, f1: 1 }, bakar: { kuat: 1.3, nada: 74 }, turbo: { f0: 4200, f1: 9800, kuat: .06, naik: .8, tiup: .4, getar: 0 } },
   // gergasi: pukulan bilah paling dalam, V16 laut dan turbin besar
   garuda: { kuat: .78, lekas: .9, pukul: { f0: 4.6, f1: 7.4, nada: 38, kuat: 1.7, dalam: .5 }, sil: { n: 16, rpm0: 380, rpm1: 1500, tajam: .9, ubah: .28, paip: [[58, 2.5, 1.5], [150, 3, .8]], herot: 2.2, desis: .3, kuat: .8 }, turbin: { f0: 420, f1: 980, nada: [[1, .6], [1.26, .4], [2.5, .15]], getar: .002, kuat: .16 }, deru: { bawah: 480, atas: 25, f0: .25, f1: .6 } },
+  // istana udara: W16 supercar berkembar, empat turbo dan pembakar lanjut
+  mahkota: { kuat: .74, lekas: .6, pukul: { f0: 7, f1: 12, nada: 52, kuat: .7, dalam: .3 }, sil: { n: 16, rpm0: 900, rpm1: 6800, tajam: 1.15, ubah: .1, paip: [[92, 3, 1.5], [310, 4, .9], [880, 3, .4]], herot: 1.9, desis: .2, kuat: .7 }, turbin: { f0: 640, f1: 2300, nada: [[1, .6], [1.5, .35], [2.01, .25]], getar: .0012, kuat: .15 }, deru: { bawah: 1500, atas: 30, f0: .2, f1: .85 }, bakar: { kuat: 1.1, nada: 52 }, turbo: { f0: 2600, f1: 7400, kuat: .09, naik: .6, tiup: .8, getar: 0 } },
+  // kota terapung: gegaran bumi, turbin raksasa dan lima enjin roket
+  nusantara: { kuat: .8, lekas: 1.3, pukul: { f0: 2.6, f1: 4.4, nada: 27, kuat: 1.6, dalam: .6 }, turbin: { f0: 210, f1: 620, nada: [[1, .8], [1.5, .5], [2, .35], [3.02, .2]], getar: .001, kuat: .24 }, deru: { bawah: 700, atas: 18, f0: .35, f1: 1.1 }, bakar: { kuat: 1.7, nada: 34 } },
 };
 export class Enjin {
   constructor(sr, P) { this.sr = sr; this.guna(P); }

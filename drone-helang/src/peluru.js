@@ -1,7 +1,7 @@
 // Peluru berpandu: jatuh sekejap dari badan drone, enjin menyala, kemudian memburu sasaran. Keadaan dalam K.peluru supaya video boleh dijana semula.
 import * as T from 'three'; import { PB, rawak } from './bandar.js'; import { zarah, Z } from './zarah.js'; import { diJalan, kena } from './hidup.js';
 const YB = PB.y, NYALA = .24 /* saat jatuh bebas sebelum enjin menyala */, hyp = Math.hypot, o3 = [0, 0, 0], H60 = 1 / 60;
-export const jejariLetup = M => Math.min(28, Math.max(5.5, 9 * Math.sqrt(M.saiz))), saizPeluru = M => Math.min(2.6, Math.max(.16, .52 * M.saiz ** .75)) /* panjang, meter */;
+export const jejariLetup = M => Math.min(M.saiz > 20 ? 44 : 28, Math.max(5.5, 9 * Math.sqrt(M.saiz))), saizPeluru = M => M.saiz > 20 ? M.rak[3] : Math.min(2.6, Math.max(.16, .52 * M.saiz ** .75)) /* panjang, meter */;
 // kedudukan sasaran sekarang; null = sudah hilang
 export function sasaran(K, s, o) { if (!s) return null; if (s.j === 'titik') { o.set(s.x, s.y, s.z); return o; } if (s.j === 'kereta') { const k = K.kr; if (!k.h[s.q]) return null; diJalan(k.i[s.q], k.j[s.q], k.d[s.q], k.k[s.q], k.s[s.q], o3); return o.set(o3[0], YB + .8, o3[1]); } if (s.j === 'dino') { const d = K.dino[s.q]; return d && d.f !== 'mati' ? o.set(d.x, (d.y || YB) + d.tinggi * .55, d.z) : null; } if (s.j === 'haiwan') { const d = K.laut && K.laut[s.q]; return d ? o.set(d.x, d.y, d.z) : null; } return null; }
 const qR = new T.Quaternion(), vR = new T.Vector3();

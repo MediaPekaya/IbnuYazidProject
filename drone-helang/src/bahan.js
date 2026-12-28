@@ -14,7 +14,7 @@ export const WARNA = {
   led: ['#ffb45e', '#ffffff', '#5fd0ff', '#2f6bff', '#4dff9a', '#ff4d5e', '#ff5ad1', '#b07bff'],
 };
 export const sahWarna = c => typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c);
-const TANPA_AO = new Set(['LEDPusar', 'Bara', 'Mutiara', 'LED', 'LEDMerah', 'Lampu', 'Kaca', 'Tulisan', 'TulisanPutih']);
+const TANPA_AO = new Set(['Tingkap', 'Permata', 'Air', 'LEDPusar', 'Bara', 'Mutiara', 'LED', 'LEDMerah', 'Lampu', 'Kaca', 'Tulisan', 'TulisanPutih']);
 const aoTampal = m => {
   m.vertexColors = true; m.customProgramCacheKey = () => 'ao-helang';
   m.onBeforeCompile = s => {
@@ -53,6 +53,7 @@ export function buatBahan(tx, { ringan = false } = {}) {
     LED: S({ color: '#000', emissive: '#ffb45e', emissiveIntensity: 5 }), Bara: S({ color: '#140a06', emissive: '#ff6a1e', emissiveIntensity: .5, side: T.DoubleSide }), LEDPusar: S({ color: '#000', emissive: '#ffb45e', emissiveIntensity: 6 }), LEDMerah: S({ color: '#200', emissive: '#ff1608', emissiveIntensity: 5 }), Lampu: S({ color: '#222', emissive: '#fff3df', emissiveIntensity: 3 }),
     Tulisan: S({ metalness: 1, roughness: .28, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), TulisanPutih: S({ color: '#c9c9c9', roughness: .6, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
     Mutiara: K({ color: '#e4e1da', metalness: .04, roughness: .34, normalMap: ulang(tx.halus_n, .1), normalScale: v2(.05), ...lapis(.7, .1) }), Merah: S({ color: '#c4170f', roughness: .3 }), Kuning: S({ color: '#e8a512', roughness: .4 }),
+    Nila: K({ color: '#050f3c', metalness: .5, roughness: .24, normalMap: ulang(tx.halus_n, .3), normalScale: v2(.06), ...lapis(1, .05) }), Permata: P({ color: '#0a2cc4', metalness: .35, roughness: .04, clearcoat: 1, clearcoatRoughness: 0, emissive: '#0030d8', emissiveIntensity: .5, flatShading: false }), Tingkap: S({ color: '#3a2a16', roughness: .3, emissive: '#ffb45a', emissiveIntensity: 1.1 }), Hijau: S({ color: '#1f5a18', roughness: .85, normalMap: ulang(tx.halus_n, 2), normalScale: v2(.8) }), Air: K({ color: '#0a7f92', metalness: .1, roughness: .05, emissive: '#04525e', emissiveIntensity: .35, ...lapis(1, .02) }),
     Kulit: S({ color: '#1d1b1b', roughness: .62, normalMap: ulang(tx.halus_n, .25), normalScale: v2(.7) }),
   };
   for (const [n, m] of Object.entries(B)) { m.name = n; if (!TANPA_AO.has(n)) aoTampal(m); }
