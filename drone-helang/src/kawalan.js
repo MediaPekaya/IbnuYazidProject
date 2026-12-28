@@ -1,4 +1,5 @@
 // Papan kekunci, tetikus, sentuhan (dua kayu maya) dan gamepad -> satu keadaan kawalan licin.
+const titik = e => window.LYR ? window.LYR.titik(e) : [e.clientX, e.clientY]; // skrin yang diputar: tukar ke koordinat paparan
 export class Kawalan {
   constructor(dom, { aksi = () => {}, aktif = () => true } = {}) {
     this.k = new Set(); this.dom = dom; this.m = { maju: 0, kanan: 0, naik: 0, pusing: 0, gp: 0, gy: 0, zum: 0 }; this.kayu = { kiri: [0, 0], kanan: [0, 0] }; this.seret = [0, 0]; this.jauh = {}; this.zumRoda = 0; this.aktif = aktif;
@@ -6,8 +7,8 @@ export class Kawalan {
     this.turun = e => { if (menulis(e) || !this.aktif() || e.ctrlKey || e.metaKey || e.altKey) return; if (/^(Arrow|Space|Key[WASDQEZXRFVGLHTCB]|Digit[1-5]|Shift|Control)/.test(e.code)) e.preventDefault(); if (!e.repeat) { const a = { KeyR: 'rakam', KeyF: 'gambar', KeyV: 'pandangan', KeyH: 'pulang', KeyT: 'naikturun', KeyL: 'lampu', KeyG: 'tengah', KeyC: 'mod', KeyB: 'tunjuk', Digit1: 'p1', Digit2: 'p2', Digit3: 'p3', Digit4: 'p4', Digit5: 'p5' }[e.code]; if (a) aksi(a); } this.k.add(e.code); };
     this.lepas = e => this.k.delete(e.code); this.kosong = () => this.k.clear(); addEventListener('keydown', this.turun); addEventListener('keyup', this.lepas); addEventListener('blur', this.kosong);
     const t = new Map(); this.tuding = t; let jarakCubit = 0;
-    this.pd = e => { if (e.target !== dom || !this.aktif()) return; dom.setPointerCapture && dom.setPointerCapture(e.pointerId); t.set(e.pointerId, [e.clientX, e.clientY]); };
-    this.pm = e => { const a = t.get(e.pointerId); if (!a) return; if (t.size === 1) { this.seret[0] += e.clientX - a[0]; this.seret[1] += e.clientY - a[1]; } a[0] = e.clientX; a[1] = e.clientY; if (t.size === 2) { const [p, q] = [...t.values()], d = Math.hypot(p[0] - q[0], p[1] - q[1]); if (jarakCubit) this.zumRoda += Math.log(d / jarakCubit); jarakCubit = d; } };
+    this.pd = e => { if (e.target !== dom || !this.aktif()) return; dom.setPointerCapture && dom.setPointerCapture(e.pointerId); t.set(e.pointerId, titik(e)); };
+    this.pm = e => { const a = t.get(e.pointerId); if (!a) return; const [x, y] = titik(e); if (t.size === 1) { this.seret[0] += x - a[0]; this.seret[1] += y - a[1]; } a[0] = x; a[1] = y; if (t.size === 2) { const [p, q] = [...t.values()], d = Math.hypot(p[0] - q[0], p[1] - q[1]); if (jarakCubit) this.zumRoda += Math.log(d / jarakCubit); jarakCubit = d; } };
     this.pu = e => { t.delete(e.pointerId); jarakCubit = 0; }; this.rd = e => { if (!this.aktif()) return; e.preventDefault(); this.zumRoda -= Math.max(-60, Math.min(60, e.deltaY)) * .0016; };
     dom.addEventListener('pointerdown', this.pd); addEventListener('pointermove', this.pm); addEventListener('pointerup', this.pu); addEventListener('pointercancel', this.pu); dom.addEventListener('wheel', this.rd, { passive: false }); dom.addEventListener('contextmenu', e => e.preventDefault());
   }

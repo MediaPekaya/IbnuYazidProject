@@ -1,7 +1,7 @@
 // Pasang HELANG X sebagai aplikasi: Windows, Mac, Chromebook, iPad, iPhone, tablet dan telefon Android.
 export const APK = 'https://mediapekaya.github.io/IbnuYazidProject/helang-x/HelangX.apk';
 const ua = navigator.userAgent, ipad = /iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1), ios = ipad || /iPhone|iPod/.test(ua);
-export const dalamApk = !!window.HelangApk, sudahPasang = () => dalamApk || navigator.standalone === true || ['standalone', 'fullscreen', 'minimal-ui'].some(m => matchMedia(`(display-mode: ${m})`).matches);
+export const dalamApk = !!window.HelangApk, sudahPasang = () => dalamApk || window.LYR.apl || ['standalone', 'minimal-ui'].some(m => matchMedia(`(display-mode: ${m})`).matches);
 const peranti = ios ? (ipad ? 'ipad' : 'iphone') : /Android/.test(ua) ? 'android' : /CrOS/.test(ua) ? 'windows' : /Macintosh/.test(ua) ? 'mac' : 'windows';
 let minta = null; addEventListener('beforeinstallprompt', e => { e.preventDefault(); minta = e; dispatchEvent(new Event('helang-pasang')); }); addEventListener('appinstalled', () => { minta = null; dispatchEvent(new Event('helang-pasang')); });
 const KAD = {

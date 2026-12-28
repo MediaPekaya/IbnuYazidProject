@@ -1,8 +1,8 @@
-<!DOCTYPE html><html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Contoh bandar dengan HELANG X</title><style>html,body{margin:0;height:100%;overflow:hidden;background:#9db8cf}canvas{display:block;width:100%;height:100%}</style>
+<!DOCTYPE html><html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Contoh bandar dengan drone</title><style>html,body{margin:0;height:100%;overflow:hidden;background:#9db8cf}canvas{display:block;width:100%;height:100%}</style>
 <script type="importmap">{"imports":{"three":"./three.module.js"}}</script></head><body><script type="module">
 // Contoh ringkas: sebuah bandar three.js biasa + drone HELANG X
 import * as THREE from 'three';
-import { pasangDrone } from '../sdk.js';
+import { pasangDrone, pasangArmada } from '../sdk.js';
 const Q = new URLSearchParams(location.search), renderer = new THREE.WebGLRenderer({ antialias: true }); renderer.setPixelRatio(Math.min(2, devicePixelRatio)); renderer.setSize(innerWidth, innerHeight); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.shadowMap.enabled = true; document.body.append(renderer.domElement);
 const scene = new THREE.Scene(); scene.background = new THREE.Color('#a9c4da'); scene.fog = new THREE.Fog('#a9c4da', 120, 600); const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, .1, 1500); camera.position.set(6, 4, 9); camera.lookAt(0, 1, 0);
 scene.add(new THREE.HemisphereLight('#dfeeff', '#6b6255', 1.4)); const sun = new THREE.DirectionalLight('#fff0d8', 3); sun.position.set(60, 90, 40); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -60, right: 60, top: 60, bottom: -60, far: 260 }); scene.add(sun);
@@ -11,7 +11,11 @@ const c = document.createElement('canvas'); c.width = 64; c.height = 128; const 
 for (let i = -7; i <= 7; i++) for (let j = -7; j <= 7; j++) { if (Math.abs(i) < 1 && Math.abs(j) < 2) continue; const h = 12 + ((i * 73 + j * 151) % 37 + 37) % 37 * 1.5, w = 16, m = new THREE.Mesh(kotak, new THREE.MeshStandardMaterial({ map: t, roughness: .6, color: new THREE.Color().setHSL(.08 + ((i + j) % 3) * .03, .12, .8) })); m.position.set(i * 26, 0, j * 26); m.scale.set(w, h, w); m.castShadow = m.receiveShadow = true; scene.add(m); bangunan.push([i * 26, j * 26, w / 2, h]); }
 // supaya drone tidak menembusi bangunan
 const langgar = (p, r, keluar) => { let kena = false; for (const [bx, bz, s, h] of bangunan) { const dx = p.x - bx, dz = p.z - bz, R = s + r; if (p.y < h + r && Math.abs(dx) < R && Math.abs(dz) < R) { const a = R - Math.abs(dx), b = R - Math.abs(dz), c = h + r - p.y; if (c < a && c < b) keluar.y += c; else if (a < b) keluar.x += Math.sign(dx) * a; else keluar.z += Math.sign(dz) * b; kena = true; } } return kena; };
-const drone = await pasangDrone({ THREE, scene, renderer, camera, kunci: Q.get('kunci') || '', model: Q.get('drone') || 'helang', pos: [0, 0, 0], aras: () => 0, langgar });
+const kongsi = { THREE, scene, renderer, camera, aras: () => 0, langgar };
+// ?enam: enam tiang, satu tiang satu drone. API key diisi sendiri dalam kod bandar, jangan letak dalam alamat.
+const enam = (Q.get('enam') || '').split(',').filter(Boolean); let armada, drone;
+if (enam.length) { armada = await pasangArmada({ ...kongsi, drone: enam.map((k, i) => { const x = (i % 3 - 1) * 9, z = i < 3 ? 0 : -12, tiang = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.5, 5, 40).translate(0, 2.5, 0), new THREE.MeshStandardMaterial({ color: '#c9ccd0', roughness: .4 })); tiang.position.set(x, 0, z); tiang.castShadow = tiang.receiveShadow = true; scene.add(tiang); return { url: new URL(`../${k}`, location.href).href, pos: [x, 5, z] }; }) }); drone = armada.drone[0]; camera.position.set(0, 11, 20); camera.lookAt(0, 5, -4); }
+else drone = armada = await pasangDrone({ ...kongsi, model: Q.get('drone') || 'helang', pos: [0, 0, 0] });
 addEventListener('resize', () => { if (drone.rk) return; renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
-const jam = new THREE.Clock(), gelung = () => { const dt = drone.dt(jam.getDelta()); drone.lukis(() => renderer.render(scene, camera)); }; if (!Q.has('uji')) renderer.setAnimationLoop(gelung); window.B = { drone, gelung, renderer, scene, camera }; window.SEDIA = true;
+const jam = new THREE.Clock(), gelung = () => { const dt = armada.dt(jam.getDelta()); armada.lukis(() => renderer.render(scene, camera)); }; if (!Q.has('uji')) renderer.setAnimationLoop(gelung); window.B = { drone, armada, gelung, renderer, scene, camera }; window.SEDIA = true;
 </script></body></html>

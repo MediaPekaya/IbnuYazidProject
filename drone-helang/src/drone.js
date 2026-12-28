@@ -4,8 +4,8 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MODEL } from './model.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 const pemuat = () => { const l = new GLTFLoader(); l.setMeshoptDecoder(MeshoptDecoder); l.setCrossOrigin('anonymous'); return l; };
-const pasang = (akar, B, bayang = true) => akar.traverse(o => { if (o.isMesh) { const n = (o.material.name || '').replace(/^_/, ''); if (B[n]) o.material = B[n]; o.castShadow = bayang && !['Kaca', 'Tulisan', 'TulisanPutih', 'LED'].includes(n); o.receiveShadow = bayang; } });
-export const VA = '?5'; // pemisah cache lama; aset baharu diurus oleh sw.js dan terbit.sh
+const pasang = (akar, B, bayang = true) => akar.traverse(o => { if (o.isMesh) { const n = (o.material.name || '').replace(/^_/, ''); if (B[n]) o.material = B[n]; o.castShadow = bayang && !['Kaca', 'Tulisan', 'TulisanPutih', 'LED', 'LEDPusar', 'Bara'].includes(n); o.receiveShadow = bayang; } });
+export const VA = '?6'; // pemisah cache lama; aset baharu diurus oleh sw.js dan terbit.sh
 const GERAK = /^(GimbalYaw|GimbalRoll|Kamera|Kipas_\w+|PintuKa|PintuKi)$/;
 const satu = new T.RingGeometry(.086, 1, 72, 1).rotateX(-Math.PI / 2);
 // Cantum semua jejaring yang berkongsi bahan dan bergerak bersama: 86 lukisan jadi lebih kurang 30. Asalnya disimpan untuk Studio (buka bahagian).
@@ -23,6 +23,11 @@ const cakera = () => new T.ShaderMaterial({ transparent: true, depthWrite: false
   fragmentShader: `varying vec2 q; uniform float p, a; uniform vec3 c, s; void main(){ float r = length(q); if (r > 1. || r < .1) discard; float t = atan(q.y, q.x) - p;
     float b = pow(abs(cos(t)), 3.) * .55 + pow(abs(cos(t * 1. + .9)), 14.) * .35; float k = mix(.42, .16, r) * smoothstep(.1, .2, r) * smoothstep(1., .985, r);
     float h = smoothstep(.905, .925, r); vec3 w = mix(vec3(.018), c * .5, h) * s; gl_FragColor = vec4(w, a * k * (.30 + b) * mix(1., 1.5, h)); }` });
+// api pembakar lanjut: tiga lapis kon cahaya bertambah (additive) dengan berlian kejutan
+const apiEkzos = ([x, y, z, R]) => { const g = new T.CylinderGeometry(1, .22, 1, 40, 24, true).translate(0, -.5, 0).rotateX(-Math.PI / 2), m = new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending, uniforms: { a: { value: 0 }, t: { value: 0 } },
+  vertexShader: 'varying float s; varying vec3 n, v; uniform float t, a; void main(){ s = position.z; vec3 q = position; q.xy *= 1. + .06 * sin(s * 40. - t * 90.) * s; n = normalize(normalMatrix * vec3(normal.xy, 0.)); vec4 p = modelViewMatrix * vec4(q, 1.); v = normalize(-p.xyz); gl_Position = projectionMatrix * p; }',
+  fragmentShader: 'varying float s; varying vec3 n, v; uniform float a, t; void main(){ float r = pow(abs(dot(normalize(n), normalize(v))), 1.6), k = pow(1. - clamp(s, 0., 1.), 1.7), b = .55 + .75 * pow(.5 + .5 * cos(s * 34.), 6.); vec3 c = mix(vec3(.35, .55, 1.6), vec3(2.6, .85, .22), smoothstep(.02, .55, s)); gl_FragColor = vec4(c * k * b * r * a * (1. + .12 * sin(t * 71.)), 1.); }' });
+  const G = new T.Group(); G.position.set(x, y, z); G.visible = false; for (const [w, l] of [[1, 1], [.62, .72], [.34, .5]]) { const o = new T.Mesh(g, m); o.scale.set(R * w, R * w, l); o.renderOrder = 4; o.frustumCulled = false; G.add(o); } G.userData.m = m; return G; };
 export class Drone {
   static async muat(asas, B, { ringan = false, proksi = false, model = 'helang' } = {}) { const M = MODEL[model], F = M.fail, l = pemuat(), [g, b] = await Promise.all([l.loadAsync(`${asas}aset/${F}${ringan ? '-ringan' : ''}.glb${VA}`), proksi ? l.loadAsync(`${asas}aset/${F}-bayang.glb${VA}`) : null]); return new Drone(g.scene, B, b && b.scene, M); }
   constructor(akar, B, by, M = MODEL.helang) {
@@ -33,6 +38,7 @@ export class Drone {
       this.kipas.push({ o, d, h, tolak: k === 'T', bilah: o.children.filter(m => /bilah|hujung/.test(m.name)), arah: u.arah || (k === 'HKa' || k === 'BKi' ? 1 : -1), a: [.4, 2.7, 1.2, 2][i % 4] + (i >> 2) }); });
     // lampu suluh bawah dan titik lampu navigasi
     this.lampu = new T.SpotLight('#fff1dc', 0, 60, .5, .6, 1.6); this.lampu.position.set(0, M.gimbal[1] * .8, M.gimbal[2] * .4 - .02 * M.saiz); this.lampu.target.position.set(0, -1, -.5); this.badan.add(this.lampu, this.lampu.target);
+    if (M.api) { this.api = apiEkzos(M.api); this.badan.add(this.api); }
     this.laju = 0; this.masa = 0; this.cantum = cantum(akar, { bayang: !by }); this.cantum.urai(false);
     // bayang guna bentuk ringkas (15 ribu segi tiga), kelihatan hanya semasa peta bayang dilukis
     this.proksi = []; if (by) { by.traverse(o => { if (o.isMesh) o.castShadow = true; }); const c = cantum(by, { bahan: new T.MeshBasicMaterial() }); for (const o of c.hasil) { const t = o.parent === by ? akar : n(o.parent.name); t.add(o); o.visible = false; this.proksi.push(o); } }
@@ -40,14 +46,14 @@ export class Drone {
   }
   urai(b) { this.studio = b; this.cantum.urai(b); }
   bayangProksi(b) { if (this.studio) return; for (const o of this.proksi) o.visible = b && !(o.userData.bilah && this.laju > .4); }
-  buang() { this.g.removeFromParent(); this.g.traverse(o => { if (o.isMesh && o.geometry !== satu) o.geometry.dispose(); }); for (const k of this.kipas) k.d.material.dispose(); }
-  // laju 0..1, tolak = kipas tolak (VTOL), gimbal dalam radian relatif badan
+  buang() { this.g.removeFromParent(); this.g.traverse(o => { if (o.isMesh && o.geometry !== satu) o.geometry.dispose(); }); for (const k of this.kipas) k.d.material.dispose(); if (this.api) this.api.userData.m.dispose(); }
+  // laju 0..1, tolak = kipas tolak (VTOL); lebih daripada 1 = pembakar lanjut (0..1 di atas 1), gimbal dalam radian relatif badan
   gerak(dt, { laju = this.laju, gy = 0, gp = 0, gr = 0, lampu = false, malam = 0, masa, tolak = 0 } = {}) {
-    this.laju = laju; this.masa = masa ?? this.masa + dt; this.lajuT = tolak;
+    this.laju = laju; this.masa = masa ?? this.masa + dt; this.lajuT = tolak; const bakar = Math.max(0, tolak - 1); tolak = Math.min(.95, tolak); this.B.uPusar.value = this.masa; if (this.api) { this.B.Bara.emissiveIntensity = .3 + laju * 1.5 + tolak * 3 + bakar * 16; const u = this.api.userData.m.uniforms; u.a.value = tolak > .3 ? .12 + bakar * 1.5 : 0; u.t.value = this.masa; this.api.visible = u.a.value > .01; this.api.scale.set(1, 1, .16 + bakar * 1.05); }
     const angkat = this.M.sayap ? 1 - T.MathUtils.smoothstep(tolak, .8, .95) : 1; // sayap tetap: kipas angkat berhenti bila sayap sudah menampung badan
     for (const k of this.kipas) { const l = k.tolak ? tolak : laju * angkat, kabur = T.MathUtils.smoothstep(l, .16, .42), w = l * 190; k.a += k.arah * w * dt; k.o.rotation.y = k.a % 6.283185; k.h.position.copy(k.o.position); for (const b of k.bilah) b.visible = kabur < .98; k.d.visible = kabur > .02; const u = k.d.material.uniforms; u.a.value = kabur * 1.9; u.p.value = this.masa * k.arah * -7.3 + k.a * .013; u.c.value.copy(this.B.Emas.color); u.s.value.setScalar(1 + (1 - malam) * 4); }
     this.gimbalYaw.rotation.y = gy; this.gimbalRoll.rotation.z = gr; this.kameraNod.rotation.x = gp;
-    const t = this.masa % 1.4, s = laju > .05 ? (t < .07 || (t > .16 && t < .23) ? 26 : .6) : 1.2 + Math.sin(this.masa * 2) * .8; this.B.LEDMerah.emissiveIntensity = s; this.B.LED.emissiveIntensity = laju > .05 ? 5 : 2.6 + Math.sin(this.masa * 1.8) * 1.6;
+    const t = this.masa % 1.4, s = laju > .05 ? (t < .07 || (t > .16 && t < .23) ? 26 : .6) : 1.2 + Math.sin(this.masa * 2) * .8; this.B.LEDMerah.emissiveIntensity = s; this.B.LED.emissiveIntensity = laju > .05 ? 5 : 2.6 + Math.sin(this.masa * 1.8) * 1.6; this.B.LEDPusar.emissiveIntensity = laju > .05 ? 7 : 3;
     this.lampu.intensity = lampu ? 90 : 0; this.B.Lampu.emissiveIntensity = lampu ? 26 : .4;
   }
 }

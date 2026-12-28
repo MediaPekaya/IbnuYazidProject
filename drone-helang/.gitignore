@@ -3,3 +3,16 @@ alat/_binaan
 __pycache__
 .firebase
 *.log
+# dijana oleh alat/laman.mjs semasa terbit
+/helang/
+/pipit/
+/layang/
+/rajawali/
+/enggang/
+/camar/
+/kelip/
+/tebuan/
+/purnama/
+/cakera/
+/kilat/
+/garuda/

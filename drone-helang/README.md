@@ -5,12 +5,16 @@ Drone 3D sebenar milik Genius Digital: boleh dilihat 360 darjah, diterbangkan da
 | Bahagian | Fail |
 |---|---|
 | Model (ukiran SDF, dipasang dan dipanggang AO dalam Blender) | `alat/sdf.py`, `bentuk.py`, `dok.py`, `bina.py`, `blender.py`, `eksport.sh` → `aset/*.glb` |
-| Armada lima drone lain | `alat/armada/*.py` (satu fail setiap drone, bahagian kongsi `kit.py`), `alat/armada_bina.py`, ukuran sebenar `alat/ukur.py`; sifat terbang, kamera dan spesifikasi `src/model.js` |
+| Armada sebelas drone lain | `alat/armada/*.py` (satu fail setiap drone, bahagian kongsi `kit.py`), `alat/armada_bina.py`, ukuran sebenar `alat/ukur.py`; sifat terbang, kamera dan spesifikasi `src/model.js` |
 | Dunia (pulau, pokok 64 arah, langit HDRI) | `alat/pulau.py`, `impostor.py`, `langit.py`, `bumi.py` → `aset/dunia`, `aset/langit`; `src/dunia.js` |
 | Fizik, kawalan | `src/terbang.js` (langkah tetap 1/120 s), `src/kawalan.js` |
 | Rakaman | `src/rakam.js`, `src/main.js` (`janaVideo`): keadaan drone direkod 120 kali sesaat, kemudian setiap bingkai dilukis semula pada resolusi penuh. Jadi video sentiasa tepat 60 / 120 fps walaupun peranti perlahan |
+| Bunyi enjin | `src/enjin.js` (12 profil disintesis setiap sampel: silinder, gear, turbo, kipas, jet), `src/bunyi.js` |
+| Warna | `src/bahan.js` (`WARNA`), `src/warna.js`: badan, bingkai dan lampu disimpan ikut drone |
+| Skrin melintang dan penuh | `layar.js` (dimuat dalam `<head>`), papan kawalan titik tiga `#papan` dalam `index.html` dan `gaya.css` |
 | Galeri | `src/simpan.js` (IndexedDB + OPFS dalam peranti), `src/galeri.js` |
-| API awan | `src/awan.js`, `firestore.rules`: dokumen `drone/{sha256(API key)}`, arahan, telemetri, media |
+| API awan | `src/awan.js`, `firestore.rules`: dokumen `drone/{sha256(API key)}`, arahan, telemetri, warna, media. Setiap drone ada key sendiri (`src/halapi.js`) |
+| Alamat setiap drone | `alat/laman.mjs` menjana `/<model>/`, `/<model>/sdk.js`, `/<model>/info.json` semasa `terbit.sh` (tidak disimpan dalam git) |
 | SDK bandar | `sdk.js` (`src/sdk.js`, `sdk-inti.js`, `sdk-hud.js`), kawalan jauh `klien.js`, contoh `contoh/` |
 
 ## Armada
@@ -23,12 +27,26 @@ Drone 3D sebenar milik Genius Digital: boleh dilihat 360 darjah, diterbangkan da
 | RAJAWALI | sinema, enam kipas | 1,140 mm |
 | ENGGANG | kargo, lapan kipas berkembar | 1,230 mm |
 | CAMAR | sayap tetap, naik menegak (kipas angkat berhenti bila laju) | sayap 2,426 mm |
+| KELIP | kelip-kelip mikro, paling kecil | 92 mm |
+| TEBUAN | jentera lumba | 404 mm |
+| PURNAMA | bola dalam sangkar | 530 mm |
+| CAKERA | piring terbang UFO | 1,870 mm |
+| KILAT | jet dengan pembakar lanjut, paling laju (612 km/j) | sayap 1,330 mm |
+| GARUDA | gergasi, paling besar | 8,380 mm |
 
-Pilih melalui butang nama drone di atas kanan. Drone dimuat bila dipilih sahaja dan yang lama dibuang daripada memori. API: arahan `drone {nama}`; SDK: `pasangDrone({ model: 'pipit', ... })`. 
+Pilih melalui butang nama drone di atas kanan. Drone dimuat bila dipilih sahaja dan yang lama dibuang daripada memori.
 
-**Rumah (arahan user: setiap drone ada rumah sendiri):** diukir `alat/rumah.py` (HELANG X: `alat/dok.py`), tinggi, lebar dan sudut pintu dalam `dok` di `src/model.js`. PIPIT sarang atas tiang, LAYANG kapsul kubah kaca, RAJAWALI stesen lapan segi berlaci bateri, ENGGANG depoh kargo, CAMAR hangar (pintu depan dan belakang). Pintu tutup sendiri selepas drone pulang dan terbuka sebelum berlepas. `python3 alat/semak_rumah.py` memastikan badan dan kipas muat dengan pintu tertutup. Drone baharu mesti ada rumah baharu.
+**Laju:** mod Sinema, Biasa, Sukan, dan Turbo bagi drone yang mempunyai `turbo` dalam `src/model.js`; laju maksimum dikira oleh `lajuMaks`.
 
-Tambah drone: ukir `alat/armada/<nama>.py`, `python3 alat/armada_bina.py <nama>`, `alat/eksport.sh <nama>`, tambah entri dalam `src/model.js` dan gambar `aset/armada/<nama>.webp`.
+**Bunyi (arahan user: tiada dua drone sama):** setiap drone ada profil sendiri dalam `src/enjin.js`; drone baharu mesti ada profil baharu.
+
+**URL dan API key (arahan user: satu drone satu URL dan satu key):** URL `https://drone-helang-x.web.app/<model>`. Key dijana dalam aplikasi, kekal dalam peranti (`kunci` untuk HELANG X, `kunci_<model>` untuk yang lain; jangan tukar nama itu supaya sambungan sedia ada tidak putus). User mengisi sendiri dalam bandarnya.
+
+SDK: `pasangDrone({ url, kunci, pos, ... })` untuk satu drone, `pasangArmada({ ..., drone: [{ url, kunci, pos }] })` untuk beberapa drone serentak (tekstur, kokpit dan butang dikongsi). Uji di `contoh/?enam=kelip,tebuan,purnama,cakera,kilat,garuda`.
+
+**Rumah (arahan user: setiap drone ada rumah sendiri):** diukir `alat/rumah.py` (HELANG X: `alat/dok.py`), tinggi, lebar dan sudut pintu dalam `dok` di `src/model.js`. KELIP bunga berkubah kaca, TEBUAN sarang lebah, PURNAMA bulan yang terbelah, CAKERA pangkalan kubah bertingkap, KILAT hangar jet, GARUDA hangar gergasi, PIPIT sarang atas tiang, LAYANG kapsul kubah kaca, RAJAWALI stesen lapan segi berlaci bateri, ENGGANG depoh kargo, CAMAR hangar (pintu depan dan belakang). Pintu tutup sendiri selepas drone pulang dan terbuka sebelum berlepas. `python3 alat/semak_rumah.py` memastikan badan dan kipas muat dengan pintu tertutup. Drone baharu mesti ada rumah baharu.
+
+Tambah drone: ukir `alat/armada/<nama>.py`, `python3 alat/armada_bina.py <nama>`, `alat/eksport.sh <nama>`, ukir rumah, tambah entri dalam `src/model.js`, profil bunyi dalam `src/enjin.js` dan gambar `aset/armada/<nama>.webp`.
 
 ## Aplikasi
 
@@ -41,12 +59,14 @@ Tambah drone: ukir `alat/armada/<nama>.py`, `python3 alat/armada_bina.py <nama>`
 
 - Semua peranti sentuh guna versi ringan (`ringan` dalam `src/main.js`): model `aset/*-ringan.glb`, bayang ringkas `drone-bayang.glb`, shader bumi dan pokok yang lebih murah. Uji di PC dengan `?ringan`.
 - Pokok, batu dan bumi ada tahap perincian ikut jarak dan yang di luar pandangan tidak dilukis (`tapis` dalam `src/dunia.js`). Semakan mudah: `HLX.r.info.render.triangles` sekitar 0.1 hingga 0.5 juta segi tiga setiap bingkai di telefon.
+- **4K terus (arahan user):** PC melukis 3840 × 2160 sejak dibuka dan rakaman bermula pada 4K 60; telefon dan tablet guna ketajaman penuh skrin sendiri. User tidak perlu menukar apa-apa. Peranti lemah diturunkan sendiri oleh pelaras, kemudian dinaikkan semula.
+- **Sentiasa melintang dan skrin penuh (arahan user):** `layar.js` mengunci orientasi, atau memutar paparan 90 darjah jika pelayar tidak membenarkan (iPhone). Skrin terbang hanya ada dua kayu kawalan, bacaan kecil dan butang titik tiga; semua butang lain dalam papan kawalan. Koordinat sentuhan mesti melalui `LYR.titik` dan `LYR.kotak`, saiz melalui `LYR.w` dan `LYR.h`. Safari iPhone tidak menyokong skrin penuh sebenar melainkan aplikasi dipasang ke Skrin Utama.
 - Kanvas kekal setajam skrin; hanya dunia 3D dilukis pada saiz dalaman lebih kecil dan dibesarkan semula dengan penajam (`src/pos.js`). Pelaras `ukur` dalam `src/main.js` memilih saiz itu mengikut kelajuan peranti (60 fps, atau 30 fps mantap jika peranti lemah).
 - Rakaman dan gambar tidak terjejas: sentiasa dilukis pada resolusi penuh.
 - Bila aset berubah: jana dengan `alat/eksport.sh`, `N` (`sw.js`) dicop sendiri oleh `terbit.sh`.
 
 Bina `npm run bina`, terbitkan `./terbit.sh` (memerlukan `FIREBASE_TOKEN`). `alat/_binaan` tidak disimpan: jana semula dengan `python3 alat/bina.py`, `alat/armada_bina.py` dan `alat/rumah.py`.
 
-Had pelan percuma: gambar dan video sehingga 90 MB dihantar ke awan, 400 MB setiap API key, yang lama dibuang dahulu. Video lebih besar kekal dalam peranti; dari bandar ia dipindah melalui butang Galeri. API key tidak pernah dihantar atau disimpan dalam repo.
+Had pelan percuma: gambar dan video sehingga 90 MB dihantar ke awan, 400 MB untuk HELANG X dan 50 MB untuk setiap drone lain (jumlah di bawah 1 GB percuma Firestore), yang lama dibuang dahulu. Video lebih besar kekal dalam peranti; dari bandar ia dipindah melalui butang Galeri. API key tidak pernah dihantar atau disimpan dalam repo.
 
 Bahan CC0 daripada Poly Haven (langit, tekstur, pokok, batu). Fon Michroma dan Saira (OFL).
