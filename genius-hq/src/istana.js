@@ -1,5 +1,6 @@
 // Perkarangan istana: pagar besi berhujung emas, pintu gerbang utama (kereta) dan gerbang hadapan, taman, air pancut, lampu, arked parkir.
 // Semua bahagian pegun digabung ikut bahan supaya ringan. Tiada permukaan serapat (elak kelip): setiap lapisan lantai beza sekurang-kurangnya 2 cm.
+import { majuGapura } from './gapura.js';
 import { aset } from './aset.js';
 import * as T from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -91,7 +92,7 @@ export function binaIstana(bandar) {
   return {
     g, daun, luar,
     suasana(s) { const w = { siang: '#ffffff', senja: '#ffd9c4', malam: '#7079b8' }[s]; for (const m of [mBatu, mBesi, mJalan, mMuka, ...luar.bahan]) m.color.set(m === mMuka ? '#58bfe6' : m.asal || '#ffffff').multiply(new T.Color(w)); if (s === 'malam') mBatu.color.set('#c3b9dc').multiplyScalar(1.25); mEmas.color.set(w); mEmas.emissive.set(s === 'malam' ? '#4a3208' : '#000000'); mAir.color.set({ siang: '#d9f3ff', senja: '#ffe3d6', malam: '#a9c6ff' }[s]); mKaca.emissiveIntensity = { siang: .1, senja: .9, malam: 1.7 }[s]; ML.suasana(s); luar.suasana(s, w); for (const m of mP) m.color.set(s === 'malam' ? '#d9d9e6' : '#ffffff'); },
-    // gerbang kereta terbuka bila ada kenderaan datang; gerbang hadapan sentiasa terbuka
-    maju(dt, K) { t += dt; ta.offset.y = (t * .9) % 1; luar.maju(dt, t, K); for (const d of daun) { const m = d.utama ? this.bukaUtama !== false || K?.some(k => k.laju > .05 && Math.abs(k.position.z - d.z) < 14 && Math.abs(k.position.x - d.x) < 14) ? 1 : 0 : d.dl > 0 || this.bukaUtama !== false || K?.some(k => k.laju > .05 && Math.abs(k.position.z - d.z) < 11 && Math.abs(k.position.x - d.x) < 12) || K?.orang?.some(o => Math.abs(o.z - d.z) < 4.5 && Math.abs(o.x - d.x) < 4) ? 1 : 0; d.q += T.MathUtils.clamp(m - d.q, -dt * .5, dt * .9); const e = d.q * d.q * (3 - 2 * d.q); d.p.rotation.y = d.s * d.dl * -1 * e * 1.62; } }
+    // waktu siang terbuka; waktu lain terbuka sendiri bila ada orang atau kenderaan sampai. Gerbang utama ikut jadual gerbang.js
+    maju(dt, K) { t += dt; majuGapura(luar.gapura, dt, p => this.bukaGapura?.(p) ?? 1, K?.orang, K); ta.offset.y = (t * .9) % 1; luar.maju(dt, t, K); for (const d of daun) { const m = d.utama ? this.bukaUtama !== false || K?.some(k => k.laju > .05 && Math.abs(k.position.z - d.z) < 14 && Math.abs(k.position.x - d.x) < 14) ? 1 : 0 : this.bukaSiang !== false || K?.some(k => k.laju > .05 && Math.abs(k.position.z - d.z) < 11 && Math.abs(k.position.x - d.x) < 12) || K?.orang?.some(o => Math.abs(o.z - d.z) < 4.5 && Math.abs(o.x - d.x) < 4) ? 1 : 0; d.q += T.MathUtils.clamp(m - d.q, -dt * .5, dt * .9); const e = d.q * d.q * (3 - 2 * d.q); d.p.rotation.y = d.s * d.dl * -1 * e * 1.62; } }
   };
 }
