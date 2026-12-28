@@ -1,5 +1,6 @@
 // Kereta biasa di jalan raya Malaysia (Myvi, Viva, Axia, Bezza, Alza, Saga, X50, X70, Vios, City). Bentuk sahaja, tiada logo jenama.
 // Dibina sekali setiap model, kemudian dilukis berkumpulan: warna badan setiap kereta berlainan (instanceColor), roda berpusing sendiri.
+import { bergerak } from './nyata.js';
 import * as T from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { rakit, jalur, plat, cat, RB, CY, gelapkan } from './bengkel.js';
@@ -45,7 +46,7 @@ export function ringkas(m, sel = .034) {
   const P = [], N = [], C = [], A = []; for (let i = 0; i < T3.length; i += 24) { const a = T3[i], b = T3[i + 8], c = T3[i + 16]; if (a === b || b === c || a === c) continue; for (const o of [0, 8, 16]) { const s = T3[i + o]; P.push(s[0] / s[3], s[1] / s[3], s[2] / s[3]); N.push(T3[i + o + 1], T3[i + o + 2], T3[i + o + 3]); C.push(T3[i + o + 4], T3[i + o + 5], T3[i + o + 6]); A.push(T3[i + o + 7]); } }
   const G = new T.BufferGeometry(); for (const [a, L, d] of [['position', P, 3], ['normal', N, 3], ['color', C, 3], ['aCat', A, 1]]) G.setAttribute(a, new T.Float32BufferAttribute(L, d)); return { G, roda: k.roda.map(r => r.position.clone()), R: k.R, l: M[m].l };
 }
-export const bahanMY = () => { const m = batu({ vertexColors: true, roughness: .24, metalness: .15 }), dulu = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { dulu?.call(m, s, r); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float aCat;').replace('#include <color_vertex>', '#include <color_vertex>\nvColor.xyz = mix(color.xyz, vColor.xyz, aCat);'); }; m.customProgramCacheKey = () => 'keretamy'; return m; };
+export const bahanMY = () => { const m = bergerak(batu({ vertexColors: true, roughness: .16, metalness: .3 })), dulu = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { dulu?.call(m, s, r); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float aCat;').replace('#include <color_vertex>', '#include <color_vertex>\nvColor.xyz = mix(color.xyz, vColor.xyz, aCat);'); }; m.customProgramCacheKey = () => 'keretamy'; return m; };
 // roda ringkas (jejari .3), satu geometri untuk semua kereta: tayar, rim berjari lima di kedua-dua muka
 export const rodaRingkas = () => { const L = []; cat(L, CY(.3, .3, .19, 22), HT, 0, 0, 0, 0, 0, Math.PI / 2); dua(s => { cat(L, new T.RingGeometry(.2, .225, 22), KR, s * .097, 0, 0, 0, s * Math.PI / 2); cat(L, new T.CircleGeometry(.2, 20), '#3a3b4d', s * .0962, 0, 0, 0, s * Math.PI / 2); for (let i = 0; i < 5; i++) { const g = new T.BoxGeometry(.012, .19, .05); g.translate(0, .1, 0); cat(L, g, KR, s * .097, 0, 0, i * Math.PI * .4); } cat(L, new T.CircleGeometry(.045, 10), KR, s * .106, 0, 0, 0, s * Math.PI / 2); }); return mergeGeometries(L); };
 // beberapa kereta yang diparkir digabung jadi satu bentuk: L = [model, x, z, putaran, warna]
