@@ -9,7 +9,7 @@ import { tumbuh } from './pokok.js';
 import { AUD, duniaAu as D } from './pelantepi.js';
 const PI = Math.PI;
 export const AU = { x: AUD.x, z: AUD.z, a: 24, b: 22.7, h: 6.3 }; // pusat bangunan dan separuh paksi: luas dua kali Dewan Utama
-export const TAPAK_AU = { x1: -112, x2: 20, z1: 112.6, z2: 195.4, jalan: 201 }, JUDUL = 'AUDITORIUM GENIUS DIGITAL';
+export const TAPAK_AU = { x1: -112, x2: 20, z1: 136.6, z2: 219.4, jalan: 225 }, JUDUL = 'AUDITORIUM GENIUS DIGITAL';
 const KRIM = '#f4e6cb', KRIM2 = '#e4cfa8', EMAS = '#e8ae35', NILA = '#143a9c', NILA2 = '#0f2a72', PUTIH = '#f7f8fb', KACA = '#2f9bd8';
 let lgo; const logo = f => { lgo ??= new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = aset('logo.webp'); }); lgo.then(f); };
 // lencana bunga emas atas bulatan nila

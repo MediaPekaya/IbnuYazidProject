@@ -52,8 +52,9 @@ const rupa = n => { const r = rupaAsal(n), m = (LS('watak') || {})[n.trim().toLo
 
 // ---- paparan
 const kv = $('#kanvas'), pr = new T.WebGLRenderer({ canvas: kv, antialias: true, powerPreference: 'high-performance' });
-// tahap imej: 4K -> 2K -> 1080p. Kelancaran 60fps sentiasa diutamakan.
-const TAHAP = [['4K', 3840], ['2K', 2560], ['1080p', 1920], ['Ringan', 1920]]; let tahap = 1, mod = LS('imej') || 'auto', had = 1;
+// tahap imej. Asal 4K; pilihan user kekal dan tidak pernah ditukar sendiri (0 = 4K, jangan guna || kerana 0 dikira kosong). Hanya mod Auto menukar tahap ikut kelancaran.
+const TAHAP = [['4K', 3840], ['2K', 2560], ['1080p', 1920], ['Ringan', 1920]]; if (!LS('imejAsal')) { if (LS('imej') == null || LS('imej') === 'auto') SS('imej', 0); SS('imejAsal', 1); }
+let mod = LS('imej') ?? 0, tahap = mod === 'auto' ? 1 : mod, had = 1;
 const kiraHad = () => Math.min(3, Math.max(.75, TAHAP[tahap][1] / Math.max(innerWidth, innerHeight)) * (tahap === 3 ? .8 : 1));
 pr.shadowMap.enabled = true; pr.shadowMap.type = T.PCFShadowMap; const lk = new Lukis(pr);
 const sc = new T.Scene(), cam = new T.PerspectiveCamera(30, 1, .1, 640), kw = new OrbitControls(cam, kv);
@@ -268,7 +269,7 @@ let tuju = null;
 // penerbangan kamera gaya drone: naik sedikit, melengkung ke tempat baharu, kemudian berpusing perlahan di keliling pusat bangunan itu sehingga skrin disentuh
 let terbang = null, putar = 0; const hentiTerbang = () => { terbang = null; putar = 0; pulang = 0; tuju = null; }, kurangGerak = matchMedia('(prefers-reduced-motion: reduce)');
 // seluruh kompleks dari udara: jarak dikira supaya semua bangunan muat walaupun skrin menegak
-const UDARA = () => { const f = 2 * Math.tan(cam.fov * Math.PI / 360), tegak = cam.aspect < 1, c = tegak ? 1.12 : .82, d = Math.max(214 * Math.sin(c) / f + 30, (tegak ? 300 : 316) / (f * cam.aspect)); return ['Seluruh kompleks', [-36, Math.sin(c) * d, 92 + Math.cos(c) * d], [-36, 0, 92], 1, 1]; };
+const UDARA = () => { const f = 2 * Math.tan(cam.fov * Math.PI / 360), tegak = cam.aspect < 1, c = tegak ? 1.12 : .82, d = Math.max(238 * Math.sin(c) / f + 30, (tegak ? 300 : 316) / (f * cam.aspect)); return ['Seluruh kompleks', [-36, Math.sin(c) * d, 104 + Math.cos(c) * d], [-36, 0, 104], 1, 1]; };
 function mulaTerbang([, p, t, luar, tepatK]) { const k = tepatK ? 1 : Math.max(1, (luar ? 1.25 : .85) * innerHeight / innerWidth), t1 = V(...t), p1 = V(...p).sub(t1).multiplyScalar(k).add(t1), j = t1.distanceTo(kw.target), g = p1.distanceTo(cam.position); terbang = { q: 0, p0: cam.position.clone(), t0: kw.target.clone(), p1, t1, lama: Math.min(2.8, 1.05 + g / 130), naik: j > 14 ? Math.min(46, j * .3) : 0, putar: !!luar }; pulang = 1; putar = 0; }
 function majuTerbang(dt) { const z = terbang; z.q = Math.min(1, z.q + dt / z.lama); const u = z.q, e = u * u * u * (u * (u * 6 - 15) + 10); kw.target.lerpVectors(z.t0, z.t1, e); cam.position.lerpVectors(z.p0, z.p1, e); cam.position.y += Math.sin(Math.PI * e) * z.naik; if (u === 1) { terbang = null; pulang = 0; putar = z.putar && !kurangGerak.matches ? 1 : 0; } }
 const pergi = b => { if (b.length > 1 && b[0] === 'Seluruh kompleks') b = UDARA(); if (!b[1]) b = [b[0], ...PENUH(), 0, 1]; W.pj.luarSaja = !!b[3]; ikut(null); W.auto = false; $('#bAuto').classList.remove('hidup'); tuju = b; mulaTerbang(b); nota(b[0], 1800); if (/solat|wuduk/i.test(b[0]) && !W.agents.some(a => a.muslim)) nota('Belum ada agent Muslim. Tekan mana-mana agent, kemudian Tukar watak: pilih yang bertudung atau berkopiah.', 7000); };
@@ -299,7 +300,7 @@ function kamera(dt) {
   if (W.auto) { ta -= dt; if (ta <= 0 && W.agents.length) { ta = 11; const c = W.agents.filter(a => a !== W.kejar); const p = c.find(a => a.belon) || pilih(c.length ? c : W.agents); ikut(p); W.auto = true; $('#bAuto').classList.add('hidup'); $('#kad').hidden = true; } }
   const a = W.kejar; if (a?.jauh) { } else if (a) { const p = a.pusat(); sasarR.set(p.x, a.pos.y + (a.badan.lena ? .55 : a.duduk ? .85 : 1) - (innerWidth < 760 && !$('#kad').hidden ? .55 : 0), p.z); const L = 1 - Math.exp(-dt * 3.2); camR.copy(cam.position).sub(kw.target); const j = camR.length(), mahu = a.dalamKend ? 12 : Math.min(j, innerWidth < 700 ? 6.2 : 5.6); camR.setLength(j + (mahu - j) * L); if (camR.y / mahu > .5) camR.y += (mahu * .4 - camR.y) * L * .7; kw.target.lerp(sasarR, L); cam.position.copy(kw.target).add(camR); }
   else if (terbang) majuTerbang(dt); else if (putar) { v1.copy(cam.position).sub(kw.target).applyAxisAngle(TEGAK, dt * .065); cam.position.copy(kw.target).add(v1); }
-  kw.target.x = T.MathUtils.clamp(kw.target.x, -202, 140); kw.target.z = T.MathUtils.clamp(kw.target.z, -46, 224); kw.target.y = T.MathUtils.clamp(kw.target.y, -.1, Math.hypot(kw.target.x + 106, kw.target.z - 53) < 48 ? 40 : 12);
+  kw.target.x = T.MathUtils.clamp(kw.target.x, -202, 140); kw.target.z = T.MathUtils.clamp(kw.target.z, -46, 252); kw.target.y = T.MathUtils.clamp(kw.target.y, -.1, Math.hypot(kw.target.x + 106, kw.target.z - 53) < 48 ? 40 : 12);
   // boleh pusing satu bulatan penuh (360 darjah) pada semua jarak. Bila dekat, dinding yang menghalang dibuka.
   const dkt = cam.position.distanceTo(kw.target) < 12.5; kw.update();
   const fk = TEMBUS.uFok.value; if (a) fk.set(sasarR.x, Math.max(a.pos.y + .75, sasarR.y), sasarR.z); else fk.copy(kw.target).setY(Math.max(.7, kw.target.y)); TEMBUS.uKam.value.copy(cam.position); TEMBUS.uJr.value += ((a ? 2.1 : 3.4) - TEMBUS.uJr.value) * Math.min(1, dt * 4); TEMBUS.uPtg.value += ((dkt ? 1 : 0) - TEMBUS.uPtg.value) * Math.min(1, dt * 4);
