@@ -37,7 +37,7 @@ export function binaSayap(pj) {
   const px = [[-W - .1, XM1, -5.75, '#8fb8ff', '#2b3f7d', 'BILIK MESYUARAT', '#2b3f7d'], [XL2, XG, 3.65, '#e6b98a', '#7a4a2a', 'PERPUSTAKAAN', '#7a4a2a'], [XG, W, 8.25, '#8ee6c8', '#1f6f62', 'GIM', '#1f6f62']];
   for (const [a, b, p, w, f, n, g] of px) { pj.dinding(a, ZG, p - .68, ZG, c1, { bawah: .7 }); pj.dinding(p + .68, ZG, b, ZG, c1, { bawah: .7 }); pj.binaPintu(p, ZG, 0, 1.24, w, f, 2.25); pj.plak(n, n.length < 5 ? .8 : 1.5, .3, p, 2.55, ZG + .1, 0, g); pj.plak(n, n.length < 5 ? .8 : 1.5, .3, p, 2.55, ZG - .1, PI, g); }
   pj.dinding(XM1, ZG, XM1, DS, c1, { bawah: .7 }); pj.dinding(XL2, ZG, XL2, DS, '#f1e2cf', { bawah: .7 }); pj.dinding(XG, ZG, XG, DS, '#e0f3ec', { bawah: .7 });
-  pj.binaPintu(XP, DS + .12, 0, 1.6, '#bfe3ff', '#2b3f7d', 2.35); pj.kotak(2.6, .5, .12, XP, 2.42, DS + .12, '#1d3a78', .04); pj.plak('GENIUS DIGITAL HQ', 2.3, .36, XP, 2.67, DS + .2, 0, '#1d3a78', '#fff3cf'); for (const q of [-1, 1]) { pj.kotak(.24, 2.9, .24, XP + q * 1.28, 0, DS + .12, '#f7f1e4', .03); pj.bola(.14, XP + q * 1.28, 3.02, DS + .12, EM); pj.blok(XP + q * 1.1, DS + .12, .5, .4); }
+  pj.binaPintu(XP, DS + .12, 0, 1.6, '#bfe3ff', '#2b3f7d', 2.35).siang = 1; pj.kotak(2.6, .5, .12, XP, 2.42, DS + .12, '#1d3a78', .04); pj.plak('GENIUS DIGITAL HQ', 2.3, .36, XP, 2.67, DS + .2, 0, '#1d3a78', '#fff3cf'); for (const q of [-1, 1]) { pj.kotak(.24, 2.9, .24, XP + q * 1.28, 0, DS + .12, '#f7f1e4', .03); pj.bola(.14, XP + q * 1.28, 3.02, DS + .12, EM); pj.blok(XP + q * 1.1, DS + .12, .5, .4); }
   pj.aras = undefined;
   const { tikar, pokok, kerusi } = alatan(pj);
 

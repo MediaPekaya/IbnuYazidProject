@@ -2,6 +2,7 @@
 // dan bahagian yang sedang dilihat sentiasa ditanda gelap, termasuk bila kamera digerakkan sendiri.
 import * as T from 'three';
 import { BAWAH, ATAS, dariIst, IB, YA } from './pelanistana.js';
+import { MENARA } from './menara.js';
 import { AUD, duniaAu } from './pelantepi.js';
 import { F0, FB, SL, K1, K2, RUMAH } from './pelanasrama.js';
 const $ = s => document.querySelector(s);
@@ -25,21 +26,24 @@ export const BANGUNAN = [
   asrama('asramal'), asrama('asramap'),
   { id: 'gerbang', n: 'Gerbang utama', k: [17, 38, -33, -24, 11], b: pj => ['Buka 7 pagi, tutup 6 petang. Sekarang ' + (pj.bandar.istana.bukaUtama === false ? 'tutup' : 'buka'), ['Gerbang utama', [9, 6.5, -46], [25.9, 4, -31], 1], ['Jalan awam', [84, 11, -52], [40, 1.5, -41], 1], ['Rumah jiran', [44, 12, -34], [46, 2.5, -55], 1], ['Jalan utara dalam pagar', [-40, 12, -10], [-4, 1, -22], 1], ['Taman tasik', [-108, 24, 226], [-152, .5, 185], 1], ['Jalan timur', [104, 14, 176], [121, .8, 200], 1]] },
 ];
+BANGUNAN.push({ id: 'menara', n: 'Menara drone', b: P => { const M = P.bandar.istana.luar.menara; return [['Semua menara', [60, 48, -60], [122, 18, 50], 1], 'Pilih menara', ...MENARA.map((m, i) => ({ n: `Menara ${i + 1}: ${M.di(i)?.nama || 'kosong'}`, ke: 'menara' + i }))]; } });
+// setiap menara ada pop-up sendiri bila ditekan
+const SATU = MENARA.map((m, i) => ({ id: 'menara' + i, n: 'Menara drone ' + (i + 1), k: [m.x - 5.5, m.x + 6.2, m.z - 5.5, m.z + 5.5, 42], b: P => { const J = P.bandar.istana.luar.menara.di(i), { x, z } = m; return [J ? `${J.nama}: ${J.ket.toLowerCase()}` : 'Kosong. Tunggu drone baharu.', ['Pelantar dan drone', [x - 9.5, 37.5, z - 5.5], [x + 1, 32, z], 1], ...(J ? [{ n: 'Terbangkan ' + J.nama, terbang: i }] : []), ['Satelit dan antena', [x - 7, 37, z - 4], [x + 3.6, 34.6, z], 1], ['Lif kaca', [x - 8.5, 4.6, z + 9], [x, 1.9, z + 3], 1], ['Tangga', [x - 9, 9, z - 5], [x - 2, 7, z], 1], ['Tapak menara', [x - 12.5, 6.5, z - 6.5], [x - .5, 1.2, z], 1], ['Seluruh menara', [x - 34, 27, z - 34], [x, 19, z], 1]]; } }));
 const KOMPLEKS = ['Seluruh kompleks', [-36, 215, 324], [-36, 0, 100], 1];
 const SUIS = { utama: 'kerja', web: 'kerja', asramal: 'kerja', asramap: 'kerja', masjid: 'solat' };
-export function binaPanelBangunan({ suis = {}, pj, cam, kw, pergi, sedang, ikutan }) {
-  const el = $('#bangunan'), isi = el.querySelector('.isi'), tj = el.querySelector('h2'), balik = el.querySelector('.balik'), sb = $('#bgSuis'), si = sb.querySelector('input'), kotak = new Map(BANGUNAN.map(b => [b, new T.Box3(new T.Vector3(b.k[0], -.5, b.k[2]), new T.Vector3(b.k[1], b.k[4], b.k[3]))])), v = new T.Vector3(); let kini = null, L = [], pilih = null, bt = 0, tanda = '';
+export function binaPanelBangunan({ suis = {}, terbang, pj, cam, kw, pergi, sedang, ikutan }) {
+  const el = $('#bangunan'), isi = el.querySelector('.isi'), tj = el.querySelector('h2'), balik = el.querySelector('.balik'), sb = $('#bgSuis'), si = sb.querySelector('input'), kotak = new Map([...BANGUNAN.filter(b => b.k), ...SATU].map(b => [b, new T.Box3(new T.Vector3(b.k[0], -.5, b.k[2]), new T.Vector3(b.k[1], b.k[4], b.k[3]))])), v = new T.Vector3(); let kini = null, L = [], pilih = null, bt = 0, tanda = '';
   const butang = (t, f) => { const k = document.createElement('button'); k.type = 'button'; k.textContent = t; k.onclick = f; return k; };
   // suis di atas senarai: panggil semua staf bekerja, atau panggil jemaah ke masjid
   const lukisSuis = () => { const s = kini && suis[SUIS[kini.id]]; sb.hidden = !s; if (s) { sb.querySelector('span').textContent = s.n; si.checked = !!s.ada(); } }; si.onchange = () => { suis[SUIS[kini?.id]]?.set(si.checked); };
   const warna = () => { [...isi.children].forEach((k, i) => { const p = !!pilih && L[i] === pilih; if (k.classList.contains('kini') !== p) { k.classList.toggle('kini', p); if (p) { k.setAttribute('aria-current', 'true'); k.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } else k.removeAttribute('aria-current'); } }); };
   const senarai = () => { kini = null; L = []; pilih = null; tj.textContent = 'Pilih bangunan'; balik.hidden = true; isi.replaceChildren(...BANGUNAN.map(b => butang(b.n, () => buka(b, 1))), butang(KOMPLEKS[0], () => pergi(KOMPLEKS))); isi.scrollTop = 0; el.hidden = false; lukisSuis(); };
   // ke = 1: kamera terus ke pandangan pertama bangunan itu (bila dipilih dari senarai)
-  function buka(b, ke) { const sama = kini === b && !el.hidden; kini = b; lukisSuis(); if (!sama || ke) { L = b.b(pj); tj.textContent = b.n; balik.hidden = false; pilih = null; isi.replaceChildren(...L.map(q => { if (typeof q !== 'string') return butang(q[0], () => { pilih = q; pergi(q); warna(); }); const h = document.createElement('h3'); h.textContent = q; return h; })); isi.scrollTop = 0; } el.hidden = false; tanda = kunci(b); if (ke) { pilih = L.find(Array.isArray); pergi(pilih); } else ikutKamera(); warna(); }
-  const kunci = b => b.id === 'gerbang' ? String(pj.bandar.istana.bukaUtama) : pj.zon[b.id]?.unit ? pj.zon[b.id].unit.map(u => u.guna?.label || u.guna?.nama || '').join() : '';
+  function buka(b, ke) { const sama = kini === b && !el.hidden; kini = b; lukisSuis(); if (!sama || ke) { L = b.b(pj); tj.textContent = b.n; balik.hidden = false; pilih = null; isi.replaceChildren(...L.map(q => { if (q.ke) return butang(q.n, () => buka(SATU.find(s => s.id === q.ke), 1)); if (q.n) { const t = butang(q.n, () => terbang(q.terbang)); t.className = 'terbang'; return t; } if (typeof q !== 'string') return butang(q[0], () => { pilih = q; pergi(q); warna(); }); const h = document.createElement('h3'); h.textContent = q; return h; })); isi.scrollTop = 0; } el.hidden = false; tanda = kunci(b); if (ke) { pilih = L.find(Array.isArray); pergi(pilih); } else ikutKamera(); warna(); }
+  const kunci = b => b.id.startsWith('menara') ? MENARA.map((_, i) => pj.bandar.istana.luar.menara.di(i)?.id).join() : b.id === 'gerbang' ? String(pj.bandar.istana.bukaUtama) : pj.zon[b.id]?.unit ? pj.zon[b.id].unit.map(u => u.guna?.label || u.guna?.nama || '').join() : '';
   // bahagian paling dekat dengan apa yang sedang dilihat
   function ikutKamera() {
-    const f = ikutan() || kw.target, d = cam.position.distanceTo(kw.target); if (pilih) { const t = pilih[2]; if (t ? Math.hypot(t[0] - f.x, t[2] - f.z) + Math.abs(t[1] - f.y) < 1.6 : d > 17) return; } if (pj.luarSaja && !ikutan()) { pilih = L.filter(q => q[3]).map(q => [q, Math.hypot(q[2][0] - f.x, q[2][2] - f.z)]).filter(q => q[1] < 14).sort((a, b) => a[1] - b[1])[0]?.[0] || null; return; }
+    const f = ikutan() || kw.target, d = cam.position.distanceTo(kw.target); if (pilih) { const t = pilih[2]; if (t ? Math.hypot(t[0] - f.x, t[2] - f.z) + Math.abs(t[1] - f.y) < 1.6 : d > 17) return; } if (pj.luarSaja && !ikutan()) { pilih = L.filter(q => Array.isArray(q) && q[3]).map(q => [q, Math.hypot(q[2][0] - f.x, q[2][2] - f.z)]).filter(q => q[1] < 14).sort((a, b) => a[1] - b[1])[0]?.[0] || null; return; }
     let b = null, bn = 1e9; for (const q of L) { if (!Array.isArray(q) || !q[2] || q[3]) continue; const semua = /^Keseluruhan/.test(q[0]); if (semua && d < 17) continue; const j = Math.hypot(q[2][0] - f.x, q[2][2] - f.z) + Math.abs(q[2][1] - f.y) * 1.5; if (j < bn) { bn = j; b = q; } } pilih = bn < 7 ? b : null;
   }
   balik.onclick = senarai; el.querySelector('.tutup').onclick = () => { el.hidden = true; }; for (const n of ['pointerdown', 'wheel']) el.addEventListener(n, e => e.stopPropagation());
