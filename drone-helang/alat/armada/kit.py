@@ -101,3 +101,32 @@ def turet(M, s=1., bahan='Cat', warna='Emas'):
     for i, (cx, cz, r) in enumerate(LB): M.lensa((cx * s, 27.4 * s, cz * s), r * s, tanda=str(i))
 def tambah_teks_sisi(M, nama, isi, saiz, x, y, z, medan, bahan='Tulisan', jarak=1.35):
     for q in (1, -1): M.tulis(f'{nama}{q}', isi, saiz, (q * x, y, z), (0, q, 0), (0, 0, 1), bahan, jarak, medan)
+
+# --- kapal besar: badan bersatu dengan sayap, lampu tingkap dan corak ---
+def manta(ID, IB, TB, BT, tumpul=70., hujung=374., nisbah=.62):
+    """Badan dan sayap bercantum. ID(|x|) tepi depan, IB tepi belakang, TB tebal, BT aras tengah. Pulangkan medan (x, y, z)."""
+    S1 = lengkung([(0, 0), (.03, .30), (.1, .58), (.25, .88), (.42, 1), (.62, .92), (.82, .62), (.94, .30), (1, .06)]); S2 = lengkung([(0, 0), (.03, .22), (.1, .44), (.25, .74), (.45, 1), (.65, 1), (.85, .84), (1, .66)])
+    def f(x, y, z):
+        a = np.abs(x); d, b = ID(a), IB(a); u = np.clip((d - y) / (d - b), 0, 1); w = np.clip(1 - a / F(tumpul), 0, 1); w = w * w * (3 - 2 * w); s = S1(u) * (1 - w) + S2(u) * w; t = TB(a) * s; c = BT(a)
+        return smax(smax(z - c - t * F(nisbah), c - t * F(1 - nisbah) - z, 3) * F(.9), np.maximum(np.maximum(y - d, b - y) * F(.62), a - F(hujung)), 2.5)
+    f.u = lambda x, y: (ID(np.abs(x)) - y) / (ID(np.abs(x)) - IB(np.abs(x))); return f
+def tampal(M, nama, medan, P, D, ux, saiz, bahan='Lampu', angkat=.25, cermin=True, jauh=400., had=None):
+    """Petak nipis (tingkap, lampu) dilekat pada permukaan: sinar dari P ke arah D, setiap satu dua segi tiga."""
+    P = np.array(P, float); D = np.broadcast_to(np.array(D, float), P.shape).copy(); D /= np.linalg.norm(D, axis=1)[:, None]; s = np.zeros(len(P)); g = lambda p: medan(*[p[:, i].astype(F) for i in range(3)]).astype(float)
+    for _ in range(150): d = g(P + D * s[:, None]); s += np.clip(d * .8, -4, 9)
+    Q = P + D * s[:, None]; gl = np.random.default_rng(len(P)).random(len(P)) > (.22 if bahan == 'Tingkap' else -1); ok = gl & (np.abs(g(Q)) < .3) & (s < jauh)
+    if had is not None: ok &= had(Q)
+    Q = Q[ok]; N = np.stack([g(Q + np.eye(3)[i] * .5) - g(Q - np.eye(3)[i] * .5) for i in range(3)], 1); N /= np.linalg.norm(N, axis=1)[:, None]; U = np.broadcast_to(np.array(ux, float), P.shape)[ok]; U = U - (U * N).sum(1)[:, None] * N; U /= np.linalg.norm(U, axis=1)[:, None]; W = np.cross(N, U); z = np.broadcast_to(np.array(saiz, float), (len(P), 2))[ok]
+    V = np.stack([Q + N * angkat + U * a * z[:, :1] + W * b * z[:, 1:] for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))], 1).reshape(-1, 3); T = np.array([[0, 1, 2], [0, 2, 3]])[None] + np.arange(len(Q))[:, None, None] * 4; M.jaring(nama, V, T.reshape(-1, 3), np.repeat(N, 4, 0), bahan, di=dua() if cermin else None); return len(Q)
+def khatam(a, b, j, w=.7):  # corak bintang lapan (songket / khatam) bersambung, jarak sel j: garis setebal w
+    p, q = a - j * np.round(a / j), b - j * np.round(b / j); s = j * F(.36); k1 = np.maximum(np.abs(p), np.abs(q)) - s; k2 = (np.abs(p) + np.abs(q)) * F(.70711) - s; bt = np.abs(np.minimum(k1, k2)); r = np.minimum(np.abs(p), np.abs(q)); sb = np.maximum(r, -np.minimum(k1, k2)); p2, q2 = np.abs(p) - j * F(.5), np.abs(q) - j * F(.5); ti = np.abs((np.abs(p2) + np.abs(q2)) * F(.70711) - j * F(.17)); return np.minimum(np.minimum(bt, sb), ti) - F(w)
+def inlay(medan, p, tinggi=.7, dalam=2.): return lambda x, y, z: smax(smax(medan(x, y, z) - F(tinggi), -(medan(x, y, z) + F(dalam)), .3), p(x, y, z), .4)
+def turun(medan, x, y, z0=130.):  # titik dan normal permukaan atas di (x, y)
+    P = np.stack([np.asarray(x, float), np.asarray(y, float), np.full(len(x), float(z0))], 1); g = lambda p: medan(*[p[:, i].astype(F) for i in range(3)]).astype(float)
+    for _ in range(160): P[:, 2] -= np.clip(g(P) * .8, -4, 9)
+    N = np.stack([g(P + np.eye(3)[i] * 1.2) - g(P - np.eye(3)[i] * 1.2) for i in range(3)], 1); return P, N / np.linalg.norm(N, axis=1)[:, None]
+def pita(M, nama, P, N, w, h, bahan='Emas', cermin=True, n=10):
+    """Jalur timbul licin sepanjang titik P (normal N), separuh lebar w, tinggi h. w boleh berubah sepanjang laluan."""
+    P, N = np.asarray(P, float), np.asarray(N, float); T = np.gradient(P, axis=0); T /= np.linalg.norm(T, axis=1)[:, None]; N = N - (N * T).sum(1)[:, None] * T; N /= np.linalg.norm(N, axis=1)[:, None]; B = np.cross(T, N); w = np.broadcast_to(np.asarray(w, float), (len(P),)); a = np.linspace(0, 2 * np.pi, n, endpoint=False); c, s = np.sign(np.cos(a)) * np.abs(np.cos(a)) ** .7, np.sign(np.sin(a)) * np.abs(np.sin(a)) ** .7
+    v, t, nn = loft(np.array([P[i] + B[i] * w[i] * c[:, None] + N[i] * h * s[:, None] for i in range(len(P))]), 55); M.jaring(nama, v, t, nn, bahan, di=dua() if cermin else None)
+def pita_atas(M, nama, medan, x, y, w, h=1.1, bahan='Emas', cermin=True): M_ = turun(medan, x, y); pita(M, nama, *M_, w, h, bahan, cermin)
