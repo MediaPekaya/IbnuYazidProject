@@ -125,3 +125,5 @@ body.pulau #senjata,body.pulau #tele,body.pulau #bMod,body.pulau #bMendarat{disp
 .sentuh #radar{width:124px;height:124px;left:calc(22px + 150px*var(--u,1) + var(--sl));bottom:calc(16px + var(--sb))}
 html:not(.sentuh) #radar{z-index:1}@media (max-width:700px){html:not(.sentuh) #radar{left:20px;bottom:calc(18px + 150px*var(--u,1))}}
 .pendek.sentuh:has(#radar:not([hidden])) body[data-hal=terbang] #mesej{bottom:calc(150px*var(--u,1) + var(--sb))}.pendek.sentuh:has(#radar:not([hidden])) #pip{width:min(180px,calc((var(--lw) - 610px*var(--u,1))/var(--u,1)))}
+
+#tirai{position:fixed;inset:0;z-index:9;background:#05070a;opacity:0;pointer-events:none}
