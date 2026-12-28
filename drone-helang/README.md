@@ -76,3 +76,8 @@ Bahan CC0 daripada Poly Haven (langit, tekstur, pokok, batu). Fon Michroma dan S
 - `src/daratan.js` mengira tanah besar daripada fungsi tentu (tiada fail besar): pantai, teluk, sungai, gunung, ladang, jalan luar bandar, jambatan dan kampung. Rumah kampung ada dalam senarai bangunan bandar (`kp`), jadi boleh rosak, dipadamkan dan dibina semula.
 - Grid bandar 24 × 24 (`PB`), blok jenis 0 = tiada bandar. `OI` = lajur mula pusat bandar.
 - `src/hidup.js`: `trafik` (lorong kiri, lampu isyarat, simpang dikosongkan, beri laluan kepada siren), `pandu` (kenderaan kecemasan). Kereta baharu muncul hanya jauh dari drone.
+
+## Radar polis dan drone polis
+- `src/radar.js`: peta bulat di skrin (berpusing ikut haluan drone; tekan untuk jauhkan). Bulatan = jarak pengesanan sebenar yang dikira `radarPolis(K)` dalam `src/hidup.js`: helikopter, drone polis dan kereta polis; drone kecil hanya dikesan dari dekat, dan bangunan menghalang pandangan.
+- Selepas serangan: kereta polis, helikopter, kemudian drone polis (`dronPolis`, dilukis `src/dronepolis.js` daripada badan RAJAWALI). Bilangannya ikut bintang. Semuanya boleh dikunci dan ditembak jatuh, tetapi bintang bertambah.
+- Lolos: keluar dari semua bulatan. Di utara garisan `SEMPADAN` (pulau peribadi) polis tiada kuasa dan pencarian tamat jauh lebih cepat, paling cepat jika drone mendarat.

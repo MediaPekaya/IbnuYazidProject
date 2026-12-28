@@ -118,3 +118,10 @@ html:not(.sentuh):has(#tempat:not([hidden])) #kunci{visibility:hidden}
 .pendek.sentuh body.khas #bIkut{display:none}
 /* di pulau (pilih drone atau jalan kaki): sembunyikan alat terbang supaya pemandangan bersih */
 body.pulau #senjata,body.pulau #tele,body.pulau #bMod,body.pulau #bMendarat{display:none}
+
+/* radar polis: bulat, kiri bawah (telefon: di sebelah kayu kiri) */
+#radar{position:absolute;left:calc(20px + 158px*var(--u,1));bottom:calc(18px + var(--s,0px));width:188px;height:188px;border-radius:50%;pointer-events:auto;cursor:pointer;transform:scale(var(--u,1));transform-origin:0 100%;box-shadow:0 0 0 2px rgba(255,255,255,.5),0 6px 26px rgba(0,0,0,.4)}#radar[hidden]{display:none}#radar canvas{display:block;width:100%;height:100%;border-radius:50%}
+#radar[data-k=l]{box-shadow:0 0 0 3px #48d38a,0 6px 26px rgba(0,0,0,.4)}#radar[data-k=m]{box-shadow:0 0 0 4px #ff2f22,0 0 26px rgba(255,47,34,.7)}#radar[data-k=b]{box-shadow:0 0 0 4px #2d6bff,0 0 26px rgba(45,107,255,.7)}
+.sentuh #radar{width:124px;height:124px;left:calc(22px + 150px*var(--u,1) + var(--sl));bottom:calc(16px + var(--sb))}
+html:not(.sentuh) #radar{z-index:1}@media (max-width:700px){html:not(.sentuh) #radar{left:20px;bottom:calc(18px + 150px*var(--u,1))}}
+.pendek.sentuh:has(#radar:not([hidden])) body[data-hal=terbang] #mesej{bottom:calc(150px*var(--u,1) + var(--sb))}.pendek.sentuh:has(#radar:not([hidden])) #pip{width:min(180px,calc((var(--lw) - 610px*var(--u,1))/var(--u,1)))}
