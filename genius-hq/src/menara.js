@@ -10,17 +10,18 @@ import { muatGLB } from './rangka.js';
 import { ARMADA } from './armadadata.js';
 import { RAJA } from './armadaraja.js';
 import { TIANG, YB, binaTiangBatu, suasanaTiang } from './tiangbatu.js';
+import { PANGKAL, YAIR } from './pelanteluk.js';
 import { binaIsyarat, sinarMenara, sinarDrone } from './isyaratmenara.js';
 const PI = Math.PI, BT = '#eef1f6', NV = '#1b3a7c', EM = '#dca53a', KL = '#aeb6c6', KB = '#23262f';
 const JM = 14.25; // jarak antara menara
 const TINGGI = Array.from({ length: 12 }, (_, i) => ({ no: i + 1, x: 122.4, z: -12.8 + i * JM, nama: 'Menara drone ' + (i + 1) })); // menara besi di jalur timur
-export const MENARA = [...TINGGI, ...TIANG.map((t, i) => ({ ...t, no: 13 + i, besar: 1 }))], BIL_MENARA = TINGGI.length, YT = 31, YL = .32; // YT aras pelantar, YL aras lantai tapak (dari TN)
+export const MENARA = [...TINGGI, ...TIANG.map((t, i) => ({ ...t, no: 13 + i, besar: 1 })), ...PANGKAL.map((p, i) => ({ ...p, no: 15 + i, besar: 1, air: 1, nama: 'Pangkalan Drone Air ' + (i + 1) }))], BIL_MENARA = TINGGI.length, YT = 31, YL = .32; // YT aras pelantar, YL aras lantai tapak (dari TN)
 // satu menara satu drone, ikut urutan. Drone baharu yang belum ada dalam aset/armada.glb diambil terus daripada laman drone (dron.js)
 // s = skala di menara besi, sb = skala di tiang batu istana yang tapaknya lebih besar
 // L = separuh lebar drone yang tiada rumah: ia duduk terus di atas tapak, saiznya ikut bulatan tapak
 export const lengkap = J => { if (J.L) return { ...J, s: 2.05 / J.L, sb: 6 / J.L }; const x = J.putar ? J.x * .72 : J.x; return { ...J, s: Math.min(4.4, 1.35 / x, 1.4 / J.z), sb: Math.min(8, 2.6 / x, 2.7 / J.z) }; }, skala = (J, m) => m.besar ? J.sb : J.s, JENIS = [...ARMADA, ...RAJA].map(lengkap);
 export const DX = 1.3, YP = YT + .24, sudutTepi = k => PI / 6 + k * PI / 3; // DX: petak drone dari pusat menara, YP: aras atas pelapik petak
-export const petak = m => m.besar ? { x: m.x, y: YB, z: m.z, yaw: PI / 2 } : ({ x: m.x + DX, y: YP, z: m.z, yaw: PI / 2 }); // drone menghadap kompleks
+export const petak = m => m.air ? { x: m.x, y: YAIR + .07, z: m.z, yaw: PI } : m.besar ? { x: m.x, y: YB, z: m.z, yaw: PI / 2 } : ({ x: m.x + DX, y: YP, z: m.z, yaw: PI / 2 }); // drone menghadap kompleks
 export const RT = 2.2; // jejari tapak bulat drone di menara besi
 export const LIF = { x: 0, z: 3.4, w: .74 }; // lif kaca di sebelah selatan: pusat dan separuh lebar aci, pintu menghadap barat
 export const lebarKaki = y => 2 - 1.05 * y / YT, xTangga = y => -(lebarKaki(y) + .34), ANAK = .3; // tangga di muka barat, condong ikut kaki menara; ANAK = jarak anak tangga
