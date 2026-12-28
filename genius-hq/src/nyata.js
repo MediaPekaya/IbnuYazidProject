@@ -26,6 +26,7 @@ const KEPALA = `precision highp sampler2DArray; uniform sampler2DArray uNW, uNB;
 #endif
 `;
 const WARNA = `#include <metalnessmap_fragment>
+#ifndef MANUSIA
 { vec3 c = sqrt(max(diffuseColor.rgb, 0.)); float mx = max(c.r, max(c.g, c.b)), mn = min(c.r, min(c.g, c.b)), d = mx - mn, sa = d / max(mx, .01), hu = (c.g - c.b) / max(d, .01), em = 0., dn = 0.; vec3 gx = dFdx(vGl), gy = dFdy(vGl), gn = normalize(cross(gx, gy) + vec3(1e-9)), q = abs(gn);
 #ifndef USE_MAP
  em = step(c.g, c.r) * step(c.b, c.g) * smoothstep(.55, .6, hu) * (1. - smoothstep(.79, .82, hu)) * smoothstep(.42, .5, sa) * smoothstep(.62, .7, mx);
@@ -39,6 +40,7 @@ const WARNA = `#include <metalnessmap_fragment>
 #endif
 #ifdef NYATA_ADA
  float jh = dot(vViewPosition, vViewPosition); // jauh: purata tekstur sama dengan warna asal, jadi tidak perlu dibaca
+ bool lr = vGl.y > 3.4 || vGl.x < -193. || vGl.x > 128.5 || vGl.z < -31. || vGl.z > 236.; // genting dan bata hanya di luar kompleks atau di bumbung, bukan pada perabot
  bool ats = q.y > .8; int L = -1; float S = .35, kw = 1., kn = 1.;
 #ifdef NYATA
  L = NYATA; ats = q.y > .5;
@@ -47,14 +49,14 @@ const WARNA = `#include <metalnessmap_fragment>
  else if (dn > .3 && roughnessFactor < .5) L = -1;
  else if (dn > .3) L = ats && gn.y > 0. ? 4 : 5;
  else if (sa < .17) { if (mx < .52) { L = ats && vGl.y < .6 && mx > .16 ? 3 : -1; } else if (roughnessFactor < .4) L = 1; else L = ats ? 2 : 0; }
- else if (c.r >= c.g && c.g >= c.b) { if (mx > .74 && sa < .42) L = roughnessFactor < .4 ? 1 : ats ? 2 : 0; else if (q.y > .22 && q.y < .982 && hu < .5 && roughnessFactor > .5) L = 7; else if (!ats && hu < .34 && sa > .4 && mx > .5) L = 12; else if (hu > .2 && hu < .72 && mx > .2) L = 8; }
+ else if (c.r >= c.g && c.g >= c.b) { if (mx > .74 && sa < .42) L = roughnessFactor < .4 ? 1 : ats ? 2 : 0; else if (q.y > .22 && q.y < .982 && hu < .5 && roughnessFactor > .5 && lr) L = 7; else if (!ats && hu < .34 && sa > .4 && mx > .5 && lr) L = 12; else if (hu > .2 && hu < .72 && mx > .2) L = 8; }
  else if (roughnessFactor > .5 && mx > .5) L = 0;
 #endif
  if (L >= 0) {
   vec2 uv, ux, uy; bool bx = q.x > q.z;
   if (L == 7 && !ats) { float s = 1. / max(.25, sqrt(1. - q.y * q.y)); uv = vec2(bx ? vGl.z : vGl.x, vGl.y * s); ux = vec2(bx ? gx.z : gx.x, gx.y * s); uy = vec2(bx ? gy.z : gy.x, gy.y * s); }
   else if (ats || q.y > max(q.x, q.z)) { uv = vGl.xz; ux = gx.xz; uy = gy.xz; } else if (bx) { uv = vGl.zy; ux = gx.zy; uy = gy.zy; } else { uv = vGl.xy; ux = gx.xy; uy = gy.xy; }
-  if (L == 0) { S = .42; kw = .9; } else if (L == 1) { S = .23; kw = .42; kn = 0.; } else if (L == 2) { S = .3; kw = .65; } else if (L == 3) { S = .55; kw = .9; } else if (L == 4) S = .5; else if (L == 5) { S = .75; kw = .85; kn = 1.5; } else if (L == 6) S = .3; else if (L == 7) { S = .36; kn = 1.6; } else if (L == 8) { S = .7; kw = 1.1; if (!ats) { uv = uv.yx; ux = ux.yx; uy = uy.yx; } } else if (L == 9) S = .4; else if (L == 10) S = .22; else if (L == 11) S = 1.8; else { S = .55; kw = .8; }
+  if (L == 0) { S = .42; kw = .42; } else if (L == 1) { S = .23; kw = .42; kn = 0.; } else if (L == 2) { S = .3; kw = .5; } else if (L == 3) { S = .55; kw = .9; } else if (L == 4) S = .5; else if (L == 5) { S = .75; kw = .85; kn = 1.5; } else if (L == 6) S = .3; else if (L == 7) { S = .36; kn = 1.6; } else if (L == 8) { S = .7; kw = 1.1; if (!ats) { uv = uv.yx; ux = ux.yx; uy = uy.yx; } } else if (L == 9) S = .4; else if (L == 10) S = .22; else if (L == 11) S = 1.8; else { S = .55; kw = .8; }
 #ifdef NYATA_S
   S = NYATA_S;
 #endif
@@ -68,7 +70,8 @@ const WARNA = `#include <metalnessmap_fragment>
   if (uNh > .5 && kn > 0. && jh < 3600.) { vec2 n = (textureLod(uNB, vec3(uv * S, float(L)), max(0., .5 * log2(max(dot(ux, ux), dot(uy, uy)) * S * S * 262144. + 1e-6) - .7)).xy - .5) * 2. * kn * (1. - smoothstep(1600., 3600., jh)); if (L == 8 && !ats) n = n.yx; nyT = (ats || q.y > max(q.x, q.z)) && L != 7 ? vec3(n.x, 0., -n.y) : bx ? vec3(0., n.y, n.x) : vec3(n, 0.); nyK = 1.; }
  }
 #endif
-}`;
+}
+#endif`;
 export const pasangNyata = s => {
   if (!s.fragmentShader.includes('#define STANDARD')) return; Object.assign(s.uniforms, NY);
   s.fragmentShader = KEPALA + s.fragmentShader.replace('#include <metalnessmap_fragment>', WARNA).replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n if (nyK > 0.) normal = normalize(normal + (viewMatrix * vec4(nyT, 0.)).xyz);');
