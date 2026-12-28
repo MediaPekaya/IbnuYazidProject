@@ -103,11 +103,11 @@ def tambah_teks_sisi(M, nama, isi, saiz, x, y, z, medan, bahan='Tulisan', jarak=
     for q in (1, -1): M.tulis(f'{nama}{q}', isi, saiz, (q * x, y, z), (0, q, 0), (0, 0, 1), bahan, jarak, medan)
 
 # --- kapal besar: badan bersatu dengan sayap, lampu tingkap dan corak ---
-def tampal(M, nama, medan, P, D, ux, saiz, bahan='Lampu', angkat=.25, cermin=True, jauh=400., had=None):
+def tampal(M, nama, medan, P, D, ux, saiz, bahan='Lampu', angkat=.25, cermin=True, jauh=400., had=None, gelap=None):
     """Petak nipis (tingkap, lampu) dilekat pada permukaan: sinar dari P ke arah D, setiap satu dua segi tiga."""
     P = np.array(P, float); D = np.broadcast_to(np.array(D, float), P.shape).copy(); D /= np.linalg.norm(D, axis=1)[:, None]; s = np.zeros(len(P)); g = lambda p: medan(*[p[:, i].astype(F) for i in range(3)]).astype(float)
     for _ in range(150): d = g(P + D * s[:, None]); s += np.clip(d * .8, -4, 9)
-    Q = P + D * s[:, None]; gl = np.random.default_rng(len(P)).random(len(P)) > (.22 if bahan == 'Tingkap' else -1); ok = gl & (np.abs(g(Q)) < .3) & (s < jauh)
+    Q = P + D * s[:, None]; gl = np.random.default_rng(len(P)).random(len(P)) > ((.22 if gelap is None else gelap) if bahan == 'Tingkap' else -1); ok = gl & (np.abs(g(Q)) < .3) & (s < jauh)
     if had is not None: ok &= had(Q)
     Q = Q[ok]; N = np.stack([g(Q + np.eye(3)[i] * .5) - g(Q - np.eye(3)[i] * .5) for i in range(3)], 1); N /= np.linalg.norm(N, axis=1)[:, None]; U = np.broadcast_to(np.array(ux, float), P.shape)[ok]; U = U - (U * N).sum(1)[:, None] * N; U /= np.linalg.norm(U, axis=1)[:, None]; W = np.cross(N, U); z = np.broadcast_to(np.array(saiz, float), (len(P), 2))[ok]
     V = np.stack([Q + N * angkat + U * a * z[:, :1] + W * b * z[:, 1:] for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))], 1).reshape(-1, 3); T = np.array([[0, 1, 2], [0, 2, 3]])[None] + np.arange(len(Q))[:, None, None] * 4; M.jaring(nama, V, T.reshape(-1, 3), np.repeat(N, 4, 0), bahan, di=dua() if cermin else None); return len(Q)
@@ -127,3 +127,25 @@ def gelung(M, nama, P, N, w, h, bahan='Emas', di=None):  # jalur timbul tertutup
     k = len(P); q = np.r_[np.arange(k), 0, 1]; P, N = np.asarray(P, float)[q], np.asarray(N, float)[q]; a = np.linspace(0, 2 * np.pi, 10, endpoint=False); c, s = np.sign(np.cos(a)) * np.abs(np.cos(a)) ** .6, np.sign(np.sin(a)) * np.abs(np.sin(a)) ** .6; T = np.roll(P[:k], -1, 0) - np.roll(P[:k], 1, 0); T = T[q % k]; T /= np.linalg.norm(T, axis=1)[:, None]; B = np.cross(T, N)
     v, t, nn = loft(np.array([P[i] + B[i] * w * c[:, None] + N[i] * h * s[:, None] for i in range(k + 1)]), 50); M.jaring(nama, v, t, nn, bahan, di=di)
 def bulatan(R, z, n=240): a = np.linspace(0, 2 * np.pi, n, endpoint=False); N = np.stack([np.cos(a), np.sin(a), 0 * a], 1); return N * R + [0, 0, z], N
+def bujur(x, y, A, Bf, Br, y0=0., pf=1.6, pr=2.4):  # medan 2D bentuk bujur: hadapan runcing, belakang tumpul
+    v = y - F(y0); B, p = np.where(v > 0, F(Bf), F(Br)), np.where(v > 0, F(pf), F(pr)); w = np.abs(v) / B; g = (x / F(A)) ** 2 + w ** p - 1; gx, gy = 2 * x / F(A * A), p * np.maximum(w, 1e-4) ** (p - 1) / B; return g / np.sqrt(gx * gx + gy * gy + F(1.0 / (A * A)) * np.clip(-g, 0, 1))
+def bujur_t(A, Bf, Br, y0=0., pf=1.6, pr=2.4, jr=6., luar=0.):  # titik dan normal berjarak sekata di sempadan bujur
+    t = np.linspace(0, 2 * np.pi, 6001)[:-1]; s = np.sin(t); B, p = np.where(s > 0, Bf, Br), np.where(s > 0, pf, pr); P = np.stack([A * np.cos(t), np.sign(s) * B * np.abs(s) ** (2 / p)], 1); L = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0, append=P[:1]), axis=1))]; q = np.linspace(0, L[-1], max(12, int(L[-1] / jr)), endpoint=False); Q = np.stack([np.interp(q, L, np.r_[P[:, i], P[0, i]]) for i in (0, 1)], 1)
+    b, pp = np.where(Q[:, 1] > 0, Bf, Br), np.where(Q[:, 1] > 0, pf, pr); N = np.stack([2 * Q[:, 0] / A ** 2, np.sign(Q[:, 1]) * pp * np.maximum(np.abs(Q[:, 1]) / b, 1e-4) ** (pp - 1) / b], 1); N /= np.linalg.norm(N, axis=1)[:, None]; return Q + N * luar + [0, y0], N
+def tiga(P, N, z): return np.c_[P, np.full(len(P), float(z))], np.c_[N, np.zeros(len(N))]
+def ekzos(M, D, panjang=9.):  # enjin: muncung berfaset, cincin emas, bara dan semburan api; jejari 25, menghala ke -y
+    r_ = lambda x, z: np.sqrt(x * x + z * z)
+    def mun(x, y, z): r = r_(x, z); g = kutub(x, z, 20); R = lengkung([(-46, 21), (-20, 24.5), (0, 26), (24, 26)])(y); return smax(smax(g[0] - R, R - 3 - r, .6), np.maximum(y - 22, -46 - y), .8)
+    M.t('mun', lambda x, y, z: garis(mun(x, y, z), kutub(x, z, 20, np.pi / 20)[1], .5, 1.1), ((-28, -49, -28), (28, 25, 28)), .8, 24000, 'Titan', di=D); M.t('mun_e', lambda x, y, z: np.minimum(np.sqrt((r_(x, z) - 26.4) ** 2 + ((y + 2) * .5) ** 2) - 2, np.sqrt((r_(x, z) - 20.6) ** 2 + (y + 45) ** 2) - 1.6), ((-30, -48, -30), (30, 5, 30)), .8, 16000, 'Emas', di=D); M.t('mun_l', lambda x, y, z: tiub(x, z, y + 34, 21, 18.6, 1.4, .5), ((-23, -37, -23), (23, -31, 23)), .7, 5000, 'LEDPusar', di=D)
+    M.t('bara', lambda x, y, z: garis(silinder(x, z, y - 2, 23, 2, .5), smax(np.abs(kutub(x, z, 12)[1]), 5 - r_(x, z), .3), .6, 2), ((-25, -2, -25), (25, 6, 25)), .8, 6000, 'Bara', di=D); M.t('teras_e', lambda x, y, z: smax(r_(x, z) - lengkung([(-34, .6), (-18, 7), (0, 10)])(y), np.maximum(y - 2, -34 - y), 1), ((-12, -36, -12), (12, 5, 12)), .7, 4000, 'Titan', di=D)
+    for i, (R, q) in enumerate(((19.5, 1.), (11., .72))):
+        u = np.linspace(0, 1, 34); rr_ = R * np.interp(u, [0, .06, .2, .5, .8, 1], [1, 1.10, 1.02, .66, .28, .01]); a = np.linspace(0, 2 * np.pi, 28, endpoint=False); v, t, n = loft(np.array([np.stack([r * np.cos(a), np.full(28, -30 - w * 25 * panjang * q), r * np.sin(a)], 1) for r, w in zip(rr_, u)]), 60); M.jaring(f'api{i}', v, t, n, 'Api', di=D)
+def sayap_mewah(M, nama, st, tebal=.10, di=None, lampu='LEDPusar'):
+    """Sayap penuh: badan mutiara, tepi depan emas, jalur cahaya di tepi belakang. st seperti sayap()."""
+    di = di or dua(); v, t, n = sayap(st, tebal=tebal, lengkok=.01); M.jaring(nama, v, t, n, 'Cat', di=di); v, t, n = sayap([(tuple(np.array(P) + [0, c * .012, 0]), c * .13, p, q) for P, c, p, q in st], tebal=tebal * 6.4, lengkok=0.); M.jaring(nama + '_e', v, t, n, 'Emas', di=di); v, t, n = sayap([(tuple(np.array(P) - [0, c * .955, 0]), c * .055, p, q) for P, c, p, q in st], tebal=tebal * 5, lengkok=0.); M.jaring(nama + '_l', v, t, n, lampu, di=di)
+def lenggok(A, B, c0, c1, n=8, sapu=.0, tegak=(0, 0, 1), hujung=None, pk=.8):  # stesen sayap dari A ke B; hujung = (naik, luar) untuk sirip hujung
+    A, B = np.array(A, float), np.array(B, float); st = [(tuple(A + (B - A) * u - np.array([0, sapu * u * u, 0])), c0 + (c1 - c0) * u ** pk, 0, tegak) for u in np.linspace(0, 1, n)]
+    if hujung:
+        P, c, _, _ = st[-1]; s = np.sign(B[0] - A[0])
+        for u in np.linspace(0, 1, 7)[1:]: th = u * np.pi * .42; st.append((tuple(np.array(P) + [s * hujung[1] * np.sin(th), -c1 * .5 * u, hujung[0] * (1 - np.cos(th)) / (1 - np.cos(np.pi * .42))]), c1 * (1 - .55 * u), 0, (-s * np.sin(th), 0, np.cos(th))))
+    return st

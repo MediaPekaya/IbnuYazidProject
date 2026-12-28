@@ -43,6 +43,11 @@ BH = {
 }
 if os.environ.get('CAT'):  # warna badan untuk render: r,g,b,logam,kasar
     q = [float(w) for w in os.environ['CAT'].split(',')]; p = BH['Cat'].node_tree.nodes['Principled BSDF']; p.inputs['Base Color'].default_value = (*q[:3], 1); p.inputs['Metallic'].default_value, p.inputs['Roughness'].default_value = q[3], q[4]
+def api():  # semburan ekzos: teras biru putih di muncung, jingga lutsinar ke hujung (untuk gambar sahaja)
+    m = bpy.data.materials.new('Api'); m.use_nodes = True; T = m.node_tree; L = T.links.new; T.nodes.remove(T.nodes['Principled BSDF']); g = nod(m, 'ShaderNodeTexCoord'); s = nod(m, 'ShaderNodeSeparateXYZ'); L(g.outputs['Generated'], s.inputs[0]); r = nod(m, 'ShaderNodeValToRGB'); e = r.color_ramp.elements; e[0].position = 0; e[0].color = (1, .10, .01, 1); e[1].position = 1; e[1].color = (.30, .52, 1, 1)
+    for p, c in ((.45, (1, .22, .03, 1)), (.75, (1, .48, .14, 1)), (.92, (1, .66, .36, 1))): e.new(p).color = c
+    L(s.outputs[1], r.inputs[0]); em = nod(m, 'ShaderNodeEmission'); em.inputs[1].default_value = 3.2; L(r.outputs[0], em.inputs[0]); w = nod(m, 'ShaderNodeLayerWeight'); w.inputs[0].default_value = .5; a = nod(m, 'ShaderNodeMath', operation='SUBTRACT'); a.inputs[0].default_value = 1; L(w.outputs[1], a.inputs[1]); b = nod(m, 'ShaderNodeMath', operation='MULTIPLY'); L(a.outputs[0], b.inputs[0]); q = nod(m, 'ShaderNodeMath', operation='POWER'); q.inputs[1].default_value = 1.5; L(s.outputs[1], q.inputs[0]); L(q.outputs[0], b.inputs[1]); t = nod(m, 'ShaderNodeBsdfTransparent'); x = nod(m, 'ShaderNodeMixShader'); L(b.outputs[0], x.inputs[0]); L(t.outputs[0], x.inputs[1]); L(em.outputs[0], x.inputs[2]); L(x.outputs[0], T.nodes['Material Output'].inputs[0]); return m
+BH['Api'] = api()
 def kosong(nama, induk=None, pos=(0, 0, 0)):
     o = bpy.data.objects.new(nama, None); o.empty_display_size = .02; S.collection.objects.link(o); o.parent = induk; o.location = Vector(pos) * MM; return o
 GP = (0, 150, -52); MOT = {'HKa': (236, 214, 38), 'HKi': (-236, 214, 38), 'BKa': (236, -214, 38), 'BKi': (-236, -214, 38)}
@@ -55,7 +60,7 @@ def jejaring(nama, v, t, n, uv_sk=1 / 8.):
     l = me.uv_layers.new(name='UVMap'); l.data.foreach_set('uv', (uv * uv_sk).astype(np.float32).ravel()); me.update(); me.validate(clean_customdata=False); me.normals_split_custom_set_from_vertices(np.asarray(n, float)); return me
 OB = []; MODEL = os.environ.get('MODEL', '')
 def armada():  # drone lain dalam armada: senarai bahagian daripada armada/<model>.py
-    import importlib; sys.path.insert(0, A + '/armada'); M = importlib.import_module(MODEL).M; global MM, SKALA; SKALA = getattr(M, 'skala', 1.); MM = .001 * SKALA; N['GimbalTetap'].location = Vector(M.gp) * MM; akar.name = MODEL.upper(); N['GimbalYaw'].name = 'GimbalYaw'
+    import importlib; sys.path.insert(0, A + '/armada'); M = importlib.import_module(MODEL).M; global MM, SKALA; SKALA = getattr(M, 'skala', 1.); MM = .001 * SKALA; N['GimbalTetap'].location = Vector(M.gp) * MM; akar.name = MODEL.upper(); N['GimbalYaw'].name = 'GimbalYaw'; N['Kaki'] = kosong('Kaki', akar)
     def pasang(nama, D, nod_, di, bh):
         D = {k: D[k] for k in ('v', 't', 'n')}; J = {}
         for i, m in enumerate(di):
@@ -68,7 +73,8 @@ def armada():  # drone lain dalam armada: senarai bahagian daripada armada/<mode
         for q in ('Kipas_', 'Stator_'): N[q + k] = kosong(q + k, induk, (0, 0, 0) if m['rx'] else m['pos'])
         N['Kipas_' + k]['arah'] = m['arah']; N['Kipas_' + k]['jejari'] = m['R'] * MM; N['Kipas_' + k]['paras'] = m['z'] * MM
         for q in ['loceng', 'gelung', 'stator'] + (['hab', 'skru_hab'] if m['hab'] else []): D = np.load(f'{K}/{q}.npz'); u = np.diag([m['k']] * 3 + [1.]); pasang(f'{q}_{k}', D, N[('Kipas_' if q in ('loceng', 'hab', 'skru_hab') else 'Stator_') + k], [u], str(D['bahan']))
-    L = [(os.path.basename(f)[:-4], np.load(f)) for f in sorted(glob.glob(f'{K}/{MODEL}/*.npz'))]; L = [(n, D, str(D['nod']), D['di'], str(D['bahan'])) for n, D in L]
+    L = [(os.path.basename(f)[:-4], np.load(f)) for f in sorted(glob.glob(f'{K}/{MODEL}/*.npz'))]; L = [(n, D) for n, D in L if not (str(D['bahan']) == 'Api' and sys.argv[1] == 'glb') and not (str(D['nod']) == 'Kaki' and os.environ.get('TERBANG'))];  # TERBANG: tayar masuk
+    L = [(n, D, str(D['nod']), D['di'], str(D['bahan'])) for n, D in L]
     for fail, nama, nd, di, bh in M.K: D = np.load(f'{K}/{fail}.npz'); L.append((nama, D, nd, np.array(di), bh or str(D['bahan'])))
     for nama, D, nd, di, bh in L:
         if nd == 'Motor' or nd.startswith('Motor:'):
