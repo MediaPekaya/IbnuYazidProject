@@ -95,7 +95,7 @@ export class Watak {
     return new Watak(g.userData.vrm, op);
   }
   constructor(vrm, op) {
-    this.vrm = vrm; this.akar = new T.Group(); VRMUtils.rotateVRM0(vrm); this.akar.add(vrm.scene);
+    this.vrm = vrm; this.akar = new T.Group(); VRMUtils.rotateVRM0(vrm); this.akar.add(vrm.scene); this.akar.userData.orang = 1; const asalM = this.akar.updateMatrixWorld; this.akar.updateMatrixWorld = f => { if (this.selang && !this._segar && !f) return; this._segar = 0; asalM.call(this.akar, f); };
     const h = this.h = vrm.humanoid, hy = h.getNormalizedBoneNode('hips').position.y;
     this.skala = TINGGI_PINGGANG / hy; vrm.scene.scale.setScalar(this.skala); this.hy = hy;
     this.kibar = { value: .002 }; this.selimutX = { value: 1e6, paksi: { value: new T.Vector2(1, 0) } }; const labuh = this.uBahu = vrm.scene.getObjectByName('Tudung') ? { value: 0 } : null; const siap = new Set();
@@ -190,7 +190,9 @@ export class Watak {
   lepas(sisi) { if (sisi) this.ik[sisi].tuju = 0; else this.ik.left.tuju = this.ik.right.tuju = 0; }
   pegang(obj, sisi = 'right') { const n = this.h.getRawBoneNode(sisi + 'Hand'); n.add(obj); return obj; }
 
+  // selang: jarak masa antara gerakan (saat). 0 = setiap bingkai; yang jauh atau di luar pandangan dikira lebih jarang (ditetapkan dalam main.js)
   maju(dt) {
+    this._ak = (this._ak || 0) + dt; if (this.selang && this._ak < this.selang) return; dt = Math.min(.14, this._ak); this._ak = 0; this._segar = 1;
     if (this.katil) { const k = this.katil; this.selimutX.value = k.tarik > .55 ? this.selimutX.paksi.value.set(Math.cos(k.yaw), -Math.sin(k.yaw)).dot({ x: k.tidurPada.x, y: k.tidurPada.z }) - .1 + (1 - k.tarik) * 1.4 : 1e6; if (!this.lena && k.tarik < .5) { this.katil = null; this.selimutX.value = 1e6; } const by = this.selimutX.value > 1e5; if (this._by !== by) { this._by = by; this.vrm.scene.traverse(o => { if (o.isMesh) o.castShadow = by; }); if (this.jamT) this.jamT.visible = by; } }
     const k = KLIP[this.klip]; this.t += dt * this.kadar; if (k.ulang) this.t = (this.t % k.lama + k.lama) % k.lama; else this.t = Math.min(this.t, k.lama - .001);
     const f = this.t * 30, i = Math.min(k.n - 1, Math.floor(f)), j = k.ulang ? (i + 1) % k.n : Math.min(k.n - 1, i + 1), s = f - i;
@@ -222,7 +224,7 @@ export class Watak {
     // tangan
     for (const sisi of ['left', 'right']) { const K = this.ik[sisi]; K.w += (K.tuju - K.w) * Math.min(1, dt * 6.5); if (K.w > .004) this._ik(sisi, K); }
     this._jari(dt); this._muka(dt);
-    this.vrm.update(dt);
+    if (this.selang > .05) { this.vrm.humanoid.update(); this.vrm.nodeConstraintManager?.update(); this._sp = 1; } else { if (this._sp) { this._sp = 0; this.akar.updateWorldMatrix(true, true); this.vrm.humanoid.update(); this.vrm.springBoneManager?.reset(); } this.vrm.update(dt); }
   }
   _putar(n, dari, ke, w) { n.getWorldQuaternion(_q); _q2.setFromUnitVectors(dari.normalize(), ke.normalize()).multiply(_q); n.parent.getWorldQuaternion(_q3).invert(); n.quaternion.slerp(_q3.multiply(_q2), w); n.updateWorldMatrix(false, true); }
   _ik(sisi, K) {
