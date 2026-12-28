@@ -105,3 +105,9 @@ Ketajaman: telefon dan tablet tidak turun melebihi `LANTAI` dalam `src/main.js` 
 
 ## Bangunan dan tumbuhan
 Muka bangunan (`src/bandar.js`, pelorek `BILIK` dan `MUKA`): bilik di sebalik kaca dikira dengan menjejak sinar ke dinding, siling dan perabot; papan kedai daripada kanvas `tNama`. Birai dan bumbung kaki lima (`rias`) sentiasa ada; balkoni, ambang dan penyaman udara (`kiniDekat`, `butir`) hanya dibina di sekitar kamera. Sel yang pecah dilukis oleh `src/rangka.js` (papak bergerigi, tetulang, tiang, dinding dalam) dan dinding bergerigi `GERIGI`. Semuanya fungsi tentu daripada benih, jadi video tetap boleh diulang tepat. Rumput dan bunga: `src/rumput.js`, sekitar kamera sahaja.
+
+## Laut dan drone air
+JERUNG dan PARI (`selam: true` dalam `src/model.js`) boleh terbang dan menyelam; fizik air dalam `src/terbang.js`. Mereka bertapak di dermaga (`src/pangkalan.js`) dan tidak dimasukkan ke `armada.json` (ditapis dalam `alat/senarai.mjs`). Dasar laut, karang dan haiwan: `src/laut.js`, `src/karang.js`, `src/hidupanlaut.js`; bentuk haiwan `alat/bandar/haiwan.py` (muka segi tiga mesti menghala ke luar, isi padu positif) kemudian `alat/bandar/padat.mjs`. Peluru di dalam air menjadi torpedo.
+
+## Grafik
+`suaikan()` dalam `src/main.js`: Auto (PC 4K; telefon dan tablet bermula 1080 garis, paling rendah 810) atau pilihan tetap 720, 1080, 2K, 4K (`GRAFIK`, `setGrafik`). Pilihan tetap tidak dikurangkan oleh pelaras `ukur`, hanya kesan dan kadar bingkai. Grafik melebihi 1080 yang menyebabkan aplikasi terhenti diturunkan sendiri ke 1080 pada bukaan seterusnya (`grafikUji`).

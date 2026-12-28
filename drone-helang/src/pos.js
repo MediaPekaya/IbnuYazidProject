@@ -1,7 +1,7 @@
 // Pemprosesan akhir: HDR 16-bit, anti-gerigi, bloom, dedahan, nada filem, warna sinematik, vignet dan butiran halus. Foto dikumpul berbilang sampel.
 import * as T from 'three';
 const V = 'varying vec2 u; void main(){ u = uv; gl_Position = vec4(position.xy, 0., 1.); }';
-export const GAYA = { semula: { nama: 'Semula jadi', kontras: 1.0, tepu: 1.04, bayang: [0, 0, 0], cerah: [1, 1, 1] }, sinema: { nama: 'Sinematik', kontras: 1.10, tepu: 1.0, bayang: [-.010, .002, .014], cerah: [1.035, 1.0, .955] }, hangat: { nama: 'Hangat', kontras: 1.04, tepu: 1.08, bayang: [.006, 0, -.006], cerah: [1.05, 1.0, .92] }, hitam: { nama: 'Hitam putih', kontras: 1.14, tepu: 0, bayang: [0, 0, 0], cerah: [1, 1, 1] } };
+export const GAYA = { semula: { nama: 'Semula jadi', kontras: 1.10, tepu: 1.08, bayang: [0, 0, 0], cerah: [1, 1, 1] }, sinema: { nama: 'Sinematik', kontras: 1.24, tepu: 1.16, bayang: [-.012, -.004, .006], cerah: [1.022, 1.0, .975] }, hangat: { nama: 'Hangat', kontras: 1.16, tepu: 1.16, bayang: [.006, 0, -.006], cerah: [1.05, 1.0, .92] }, hitam: { nama: 'Hitam putih', kontras: 1.14, tepu: 0, bayang: [0, 0, 0], cerah: [1, 1, 1] } };
 export class Pos {
   constructor(r, { sampel = 4, aras = 7 } = {}) {
     this.aras = aras; const gl = r.getContext(); this.apung = !!gl.getExtension('EXT_color_buffer_float'); this.apungCampur = this.apung && !!gl.getExtension('EXT_float_blend') && !!gl.getExtension('OES_texture_float_linear');

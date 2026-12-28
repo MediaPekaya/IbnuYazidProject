@@ -57,7 +57,7 @@ html.pusing body{position:fixed;left:0;top:0;width:var(--lw);height:var(--lh);tr
 .sentuh #titik{position:fixed;z-index:22;top:calc(10px + var(--st));right:calc(12px + var(--sr));width:48px;height:48px;border-radius:50%;display:grid;align-content:center;justify-items:center;gap:4px;background:rgba(10,12,16,.42);border:1px solid var(--b)}#titik i{width:5px;height:5px;border-radius:50%;background:#fff}
 .sentuh .kayu{display:block;transform:scale(var(--u,1));width:134px;height:134px;bottom:calc(18px + var(--sb));background:rgba(10,12,16,.16);border-color:rgba(255,255,255,.22)}.sentuh .kayu i{background:rgba(255,255,255,.5)}.sentuh #kKiri{transform-origin:0 100%;left:calc(22px + var(--sl))}.sentuh #kKanan{transform-origin:100% 100%;right:calc(22px + var(--sr))}
 .sentuh body.papan #hud,.sentuh body.papan #studio{visibility:hidden}.sentuh body.papan #titik{display:none}
-.sentuh body.papan #papan{position:fixed;inset:0;z-index:24;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.15fr) minmax(0,1.05fr);gap:16px;padding:calc(14px + var(--st)) calc(66px + var(--sr)) calc(14px + var(--sb)) calc(18px + var(--sl));background:rgba(9,11,15,.9)}
+.sentuh body.papan #papan{position:fixed;inset:0;z-index:24;display:grid;grid-template-columns:minmax(118px,.42fr) minmax(0,1fr) minmax(0,1.25fr);gap:18px;align-items:start;padding:calc(14px + var(--st)) calc(66px + var(--sr)) calc(14px + var(--sb)) calc(18px + var(--sl));background:rgba(9,11,15,.93)}
 #papanX{position:absolute;right:calc(10px + var(--sr));top:calc(8px + var(--st));width:48px;height:48px;font-size:30px;line-height:1}
 #papan section{min-width:0;min-height:0;overflow:auto;display:grid;gap:10px;align-content:start;scrollbar-width:none}
 #papan #tab{display:grid;gap:6px;padding:0;background:none;border:0}#papan #tab button{padding:11px 14px;text-align:left;background:rgba(255,255,255,.07);color:var(--t);border-radius:10px}#papan #tab .on{background:var(--e);color:#1b140a}
@@ -95,7 +95,7 @@ body:not([data-hal=terbang]) #pB,body:not([data-hal=terbang]) #pC{display:none!i
 #senjata{display:none;align-items:center;gap:14px}body.peluru #senjata{display:flex}#bTembak,#bKunci{border-radius:50%;display:grid;place-items:center;align-content:center;gap:2px;border:2px solid rgba(255,255,255,.85);background:rgba(12,14,18,.5);touch-action:none}#bTembak em,#bKunci em{font-style:normal;font-size:12px;font-weight:600}#bTembak{width:80px;height:80px;border-color:#ff6a52;background:rgba(170,30,20,.62)}#bTembak:active{transform:scale(.93)}#bKunci{width:64px;height:64px}
 body[data-hal=terbang] #mesej{top:auto;bottom:calc(190px*var(--u,1))}
 /* sentuh */
-.sentuh #mutu,.sentuh #bTetapan,.sentuh #hTR #bAkhir{display:none}
+.sentuh #bTetapan,.sentuh #hTR #bAkhir{display:none}
 .sentuh{--tepi:240px}.sentuh #hTL{left:calc(16px + var(--sl));top:calc(12px + var(--st))}.sentuh #hTC{top:calc(12px + var(--st))}.sentuh #hTR{right:calc(12px + 58px*var(--u,1) + var(--sr));top:calc(8px + var(--st))}.sentuh #hBC{bottom:calc(14px + var(--sb))}.sentuh #hBR{right:calc(24px + var(--sr));bottom:calc(18px + 148px*var(--u,1) + var(--sb))}
 .sentuh #titik{transform:scale(var(--u,1));transform-origin:100% 0}.sentuh #bRakam,.sentuh #bGambar{width:50px;height:50px}.sentuh #bRakam i{width:34px;height:34px}.sentuh #bRakam.on i{width:20px;height:20px}.sentuh #bGambar i{width:36px;height:36px}
 .sentuh #tele{gap:16px}.sentuh #tele div{min-width:0;text-align:left}.sentuh #tele b{font-size:17px}.sentuh #tele small{font-size:11px}.sentuh #tele u{font-size:11px}.sentuh #tele div:nth-child(3),.sentuh #tele div:nth-child(4){display:none}
@@ -138,3 +138,12 @@ body.susun #kKiri,body.susun #kKanan,body.susun #kNaik,body.susun .tahan,body.su
 body:not([data-hal=terbang]) #kekunci{display:none}
 #susunB p{flex-basis:100%;text-align:center;font-size:14px;color:var(--m)}#susunB{max-width:min(460px,calc(var(--lw,100vw) - 24px))}
 .pendek.sentuh body.khas[data-hal=terbang] #mesej{padding:3px 12px;line-height:1.25}.pendek.sentuh body.khas #bTempat{display:none}
+
+/* tetapan berbahagian dan susunan skrin telefon, tablet */
+.tb{display:grid;gap:9px}#tetapan p{font-size:13px;color:var(--m)}#tabT button,#grafik button{flex:1;text-align:center}#tetapan #mutuP{color:var(--t)}#bGrafik b{font-weight:600;color:var(--e);margin-left:2px}
+#papan section{max-height:calc(var(--lh) - 28px - var(--st) - var(--sb))}#papan #tetapan #tabT{position:sticky;top:0;z-index:2;background:#14171d}#papan #tetapan .pil button{padding:9px 6px}#papan .kiri button{min-height:48px;display:flex;align-items:center}#papan #aksi{margin:0}
+#barisD{display:flex;gap:8px;align-items:stretch;pointer-events:auto}#barisD button{padding:8px 13px;white-space:nowrap;background:rgba(12,14,18,.62);border:1px solid var(--b);border-radius:10px;font-weight:500}
+.sentuh #hTL #tele{background:rgba(12,14,18,.62);border:1px solid var(--b);border-radius:10px;padding:5px 12px 6px;gap:14px;justify-self:start;width:max-content;text-shadow:none}.sentuh #tele small,.sentuh #tele u{color:rgba(255,255,255,.86)}
+.sentuh #hTL #terbangK{gap:10px;align-items:flex-start}.sentuh #hTL #terbangK em{white-space:normal;text-align:center;line-height:1.15;max-width:76px}
+#grafik [data-k=auto]{order:-1}.pendek #tetapan #mutuP+p{display:none}
+.sentuh:not(.pendek) body.papan #papan{align-content:center}.sentuh:not(.pendek) #papan section{zoom:1.22;max-height:calc((var(--lh) - 40px)/1.22)}
