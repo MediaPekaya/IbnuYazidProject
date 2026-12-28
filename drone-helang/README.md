@@ -92,6 +92,9 @@ Setiap drone ada kabin sendiri yang tertutup 360 darjah: `alat/kabin.py` (alat: 
 `src/kawalan.js` membaca papan kekunci, tetikus, sentuhan dan gamepad; `src/letak.js` menguruskan kayu yang muncul di mana jari menyentuh, susunan dan saiz butang sendiri (disimpan mengikut jenis peranti sebagai pecahan skrin) dan penukaran kekunci. Mod Mudah (asal): satu kayu, kiri kanan membelok sambil bergerak. Mod Pro: dua kayu. Tekan lama atau klik kanan pada satu tempat: drone terbang ke situ (`tuju` dalam `src/hudkota.js`).
 Ketajaman: telefon dan tablet tidak turun melebihi `LANTAI` dalam `src/main.js` selagi kesan belum dikurangkan; peranti lemah dikunci pada 30 fps, bukan dikaburkan.
 
+## Jambatan diraja
+`src/jambatan.js`: jambatan kabel sepanjang 1.1 km yang lurus dari pintu gerbang pulau ke jalan utama bandar (gerbang kedua di hujung bandar). Geladak marmar, jalur emas bergerak, dua pasang menara marmar bersayap emas dan lampu hias yang menyala waktu malam. Cahaya lampu dikira dalam shader geladak, jadi tiada `PointLight` baharu. `arasJambatan(x, z)` memberi aras geladak: drone boleh mendarat di atasnya, terbang di bawahnya (`langgarJambatan`) dan pengguna boleh berjalan kaki sampai ke bandar. Kedudukan dalam `JB1`; jika menara diubah, semak `halangJambatan` dan `KOTAK_BINA` dalam `src/main.js` (satah dekat kamera).
+
 ## Masa dunia dan cuaca
 
 - `src/langit.js`: langit mengikut jam sebenar peranti. Matahari terbit di timur dan terbenam di barat (`arahMatahari`), malam ada bintang dan bulan. Empat gambar langit HDRI (Poly Haven, CC0) dan satu langit mendung (`alat/mendung.py`) dicampur menjadi satu tekstur `tLangit`, cahaya persekitaran dan warna matahari dikira daripada tekstur itu. `JAM` dan `HARI` ialah pilihan dalam Tetapan (Masa, Cuaca); asalnya "Ikut masa dunia" dan "Ikut dunia".
