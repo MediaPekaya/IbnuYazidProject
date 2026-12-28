@@ -1,0 +1,44 @@
+{
+ "nama": "MAHKOTA",
+ "model": "mahkota",
+ "jenis": "Istana udara diraja, paling laju",
+ "url": "https://drone-helang-x.web.app/mahkota",
+ "lajuMaksKmj": 900,
+ "spesifikasi": {
+  "Jenis": "Kapal udara diraja, 16 kipas dan empat enjin jet",
+  "Saiz": "53 meter lebar, 45 meter panjang",
+  "Laju maksimum": "900 km/j",
+  "Masa terbang": "24 jam",
+  "Badan": "Mutiara, emas dan kristal nila; dua dek berlampu"
+ },
+ "sdk": "https://drone-helang-x.web.app/mahkota/sdk.js",
+ "klien": "https://drone-helang-x.web.app/klien.js",
+ "glb": "https://drone-helang-x.web.app/aset/mahkota.glb",
+ "glbRingan": "https://drone-helang-x.web.app/aset/mahkota-ringan.glb",
+ "rumah": {
+  "nama": "Pelantar Diraja di atas laut",
+  "glb": null,
+  "tinggiPelantarMeter": 1.2
+ },
+ "rest": {
+  "keadaan": "GET https://firestore.googleapis.com/v1/projects/drone-helang-x/databases/(default)/documents/drone/{sha256(API key)}",
+  "arahan": "POST https://firestore.googleapis.com/v1/projects/drone-helang-x/databases/(default)/documents/drone/{sha256(API key)}/arahan"
+ },
+ "arahan": [
+  "naik",
+  "mendarat",
+  "pulang",
+  "pergi {x,y,z,laju}",
+  "lihat {x,y,z}",
+  "gambar",
+  "rakam {mutu,saat}",
+  "henti",
+  "pandangan {nama}",
+  "zum {lensa}",
+  "lampu {hidup}",
+  "mod {nama}",
+  "warna {badan,bingkai,lampu}"
+ ],
+ "kunci": "API key drone ini diberi oleh pemilik (bermula dengan hlx_). Jangan letak dalam URL.",
+ "contoh": "import { pasangDrone } from 'https://drone-helang-x.web.app/mahkota/sdk.js'; const drone = await pasangDrone({ THREE, scene, renderer, camera, kunci: 'API_KEY', pos: [0, 0, 0], aras: (x, z) => 0 }); /* setiap bingkai: */ const dt = drone.dt(jam.getDelta()); drone.lukis(() => renderer.render(scene, camera));"
+}

@@ -1,0 +1,44 @@
+{
+ "nama": "NUSANTARA",
+ "model": "nusantara",
+ "jenis": "Kota terapung diraja, paling besar",
+ "url": "https://drone-helang-x.web.app/nusantara",
+ "lajuMaksKmj": 1080,
+ "spesifikasi": {
+  "Jenis": "Kota terapung, 28 kipas dan lima enjin jet",
+  "Saiz": "420 meter lebar, 433 meter panjang",
+  "Laju maksimum": "1080 km/j",
+  "Masa terbang": "3 hari",
+  "Badan": "Istana bertingkat, taman dan kolam di atas dek"
+ },
+ "sdk": "https://drone-helang-x.web.app/nusantara/sdk.js",
+ "klien": "https://drone-helang-x.web.app/klien.js",
+ "glb": "https://drone-helang-x.web.app/aset/nusantara.glb",
+ "glbRingan": "https://drone-helang-x.web.app/aset/nusantara-ringan.glb",
+ "rumah": {
+  "nama": "Dermaga Diraja di tengah laut",
+  "glb": null,
+  "tinggiPelantarMeter": 9
+ },
+ "rest": {
+  "keadaan": "GET https://firestore.googleapis.com/v1/projects/drone-helang-x/databases/(default)/documents/drone/{sha256(API key)}",
+  "arahan": "POST https://firestore.googleapis.com/v1/projects/drone-helang-x/databases/(default)/documents/drone/{sha256(API key)}/arahan"
+ },
+ "arahan": [
+  "naik",
+  "mendarat",
+  "pulang",
+  "pergi {x,y,z,laju}",
+  "lihat {x,y,z}",
+  "gambar",
+  "rakam {mutu,saat}",
+  "henti",
+  "pandangan {nama}",
+  "zum {lensa}",
+  "lampu {hidup}",
+  "mod {nama}",
+  "warna {badan,bingkai,lampu}"
+ ],
+ "kunci": "API key drone ini diberi oleh pemilik (bermula dengan hlx_). Jangan letak dalam URL.",
+ "contoh": "import { pasangDrone } from 'https://drone-helang-x.web.app/nusantara/sdk.js'; const drone = await pasangDrone({ THREE, scene, renderer, camera, kunci: 'API_KEY', pos: [0, 0, 0], aras: (x, z) => 0 }); /* setiap bingkai: */ const dt = drone.dt(jam.getDelta()); drone.lukis(() => renderer.render(scene, camera));"
+}
