@@ -1,0 +1,6 @@
+// Jalankan kenderaan.js dalam pelayar, simpan mentah, kemudian padatpejal.mjs. guna: node bakar.cjs <folder kerja>
+const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), K = process.argv[2], D = path.resolve(__dirname, '../..');
+fs.mkdirSync(K, { recursive: true });
+(async () => {
+  await require(D + '/node_modules/esbuild').build({ entryPoints: [__dirname + '/kenderaan.js'], bundle: true, format: 'iife', outfile: K + '/k.js', logLevel: 'error', nodePaths: [D + '/node_modules'], plugins: [{ name: 'kosong', setup(b) { b.onResolve({ filter: /meshopt_decoder_reference|three-vrm/ }, () => ({ path: 'kosong', namespace: 'k' })); b.onLoad({ filter: /.*/, namespace: 'k' }, () => ({ contents: 'export const MeshoptDecoder = {}, VRMLoaderPlugin = class {}, VRMUtils = {};' })); } }] });
+  const b = await chromium.launch(), p = await b.newPage(); p.on('pageerror', e => console.log('PE', e.message)); await p.setContent('<body></body>'); await p.addScriptTag({ path: K + '/k.js' }); const n = await p.evaluate('HASIL.length'); const L = []; for (let i = 0; i < n; i++) L.push(await p.evaluate(`HASIL[${i}]`)); fs.writeFileSync(K + '/pejal.json', JSON.stringify(L)); console.log(L.map(q => q.nama + ' ' + q.P.length / 9).join(', ')); await b.close(); })();

@@ -59,7 +59,7 @@ export class Penerbangan {
     const c = Math.cos(this.yaw), S = Math.sin(this.yaw), sr = M.seret ?? .13 / Math.max(1, M.laju), cm = M.condong || 1.05, dx = this.condong.x / s + this.v.x / s * sr, dz = this.condong.z / s + this.v.z / s * sr, fw = -S * dx - c * dz, rt = c * dx - S * dz, gg = 9.81; const kp = 1 - Math.exp(-dt * 10); this.pitch = lerp(this.pitch, clamp(-Math.atan2(fw, gg), -cm, cm) + hg(this.t * 1.7, 3) * .006, kp); this.roll = lerp(this.roll, clamp(-Math.atan2(rt, gg), -cm, cm) + hg(this.t * 1.6, 7) * .006, kp);
     this.rpm = lerp(this.rpm, .62 + Math.min(.3, Math.hypot(this.v.x, this.v.z) / s / Math.max(1, M.laju) * .008 + Math.max(0, this.v.y / s) * .03), 1 - Math.exp(-dt * 3)); this.pintu = Math.min(1, this.pintu + dt * .5); this.jarak += this.v.length() * dt / s; this.bateri = Math.max(0, this.bateri - dt * 100 / (M.bateri * 60)); if (this.bateri < 8 && this.keadaan === 'terbang' && !this.amaran) { this.amaran = 1; this.acara('bateri'); } /* beritahu sahaja: drone tidak dipaksa pulang */ if (this.bateri > 20) this.amaran = 0; this.siapkan();
   }
-  lantai() { return Math.max(this.aras(this.p.x, this.p.z), -1e9) + this.M.tapak * this.skala; }
+  lantai() { return Math.max(this.aras(this.p.x, this.p.z, this.p.y), -1e9) + this.M.tapak * this.skala; }
   tinggi() { return this.p.y - this.lantai(); }
   tinggiLaluan(r) { let h = -1e9; const n = 40, u0 = Math.max(0, 1 - 4000 * this.skala / Math.max(1, Math.hypot(r.x - this.p.x, r.z - this.p.z))); for (let i = 0; i <= n; i++) { const u = u0 + (1 - u0) * i / n; h = Math.max(h, this.aras(lerp(this.p.x, r.x, u), lerp(this.p.z, r.z, u))); } return h; }
   siapkan() { this.e.set(this.pitch, this.yaw, this.roll); this.q.setFromEuler(this.e); }
