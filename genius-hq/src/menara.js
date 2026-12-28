@@ -1,5 +1,6 @@
 // Dua belas menara drone (satu menara satu drone) di jalur timur kompleks. Setiap menara ada tapak, kabinet kawalan, tangga bersangkar, dulang kabel dan pelantar enam segi
 // yang menyimpan satu drone HELANG X, dengan piring satelit, antena dan lampu merah di puncak. Model drone dimuat selepas office dibuka.
+import { bergerak } from './nyata.js';
 import * as T from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { ktk, sld, bla, warnai, kanvas } from './zon.js';
@@ -111,7 +112,7 @@ const isyarat = binaIsyarat(semua, TN, TINGGI, TIANG);
   binaTiangBatu(H, semua, mC);
   // ---- drone di petak masing-masing: dimuat selepas office dibuka, dua paras perincian
   // rumah drone tertutup bila drone parkir. tuju = menara yang sedang diklik (rumahnya dibuka), q = bukaan pintu setiap rumah 0..1
-  const A = { jenis: JENIS, mesh: null, sorok: -1, tetap: [], tuju: -1, q: MENARA.map(() => 0) }, PT = new T.Matrix4(), PQ = new T.Quaternion(), PE = new T.Euler(), P1 = new T.Vector3(1, 1, 1), W3 = new T.Vector3(), Q3 = new T.Quaternion(), E3 = new T.Vector3(), mD = sinarDrone(lam({ vertexColors: true, roughness: .34, metalness: .22 })); let hadD = 70, tm = 0, t = 0, kot = 1;
+  const A = { jenis: JENIS, mesh: null, sorok: -1, tetap: [], tuju: -1, q: MENARA.map(() => 0) }, PT = new T.Matrix4(), PQ = new T.Quaternion(), PE = new T.Euler(), P1 = new T.Vector3(1, 1, 1), W3 = new T.Vector3(), Q3 = new T.Quaternion(), E3 = new T.Vector3(), mD = bergerak(sinarDrone(lam({ vertexColors: true, roughness: .3, metalness: .3 }))); let hadD = 70, tm = 0, t = 0, kot = 1;
   // drone di menara i: pilihan user dalam Tetapan, kalau tiada ikut urutan
   A.di = i => { const p = A.tetap[i]; return p === '' ? null : A.jenis.find(j => j.id === p) || (p ? null : A.jenis[i]) || null; };
   const isi = cam => { if (!A.mesh) return; const kira = {}; for (const k in A.mesh) kira[k] = 0; const letak = (nm, x, y, z, s) => { const im = A.mesh[nm]; if (im) im.setMatrixAt(kira[nm]++, M4.compose(W3.set(x, y, z), Q3, E3.setScalar(s))); }, daun = (nm, x, y, z, J, sisi, e, k) => { const im = A.mesh[nm]; if (!im) return; M4.compose(W3.set(x, y, z), Q3, E3.setScalar(k)); if (J.putar) M4.multiply(PT.makeRotationY(PI / 2)); im.setMatrixAt(kira[nm]++, M4.multiply(PT.compose(W3.set(sisi * J.ex, J.ey, 0), PQ.setFromEuler(PE.set(0, 0, -sisi * e * J.buka)), P1))); };

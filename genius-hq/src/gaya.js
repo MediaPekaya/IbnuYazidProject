@@ -12,34 +12,12 @@ void RE_DirectLampuF(const in IncidentLight l, const in vec3 n, const in Physica
 #define RE_DirectLampu(a, b, c, d, e, f, g) RE_DirectLampuF(a, c, f, g)`;
 T.ShaderChunk.lights_pars_begin += '\n#ifndef STANDARD\n#define RE_DirectLampu RE_Direct\n#endif';
 
-// tekstur daun: rg = kecondongan permukaan, b = terang gelap. Dipakai semua pagar hidup, semak dan topiari
-const daunTx = (() => {
-  const w = 256, P = [], rn = (s => () => (s = s * 16807 % 2147483647) / 2147483647)(91), H = new Float32Array(w * w);
-  for (let i = 0; i < 420; i++) P.push([rn() * w, rn() * w, 9 + rn() * 7, rn() * 6.28, .25 + .75 * i / 420]);
-  for (const [x, y, r, a, h] of P) { const c = Math.cos(a), s = Math.sin(a); for (let j = -r | 0; j <= r; j++) for (let i = -r | 0; i <= r; i++) { const u = (i * c + j * s) / r, v = (-i * s + j * c) / (r * .52), d = u * u + v * v; if (d < 1) { const X = (x + i + w | 0) % w, Y = (y + j + w | 0) % w, q = h * (.72 + .28 * Math.sqrt(1 - d)) - Math.max(0, .06 - Math.abs(v) * .3) * .6; if (q > H[Y * w + X]) H[Y * w + X] = q; } } }
-  const D = new Uint8Array(w * w * 4), at = (x, y) => H[((y + w) % w) * w + (x + w) % w]; for (let y = 0; y < w; y++) for (let x = 0; x < w; x++) { const i = (y * w + x) * 4; D[i] = 128 + T.MathUtils.clamp((at(x - 1, y) - at(x + 1, y)) * 260, -120, 120); D[i + 1] = 128 + T.MathUtils.clamp((at(x, y - 1) - at(x, y + 1)) * 260, -120, 120); D[i + 2] = at(x, y) * 255; D[i + 3] = 255; }
-  const t = new T.DataTexture(D, w, w); t.wrapS = t.wrapT = T.RepeatWrapping; t.magFilter = T.LinearFilter; t.minFilter = T.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t;
-})(), U = { uDaun: { value: daunTx } };
-// kenal bahan daripada warna: emas jadi logam, biru dan hijau pekat jadi licin, hijau daun jadi berdaun
-export const bahanPintar = s => {
-  if (!s.fragmentShader.includes('#define STANDARD')) return; Object.assign(s.uniforms, U);
-  s.fragmentShader = 'uniform sampler2D uDaun; float kDn;\n' + s.fragmentShader.replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>
-#ifndef USE_MAP
- { vec3 c = sqrt(diffuseColor.rgb); float mx = max(c.r, max(c.g, c.b)), mn = min(c.r, min(c.g, c.b)), d = mx - mn, sa = d / max(mx, .01);
- float em = step(c.g, c.r) * step(c.b, c.g) * smoothstep(.55, .6, (c.g - c.b) / max(d, .01)) * (1. - smoothstep(.79, .82, (c.g - c.b) / max(d, .01))) * smoothstep(.42, .5, sa) * smoothstep(.66, .74, mx);
- roughnessFactor = mix(roughnessFactor, .26, em); metalnessFactor = mix(metalnessFactor, .34, em); diffuseColor.rgb *= mix(vec3(1.), vec3(1.32, 1.24, .86), em);
- float bi = step(c.r, c.b) * step(c.g, c.b) * smoothstep(.5, .62, sa) * (1. - smoothstep(.62, .8, c.g)); roughnessFactor = mix(roughnessFactor, .3, bi);
- kDn = step(c.r, c.g) * step(c.b, c.g) * smoothstep(.3, .42, sa) * (1. - smoothstep(.3, .42, (c.b - c.r) / max(d, .01)));
- if (kDn > .02 && metalnessFactor < .1) { vec3 q = abs(normalize(cross(dFdx(vGl), dFdy(vGl)))); vec2 uv = q.y > q.x && q.y > q.z ? vGl.xz : q.x > q.z ? vGl.zy : vGl.xy; vec3 t = texture2D(uDaun, uv * .85).rgb; diffuseColor.rgb *= mix(1., .32 + t.b * 1.02, kDn); diffuseColor.r *= 1. + (t.b - .5) * .35 * kDn; roughnessFactor = mix(roughnessFactor, .72, kDn); } else kDn = 0.; }
-#endif`).replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-#ifndef USE_MAP
- if (kDn > .02) { vec3 q = abs(normalize(cross(dFdx(vGl), dFdy(vGl)))); bool a = q.y > q.x && q.y > q.z, b = q.x > q.z; vec2 uv = a ? vGl.xz : b ? vGl.zy : vGl.xy; vec2 t = (texture2D(uDaun, uv * .85).rg - .5) * 1.5 * kDn; vec3 w = a ? vec3(t.x, 0., t.y) : b ? vec3(0., t.y, t.x) : vec3(t, 0.); normal = normalize(normal + (viewMatrix * vec4(w, 0.)).xyz); }
-#endif`);
-};
+export { pasangNyata as bahanPintar } from './nyata.js';
+import { LG, LANGIT_GLSL } from './nyata.js';
 const buang = ({ gradientMap, specular, shininess, ...o }) => o;
 export const toon = (o = {}) => new T.MeshStandardMaterial({ roughness: .58, metalness: 0, ...buang(o) }); // nama lama dikekalkan; bahan kini bercahaya sebenar
 export const licin = (o = {}) => new T.MeshStandardMaterial({ roughness: .12, metalness: 0, ...buang(o) }); // air, kaca, marmar
-export const batu = (o = {}) => new T.MeshStandardMaterial({ roughness: .8, metalness: 0, ...buang(o) }); // jalan, tanah, dinding luar
+export const batu = (o = {}) => new T.MeshStandardMaterial({ roughness: .85, metalness: 0, ...buang(o) }); // jalan, tanah, dinding luar
 
 // kotak bertepi serong halus: tepi menangkap cahaya seperti benda sebenar
 export function kotakSerong(w, h, d, r = .03) {
@@ -51,19 +29,22 @@ export function kotakSerong(w, h, d, r = .03) {
 }
 export const kotakG = (w, h, d) => { const k = Math.min(w, h, d); return k > .11 ? kotakSerong(w, h, d, Math.min(.045, k * .16)) : new T.BoxGeometry(w, h, d); };
 
-// ---- pantulan langit untuk setiap suasana
-const LANGIT = { siang: ['#4f97e8', '#cfe6fb', '#fff6e6', '#b9a67e', 1.0], senja: ['#5a5fb4', '#f0a48e', '#ffd9a8', '#8c6a6a', .8], malam: ['#141a48', '#3a3f86', '#6a5f9c', '#2a2748', .75] }; let PR; const simpanL = new Map(), campur = (i, b) => { const c = new T.Color(0, 0, 0); Object.values(LANGIT).forEach((L, k) => { const q = new T.Color(L[i]); c.r += q.r * b[k]; c.g += q.g * b[k]; c.b += q.b * b[k]; }); return c; };
-// b = berat siang, senja, malam. Beberapa peta terakhir disimpan supaya tidak dibina berulang kali
-export function petaLangit(b) {
-  const pr = PR, s = b.map(x => x.toFixed(2)).join(); if (!pr) return null; if (simpanL.has(s)) { const t = simpanL.get(s); simpanL.delete(s); simpanL.set(s, t); return t.texture; } const k = Object.values(LANGIT).reduce((n, L, i) => n + L[4] * b[i], 0), sc = new T.Scene(), m = new T.ShaderMaterial({ side: T.BackSide, uniforms: { A: { value: campur(0, b) }, B: { value: campur(1, b) }, C: { value: campur(2, b) }, D: { value: campur(3, b) }, k: { value: k } }, vertexShader: 'varying vec3 v; void main() { v = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: 'varying vec3 v; uniform vec3 A, B, C, D; uniform float k; void main() { vec3 n = normalize(v); vec3 w = n.y > 0. ? mix(mix(C, B, smoothstep(0., .22, n.y)), A, smoothstep(.2, .85, n.y)) : mix(C, D, smoothstep(0., .25, -n.y)); float aw = smoothstep(.72, .98, sin(n.x * 5. + 1.) * sin(n.z * 4.3 + n.y * 6.)); w = mix(w, vec3(1.25), aw * .55 * step(.05, n.y)); gl_FragColor = vec4(w * k, 1.); }' });
-  sc.add(new T.Mesh(new T.SphereGeometry(20, 40, 24), m)); const p = new T.Mesh(new T.PlaneGeometry(9, 9), new T.MeshBasicMaterial({ color: new T.Color('#fff0d2').lerp(new T.Color('#aab4ff'), b[2]).multiplyScalar(7 - 5.4 * b[2]), side: T.DoubleSide })); p.position.set(-6, 13, 9); p.lookAt(0, 0, 0); sc.add(p); const g = new T.PMREMGenerator(pr); const t = g.fromScene(sc, .02, .1, 60); g.dispose(); sc.traverse(o => { o.geometry?.dispose(); o.material?.dispose(); }); simpanL.set(s, t); if (simpanL.size > 4) { const [x, y] = simpanL.entries().next().value; simpanL.delete(x); y.dispose(); } return t.texture;
+// ---- pantulan langit: cahaya sekeliling datang daripada foto langit yang sama dengan langit yang dilihat
+let PR; const simpanL = new Map();
+// b = berat siang, senja, malam; md = mendung; S = arah matahari. Beberapa peta terakhir disimpan supaya tidak dibina berulang kali
+export function petaLangit(b, md = 0, S = new T.Vector3(1, 1, 0)) {
+  const pr = PR, s = b.map(x => x.toFixed(2)).join() + (md * 5 | 0) + LG.fA.value; if (!pr) return null; if (simpanL.has(s)) { const t = simpanL.get(s); simpanL.delete(s); simpanL.set(s, t); return t.texture; }
+  const sc = new T.Scene(), m = new T.ShaderMaterial({ side: T.BackSide, uniforms: { ...LG, b: { value: new T.Vector3(...b) }, md: { value: md }, S: { value: new T.Vector2(S.x, S.z) } }, vertexShader: 'varying vec3 v; void main() { v = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: 'varying vec3 v; uniform vec3 b; uniform float md; uniform vec2 S;\n' + LANGIT_GLSL + `void main() { vec3 n = normalize(v), u = vec3(n.x, abs(n.y), n.z); vec3 c = mix(fotoL(fS, u, .5951, S), fotoL(fM, u, .5817, S) * .8, smoothstep(.15, .7, md)) * b.x + fotoL(fJ, u, .6049, S) * vec3(1.25, 1.02, .9) * b.y * mix(1., .6, md) + mix(vec3(.10, .115, .2), vec3(.03, .04, .09), u.y) * b.z * 1.6;
+ if (n.y < 0.) c = mix(c, vec3(dot(c, vec3(.3, .5, .2))) * vec3(.62, .55, .46), smoothstep(0., .12, -n.y)); gl_FragColor = vec4(c, 1.); }` });
+  sc.add(new T.Mesh(new T.SphereGeometry(20, 40, 24), m)); const g = new T.PMREMGenerator(pr), t = g.fromScene(sc, .01, .1, 60); g.dispose(); sc.traverse(o => { o.geometry?.dispose(); o.material?.dispose(); }); simpanL.set(s, t); if (simpanL.size > 4) { const [x, y] = simpanL.entries().next().value; simpanL.delete(x); y.dispose(); } return t.texture;
 }
 
 // ---- lukisan akhir: gambar tajam (MSAA) + bayang celah separuh resolusi. Tahap ringan melukis terus
 const FS = 'varying vec2 u; void main() { u = uv; gl_Position = vec4(position.xy, 0., 1.); }';
+export const PAPAR = { dedah: 1.22 }; // pendedahan gambar: malam lebih rendah supaya lampu tidak hangus
 export class Lukis {
   constructor(pr) {
-    this.pr = PR = pr; this.ao = true; this.k = 1; pr.toneMapping = T.NeutralToneMapping; pr.toneMappingExposure = 1; this.kv = new T.Vector2(); this.q = new T.Mesh(new T.PlaneGeometry(2, 2)); this.q.frustumCulled = false; this.sq = new T.Scene(); this.sq.add(this.q); this.co = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+    this.pr = PR = pr; this.ao = true; this.k = 1; pr.toneMapping = T.ACESFilmicToneMapping; pr.toneMappingExposure = 1.22; this.kv = new T.Vector2(); this.q = new T.Mesh(new T.PlaneGeometry(2, 2)); this.q.frustumCulled = false; this.sq = new T.Scene(); this.sq.add(this.q); this.co = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
     this.mA = new T.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { k: { value: 1 }, tD: { value: null }, P: { value: new T.Matrix4() }, I: { value: new T.Matrix4() }, s: { value: new T.Vector2() }, R: { value: 1 } }, vertexShader: FS, fragmentShader: `varying vec2 u; uniform sampler2D tD; uniform mat4 P, I; uniform vec2 s; uniform float R, k;
 vec3 K(vec2 p) { vec4 q = I * vec4(vec3(p, texture2D(tD, p * k).x) * 2. - 1., 1.); return q.xyz / q.w; }
 void main() { float d = texture2D(tD, u * k).x; if (d > .99999) { gl_FragColor = vec4(1., 1., 1., 1.); return; } vec3 p = K(u), a = K(u + vec2(s.x, 0.)) - p, b = p - K(u - vec2(s.x, 0.)), c = K(u + vec2(0., s.y)) - p, e = p - K(u - vec2(0., s.y)); vec3 dx = abs(a.z) < abs(b.z) ? a : b, dy = abs(c.z) < abs(e.z) ? c : e, n = normalize(cross(dx, dy));
@@ -75,7 +56,7 @@ void main() { float z = Z(u), o = 0., w = 0.; for (int i = 0; i < 4; i++) for (i
   }
   saiz() { this.pr.getDrawingBufferSize(this.kv); const [w, h] = [this.kv.x, this.kv.y]; if (this.rt && this.rt.width === w && this.rt.height === h) return; this.rt?.dispose(); this.ra?.dispose(); const t = this.rt = new T.WebGLRenderTarget(w, h, { samples: 4, depthTexture: new T.DepthTexture(w, h, T.UnsignedInt248Type, undefined, undefined, undefined, undefined, undefined, undefined, T.DepthStencilFormat), stencilBuffer: true }); t.depthTexture.minFilter = t.depthTexture.magFilter = T.NearestFilter; t.isXRRenderTarget = true; t.texture.colorSpace = T.SRGBColorSpace; t.texture.internalFormat = 'RGBA8'; t.texture.generateMipmaps = false; this.ra = new T.WebGLRenderTarget(Math.ceil(w / 2), Math.ceil(h / 2), { depthBuffer: false }); }
   lukis(sc, cam) {
-    this.sebelum?.(cam); const pr = this.pr; if (!this.ao) { pr.setRenderTarget(null); pr.render(sc, cam); return; } this.saiz(); const A = this.mA.uniforms, B = this.mB.uniforms, { rt, ra } = this, k = this.k, atur = (t, w, h) => { t.viewport.set(0, 0, w, h); t.scissor.set(0, 0, w, h); t.scissorTest = k < 1; }, w1 = Math.round(rt.width * k), h1 = Math.round(rt.height * k); atur(rt, w1, h1); atur(ra, Math.ceil(w1 / 2), Math.ceil(h1 / 2)); A.k.value = B.k.value = k; B.px.value.set(1 / rt.width, 1 / rt.height); pr.setRenderTarget(rt); pr.render(sc, cam); const au = pr.shadowMap.autoUpdate, tm = pr.toneMapping; pr.shadowMap.autoUpdate = false; pr.toneMapping = T.NoToneMapping;
+    this.sebelum?.(cam); const pr = this.pr; pr.toneMappingExposure = PAPAR.dedah; if (!this.ao) { pr.setRenderTarget(null); pr.render(sc, cam); return; } this.saiz(); const A = this.mA.uniforms, B = this.mB.uniforms, { rt, ra } = this, k = this.k, atur = (t, w, h) => { t.viewport.set(0, 0, w, h); t.scissor.set(0, 0, w, h); t.scissorTest = k < 1; }, w1 = Math.round(rt.width * k), h1 = Math.round(rt.height * k); atur(rt, w1, h1); atur(ra, Math.ceil(w1 / 2), Math.ceil(h1 / 2)); A.k.value = B.k.value = k; B.px.value.set(1 / rt.width, 1 / rt.height); pr.setRenderTarget(rt); pr.render(sc, cam); const au = pr.shadowMap.autoUpdate, tm = pr.toneMapping; pr.shadowMap.autoUpdate = false; pr.toneMapping = T.NoToneMapping;
     A.tD.value = rt.depthTexture; A.P.value.copy(cam.projectionMatrix); A.I.value.copy(cam.projectionMatrixInverse); A.s.value.set(1 / (ra.width * k), 1 / (ra.height * k)); A.R.value = T.MathUtils.clamp(cam.near * 1.1, .45, 3.2); this.q.material = this.mA; pr.setRenderTarget(ra); pr.render(this.sq, this.co);
     B.tW.value = rt.texture; B.tA.value = ra.texture; B.tD.value = rt.depthTexture; B.s.value.set(1 / (ra.width * k), 1 / (ra.height * k)); B.n.value.set(cam.near, cam.far); this.q.material = this.mB; pr.setRenderTarget(null); pr.render(this.sq, this.co); pr.toneMapping = tm; pr.shadowMap.autoUpdate = au;
   }

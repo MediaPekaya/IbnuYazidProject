@@ -3,7 +3,7 @@ import { aset } from './aset.js';
 import * as T from 'three';
 import { Pengadun, keadaan, ambilCuaca, arahCahaya, adunNilai, adunWarna } from './suasana.js';
 const st = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }, KELABU = new T.Color('#e6ebf4'), MENDUNG = new T.Color('#9aa5b8');
-import { toon, bahanPintar, kotakSerong, petaLangit } from './gaya.js';
+import { toon, bahanPintar, kotakSerong, petaLangit, PAPAR } from './gaya.js';
 import { tanamSemua, suasanaTumbuhan, jam as jamAngin } from './pokok.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -152,9 +152,9 @@ export class Pejabat {
     if (tukar && this.PD.L) this.terapSuasana(nama); if (!this.PD.L) { this.PD.bina(); this.terapSuasana(nama); } this.PD.adun(b);
     const m = this.arahS, x = m.x, y = m.y; arahCahaya(K, m); if (Math.abs(m.x - x) + Math.abs(m.y - y) > .0015) this.bayang ? this.bayang.matahari(m) : this.matahari.position.copy(m).multiplyScalar(130); this.bandar.kubah.atur(K);
     // pantulan langit ditukar berperingkat halus. Mendung: matahari redup, cahaya merata
-    const q = b.map(v => Math.round(v * 14) / 14), md = K.m, redup = K.e > -4.5 ? st(-4.5, 5, K.e) : 0, bulan = st(-5, -10, K.e); this.s.environment = petaLangit(q); this.s.environmentIntensity = adunNilai([.72, .7, 1], b) * (1 - md * .12);
-    this.hemi.intensity = adunNilai([.5, .5, 1], b) * (1 + md * .5 * (1 - b[2])); this.matahari.intensity = K.e > -4.5 ? adunNilai([3.1, 2.5, 1.9], b) * redup * (1 - md * .66) : 1.15 * bulan * (1 - md * .3); adunWarna(this.matahari.color, K.e > -4.5 ? ['#fff0d8', '#ffa064', '#ff9a70'] : ['#bcc6ff', '#bcc6ff', '#bcc6ff'], b); this.matahari.color.lerp(KELABU, md * .7);
-    adunWarna(this.hemi.color, ['#ffffff', '#ffe3e6', '#dcd8ff'], b); adunWarna(this.hemi.groundColor, ['#d8c8b4', '#b493c8', '#8f86b4'], b); this.s.background ??= new T.Color(); this.s.background.copy(this.bandar.kubah.U.bawah.value); this.lampu.forEach(l => l.intensity = l.userData.m * (.25 + .75 * b[2]) * (l.userData.k ?? 1));
+    const q = b.map(v => Math.round(v * 14) / 14), md = K.m, redup = K.e > -4.5 ? st(-4.5, 5, K.e) : 0, bulan = st(-5, -10, K.e); this.s.environment = petaLangit(q, md, K.S); this.s.environmentIntensity = adunNilai([1.02, .95, 1], b) * (1 - md * .12);
+    PAPAR.dedah = adunNilai([1.22, 1.08, .82], b); this.hemi.intensity = adunNilai([.46, .46, .62], b) * (1 + md * .5 * (1 - b[2])); this.matahari.intensity = K.e > -4.5 ? adunNilai([4.6, 3.4, 1.9], b) * redup * (1 - md * .66) : 1.15 * bulan * (1 - md * .3); adunWarna(this.matahari.color, K.e > -4.5 ? ['#fff0d8', '#ffa064', '#ff9a70'] : ['#c6d2ea', '#c6d2ea', '#c6d2ea'], b); this.matahari.color.lerp(KELABU, md * .7);
+    adunWarna(this.hemi.color, ['#ffffff', '#f2e6e2', '#c3cbdc'], b); adunWarna(this.hemi.groundColor, ['#cfc3b2', '#9d8f8c', '#75777f'], b); this.s.background ??= new T.Color(); this.s.background.copy(this.bandar.kubah.U.bawah.value); this.lampu.forEach(l => l.intensity = l.userData.m * (.25 + .75 * b[2]) * (l.userData.k ?? 1));
     for (const a of this.bandar.awan) { a.material.color.lerp(MENDUNG, md * .5 * (1 - b[2])); }
   }
   terapSuasana(s) { this.bandar.suasana(s); this.lm.suasana(s); if (this.zon.masjid) suasanaMasjid(this.zon.masjid, s); if (this.airKoi) suasanaSayap(this, s); suasanaTumbuhan(s); for (const z of Object.values(this.zon)) z.ikutSuasana?.(s); }

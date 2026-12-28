@@ -3,10 +3,9 @@ import * as T from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries, toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 import { toon } from './pejabat.js';
+import { bergerak } from './nyata.js';
 const PI = Math.PI, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), HT = '#22212f', KC = '#2c3a55', KC2 = '#46618a', KR = '#dfe4f0', PT = '#fffdf2', MR = '#ff3b4e';
-const mat = () => mat.m ??= toon({ vertexColors: true }), kilat = () => kilat.m ??= (m => { m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `vec3 pn = normalize(vViewPosition), rf = reflect(-pn, normal); vec3 ru = (vec4(rf, 0.) * viewMatrix).xyz; float ks = pow(1. - max(dot(normal, pn), 0.), 3.);
- float jl = smoothstep(.30, .36, ru.y) * (1. - smoothstep(.52, .58, ru.y)) * .16 + smoothstep(.80, .90, ru.y) * .22; outgoingLight += vec3(1.) * jl * (.45 + .55 * diffuseColor.rgb) + vec3(.75, .86, 1.) * ks * .28;
- #include <opaque_fragment>`); }; return m; })(toon({ vertexColors: true }));
+const mat = () => mat.m ??= bergerak(toon({ vertexColors: true, roughness: .5 })), kilat = () => kilat.m ??= bergerak(toon({ vertexColors: true, roughness: .13, metalness: .3 })); // cat kereta memantul langit sebenar
 export const cat = (L, G, c, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => { if (G.index) G = G.toNonIndexed(); G.applyMatrix4(new T.Matrix4().compose(V(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(rx, ry, rz)), V(1, 1, 1))); if (!G.attributes.color) { const k = new T.Color(c), n = G.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set([k.r, k.g, k.b], i * 3); G.setAttribute('color', new T.BufferAttribute(a, 3)); } G.deleteAttribute('uv'); L.push(G); };
 export const RB = (w, h, d, r = .02) => new RoundedBoxGeometry(w, h, d, 2, Math.min(r, w / 2.02, h / 2.02, d / 2.02)); export const CY = (a, b, h, n = 24, ...q) => new T.CylinderGeometry(a, b, h, n, ...q);
 const mesh = (L, m = mat()) => { const o = new T.Mesh(mergeGeometries(L), m); o.castShadow = o.receiveShadow = true; return o; };

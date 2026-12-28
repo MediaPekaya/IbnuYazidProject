@@ -5,6 +5,7 @@ import { binaIstana } from './istana.js';
 import { batu } from './gaya.js';
 import { tumbuh } from './pokok.js';
 import { rumputTx } from './tapak.js';
+import { LP, lapisTetap } from './nyata.js';
 import { XG, ZG, SJ } from './pelankota.js';
 import { binaLangit } from './suasana.js';
 const rng = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
@@ -21,7 +22,7 @@ export class Bandar {
     const ktk = (L, w, h, d, x, y, z, c, ry = 0, j = 0) => { const G = new T.BoxGeometry(w, h, d); if (ry) G.rotateY(ry); G.translate(x, y + h / 2, z); L.push(cat(G, c, j)); };
     // rumput
     const rm = rumputTx().clone(); rm.needsUpdate = true; { const w = XG[6] - XG[3] - 2 * SJ, d = ZG[6] - ZG[4] - 2 * SJ; rm.repeat.set(w / 7, d / 7);
-    this.tanah = new T.Mesh(new T.PlaneGeometry(w, d), batu({ map: rm })); this.tanah.rotation.x = -PI / 2; this.tanah.position.set((XG[3] + XG[6]) / 2, TN, (ZG[4] + ZG[6]) / 2); } this.tanah.receiveShadow = true; this.g.add(this.tanah);
+    this.tanah = new T.Mesh(new T.PlaneGeometry(w, d), lapisTetap(batu({ map: rm }), LP.rumput)); this.tanah.rotation.x = -PI / 2; this.tanah.position.set((XG[3] + XG[6]) / 2, TN, (ZG[4] + ZG[6]) / 2); } this.tanah.receiveShadow = true; this.g.add(this.tanah);
     // pokok: batang + daun gebu
     const pokok = (L, x, z, s, i, j = 0) => tumbuh(i % 7 === 3 ? 'sakura' : i % 2 ? 'pokok' : 'tua', x, TN, z, s * (j ? 1.25 : 1)), semak = (L, x, z, s, i) => { tumbuh(i % 2 ? 'semak' : 'bola', x, TN, z, s * 1.05); tumbuh(['ros', 'melur', 'kuning'][i % 3], x + .85 * s, TN, z + .12, s * .8); };
     // pagar, gerbang dan taman istana: istana.js
@@ -30,7 +31,7 @@ export class Bandar {
     // langit dan awan gebu
     this.kubah = binaLangit();
     { const G = new T.SphereGeometry(430, 48, 20, 0, 2 * PI, 0, PI * .56), u = G.attributes.uv; const l = this.langit = new T.Mesh(G, this.kubah.mat); l.frustumCulled = false; l.renderOrder = -10; l.onBeforeRender = (r, s, c) => { const e = c.matrixWorld.elements; l.matrixWorld.makeTranslation(e[12], -20, e[14]); }; this.g.add(l); }
-    this.awan = []; for (let i = 0; i < 14; i++) { const q = rng(i * 31 + 5), t = kanvas(512, 256, (c, w, h) => { for (let L = 0; L < 3; L++) for (let k = 0; k < 26; k++) { const u = q(), x = 80 + u * 352, s = (28 + q() * 46) * Math.sin(PI * (.12 + u * .76)), y = 178 - q() * 86 * Math.sin(PI * u) + L * -7, g = c.createRadialGradient(x - s * .25, y - s * .35, s * .1, x, y, s); g.addColorStop(0, L ? 'rgba(255,255,255,.95)' : 'rgba(198,212,236,.9)'); g.addColorStop(.65, L ? 'rgba(250,252,255,.55)' : 'rgba(190,206,232,.55)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.beginPath(); c.arc(x, y, s, 0, 7); c.fill(); } }); const m = new T.Mesh(new T.PlaneGeometry(230 + q() * 150, 96 + q() * 46), new T.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, opacity: .95, fog: false })); m.userData.v = .5 + q() * .7; m.userData.t = i / 14 * 2 * PI; m.userData.y = 210 + q() * 150; this.g.add(m); this.awan.push(m); }
+    this.awan = [];
   }
   suasana(s) {
     this.maju(0); this.istana.suasana(s);
