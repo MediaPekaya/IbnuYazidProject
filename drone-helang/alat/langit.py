@@ -13,6 +13,6 @@ for n in ('siang', 'petang', 'senja', 'malam'):
     g = s[240:256].mean((0, 1)); t = np.linspace(0, 1, 256)[:, None, None] ** .5; tanah = np.array([.62, .60, .46], np.float32) * s[:200].mean((0, 1)) * .55; s[256:] = s[256:] * .45 * (1 - t) + tanah * t
     ibl(s, f'{K}/{n}-ibl.webp')
     b = cv2.imread(f'{H}/{n}.8k.hdr', -1).astype(np.float32)[:2176] / med; b = b / (1 + b); b = np.where(b <= .0031308, b * 12.92, 1.055 * np.maximum(b, 1e-6) ** (1 / 2.4) - .055); b += (np.random.default_rng(1).random(b.shape, np.float32) - .5) / 255
-    b = (b * 255 + .5).clip(0, 252).astype(np.uint8)[:, :, ::-1]; Image.fromarray(b).save(f'{K}/{n}.webp', quality=92, method=5); Image.fromarray(cv2.resize(b, (4096, 1088), interpolation=cv2.INTER_AREA)).save(f'{K}/{n}-4k.webp', quality=92, method=5)
+    b = (b * 255 + .5).clip(0, 252).astype(np.uint8)[:, :, ::-1]; Image.fromarray(b).save(f'{K}/{n}.webp', quality=95, method=5); Image.fromarray(cv2.resize(b, (4096, 1088), interpolation=cv2.INTER_AREA)).save(f'{K}/{n}-4k.webp', quality=98, method=5)
     J[n] = {'matahari': arah, 'warna': [round(float(q), 3) for q in wm], 'tinggi': round(float(np.degrees(el)), 1), 'ufuk': [round(float(q), 3) for q in k[250:256].mean((0, 1))[::-1]]}; print(n, J[n])
 json.dump(J, open(f'{K}/langit.json', 'w'))

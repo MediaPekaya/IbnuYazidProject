@@ -4,21 +4,38 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 const pemuat = () => { const l = new GLTFLoader(); l.setMeshoptDecoder(MeshoptDecoder); l.setCrossOrigin('anonymous'); return l; };
 const pasang = (akar, B, bayang = true) => akar.traverse(o => { if (o.isMesh) { const n = (o.material.name || '').replace(/^_/, ''); if (B[n]) o.material = B[n]; o.castShadow = bayang && !['Kaca', 'Tulisan', 'TulisanPutih', 'LED'].includes(n); o.receiveShadow = bayang; } });
+export const VA = '?3'; // versi aset: naikkan bila fail GLB berubah
+const GERAK = /^(GimbalYaw|GimbalRoll|Kamera|Kipas_\w+|PintuKa|PintuKi)$/;
+// Cantum semua jejaring yang berkongsi bahan dan bergerak bersama: 86 lukisan jadi lebih kurang 30. Asalnya disimpan untuk Studio (buka bahagian).
+function cantum(akar, { bayang = true, bahan = null } = {}) {
+  akar.updateMatrixWorld(true); const K = new Map(), hasil = [], asal = [], m = new T.Matrix4(), v = new T.Vector3(), nm = new T.Matrix3(); akar.traverse(o => { if (o.isMesh && !o.material.isShaderMaterial) asal.push(o); }); // cakera kipas kekal berasingan
+  for (const o of asal) { let A = o; const bilah = /bilah|hujung/.test(o.name) || /bilah|hujung/.test(o.parent.name); while (A !== akar && !GERAK.test(A.name)) A = A.parent; const mt = bahan || o.material, k = `${A.uuid}|${mt.uuid}|${bilah}|${o.castShadow}`; if (!K.has(k)) K.set(k, { A, mt, bilah, cs: o.castShadow, rs: o.receiveShadow, L: [] }); K.get(k).L.push(o); }
+  for (const { A, mt, bilah, cs, rs, L } of K.values()) {
+    let n = 0, q = 0; for (const o of L) { n += o.geometry.attributes.position.count; q += o.geometry.index.count; } const P = new Float32Array(n * 3), N = bahan ? null : new Int16Array(n * 4), U = bahan ? null : new Float32Array(n * 2), C = bahan ? null : new Uint8Array(n * 4).fill(255), I = n < 65536 ? new Uint16Array(q) : new Uint32Array(q); let a = 0, b = 0;
+    for (const o of L) { const g = o.geometry, p = g.attributes.position, no = g.attributes.normal, uv = g.attributes.uv, c = g.attributes.color, ix = g.index; m.copy(A.matrixWorld).invert().multiply(o.matrixWorld); nm.getNormalMatrix(m); for (let i = 0; i < p.count; i++) { const j = a + i; v.fromBufferAttribute(p, i).applyMatrix4(m); P[j * 3] = v.x; P[j * 3 + 1] = v.y; P[j * 3 + 2] = v.z; if (bahan) continue; v.fromBufferAttribute(no, i).applyMatrix3(nm).normalize(); N[j * 4] = v.x * 32767; N[j * 4 + 1] = v.y * 32767; N[j * 4 + 2] = v.z * 32767; if (uv) { U[j * 2] = uv.getX(i); U[j * 2 + 1] = uv.getY(i); } if (c) { C[j * 4] = c.getX(i) * 255; C[j * 4 + 1] = c.getY(i) * 255; C[j * 4 + 2] = c.getZ(i) * 255; } } for (let i = 0; i < ix.count; i++) I[b + i] = ix.getX(i) + a; a += p.count; b += ix.count; }
+    const G = new T.BufferGeometry(); G.setAttribute('position', new T.BufferAttribute(P, 3)); if (!bahan) { G.setAttribute('normal', new T.BufferAttribute(N, 4, true)); G.setAttribute('uv', new T.BufferAttribute(U, 2)); G.setAttribute('color', new T.BufferAttribute(C, 4, true)); } G.setIndex(new T.BufferAttribute(I, 1)); const o = new T.Mesh(G, mt); o.castShadow = cs && bayang; o.receiveShadow = rs; o.userData.bilah = bilah; o.name = 'cantum'; A.add(o); hasil.push(o); }
+  return { hasil, asal, urai(b) { for (const o of asal) o.layers.mask = b ? 1 : 0; for (const o of hasil) o.layers.mask = b ? 0 : 1; } };
+}
 const cakera = () => new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, uniforms: { p: { value: 0 }, a: { value: 0 }, c: { value: new T.Color('#e2b36f') }, s: { value: new T.Color(1, 1, 1) } },
   vertexShader: 'varying vec2 q; void main(){ q = position.xz / .186; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
   fragmentShader: `varying vec2 q; uniform float p, a; uniform vec3 c, s; void main(){ float r = length(q); if (r > 1. || r < .1) discard; float t = atan(q.y, q.x) - p;
     float b = pow(abs(cos(t)), 3.) * .55 + pow(abs(cos(t * 1. + .9)), 14.) * .35; float k = mix(.42, .16, r) * smoothstep(.1, .2, r) * smoothstep(1., .985, r);
     float h = smoothstep(.905, .925, r); vec3 w = mix(vec3(.018), c * .5, h) * s; gl_FragColor = vec4(w, a * k * (.30 + b) * mix(1., 1.5, h)); }` });
 export class Drone {
-  static async muat(asas, B, { ringan = false } = {}) { const g = await pemuat().loadAsync(`${asas}aset/drone${ringan ? '-ringan' : ''}.glb`); return new Drone(g.scene, B); }
-  constructor(akar, B) {
+  static async muat(asas, B, { ringan = false, proksi = false } = {}) { const l = pemuat(), [g, b] = await Promise.all([l.loadAsync(`${asas}aset/drone${ringan ? '-ringan' : ''}.glb${VA}`), proksi ? l.loadAsync(`${asas}aset/drone-bayang.glb${VA}`) : null]); return new Drone(g.scene, B, b && b.scene); }
+  constructor(akar, B, by) {
     this.B = B; this.g = new T.Group(); this.badan = new T.Group(); this.g.add(this.badan); this.badan.add(akar); pasang(akar, B); const n = k => akar.getObjectByName(k);
     this.gimbalYaw = n('GimbalYaw'); this.gimbalRoll = n('GimbalRoll'); this.kameraNod = n('Kamera'); this.kipas = []; this.putar = 0; this.suis = { lampu: true };
     ['HKa', 'HKi', 'BKa', 'BKi'].forEach((k, i) => { const o = n('Kipas_' + k), d = new T.Mesh(Drone.cak || (Drone.cak = new T.RingGeometry(.016, .186, 72, 1).rotateX(-Math.PI / 2)), cakera()); d.position.y = .0285; d.renderOrder = 3; const h = new T.Group(); h.position.copy(o.position); o.parent.add(h); h.add(d); this.kipas.push({ o, d, bilah: o.children.filter(m => /bilah|hujung/.test(m.name)), arah: k === 'HKa' || k === 'BKi' ? 1 : -1, a: [.4, 2.7, 1.2, 2][i] }); });
     // lampu suluh bawah dan titik lampu navigasi
     this.lampu = new T.SpotLight('#fff1dc', 0, 60, .5, .6, 1.6); this.lampu.position.set(0, -.04, -.06); this.lampu.target.position.set(0, -1, -.5); this.badan.add(this.lampu, this.lampu.target);
-    this.laju = 0; this.masa = 0;
+    this.laju = 0; this.masa = 0; this.cantum = cantum(akar, { bayang: !by }); this.cantum.urai(false);
+    // bayang guna bentuk ringkas (15 ribu segi tiga), kelihatan hanya semasa peta bayang dilukis
+    this.proksi = []; if (by) { by.traverse(o => { if (o.isMesh) o.castShadow = true; }); const c = cantum(by, { bahan: new T.MeshBasicMaterial() }); for (const o of c.hasil) { const t = o.parent === by ? akar : n(o.parent.name); t.add(o); o.visible = false; this.proksi.push(o); } }
+    for (const k of this.kipas) k.bilah.push(...k.o.children.filter(o => o.userData.bilah && !this.proksi.includes(o))); this.studio = false;
   }
+  urai(b) { this.studio = b; this.cantum.urai(b); }
+  bayangProksi(b) { if (this.studio) return; for (const o of this.proksi) o.visible = b && !(o.userData.bilah && this.laju > .4); }
   // laju 0..1, gimbal dalam radian relatif badan
   gerak(dt, { laju = this.laju, gy = 0, gp = 0, gr = 0, lampu = false, malam = 0, masa } = {}) {
     this.laju = laju; this.masa = masa ?? this.masa + dt; const kabur = T.MathUtils.smoothstep(laju, .16, .42), w = laju * 190;
@@ -29,9 +46,9 @@ export class Drone {
   }
 }
 export class Dok {
-  static async muat(asas, B) { const g = await pemuat().loadAsync(`${asas}aset/dok.glb`); return new Dok(g.scene, B); }
-  constructor(akar, B) { this.g = new T.Group(); this.g.add(akar); pasang(akar, B); this.ka = akar.getObjectByName('PintuKa'); this.ki = akar.getObjectByName('PintuKi'); this.buka = 0; this.set(0); }
+  static async muat(asas, B, { ringan = false } = {}) { const g = await pemuat().loadAsync(`${asas}aset/dok${ringan ? '-ringan' : ''}.glb${VA}`); return new Dok(g.scene, B); }
+  constructor(akar, B) { this.g = new T.Group(); this.g.add(akar); pasang(akar, B); this.ka = akar.getObjectByName('PintuKa'); this.ki = akar.getObjectByName('PintuKi'); this.buka = 0; cantum(akar).urai(false); this.set(0); }
   static TINGGI = .401 + .1285; // paras badan drone bila berada atas dok
   set(b) { this.buka = b; const e = b * b * (3 - 2 * b), a = e * 1.92; this.ka.rotation.z = -a; this.ki.rotation.z = a; }
 }
-export async function muatKokpit(asas, B) { const g = await pemuat().loadAsync(`${asas}aset/kokpit.glb`); pasang(g.scene, B, false); g.scene.traverse(o => { const c = o.isMesh && /^(Karbon|Kulit|CatGelap)$/.test(o.material.name) && o.geometry.attributes.color; if (c) { const n = c.count, w = new Uint8Array(n * 3).fill(255); o.geometry.setAttribute('color', new T.BufferAttribute(w, 3, true)); } }); const skrin = [0, 1, 2].map(i => g.scene.getObjectByName('Skrin_' + i)); return { g: g.scene, skrin }; }
+export async function muatKokpit(asas, B, { ringan = false } = {}) { const g = await pemuat().loadAsync(`${asas}aset/kokpit${ringan ? '-ringan' : ''}.glb${VA}`); pasang(g.scene, B, false); g.scene.traverse(o => { const c = o.isMesh && /^(Karbon|Kulit|CatGelap)$/.test(o.material.name) && o.geometry.attributes.color; if (c) { const n = c.count, w = new Uint8Array(n * 3).fill(255); o.geometry.setAttribute('color', new T.BufferAttribute(w, 3, true)); } }); const skrin = [0, 1, 2].map(i => g.scene.getObjectByName('Skrin_' + i)); return { g: g.scene, skrin }; }
