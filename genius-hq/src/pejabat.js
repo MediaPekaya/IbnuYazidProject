@@ -36,6 +36,9 @@ import { LUBANG, pasangPudar } from './pudar.js';
 import { binaSayap, majuSayap, suasanaSayap } from './sayap.js';
 export const W = 12, D = 8;
 const TW = 3.5, PI = Math.PI;
+// gambar yang belum perlu dilihat dilukis kemudian, semasa skrin tidak bergerak; gambar yang sama dikongsi
+const KONGSI = new Map(); export const TANGGUH = []; export function* lukisTangguh() { while (TANGGUH.length) { TANGGUH.shift()(); yield; } }
+const gambarTangguh = (k, warna, nanti, w, h, f) => { let t = KONGSI.get(k); if (t) { if (!nanti) t.userData.kini?.(); return t; } const c = document.createElement('canvas'); c.width = c.height = 4; const x = c.getContext('2d'); x.fillStyle = warna; x.fillRect(0, 0, 4, 4); t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 16; const lukis = () => { if (!t.userData.kini) return; t.userData.kini = null; const q = document.createElement('canvas'); q.width = w; q.height = h; f(q.getContext('2d', { willReadFrequently: true }), w, h); t.dispose(); t.image = q; t.needsUpdate = true; }; t.userData.kini = lukis; if (nanti) TANGGUH.push(lukis); else lukis(); KONGSI.set(k, t); return t; };
 const kanvas = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t; };
 // Gelap setempat: bila lampu bilik bos padam, semua benda dalam bilik itu (dinding, katil, orang) jadi gelap berona cahaya bulan. uGl 0 = lampu hidup.
 export const GELAP = { uGl: { value: 0 }, uGm: { value: 0 } }; // uGm = bilik air bos
@@ -58,7 +61,7 @@ void main() { if (uPtg > .01) { vec3 d = uFok - uKam; float L = length(d); d /= 
 const HANGAT = new T.Color('#ffe9c8'), HANGAT2 = new T.Color('#c9a888');
 export class Pejabat {
   constructor(scene) {
-    this.s = scene; this.g = []; this.halang = []; this.meja = []; this.lampu = []; this.kerusi = []; this.pintu = []; this.t = 0;
+    Pejabat.utama = this; this.s = scene; this.g = []; this.halang = []; this.meja = []; this.lampu = []; this.kerusi = []; this.pintu = []; this.t = 0;
     this.lb = new LampuBergilir(scene, 8); this.lm = new LampuMalam(scene); this.zon = {};
     this.cahaya(); this.kulit(); this.bilikKetua(); this.dapur(); this.santai(); this.katil(); this.hiasan(); binaSayap(this); binaStudio(this); for (const [x, s] of [[-8.6, 23], [-2.6, 23], [6.6, 22]]) pasangAircon(this, x, 3.34, -D, s);
     this.zon.masjid = binaMasjid(this, this.lm); this.solat = this.zon.masjid.solat; binaTetamu(this); this.gabung();
@@ -69,7 +72,7 @@ export class Pejabat {
     for (const n in KZ) { const z = this.zon[n], [[x1, x2, z1, z2, y], [a, b, c, d]] = KZ[n]; z.kotakZ = { x1, x2, z1, z2, y }; z.ruang = { x1: a, x2: b, z1: c, z2: d }; const g = new T.Group(); g.name = n + '-dalam'; for (const m of [...z.s.children]) if (m !== z.bumbung) g.add(m); z.kumpulan = z.s; z.s.add(g); z.s = g; z.buka = false; pasangPudar(z);
       // lampu dalam zon mesti lampu kongsi: bilangan lampu yang berubah memaksa kad grafik menyusun semula semua bahan (sangkut)
       const PL = []; z.kumpulan.updateWorldMatrix(true, true); z.kumpulan.traverse(o => { if (o.isPointLight) PL.push(o); }); for (const l of PL) { const p = l.getWorldPosition(new T.Vector3()), t = this.lb.tempat(p.x, p.y, p.z, '#' + l.color.getHexString(), l.intensity, l.distance); t.intensity = l.intensity; for (const k in z) if (z[k] === l) z[k] = t; if (z.dapurZ?.cahayaTV === l) z.dapurZ.cahayaTV = t; l.removeFromParent(); } }
-    this.lampuTitik(BG.x, BG.y + 2.5, BG.z, '#ffd99a', 11, 9); this.petakKenderaan(); siapParkir(this.s); tanamSemua(this.s); this.lukisLangit();
+    this.lampuTitik(BG.x, BG.y + 2.5, BG.z, '#ffd99a', 11, 9); this.petakKenderaan(); siapParkir(this.s); this.tumbuhan = tanamSemua(this.s); this.lukisLangit();
   }
   // ---- alat binaan (semua perabot statik digabung jadi satu mesh supaya laju)
   tambah(geo, warna, x, y, z, ry = 0, rx = 0, rz = 0, ke = this.g) {
@@ -92,13 +95,10 @@ export class Pejabat {
 
   cahaya() {
     this.hemi = new T.HemisphereLight('#ffffff', '#cdb7d8', .5); this.s.add(this.hemi);
-    const m = this.matahari = new T.DirectionalLight('#fff1dc', 3); m.castShadow = true; m.shadow.mapSize.set(4096, 4096); m.shadow.camera.near = 1; m.shadow.camera.far = 260; m.shadow.bias = -.0004; m.shadow.normalBias = .035; m.shadow.radius = 2.2; this.arahS = new T.Vector3(-.5, .92, .62).normalize(); this.s.add(m, m.target); this.ikutBayang(new T.Vector3(5, 0, 2), 62);
+    const m = this.matahari = new T.DirectionalLight('#fff1dc', 3); m.castShadow = true; m.shadow.mapSize.set(4096, 4096); m.shadow.camera.near = 1; m.shadow.camera.far = 260; m.shadow.bias = -.0004; m.shadow.normalBias = .035; m.shadow.radius = 2.2; this.arahS = new T.Vector3(-.5, .92, .62).normalize(); this.s.add(m, m.target); m.position.copy(this.arahS).multiplyScalar(130);
   }
   // bayang matahari mengikut tempat yang dilihat; bila jauh, liputannya membesar. Digerakkan ikut grid piksel bayang supaya tidak berkelip
-  ikutBayang(f, jarak) {
-    const m = this.matahari, c = m.shadow.camera, q = [9, 14, 22, 34, 50, 74, 110, 150], R = q.find(x => x > jarak * .56) || 150; if (this.rb !== R && !(this.rb > R && jarak * .56 > R * .82)) { this.rb = R; c.left = c.bottom = -R; c.right = c.top = R; c.updateProjectionMatrix(); this.fb = null; }
-    const u = this.rb * .12; if (this.fb && Math.abs(this.fb.x - f.x) < u && Math.abs(this.fb.z - f.z) < u) return; this.bayangBeralih = 1; const g = this.rb * 2 / 4096 * 16; this.fb = new T.Vector3(Math.round(f.x / g) * g, 0, Math.round(f.z / g) * g); m.target.position.copy(this.fb); m.position.copy(this.fb).addScaledVector(this.arahS, 130); m.target.updateMatrixWorld();
-  }
+  ikutBayang(f, jarak, diam = 1) { this.bayang?.ikut(f, jarak, diam); }
   kulit() {
     this.aras = .4;
     // lantai kayu
@@ -150,7 +150,7 @@ export class Pejabat {
     const w = jamDinding(); this.jam = w.j + w.m / 60 + w.s / 3600; ambilCuaca(); const K = this.langitKini = keadaan(), b = K.b, n = Object.keys(this.zon).length * 2 + (this.bandar.kota ? 1 : 0);
     const nama = b[2] > .5 ? 'malam' : b[0] > .5 ? 'siang' : 'senja', tukar = nama !== this.suasana || !this.PD || this.nSuasana !== n; this.suasana = nama; this.malam = nama === 'malam'; this.PD ??= new Pengadun(this.s, s => this.terapSuasana(s)); if (this.nSuasana !== n) { this.PD.L = null; this.nSuasana = n; }
     if (tukar && this.PD.L) this.terapSuasana(nama); if (!this.PD.L) { this.PD.bina(); this.terapSuasana(nama); } this.PD.adun(b);
-    const m = this.arahS, x = m.x, y = m.y; arahCahaya(K, m); if (Math.abs(m.x - x) + Math.abs(m.y - y) > .0015) this.fb = null; this.bandar.kubah.atur(K);
+    const m = this.arahS, x = m.x, y = m.y; arahCahaya(K, m); if (Math.abs(m.x - x) + Math.abs(m.y - y) > .0015) this.bayang ? this.bayang.matahari(m) : this.matahari.position.copy(m).multiplyScalar(130); this.bandar.kubah.atur(K);
     // pantulan langit ditukar berperingkat halus. Mendung: matahari redup, cahaya merata
     const q = b.map(v => Math.round(v * 14) / 14), md = K.m, redup = K.e > -4.5 ? st(-4.5, 5, K.e) : 0, bulan = st(-5, -10, K.e); this.s.environment = petaLangit(q); this.s.environmentIntensity = adunNilai([.72, .7, 1], b) * (1 - md * .12);
     this.hemi.intensity = adunNilai([.5, .5, 1], b) * (1 + md * .5 * (1 - b[2])); this.matahari.intensity = K.e > -4.5 ? adunNilai([3.1, 2.5, 1.9], b) * redup * (1 - md * .66) : 1.15 * bulan * (1 - md * .3); adunWarna(this.matahari.color, K.e > -4.5 ? ['#fff0d8', '#ffa064', '#ff9a70'] : ['#bcc6ff', '#bcc6ff', '#bcc6ff'], b); this.matahari.color.lerp(KELABU, md * .7);
@@ -246,7 +246,7 @@ export class Pejabat {
   pad(G, x, y, z, s = 1) { this.kotak(.12 * s, .03 * s, .06 * s, x, y, z, '#ffffff', .012 * s, 0, G); for (const a of [-1, 1]) { this.kotak(.035 * s, .03 * s, .09 * s, x + a * .055 * s, y - .004, z - .025 * s, '#ffffff', .014 * s, a * .2, G); this.silinder(.011 * s, .011 * s, .012 * s, x + a * .025 * s, y + .03 * s, z - .012 * s, '#1c1836', G, 10); } }
   // permaidani gaya Arab: medalion, bintang lapan, sulur daun, sempadan berlapis, tebal dengan rumbai
   permaidani(x, z, w, d, tema = 'marun', ry = 0) {
-    const [A, B, C, E, F] = { marun: ['#7d1f33', '#1f3157', '#d9a648', '#f6e7c8', '#b5424f'], biru: ['#1f3f77', '#7d1f33', '#dfb15a', '#f4ead2', '#3f78b5'], nila: ['#3a2a6b', '#8a2a45', '#e0b45c', '#f3e8d8', '#6d58b0'], hijau: ['#1f5a4c', '#6e2438', '#dcae55', '#f5ecd3', '#3f9079'] }[tema]; const P = Math.round(1024 * d / w), t = kanvas(1024, P, (c, W, H) => {
+    const [A, B, C, E, F] = { marun: ['#7d1f33', '#1f3157', '#d9a648', '#f6e7c8', '#b5424f'], biru: ['#1f3f77', '#7d1f33', '#dfb15a', '#f4ead2', '#3f78b5'], nila: ['#3a2a6b', '#8a2a45', '#e0b45c', '#f3e8d8', '#6d58b0'], hijau: ['#1f5a4c', '#6e2438', '#dcae55', '#f5ecd3', '#3f9079'] }[tema]; const P = Math.round(1024 * d / w), t = gambarTangguh(tema + P, B, this !== Pejabat.utama, 1024, P, (c, W, H) => {
       const bin = (x, y, r, f, n = 8, q = .72, a0 = 0) => { c.fillStyle = f; c.beginPath(); for (let i = 0; i < n * 2; i++) { const R = i % 2 ? r * q : r, a = i / n / 2 * 6.283 + a0; c.lineTo(x + Math.cos(a) * R, y + Math.sin(a) * R); } c.fill(); }, bunga = (x, y, r, f, g) => { c.fillStyle = f; for (let k = 0; k < 8; k++) { c.save(); c.translate(x, y); c.rotate(k * PI / 4); c.beginPath(); c.ellipse(0, -r * .62, r * .24, r * .42, 0, 0, 7); c.fill(); c.restore(); } c.fillStyle = g; c.beginPath(); c.arc(x, y, r * .26, 0, 7); c.fill(); };
       const lapis = (m, f) => { c.fillStyle = f; c.fillRect(m, m, W - m * 2, H - m * 2); }; lapis(0, B); lapis(12, C); lapis(18, E); lapis(28, A); lapis(34, B);
       const deret = (m, jr, f) => { const nx = Math.round((W - m * 2) / jr), ny = Math.round((H - m * 2) / jr); for (let i = 0; i <= nx; i++) for (const y of [m, H - m]) f(m + (W - m * 2) * i / nx, y, i); for (let i = 1; i < ny; i++) for (const x of [m, W - m]) f(x, m + (H - m * 2) * i / ny, i); }; deret(72, 64, (x, y, i) => { if (i % 2) bunga(x, y, 25, C, A); else { bin(x, y, 27, C); bin(x, y, 21, A); bunga(x, y, 15, E, C); } }); deret(72, 32, (x, y, i) => { if (i % 2) { c.fillStyle = F; c.beginPath(); c.arc(x, y, 5, 0, 7); c.fill(); } });
@@ -254,7 +254,7 @@ export class Pejabat {
       c.save(); c.beginPath(); c.rect(144, 144, W - 288, H - 288); c.clip(); c.strokeStyle = F; c.lineWidth = 2.5; for (let y = 144; y < H - 100; y += 46) for (let x = 144; x < W - 100; x += 46) { const o = ((y - 144) / 46) % 2 * 23; c.globalAlpha = .8; c.beginPath(); c.arc(x + o, y, 17, .3, 4.4); c.stroke(); bunga(x + o + 23, y + 4, 10, F, C); } c.globalAlpha = 1;
       for (const [x, y] of [[144, 144], [W - 144, 144], [144, H - 144], [W - 144, H - 144]]) { for (const [r, f] of [[H * .26, C], [H * .245, B], [H * .17, C], [H * .155, E], [H * .1, A]]) bin(x, y, r, f, 12, .86); }
       const X = W / 2, Y = H / 2, R = Math.min(H * .33, 230); c.translate(X, Y); c.scale(Math.min(1.5, W / H * .98), 1); for (const [r, f, n, q] of [[R * 1.12, C, 16, .9], [R * 1.07, B, 16, .9], [R * .9, C, 8, .78], [R * .86, E, 8, .78], [R * .66, A, 8, .74], [R * .44, C, 8, .72], [R * .40, B, 8, .72]]) bin(0, 0, r, f, n, q, PI / 8); for (let i = 0; i < 16; i++) { const a = i / 16 * 6.283; bunga(Math.cos(a) * R * .97, Math.sin(a) * R * .97, 15, C, A); } for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283; bunga(Math.cos(a) * R * .7, Math.sin(a) * R * .7, 21, A, C); } bunga(0, 0, R * .3, E, C); c.restore();
-      const g = c.getImageData(0, 0, W, H), p = g.data; for (let i = 0; i < p.length; i += 4) { const y = (i / 4 / W) | 0, k = (Math.random() - .5) * 26 + ((i / 4 % W + (y % 2)) % 3 ? 0 : -9); p[i] += k; p[i + 1] += k; p[i + 2] += k; } c.putImageData(g, 0, 0); }); t.anisotropy = 16;
+      const g = c.getImageData(0, 0, W, H), p = g.data; for (let i = 0; i < p.length; i += 4) { const y = (i / 4 / W) | 0, k = (Math.random() - .5) * 26 + ((i / 4 % W + (y % 2)) % 3 ? 0 : -9); p[i] += k; p[i + 1] += k; p[i + 2] += k; } c.putImageData(g, 0, 0); });
     const g = new T.Group(), tb = new T.Mesh(new RoundedBoxGeometry(w, .034, d, 2, .016), toon({ color: B })); tb.position.y = .012; tb.receiveShadow = true; const at = new T.Mesh(new T.PlaneGeometry(w - .02, d - .02), toon({ map: t })); at.rotation.x = -PI / 2; at.position.y = .0305; at.receiveShadow = true; g.add(tb, at); const R = []; for (let i = 0; i < d / .035; i++) for (const s of [-1, 1]) this.tambah(new T.BoxGeometry(.11, .008, .016), i % 2 ? '#fff4da' : '#ead8b2', s * (w / 2 + .05), .008, -d / 2 + .02 + i * .035, Math.sin(i * 2.3) * .16, 0, 0, R); g.add(this.siap(R, false)); g.position.set(x, 0, z); g.rotation.y = ry; this.s.add(g);
   }
   rakB(x, z, ry, h = 1.9) { const G = [], w = ['#ff7a9a', '#8fd3ff', '#ffd166', '#7ed7a4', '#a497f5', '#fff', '#ffab6b'], n = Math.round(h / .44); this.kotak(1.3, h, .4, 0, 0, 0, '#a8713f', .02, 0, G); for (let r = 0; r < n; r++) { this.kotak(1.18, .36, .05, 0, .08 + r * .44, .19, '#6e4327', .005, 0, G); let q = -.55, i = 0; while (q < .5) { const t = .04 + ((r * 7 + i * 3) % 4) * .012, k = .24 + ((r * 5 + i * 7) % 5) * .02; this.kotak(t, k, .15, q + t / 2, .09 + r * .44, .19, w[(i * 3 + r) % 7], .004, 0, G); q += t + .004; i++; } } this.pasang(G, x, z, ry); this.blokP(x, z, ry, 1.35, .5); }

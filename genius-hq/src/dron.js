@@ -19,14 +19,14 @@ const WARNA = { Cat: '#e9e5dc', CatGelap: '#24252a', Emas: '#dba863', LED: '#fff
 const kunci = () => { const o = LS('droneKunci'); return o && typeof o === 'object' ? o : {}; };
 export const kunciDrone = id => kunci()[id] || '', simpanKunci = (id, k) => { const o = kunci(); if (k) o[id] = k; else delete o[id]; SS('droneKunci', o); };
 
-export function binaDron({ W, sc, cam, kw, pr, lukis, nota, ringan, mula: keMenara, bila, audio }) {
+export function binaDron({ W, sc, cam, kw, pr, lukis, nota, ringan, mula: keMenara, bila, audio, panas }) {
   const MN = W.pj.bandar.istana.luar.menara, D = { d: null, i: -1, sibuk: 0, akan: -1 }; let peta = null, darat = 0, sdk = null, sisi = 0; // sisi: kamera mula dari tepi supaya tiang antena tidak menghalang, kemudian berpusing ke belakang drone
   const terap = () => { const m = tetapDrone().m; MN.tetap = MENARA.map((_, i) => m[i]); MN.segar(); }; terap();
   // peta ketinggian kompleks: gambar kedalaman dari atas, sekali sahaja, supaya drone tak tembus bangunan, menara dan pokok
   function ukurTinggi() {
     const w = (G.x2 - G.x1) / G.s, h = (G.z2 - G.z1) / G.s, Y = 90, k = new T.OrthographicCamera(G.x1, G.x2, -G.z1, -G.z2, 0, Y + 2), rt = new T.WebGLRenderTarget(w, h), px = new Uint8Array(w * h * 4), m = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, side: T.DoubleSide }); k.position.set(0, Y, 0); k.rotation.x = -Math.PI / 2; k.updateMatrixWorld(); m.blending = T.NoBlending;
     const sorok = [], x = o => { if (o?.visible) { o.visible = false; sorok.push(o); } }, papar = []; for (const a of W.orangLuar || W.agents) x(a.badan.akar); for (const q of W.pj.kenderaan || []) x(q); x(W.pj.bandar.langit); for (const a of W.pj.bandar.awan) x(a); sc.traverse(o => { if (o.isPoints || o.isSprite || o.isLine) x(o); }); for (const z of Object.values(W.pj.zon)) for (let o = z.bumbung; o && o !== sc; o = o.parent) if (!o.visible) { o.visible = true; papar.push(o); } for (const o of W.pj.bandar.g.children) if (!o.visible && !sorok.includes(o)) { o.visible = true; papar.push(o); }
-    const lama = pr.getRenderTarget(), au = pr.shadowMap.autoUpdate, lt = sc.background, cl = pr.getClearColor(new T.Color()).clone(), ca = pr.getClearAlpha(); sc.background = null; pr.shadowMap.autoUpdate = false; sc.overrideMaterial = m; pr.setRenderTarget(rt); pr.setClearColor('#ffffff', 1); pr.clear(); pr.render(sc, k); pr.readRenderTargetPixels(rt, 0, 0, w, h, px); sc.overrideMaterial = null; pr.setRenderTarget(lama); pr.setClearColor(cl, ca); pr.shadowMap.autoUpdate = au; sc.background = lt; for (const o of sorok) o.visible = true; for (const o of papar) o.visible = false; rt.dispose(); m.dispose();
+    const lama = pr.getRenderTarget(), au = pr.shadowMap.autoUpdate, lt = sc.background, cl = pr.getClearColor(new T.Color()).clone(), ca = pr.getClearAlpha(); sc.background = null; pr.shadowMap.autoUpdate = false; sc.overrideMaterial = m; pr.setRenderTarget(rt); pr.setClearColor('#ffffff', 1); pr.clear(); W.jm ? W.jm.penuh(() => pr.render(sc, k)) : pr.render(sc, k); pr.readRenderTargetPixels(rt, 0, 0, w, h, px); sc.overrideMaterial = null; pr.setRenderTarget(lama); pr.setClearColor(cl, ca); pr.shadowMap.autoUpdate = au; sc.background = lt; for (const o of sorok) o.visible = true; for (const o of papar) o.visible = false; rt.dispose(); m.dispose();
     const H = new Float32Array(w * h), u = 255 / 256; for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const p = ((h - 1 - j) * w + i) * 4, d = u * (px[p] / 255 + px[p + 1] / 255 / 256 + px[p + 2] / 255 / 65536 + px[p + 3] / 255 / 16777216); H[j * w + i] = d > .999 ? 0 : Math.max(0, Y - d * (Y + 2)); } peta = { H, w, h };
   }
   // rumah drone sendiri bukan halangan: petak tapaknya diratakan ke aras lantai, supaya drone boleh turun masuk
@@ -40,18 +40,36 @@ export function binaDron({ W, sc, cam, kw, pr, lukis, nota, ringan, mula: keMena
   const lukisDekat = () => { const d = D.d; if (d?.S.masuk) { const p = cam.position, v = d.S.v, r = d.skala * (d.M.saiz || 1) * .62, n = v === 'ekor' || v === 'orbit' ? Math.max(.08, (p.distanceTo(d.pi) - r) * .6) : Math.max(.08, Math.min(1.2, (p.y - aras(p.x, p.z)) * .3)), F = Math.max(7600, cam.far); if (Math.abs(cam.near - n) > n * .02 || cam.far !== F) { cam.near = n; cam.far = F; cam.updateProjectionMatrix(); } } lukis(); };
   const papar = m => { document.body.classList.toggle('dron', m); kw.enabled = !m; bila?.(m); };
   const muatSdk = () => sdk ??= import(/* @vite-ignore */ URL_DRONE + '/sdk.js').catch(e => { sdk = null; throw e; });
-  async function terbang(i) {
-    if (D.sibuk) return; if (D.d) { if (D.i === i) { D.d.masuk(); return; } tamat(); } const J = MN.di(i); if (!J) { nota(MENARA[i].nama + ' belum ada drone.', 3000); return; } if (!navigator.onLine) { nota('Perlu internet untuk terbangkan drone.', 3500); return; }
-    D.sibuk = 1; D.akan = i; keMenara(i); nota('Menyiapkan ' + J.nama + '…', 60000); let d = null; const p = petak(MENARA[i]);
-    try {
-      const { pasangDrone } = await muatSdk(); ukurTinggi(); lapangkan(p.x, p.z, MENARA[i].besar ? 8.2 : 2.3, MN.TN + p.y); const sk = skala(J, MENARA[i]); d = await pasangDrone({ THREE: T, scene: sc, renderer: pr, camera: cam, kunci: kunciDrone(J.id), model: J.id, pos: [p.x, MN.TN + p.y, p.z], yaw: p.yaw, skala: sk, dok: !J.L, aras, langgar, had: Math.max(1500, 900 / sk), siling: Math.max(400, 260 / sk), ringan, hud: true, bunyi: true, audio, bila: m => { if (m) darat = 0; papar(m); if (!m && D.d?.f.terbang) { D.d.f.pulang(); nota(J.nama + ' pulang sendiri ke menara.', 3500); } } });
-      if (d.M?.nama !== J.nama) { d.buang(); throw Error('Drone ' + J.nama + ' belum ada dalam laman drone.'); } const nampak = v => { d.drone.g.visible = v; if (d.dok) d.dok.g.visible = v; }; nampak(false); await siapShader(pr, d.drone.g, cam, sc); if (d.dok) await siapShader(pr, d.dok.g, cam, sc); await d.panaskan?.(); nampak(true); d.f.pintu = MN.q[i];
+  // ---- drone disiapkan lebih awal (model, rumah, kokpit, shader, bunyi) dan disembunyikan, supaya bila butang Terbang ditekan ia terus masuk tanpa menunggu
+  const SIAP = new Map(), HAD_SIAP = ringan ? 1 : 2, rapikan = kecuali => { for (const [k, q] of SIAP) if (SIAP.size > HAD_SIAP && k !== kecuali) { SIAP.delete(k); q.p.then(d => d.buang(), () => { }); } };
+  const siapPeta = () => { if (!peta) ukurTinggi(); };
+  function sediakan(i) {
+    const J = MN.di(i); if (!J) return Promise.reject(Error('Drone tiada')); const k = i + '|' + J.id, ada = SIAP.get(k); if (ada) { SIAP.delete(k); SIAP.set(k, ada); return ada.p; }
+    const q = { i, J }, p = petak(MENARA[i]); SIAP.set(k, q);
+    q.p = (async () => {
+      const { pasangDrone } = await muatSdk(); siapPeta(); lapangkan(p.x, p.z, MENARA[i].besar ? 8.2 : 2.3, MN.TN + p.y); const sk = skala(J, MENARA[i]);
+      const d = await pasangDrone({ THREE: T, scene: sc, renderer: pr, camera: cam, sembunyi: true, model: J.id, pos: [p.x, MN.TN + p.y, p.z], yaw: p.yaw, skala: sk, dok: !J.L, aras, langgar, had: Math.max(1500, 900 / sk), siling: Math.max(400, 260 / sk), ringan, hud: true, bunyi: true, audio, bila: m => { if (m) darat = 0; papar(m); if (!m && D.d?.f.terbang) { D.d.f.pulang(); nota(J.nama + ' pulang sendiri ke menara.', 3500); } } });
+      if (d.M?.nama !== J.nama) { d.buang(); throw Error('Drone ' + J.nama + ' belum ada dalam laman drone.'); }
+      await Promise.all([siapShader(pr, d.drone.g, cam, sc), d.dok ? siapShader(pr, d.dok.g, cam, sc) : 0, d.panaskan?.()]); await panas?.([d.drone.g, d.dok?.g].filter(Boolean));
       // drone gergasi dikecilkan supaya muat di tapak; lajunya dinaikkan semula supaya tidak merangkak
-      { const M = d.f.M, k = Math.max(1, 34 / (30 * M.laju * sk)); if (k > 1.05) { d.f.M = { ...M, laju: M.laju * k, naik: M.naik * Math.min(k, 4), pecut: M.pecut * k, seret: (M.seret ?? .1) / k }; d.f.kLaju = k; } }
-      Object.assign(D, { d, f: d.f, i, J }); MN.sorok = i; MN.segar(); d.masuk(); d.S.lampu = !!W.pj.malam; d.pandang('ekor'); sisi = d.S.ekor.a = .82; d.f.naik(); d.hud?.kini(); nota(ringan ? 'Kayu kiri: naik, turun, pusing. Kayu kanan: gerak. Butang tiga titik: tukar pandangan, rakam, keluar.' : 'W A S D atau anak panah untuk gerak, Q E pusing, Space dan Shift naik turun, B keluar.', 6000);
-    } catch (e) { console.warn('Drone', e); if (d && !D.d) try { d.buang(); } catch { } papar(false); nota(/^Drone /.test(e.message) ? e.message : 'Drone tak dapat dimuat. Semak internet dan cuba lagi.', 5000); } finally { D.sibuk = 0; D.akan = -1; }
+      const M = d.f.M, l = Math.max(1, 34 / (30 * M.laju * sk)); if (l > 1.05) { d.f.M = { ...M, laju: M.laju * l, naik: M.naik * Math.min(l, 4), pecut: M.pecut * l, seret: (M.seret ?? .1) / l }; d.f.kLaju = l; } return q.d = d;
+    })(); q.p.then(() => rapikan(k), () => { if (SIAP.get(k) === q) SIAP.delete(k); }); return q.p;
   }
-  function tamat() { const d = D.d; if (!d) return; MN.q[D.i] = d.f.pintu; D.d = D.f = null; D.i = -1; MN.sorok = -1; MN.segar(); d.buang(); papar(false); }
+  async function terbang(i) {
+    if (D.sibuk) return; if (D.d) { if (D.i === i) { D.d.masuk(); return; } tamat(); } const J = MN.di(i); if (!J) { nota(MENARA[i].nama + ' belum ada drone.', 3000); return; } const k = i + '|' + J.id, sedia = SIAP.get(k)?.d; if (!sedia && !navigator.onLine) { nota('Perlu internet untuk terbangkan drone.', 3500); return; }
+    D.sibuk = 1; D.akan = i; let lambat = 0;
+    try {
+      if (!sedia) { keMenara(i); lambat = setTimeout(() => nota('Menyiapkan ' + J.nama + '…', 60000), 500); } const d = sedia || await sediakan(i); clearTimeout(lambat); SIAP.delete(k);
+      d.f.pintu = MN.q[i]; Object.assign(D, { d, f: d.f, i, J }); MN.sorok = i; MN.segar(); d.masuk(); d.S.lampu = !!W.pj.malam; d.pandang('ekor'); sisi = d.S.ekor.a = .82; d.f.naik(); d.hud?.kini(); SS('dronAkhir', J.id); const kc = kunciDrone(J.id); if (kc) d.sambung(kc).catch(e => { console.warn('Drone awan', e.message || e); d.pesan(J.nama + ': awan tidak bersambung: ' + (e.message || e)); });
+      nota(ringan ? 'Kayu kiri: naik, turun, pusing. Kayu kanan: gerak. Butang tiga titik: tukar pandangan, rakam, keluar.' : 'W A S D atau anak panah untuk gerak, Q E pusing, Space dan Shift naik turun, B keluar.', 6000);
+    } catch (e) { clearTimeout(lambat); console.warn('Drone', e); papar(false); nota(/^Drone /.test(e.message) ? e.message : 'Drone tak dapat dimuat. Semak internet dan cuba lagi.', 5000); } finally { D.sibuk = 0; D.akan = -1; }
+  }
+  // drone lama dibuang selepas penggantinya siap, supaya kokpit dan gambar yang dikongsi tidak perlu dimuat semula
+  function tamat() { const d = D.d, i = D.i; if (!d) return; MN.q[i] = d.f.pintu; D.d = D.f = null; D.i = -1; MN.sorok = -1; MN.segar(); d.keluar(); d.sembunyi = true; d.drone.g.visible = false; if (d.dok) d.dok.g.visible = false; d.hud?.kini(); d.bunyi.buang(); papar(false); setTimeout(() => { sediakan(i).catch(() => { }).finally(() => d.buang()); }, 1200); }
+  // dipanggil di belakang selepas office siap: sediakan drone yang terakhir dipakai, atau yang pertama
+  async function sediaAwal(rehat) { await rehat?.(); siapPeta(); await rehat?.(); const id = LS('dronAkhir'), L = MENARA.map((_, i) => i).filter(i => MN.di(i)), i = L.find(q => MN.di(q).id === id) ?? L[0]; if (i != null && navigator.onLine && !D.d && !D.sibuk) await sediakan(i).catch(e => console.warn('Drone awal', e.message || e)); }
+  // tetingkap video gimbal dalam kokpit melihat ke arah lain: pokok dan benda untuk pandangan itu dipilih semula
+  { const l = sc.onBeforeRender; sc.onBeforeRender = (r, s, c, t) => { l?.call(sc, r, s, c, t); if (D.d && c === D.d.kamG) W.jm?.lukis(c, 270); }; }
   addEventListener('keydown', e => { if (e.key === 'Escape' && D.d?.S.masuk) D.d.keluar(); });
   // Mana-mana drone dalam laman drone boleh dipakai di sini, termasuk yang dibina selepas office ini diterbitkan dan yang tiada rumah.
   // Sumber: armada.json (senarai) atau <drone>/info.json (setiap drone ada). Ukuran drone tanpa rumah diambil daripada modelnya sendiri.
@@ -68,7 +86,7 @@ export function binaDron({ W, sc, cam, kw, pr, lukis, nota, ringan, mula: keMena
     for (const id of new Set(Object.values(tetapDrone().m))) if (sah(id) && !MN.jenis.some(q => q.id === id)) try { await cari(id); } catch (e) { console.warn(e.message); } terap();
   }
   setTimeout(drone_baharu, 4000);
-  Object.defineProperties(D, { masuk: { get: () => !!D.d?.S.masuk }, pusat: { get: () => D.d.pi } }); return Object.assign(D, { terbang, tamat, terap, cari, drone_baharu, ukurTinggi, tinggi,
+  Object.defineProperties(D, { masuk: { get: () => !!D.d?.S.masuk }, pusat: { get: () => D.d.pi } }); return Object.assign(D, { terbang, tamat, terap, sediakan, sediaAwal, cari, drone_baharu, ukurTinggi, tinggi,
     dt(x) { const d = D.d; if (!d) return x; if (d.bunyi) d.bunyi.redup = W.azan?.kini ? .12 : 1; const q = d.dt(x); if (sisi) { const p = d.f.p, m = petak(MENARA[D.i]); if (d.S.ekor.a !== sisi) sisi = 0; else if (Math.hypot(p.x - m.x, p.z - m.z) > 5) { sisi *= Math.exp(-x * 1.6); if (sisi < .01) sisi = 0; d.S.ekor.a = sisi; } } if (!d.S.masuk) { darat = d.f.terbang ? 0 : darat + x; if (!d.f.terbang && d.f.tunggu > 1.2) d.f.tunggu = 1.2; /* kipas berhenti, rumah tutup sendiri, barulah drone pameran menggantikannya */ if (darat > .5 && (d.dok ? d.f.pintu : d.f.rpm) <= 0 || darat > 14) tamat(); } return q; },
     lukis() { D.d ? D.d.lukis(lukisDekat) : lukis(); } });
 }
