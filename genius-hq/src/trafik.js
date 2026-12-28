@@ -1,5 +1,6 @@
 // Kereta di seluruh bandar: ikut lorong, patuh lampu isyarat, membelok rawak di simpang, beri laluan kepada pejalan kaki di lintasan zebra.
 // Kereta yang dekat dengan kamera dilukis penuh, yang jauh ringkas. Simulasi (maju) berasingan daripada lukisan (lukis).
+import { bergerak } from './nyata.js';
 import * as T from 'three';
 import { batu } from './gaya.js';
 import { MODEL, WARNA, ringkas, bahanMY, rodaRingkas } from './keretamy.js';
@@ -11,7 +12,7 @@ export class LaluLintas {
     for (let i = 0; i < bil; i++) { const l = i < 12 ? dekat[i % dekat.length] : luar[Math.floor(rn(i + 7) * luar.length)], m = i % MODEL.length; const k = { m, seg: l, s: 0, ke: null, v: 6, had: .82 + rn(i + 40) * .3, x: 0, z: 0, r: 0, putar: rn(i) * 6, w: new T.Color(WARNA[(i * 5 + 2) % WARNA.length]), ada: true }; k.s = 6 + rn(i + 3) * (l.L - 16); while (l.K.some(o => Math.abs(o.s - k.s) < 9)) { k.s += 9.5; if (k.s > l.L - 6) { k.s = 0; k.seg = null; break; } } if (!k.seg) continue; l.K.push(k); this.K.push(k); }
     this.o = { x: 0, z: 0, r: 0 }; for (const k of this.K) { this.letak(k); k.r = this.o.r; }
     // bentuk: penuh untuk yang dekat, ringkas untuk yang jauh
-    this.mB = bahanMY(); this.mR = batu({ vertexColors: true, roughness: .4 }); const kira = MODEL.map((_, i) => this.K.filter(k => k.m === i).length), im = (G, m, n, b) => { const q = new T.InstancedMesh(G, m, n); q.frustumCulled = false; q.castShadow = q.receiveShadow = !!b; q.count = 0; q.visible = false; g.add(q); return q; };
+    this.mB = bahanMY(); this.mR = bergerak(batu({ vertexColors: true, roughness: .4 })); const kira = MODEL.map((_, i) => this.K.filter(k => k.m === i).length), im = (G, m, n, b) => { const q = new T.InstancedMesh(G, m, n); q.frustumCulled = false; q.castShadow = q.receiveShadow = !!b; q.count = 0; q.visible = false; g.add(q); return q; };
     this.im = MODEL.map((m, i) => { const q = ringkas(m), a = im(q.G, this.mB, Math.max(1, kira[i]), 1), b = im(ringkas(m, .2).G, this.mB, Math.max(1, kira[i])); a.setColorAt(0, new T.Color()); b.setColorAt(0, new T.Color()); return { q, a, b }; }); for (const k of this.K) k.q = this.im[k.m].q; this.roda = im(rodaRingkas(), this.mR, 40 * 4, 1);
     const c = document.createElement('canvas'); c.width = 64; c.height = 128; const x = c.getContext('2d'), gr = x.createRadialGradient(32, 122, 2, 32, 96, 92); gr.addColorStop(0, 'rgba(255,246,214,.95)'); gr.addColorStop(.35, 'rgba(255,238,190,.4)'); gr.addColorStop(1, 'rgba(255,230,170,0)'); x.fillStyle = gr; x.beginPath(); x.moveTo(22, 128); x.lineTo(0, 0); x.lineTo(64, 0); x.lineTo(42, 128); x.fill();
     const a = new T.PlaneGeometry(3.4, 8); a.rotateX(-PI / 2); a.rotateY(PI); a.translate(0, .13, 6); this.mL = new T.MeshBasicMaterial({ map: new T.CanvasTexture(c), transparent: true, depthWrite: false, blending: T.AdditiveBlending, fog: false }); this.lampu = im(a, this.mL, this.K.length); this.lampu.renderOrder = 5;

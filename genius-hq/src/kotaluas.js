@@ -3,6 +3,7 @@
 import * as T from 'three';
 import { batu } from './gaya.js';
 import { rumputTx } from './tapak.js';
+import { LP, lapisTetap } from './nyata.js';
 import { kabusJauh } from './suasana.js';
 import { XG, ZG, SJ } from './pelankota.js';
 import { kit, kitMenara, reka, menara, gabung, rn } from './kotabina.js';
@@ -41,7 +42,7 @@ const elips = (b, [x, z, a, c], y, w, o, k = 0) => { const P = Array.from({ leng
 export function binaKotaLuas(kota, { ringan = 0 } = {}) {
   const g = new T.Group(); g.name = 'kotaluas'; kota.g.add(g); const HAD = ringan ? 2300 : 3100, SM = [];
   // tanah hijau di bawah segalanya, sampai ke kaki langit
-  const mT = kabusJauh(batu({ map: rumputTx().clone(), roughness: 1, color: '#dfe8d2' })); mT.map.needsUpdate = true; mT.map.repeat.set(1 / 9, 1 / 9); { const V = [], R = 7400, k = (x1, x2, z1, z2) => V.push(x1, 0, z1, x1, 0, z2, x2, 0, z2, x1, 0, z1, x2, 0, z2, x2, 0, z1); k(-R, R, -R, -574); k(-R, -658, -574, 660); k(598, R, -574, 660); const G = new T.BufferGeometry(); G.setAttribute('position', new T.Float32BufferAttribute(V, 3)); G.setAttribute('normal', new T.Float32BufferAttribute(V.map((_, i) => i % 3 === 1 ? 1 : 0), 3)); const q = []; for (let i = 0; i < V.length; i += 3) q.push(V[i], V[i + 2]); G.setAttribute('uv', new T.Float32BufferAttribute(q, 2)); const M = new T.Mesh(G, mT); M.position.y = -3.2; M.frustumCulled = false; g.add(M); }
+  const mT = kabusJauh(lapisTetap(batu({ map: rumputTx().clone(), roughness: 1, color: '#dfe8d2' }), LP.rumput)); mT.map.needsUpdate = true; mT.map.repeat.set(1 / 9, 1 / 9); { const V = [], R = 7400, k = (x1, x2, z1, z2) => V.push(x1, 0, z1, x1, 0, z2, x2, 0, z2, x1, 0, z1, x2, 0, z2, x2, 0, z1); k(-R, R, -R, -574); k(-R, -658, -574, 660); k(598, R, -574, 660); const G = new T.BufferGeometry(); G.setAttribute('position', new T.Float32BufferAttribute(V, 3)); G.setAttribute('normal', new T.Float32BufferAttribute(V.map((_, i) => i % 3 === 1 ? 1 : 0), 3)); const q = []; for (let i = 0; i < V.length; i += 3) q.push(V[i], V[i + 2]); G.setAttribute('uv', new T.Float32BufferAttribute(q, 2)); const M = new T.Mesh(G, mT); M.position.y = -3.2; M.frustumCulled = false; g.add(M); }
   kota.bahan.push(mT);
   // ---- pelan: jenis setiap blok ikut pusat pekan yang terdekat
   const PUSAT = [[-1450, -900], [1250, -1350], [150, -2150], [-2300, 150], [1850, 120], [-820, -2050], [2300, -2100], [-2400, -1900], [-1250, 330], [1180, 420]], garis = (L, a, b) => { const P = []; for (let x = L[0]; x > a; x -= 120) P.unshift(x); for (const x of L.slice(1)) P.push(x); for (let x = L[L.length - 1] + 120; x < b; x += 120) P.push(x); return P; };

@@ -21,6 +21,8 @@ import { binaPengawal } from './pengawal.js';
 import { binaJuruteknik } from './juruteknik.js';
 import { binaDron } from './dron.js';
 import * as SK from './suasana.js';
+import { muatDaun } from './pokok.js';
+import { muatTekstur, muatLangit, tetapHalus, NY } from './nyata.js';
 import { MENARA } from './menara.js';
 import { GerakKamera } from './gerakkamera.js';
 import { majuPintuSiang, muatDalam, PINTU } from './pintusiang.js';
@@ -428,6 +430,7 @@ const tampak = () => { cam.updateMatrixWorld(); frA.setFromProjectionMatrix(mA.m
   const L = LS('ahli') || tempatan(), failW = r => aset(`${r.fail || r.model}.vrm`), tb = tetapBos(), awal = [...L.filter(d => !perananRumah(d.nama)).map(d => failW(rupa(d.nama))), ...(tb.hidup ? [tb.watak || 'lelaki-hakim', tb.isteri && (tb.watakIsteri || 'muslimah-salwani')].filter(k => k && PILIHAN[k]).map(k => failW(rupaWatak(k))) : [])];
   for (const u of new Set(awal)) muatDulu(u).catch(() => { }); const gerak = muatGerak(aset('gerak.json')), tunggu = t => new Promise(r => setTimeout(r, t)), bar = x => { $('#bar i').style.width = x + '%'; };
   try { await Promise.race([Promise.all([document.fonts.load('60px Bangers'), document.fonts.load('800 60px Montserrat'), document.fonts.load('700 40px "Comic Neue"')]), tunggu(4000)]); } catch { } bar(12); tanda('fon'); await rehat();
+  tetapHalus(ringan ? 0 : 1); const foto = Promise.all([muatLangit(), muatDaun(ringan)]).catch(() => 0), tekstur = muatTekstur(ringan).catch(() => 0); foto.then(() => W.pj?.lukisLangit()); if (uji) await Promise.all([foto, tekstur]);
   W.pj = new Pejabat(sc); pasangJimat(); tanda('pejabat'); bar(45); await rehat(); tanda('rehat'); W.luarM = binaLuar(W.pj); W.peta = new Peta(W.pj); binaDunia(); siapPanel(); bar(58); tanda('dunia'); if (!uji) pr.debug.checkShaderErrors = false; await Promise.all([gerak, uji ? 0 : siapShader(pr, tampak(), cam, sc)]); tanda('shader'); bar(70); requestAnimationFrame(bingkai);
   jumlah = L.length; const orang = (async () => { await senarai(L, true); await aturKeluarga(); })(); if (uji) await orang;
   const bandarLuas = async () => { try { const k = W.pj.bandar.pasangKota(binaKota(W.pj.bandar.g, { ringan })); for (const _ of k.bina(kw.target)) if (!uji) await rehat(); binaPantai(k, { ringan }); if (!uji) await rehat(); for (const _ of binaTeluk(k, { ringan })) if (!uji) await rehat(); const l = binaKotaLuas(k, { ringan }); k.luas = l; if (W.pj.bandar.skrg) k.suasana(W.pj.bandar.skrg); for (const _ of l.bina()) if (!uji) await rehat(); if (!uji) await shaderBelakang(pr, sc, cam, rehat); } catch (e) { console.warn('Bandar gagal dibina', e); } };
