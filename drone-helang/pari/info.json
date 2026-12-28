@@ -1,0 +1,45 @@
+{
+ "nama": "PARI",
+ "model": "pari",
+ "jenis": "Drone air, sayap pari manta",
+ "url": "https://drone-helang-x.web.app/pari",
+ "lajuMaksKmj": 162,
+ "spesifikasi": {
+  "Jenis": "Udara dan dalam air, dua kipas sayap dan dua pam jet",
+  "Saiz": "2,400 mm lebar sayap",
+  "Laju maksimum": "162 km/j",
+  "Masa terbang": "95 minit",
+  "Dalam air": "Sehingga 162 km/j, menyelam sehingga dasar laut",
+  "Badan": "Sayap manta, ekor beruas, kubah kaca"
+ },
+ "sdk": "https://drone-helang-x.web.app/pari/sdk.js",
+ "klien": "https://drone-helang-x.web.app/klien.js",
+ "glb": "https://drone-helang-x.web.app/aset/pari.glb",
+ "glbRingan": "https://drone-helang-x.web.app/aset/pari-ringan.glb",
+ "rumah": {
+  "nama": "Kerang mutiara berusuk emas",
+  "glb": "https://drone-helang-x.web.app/aset/dok-pari.glb",
+  "tinggiPelantarMeter": 0.34
+ },
+ "rest": {
+  "keadaan": "GET https://firestore.googleapis.com/v1/projects/drone-helang-x/databases/(default)/documents/drone/{sha256(API key)}",
+  "arahan": "POST https://firestore.googleapis.com/v1/projects/drone-helang-x/databases/(default)/documents/drone/{sha256(API key)}/arahan"
+ },
+ "arahan": [
+  "naik",
+  "mendarat",
+  "pulang",
+  "pergi {x,y,z,laju}",
+  "lihat {x,y,z}",
+  "gambar",
+  "rakam {mutu,saat}",
+  "henti",
+  "pandangan {nama}",
+  "zum {lensa}",
+  "lampu {hidup}",
+  "mod {nama}",
+  "warna {badan,bingkai,lampu}"
+ ],
+ "kunci": "API key drone ini diberi oleh pemilik (bermula dengan hlx_). Jangan letak dalam URL.",
+ "contoh": "import { pasangDrone } from 'https://drone-helang-x.web.app/pari/sdk.js'; const drone = await pasangDrone({ THREE, scene, renderer, camera, kunci: 'API_KEY', pos: [0, 0, 0], aras: (x, z) => 0 }); /* setiap bingkai: */ const dt = drone.dt(jam.getDelta()); drone.lukis(() => renderer.render(scene, camera));"
+}

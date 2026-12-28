@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8"><base href="/"><meta name="drone" content="pari"><link rel="alternate" type="application/json" href="/pari/info.json"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>PARI</title><meta name="description" content="Drone 3D sebenar: terbang, rakam video 4K 60 fps, ambil gambar 4K, dan sambung ke bandar AI."><meta name="versi" content="20261228160524"><meta name="theme-color" content="#0b0d10">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="logo-192.png"><link rel="apple-touch-icon" href="logo-180.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="HELANG X"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="format-detection" content="telephone=no">
+<link rel="preload" href="aset/fon/saira.woff2" as="font" type="font/woff2" crossorigin><script src="layar.js"></script><link rel="stylesheet" href="gaya.css">
+</head>
+<body data-hal="terbang">
+<canvas id="k"></canvas>
+<div id="tirai"></div><div id="muat"><div class="mk"><h1>HELANG X</h1><p id="muatT">Menyediakan drone</p><i><b id="muatB"></b></i></div></div>
+<header id="atas"><a class="jenama" href="#terbang">HELANG X</a><button id="bDrone" class="kecil" aria-haspopup="dialog" title="Pilih drone"><span>HELANG X</span></button><nav id="tab"><button data-h="terbang">Terbang</button><button data-h="studio">Studio 3D</button><button data-h="galeri">Galeri</button><button data-h="api">API</button><button data-h="pasang" hidden>Pasang</button></nav><button id="bPenuh" class="kecil" title="Skrin penuh">Skrin penuh</button></header>
+<button id="titik" aria-label="Buka papan kawalan" aria-haspopup="dialog"><i></i><i></i><i></i></button>
+<div id="papan" role="dialog" aria-label="Papan kawalan"><button id="papanX" aria-label="Tutup">×</button><section id="pA"></section><section id="pB"></section><section id="pC"></section></div>
+<aside id="armada" role="dialog" aria-label="Pilih drone"><h2>Pilih drone <button class="tutup" aria-label="Tutup">×</button></h2><div class="senarai"></div></aside>
+
+<section id="hud">
+  <div id="kisi"></div><div id="bidik" hidden></div><div id="sasar" hidden><i></i><b></b><span></span></div>
+  <div class="kayu" id="kKiri"><i></i></div><div class="kayu" id="kKanan"><i></i></div><div id="kNaik"><button id="kNaikU" aria-label="Naik"></button><button id="kNaikD" aria-label="Turun"></button></div>
+  <div class="sudut" id="hTL">
+    <div id="pip" title="Paparan kamera drone"></div>
+    <div class="kiri" id="pandang" role="group" aria-label="Pandangan">
+      <button data-v="kokpit"><b>1</b>Dalam kokpit</button><button data-v="gimbal"><b>2</b>Kamera drone</button><button data-v="ekor"><b>3</b>Ikut belakang</button><button data-v="orbit"><b>4</b>Pusing 360°</button><button data-v="tanah"><b>5</b>Dari tanah</button><button data-v="jalan"><b>6</b>Jalan kaki</button>
+    </div>
+  </div>
+  <div class="sudut" id="hTC"><div id="rec" hidden><i></i><span id="recT">00:00</span><em id="recM"></em><button id="recX">Henti</button></div><div id="polisK" hidden></div><div id="khasK" hidden><b></b><button>Kembali ke drone</button></div><div id="beritaK" role="status"></div></div>
+  <div id="radar" hidden title="Radar (tekan untuk jauhkan)"><canvas width="200" height="200"></canvas></div>
+  <div class="sudut" id="hTR">
+    <div class="kam"><button id="bRakam" title="Rakam video (R)" aria-label="Rakam video"><i></i></button><button id="bGambar" title="Ambil gambar 4K (F)" aria-label="Ambil gambar"><i></i></button><button id="bAkhir" title="Buka galeri" aria-label="Buka galeri"></button></div>
+    <div class="pil" id="mutu"><button data-m="4k60">4K 60</button><button data-m="1080p120">1080p 120</button></div>
+    <button id="bTetapan" class="kecil">Tetapan</button><button id="bTempat" class="kecil" hidden>Tempat letupan <b>0</b></button>
+  </div>
+  <div class="sudut" id="hBC">
+    <div id="tele"><div><small>Tinggi</small><b id="tT">0.0</b><u>m</u></div><div><small>Laju</small><b id="tL">0</b><u>km/j</u></div><div><small>Jarak</small><b id="tJ">0</b><u>m</u></div><div><small>Lensa</small><b id="tF">24</b><u>mm</u></div><div><small>Bateri</small><b id="tB">100</b><u>%</u></div></div>
+    <div id="aksi"><div id="terbangK"><button id="bTerbang" class="tahan" title="Tekan lama (G berlepas, H pulang)"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path class="naik" d="M12 9.500V2.500M9.300 5 12 2.300 14.700 5"/><path class="rumah" d="M7.800 6.700 12 2.800l4.200 3.900M9.200 6v4.200h5.600V6"/><path d="M9 14h6l1.500 3.200h-9zM9 14.600 5.500 13M15 14.600 18.500 13M2.500 12.400h6M15.500 12.400h6M8.500 17.200v2.600M15.500 17.200v2.600"/></svg></i><em>Terbang</em></button><button id="bMendarat" class="tahan" title="Tekan lama untuk mendarat (G)"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.500h6l1.500 3.200h-9zM9 5.100 5.500 3.500M15 5.100l3.500-1.600M2.500 2.900h6M15.500 2.900h6M12 10.500v7M9.300 15l2.700 2.700L14.700 15M5 21h14"/></svg></i><em>Mendarat</em></button></div><button id="bMod" class="kecil">Biasa</button></div>
+  </div>
+  <div class="sudut" id="hBR">
+    <div id="senjata"><button id="bIkut" title="Kamera ikut peluru"><i></i><em>Ikut</em></button><button id="bKunci" title="Kunci sasaran (N), atau dwiklik pada sasaran"><i></i><em>Kunci</em></button><button id="bTembak" title="Tembak peluru berpandu (T)"><i></i><em>Tembak</em></button></div>
+    <div id="kunci"></div>
+  </div>
+</section>
+<aside id="tempat" hidden><h2>Tempat letupan <button data-x="1" aria-label="Tutup">×</button></h2><ul></ul></aside>
+<aside id="tetapan" hidden><h2>Tetapan <button data-tutup="tetapan" aria-label="Tutup">×</button></h2>
+  <label>Kawalan</label><div class="pil" id="kawalM"><button data-w="mudah">Mudah</button><button data-w="pro">Pro</button></div><p id="kawalP"></p><label for="peka" class="pc-x">Kepekaan kayu <output id="pekaO"></output></label><input id="peka" class="pc-x" type="range" min=".5" max="1.6" step=".05" value="1"><label class="suis pc-x"><input type="checkbox" id="sApung"> Kayu muncul di mana jari menyentuh</label><div class="pil"><button id="bSusun">Susun butang</button><button id="bKekunci">Tukar kekunci</button></div>
+  <label>Masa</label><div class="pil" id="cuaca"></div><label>Cuaca</label><div class="pil" id="hari"></div><p id="langitT"></p>
+  <label>Warna gambar</label><div class="pil" id="gaya"></div>
+  <label for="ev">Dedahan <output id="evO">0</output></label><input id="ev" type="range" min="-2" max="2" step="0.1" value="0">
+  <label>Video dirakam daripada</label><div class="pil" id="sumber"><button data-s="kamera">Kamera drone</button><button data-s="skrin">Pandangan skrin</button></div>
+  <label class="suis pc-x"><input type="checkbox" id="sPip"> Paparan kecil kamera drone</label><label class="suis"><input type="checkbox" id="sGrid"> Garis panduan kamera</label><label class="suis"><input type="checkbox" id="sBunyi" checked> Bunyi enjin</label><p id="mutuP"></p>
+</aside>
+<aside id="kekunci" hidden><h2>Kekunci <button data-x="1" aria-label="Tutup">×</button></h2><p>Tekan satu kotak, kemudian tekan kekunci atau butang alat permainan yang anda mahu.</p><div class="kpl"><span></span><span>Papan kekunci</span><span>Alat permainan</span></div><ul></ul><button data-asal="1" class="bt">Kembali asal</button></aside>
+<div id="jana" hidden><div><h2 id="janaT">Menjana video</h2><p id="janaP"></p><i><b id="janaB"></b></i><button id="janaX">Batal</button></div></div>
+
+<section id="studio"><div class="st"><label>Set warna</label><div class="pil" id="varian"></div><label>Warna badan</label><div class="pil sw" id="wBadan"></div><label>Warna bingkai</label><div class="pil sw" id="wAksen"></div><label>Warna lampu</label><div class="pil sw" id="wLed"></div><label for="ledak">Buka bahagian</label><input id="ledak" type="range" min="0" max="1" step="0.001" value="0"><div class="pil"><button id="sKipas">Hidupkan enjin</button><button id="sGas">Pecut</button><button id="sDok">Tunjuk rumah</button><button id="sPutar" class="on">Pusing 360°</button></div><div class="pil" id="sudut"></div></div><ul id="spek"></ul></section>
+<section id="galeri" class="hal"><div class="isi"><div class="kepala"><h2>Galeri</h2><p id="galI"></p></div><div id="gal"></div></div></section>
+<section id="api" class="hal"><div class="isi" id="apiI"></div></section>
+<section id="pasang" class="hal"><div class="isi" id="pasangI"></div></section>
+<div id="lihat" hidden></div><div id="mesej" role="status"></div>
+<script type="module" src="app.js"></script>
+</body></html>
