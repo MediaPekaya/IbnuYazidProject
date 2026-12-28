@@ -1,5 +1,5 @@
 # Watak lelaki asli untuk Genius HQ, dibina dengan Blender (mathutils) atas model asas CC0 VRoid.
-# Guna: python3 muslimin.py aset/hud.vrm aset/lelaki-serban.vrm serban     (serban | kafiyeh | jubah | ridak | langit | polis | polis2)
+# Guna: python3 muslimin.py aset/hud.vrm aset/lelaki-serban.vrm serban     (serban | kafiyeh | jubah | ridak | langit | polis | polis2 | teknisyen | teknisyen2)
 import bpy, json, struct, io, sys, math, numpy as np
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
@@ -23,7 +23,9 @@ G = {
  'langit': dict(kulit=(1., .965, .940), iris=(40, 110, 210), iris2=(150, 226, 255), kening=(214, 218, 232), tebal=26, mata=1.16, senyum=.9, bibir=(224, 140, 134), baju='jaket', warna=(36, 42, 74), bayang=[.62, .64, .86, 1], kasut=(30, 30, 38), rambut=(236, 240, 250)),
  'polis': dict(kulit=(.965, .850, .750), iris=(62, 44, 34), iris2=(168, 124, 88), kening=(24, 20, 22), tebal=36, mata=1.10, senyum=.35, bibir=(192, 112, 98), baju='kemeja', warna=(38, 52, 96), bayang=[.62, .64, .80, 1], kasut=(26, 26, 32), rambut=(30, 26, 30)),
  'polis2': dict(kulit=(1., .925, .860), iris=(48, 44, 52), iris2=(134, 128, 150), kening=(30, 26, 30), tebal=27, mata=1.15, senyum=.7, bibir=(208, 126, 114), baju='kemeja', warna=(38, 52, 96), bayang=[.62, .64, .80, 1], kasut=(26, 26, 32), rambut=(34, 28, 32)),
-}[GAYA]; POL = GAYA.startswith('polis')
+ 'teknisyen': dict(kulit=(.945, .815, .700), iris=(58, 40, 32), iris2=(160, 114, 78), kening=(24, 20, 22), tebal=34, mata=1.10, senyum=.6, bibir=(186, 108, 94), baju='kemeja', warna=(236, 112, 34), bayang=[.86, .66, .62, 1], kasut=(96, 66, 42), rambut=(28, 24, 28)),
+ 'teknisyen2': dict(kulit=(.990, .895, .815), iris=(52, 46, 50), iris2=(140, 124, 116), kening=(32, 26, 28), tebal=28, mata=1.13, senyum=.9, bibir=(204, 122, 110), baju='kemeja', warna=(236, 112, 34), bayang=[.86, .66, .62, 1], kasut=(96, 66, 42), rambut=(36, 28, 30)),
+}[GAYA]; TEK = GAYA.startswith('teknisyen'); POL = TEK or GAYA.startswith('polis') # teknisyen: potongan baju kerja polis, warna dan topi keledar sendiri
 # ---------------- 1. muka
 KIRA = []; fp = P('Face_00_SKIN')
 def ubah(v):
@@ -83,6 +85,7 @@ def beratBadan(p, *_):
 KEPALA = {'J_Bip_C_Head': 1}
 # warna rata: petak palet
 WN = [(24, 22, 30), (250, 250, 253), (120, 38, 52), (168, 172, 186), (120, 72, 44), (74, 44, 34), (206, 210, 220), (122, 70, 190), (214, 180, 96), (20, 132, 130), tuple(G['rambut']), (150, 104, 60), tuple(int(q*.78) for q in G['rambut']), (232, 232, 240), (60, 54, 84), (196, 154, 84)]
+if TEK: WN[9] = (252, 196, 44)
 uw = lambda g, w: np.full(g.shape[:2]+(2,), .5)*[(w+.5)/8, 1]; AK, KEP, PLT = [], [], []
 def bola(L_, c, r, w, bt, n=8, s=(1, 1, 1)): a, e = np.meshgrid(np.linspace(0, 2*math.pi, n+1), np.linspace(0, math.pi, n//2+1)); g = np.stack([c[0]+np.sin(e)*np.cos(a)*r*s[0], c[1]+np.cos(e)*r*s[1], c[2]+np.sin(e)*np.sin(a)*r*s[2]], -1); L_.append(kain(g, uw(g, w), bt, True))
 def tiub(L_, pt, r, w, bt, K=8):
@@ -221,7 +224,7 @@ if POL: # tali pinggang tugas, sarung, walkie-talkie, lencana, tanda pangkat, ta
     kotakP(AK, -.85, .950, .060, .046, .020, 0, .008); kotakP(AK, .85, .950, .055, .050, .018, 0, .008)
     def perisai(c, sk, w, bt=dada): # lencana perisai emas
         P0 = depanB(c[0], c[1], .003); a = np.linspace(0, 2*math.pi, 25); rr = lambda q: .5*(1+.16*abs(math.cos(q*2.5))); g = np.array([[P0+np.array([math.cos(q)*rr(q)*sk*k, math.sin(q)*rr(q)*sk*1.18*k, -z]) for q in a] for k, z in ((1, -.002), (1, .003), (.80, .0055), (.72, .0035), (0, .0075))]); AK.append(kain(g, uw(g, w), bt, True))
-    perisai((-.066, 1.335), .050, 8); bola(AK, depanB(-.066, 1.335, .009), .0095, 9, dada, 10, (1, 1, .5))
+    if not TEK: perisai((-.066, 1.335), .050, 8); bola(AK, depanB(-.066, 1.335, .009), .0095, 9, dada, 10, (1, 1, .5))
     for x0, w0, w, y0 in ((.062, .058, 3, 1.322), (-.066, .044, 0, 1.292)): g = np.array([[depanB(x0+x*w0/2, y0+y*.0075, .0045 if abs(x) < .97 and abs(y) < .97 else .001) for x in np.linspace(-1, 1, 9)] for y in np.linspace(1, -1, 5)]); AK.append(kain(g, uw(g, w), dada)) # tanda nama
     for s in (-1, 1): # poket dada berpenutup
         for y1, y2, o, z in ((1.300, 1.212, .0022, 0), (1.306, 1.276, .0042, 1)): g = np.array([[depanB(s*.064+x, y-(.010*(1-abs(x)/.034) if z and j == 7 else 0), o if 0 < i < 8 and 0 < j < 7 else .0004) for i, x in enumerate(np.linspace(-.034, .034, 9))] for j, y in enumerate(np.linspace(y1, y2, 8))]); BJU.append(kain(g, np.zeros((8, 9, 2)), dada))
@@ -229,9 +232,11 @@ if POL: # tali pinggang tugas, sarung, walkie-talkie, lencana, tanda pangkat, ta
         g = np.zeros((7, 13, 3)) # tanda pangkat di bahu
         for i, t in enumerate(np.linspace(-1, 1, 7)):
             for j, u in enumerate(np.linspace(0, 1, 13)): x = s*(.062+u*.082); z = -.006+t*.022*(1 if u < .85 else 1-(u-.85)*2.4); h = bT.ray_cast(Vector((x, 1.62, z)), Vector((0, -1, 0)), .4); g[i, j] = [x, (h[0][1] if h[0] else 1.44)+(.0065 if 0 < i < 6 and 0 < j < 12 else .001), z]
-        bahu = lambda p, *_, s=s: ikutBaju(p, beratBadan(p)); AK.append(kain(g, uw(g, 0), bahu, s > 0))
+        bahu = lambda p, *_, s=s: ikutBaju(p, beratBadan(p))
+        if TEK: continue
+        AK.append(kain(g, uw(g, 0), bahu, s > 0))
         for u in (.30, .50, .70): i_ = int(round(u*12)); tiub(AK, [g[k, i_]+[0, .0022, 0] for k in range(1, 6)], .0028, 8, bahu, 6)
-    tiub(AK, [depanB(x, y, .006) for x, y in ((.060, 1.430), (.052, 1.405), (.040, 1.372), (.034, 1.340), (.040, 1.312), (.056, 1.298))], .0034, 8, dada, 7)
+    if not TEK: tiub(AK, [depanB(x, y, .006) for x, y in ((.060, 1.430), (.052, 1.405), (.040, 1.372), (.034, 1.340), (.040, 1.312), (.056, 1.298))], .0034, 8, dada, 7)
 # ---------------- 5. rambut bawah penutup kepala: kulit rambut nipis di sisi dan belakang
 def rambutBawah(y0, y1, f0=1.12, off=.006, w=10):
     fs = np.linspace(f0, 2*math.pi-f0, 65); g = np.zeros((9, 65, 3))
@@ -268,6 +273,18 @@ if GAYA == 'serban':
         for j, x in enumerate(X_):
             f = -2.05+x*(.30+.16*t)+.10*math.sin(t*3); y = 1.668-.300*t+.018*x*t; r = np.interp(t, [0, .10, .35, .6, 1], [.030, .040, .050, .078, .108])+.007*math.sin(x*6+t*4); r += kR(f, max(y, 1.49)) if y > 1.49 else max(kR(f, 1.49), .062); q[i,j] = [math.sin(f)*r, y, ZC-math.cos(f)*r]
     SBT.append(kain(q, np.stack([np.broadcast_to(X_*.5+.5, (26, 11)), np.broadcast_to(.82+.17*Y_[:,None], (26, 11))], -1), lambda p, *_: (lambda k: {'J_Bip_C_Head': k, 'J_Bip_C_Neck': 1-k})(ss(1.42, 1.56, p[1])))); rambutBawah(1.505, 1.66)
+elif TEK: # topi keledar keselamatan: tempurung licin, rabung tengah, bibir keliling dan muncung pendek
+    YT = 1.806; WT = 1 if GAYA == 'teknisyen' else 9; rim = lambda f: 1.6700-.020*(.5-.5*math.cos(f)); T1 = np.concatenate([[0, .02], np.linspace(.05, .59, 14), np.linspace(.62, 1, 18)]); pr = [(t, np.interp(t, [0, .02, .06, .3, .59], [.016, .024, .026, .027, .022]) if t < .6 else 0, np.interp(t, [0, .59], [0, .62])) for t in T1]; g = kubah(pr, rim); fs = np.linspace(-math.pi, math.pi, 73)
+    for i in range(len(T1)): # rabung di tengah
+        q = g[i]-[0, 1.60, ZC]; l = np.linalg.norm(q, axis=1, keepdims=True); g[i] += q/l*(.0055*np.exp(-(q[:,:1]/.012)**2)+.003*np.exp(-((abs(q[:,:1])-.040)/.007)**2))*ss(.10, .30, T1[i])
+    g[:,-1] = g[:,0]; SBT = [kain(g, np.stack(np.meshgrid(np.linspace(0, 1, 73), T1), -1), KEPALA)]; rambutBawah(1.500, 1.672)
+    v = np.zeros((7, 73, 3)) # bibir keliling, lebih panjang di hadapan
+    for j, f in enumerate(fs):
+        y0 = rim(f); rb = max(kR(f, y0), kR(f, y0+.02))+.018; pj = .012+.040*max(0, math.cos(f))**2.2
+        for i, u in enumerate(np.linspace(0, 1, 7)): v[i, j] = [math.sin(f)*(rb+pj*u), y0+.004-.012*u*u*(.4+.6*max(0, math.cos(f))), ZC-math.cos(f)*(rb+pj*u)]
+    v[:,-1] = v[:,0]; KEP.append(kain(v, uw(v, WT), KEPALA)); v2 = v-[0, .0035, 0]; KEP.append(kain(v2, uw(v2, WT), KEPALA, True)); tiub(KEP, v[-1]-[0, .0017, 0], .0026, WT, KEPALA, 6)
+    for s in (-1, 1): # tali dagu
+        tiub(KEP, [pK(s*f, y, o) for f, y, o in ((1.42, 1.660, .012), (1.40, 1.620, .007), (1.30, 1.575, .006), (1.05, 1.530, .006), (.70, 1.497, .006), (.30, 1.482, .005), (0, 1.479, .005))], .0032, 0, KEPALA, 6)
 elif POL: # topi polis: jalur, tempurung mengembang lebih tinggi di depan, muncung hitam, lencana
     YB, FS = 1.664, np.linspace(-math.pi, math.pi, 73); K0 = [(0, .000, 0, 0.), (.02, .010, .001, 0), (.06, .0125, .004, 0), (.30, .0135, .034, 0), (.34, .0165, .036, 0), (.38, .0185, .040, .1), (.46, .030, .052, .45), (.54, .046, .069, .9), (.58, .0505, .078, 1), (.62, .0480, .087, 1), (.68, .036, .0945, 1)]; g = np.zeros((len(K0)+7, 73, 3)); tt = []
     for j, f in enumerate(FS):
@@ -368,8 +385,15 @@ else:
         from PIL import ImageFont
         def tulis(t, xc, yc, h, warna, bl):
             fo = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', int(h/(2*1.56)*W)); im = Image.new('L', (W, W)); dr = ImageDraw.Draw(im); cx = (xc/1.40+.5)*W; cy = ((1.56-yc)/1.56*.5+bl*.5)*W; bb = dr.textbbox((0, 0), t, font=fo); q = Image.new('L', (bb[2]-bb[0]+8, bb[3]-bb[1]+8)); ImageDraw.Draw(q).text((4-bb[0], 4-bb[1]), t, font=fo, fill=255); sx = (W/1.40)/(W/(2*1.56)); q = q.resize((int(q.width*sx*.86), q.height), Image.LANCZOS); q = q if bl else q.transpose(Image.FLIP_LEFT_RIGHT); im.paste(q, (int(cx-q.width/2), int(cy-q.height/2))); return np.asarray(im, 'f4')/255
-        D = cat(D, (250, 250, 252), tulis('POLIS', 0, 1.318, .060, 0, 1)); D = cat(D, (232, 178, 62), np.maximum(ri(Y, 1.272, .0022), ri(Y, 1.364, .0022))*(XA < .088)*(1-dp))
-        for bl in (0, 1): e_ = np.hypot((XA-.262)/.024, (Y-1.392)/.030); m_ = (dp if bl == 0 else ~dp); D = cat(D, (232, 178, 62), ss(1.06, .98, e_)*m_); D = cat(D, (20, 30, 74), ss(.84, .76, e_)*m_); D = cat(D, (232, 178, 62), ss(.36, .28, e_)*m_)
+        if TEK: # jalur pantul cahaya, tali abah keselamatan, tulisan di belakang
+            def pita(m): return m
+            def lap(D, d, b): return cat(cat(D, (206, 236, 52), ss(.021, .0195, d)*b), (232, 236, 242), ss(.0125, .0110, d)*b)
+            for y in (1.150, 1.035): D = lap(D, abs(Y-y), bdn > .5)
+            D = lap(D, abs(XA-.096), (bdn > .5)*(Y > 1.150)); D = lap(D, abs(XA-.300), ln > .5); D = lap(D, abs(XA-.480), ln > .5)
+            for m_ in (dp, ~dp): D = cat(D, (30, 34, 52), ss(.0125, .0110, abs(XA-(.052+(1.45-Y)*.02)))*(bdn > .5)*(Y > .99)*m_); D = cat(D, (30, 34, 52), ss(.0125, .0110, abs(Y-1.245))*(bdn > .5)*(XA < .06)*m_)
+            D = cat(D, (255, 255, 255), tulis('TEKNISYEN', 0, 1.335, .030, 0, 1))
+        else: D = cat(D, (250, 250, 252), tulis('POLIS', 0, 1.318, .060, 0, 1)); D = cat(D, (232, 178, 62), np.maximum(ri(Y, 1.272, .0022), ri(Y, 1.364, .0022))*(XA < .088)*(1-dp))
+        for bl in (0, 1) if not TEK else (): e_ = np.hypot((XA-.262)/.024, (Y-1.392)/.030); m_ = (dp if bl == 0 else ~dp); D = cat(D, (232, 178, 62), ss(1.06, .98, e_)*m_); D = cat(D, (20, 30, 74), ss(.84, .76, e_)*m_); D = cat(D, (232, 178, 62), ss(.36, .28, e_)*m_)
     if GAYA == 'jubah': D = cat(D, (168, 172, 190), .8*np.maximum(np.maximum(ri(X, -.106), ri(X, -.044))*(Y < 1.326)*(Y > 1.244), np.maximum(ri(Y, 1.326), np.maximum(ri(Y, 1.316), ri(Y, 1.244)))*(X < -.044)*(X > -.106))*dp)
 tp = P('Tops_01'); tm = tp['material']; IMG[imgOf('Tops_01')] = Image.fromarray(D.clip(0, 255).astype('u1')).resize((1536, 1536), Image.LANCZOS).convert('RGBA'); asal = json.dumps(J['materials'][tm]), json.dumps(MP[tm]); tt = J['materials'][tm]['pbrMetallicRoughness']['baseColorTexture']['index']; MP[tm]['vectorProperties']['_ShadeColor'] = G['bayang']
 def bahan(nama, gb, bayang, garis=.6):
@@ -383,6 +407,7 @@ if SBT:
         t = v/.8; fz = (u*2-1)*math.pi; rd = np.sin(t*30+abs(fz+.25)*2.2+np.sin(fz*2)*.5)*.62+np.sin(t*50-abs(fz+.25)*1.4+1)*.38; C = cat(C, (176, 180, 204), .55*ss(-.35, -.95, rd)*(t < 1)); C = cat(C, (150, 152, 178), .35*ri(rd, -.86, .05)*(t < .62)); w_ = .012*np.sin(fz+.6)
         for a, b_ in ((.375, .462), (.478, .565)): C = cat(C, (30, 28, 34), ss(a-.004, a+.004, t+w_)*ss(b_+.004, b_-.004, t+w_)*(v < .81))
         C = cat(C, (176, 180, 204), .5*ss(.4, 1, np.sin(u*24+v*20))*(v > .815)); C = cat(C, (120, 122, 148), .5*ss(.05, .0, np.minimum(u, 1-u))*(v > .815)*0)
+    elif TEK: C = np.zeros((W, W, 3), 'f4')+((250, 250, 253) if GAYA == 'teknisyen' else (252, 196, 44)); C = cat(C, (30, 74, 190), .95*ss(.075, .070, abs(v-.30))*(ss(.40, .36, abs(u-.5)) < .5)); C = cat(C, (150, 154, 176), .35*ri(v, .035, .010))
     elif POL: C = np.zeros((W, W, 3), 'f4')+(34, 47, 88); C = cat(C, (18, 19, 26), ss(.335, .330, v)); pt = (np.floor(u*52)+np.floor((v-.09)/.105)).astype(int) % 2; C = cat(C, np.where(pt[..., None], np.array([246, 247, 252], 'f4'), np.array([28, 58, 150], 'f4')), (v > .09)*(v < .30)); C = cat(C, (22, 31, 62), .6*ri(v, .60, .008)); C = cat(C, (24, 34, 66), .35*ss(.70, .95, v)*ss(.3, 1, np.sin(u*2*math.pi*8)))
     elif GAYA == 'ridak': C = cat(C, (142, 44, 62), ss(.585, .592, v)); C = cat(C, (104, 28, 46), .5*ss(.35, 1, np.sin(u*2*math.pi*5+1))*(v > .60)); C = cat(C, (184, 206, 232), .55*ss(.5, .0, v)*ss(.62, .80, abs(u-.36)*2)+.35*ri(v, .575, .012)); C = cat(C, (150, 160, 190), .8*ri(v, .578, .004))
     else:
@@ -391,7 +416,7 @@ if SBT:
         for a, b_ in ((.878, .886), (.892, .912), (.918, .926), (.985, 1.0)): C = cat(C, red, ss(a-.001, a+.001, v)*ss(b_+.001, b_-.001, v))
         zz = abs(((u*70) % 1)-.5)*2; C = cat(C, red, (abs((v-.936)/.040-zz*.45-.1) < .11)*(v > .93)*(v < .98)); C = cat(C, red, (abs((v-.944)/.040-zz*.45-.1) < .07)*(v > .93)*(v < .98))
         eb = np.exp(-((u-.5)/.010)**2)*(v > .28); C = cat(C, (251, 249, 250), eb*.0)
-    kS = bahan('Muslimin_Serban', Image.fromarray(C.clip(0, 255).astype('u1')).resize((1536, 1536) if GAYA in ('kafiyeh', 'jubah') else (1024, 1024), Image.LANCZOS), [.80, .80, .90, 1] if GAYA in ('serban', 'ridak') else [.62, .64, .80, 1] if POL else [.86, .74, .80, 1], .5)
+    kS = bahan('Muslimin_Serban', Image.fromarray(C.clip(0, 255).astype('u1')).resize((1536, 1536) if GAYA in ('kafiyeh', 'jubah') else (1024, 1024), Image.LANCZOS), [.80, .80, .90, 1] if GAYA in ('serban', 'ridak') or TEK else [.62, .64, .80, 1] if POL else [.86, .74, .80, 1], .5)
 if GAYA == 'ridak':
     gy, gx = np.mgrid[0:1024, 0:1024].astype('f4')/1024; C = np.zeros((1024, 1024, 3), 'f4')+(24, 146, 142); a = np.sin(gx*2*2*math.pi*5+(gy*2-1)*math.pi*1.7+np.sin((gy*2-1)*math.pi*2)*1.3); C = np.where((gx < .52)[...,None], cat(cat(C, (10, 88, 98), .75*ss(-.1, -.9, a)), (74, 196, 182), .5*ss(.6, 1, a)), cat(cat(C, (10, 88, 98), .6*ss(-.2, -.9, np.sin(gx*60+gy*3))), (74, 196, 182), .4*ss(.7, 1, np.sin(gx*60+gy*3)))); kL = bahan('Muslimin_Selendang', Image.fromarray(C.clip(0, 255).astype('u1')), [.55, .68, .82, 1], .5)
 # ---------------- 8. pasang
@@ -402,7 +427,7 @@ if robe: v = A[bd['attributes']['POSITION']]; t = A[bd['indices']].reshape(-1, 3
 e = np.asarray(IMG[imgOf('Bottoms_01')], 'f4').copy(); m = e[...,:3].mean(-1, keepdims=True)
 if robe: e[...,:3] = np.array(G['warna'])*(.86+.14*np.clip(m/60, 0, 1))
 elif GAYA == 'ridak': e[...,:3] = np.array([92, 100, 128])*(.72+.5*np.clip(m/60, 0, 1.4))
-elif POL: e[...,:3] = np.array([34, 40, 62])*(.80+.35*np.clip(m/60, 0, 1.4))
+elif POL: e[...,:3] = np.array([42, 54, 104] if TEK else [34, 40, 62])*(.80+.35*np.clip(m/60, 0, 1.4))
 IMG[imgOf('Bottoms_01')] = Image.fromarray(e.clip(0, 255).astype('u1'))
 if robe or POL or GAYA == 'ridak': q = next(v for k, v in matP.items() if 'Bottoms' in k); q['vectorProperties']['_Color'] = [1, 1, 1, 1]; q['vectorProperties']['_ShadeColor'] = [.8, .82, .9, 1]; q['textureProperties'].pop('_SphereAdd', None)
 e = np.asarray(IMG[imgOf('Shoes_01')], 'f4').copy(); e[...,:3] = np.array(G['kasut'])*(.55+.9*np.clip(e[...,:3].mean(-1, keepdims=True)/70, 0, 1.2)); IMG[imgOf('Shoes_01')] = Image.fromarray(e.clip(0, 255).astype('u1'))

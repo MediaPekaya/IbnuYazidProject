@@ -1,4 +1,5 @@
 // Dewan Utama (seluas pejabat pertama) dan Auditorium (dua kali ganda), untuk program dan sewaan orang ramai.
+import { pintuSiang } from './pintusiang.js';
 import { aset } from './aset.js';
 import * as T from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -17,7 +18,7 @@ function kulit(z, B, { dinding, garis, pintu, pd }) {
   for (const [a, c] of [[z1, pintu - pd], [pintu + pd, z2]]) { z.kotak(b, h, c - a, x1 - b / 2, 0, (a + c) / 2, dinding, .01); z.kotak(b + .12, .16, c - a + .1, x1 - b / 2, h, (a + c) / 2, garis, .02); } z.kotak(b, h - 2.7, pd * 2, x1 - b / 2, 2.7, pintu, dinding, .01); z.kotak(b + .12, .16, pd * 2, x1 - b / 2, h, pintu, garis, .02);
   z.kotak(b, 1.6, z2 - z1, x2 + b / 2, 0, (z1 + z2) / 2, dinding, .01); z.kotak(b + .1, .1, z2 - z1, x2 + b / 2, 1.6, (z1 + z2) / 2, garis, .02);
   z.kotak(x2 - x1 + .6, .32, b, (x1 + x2) / 2, 0, z2 + b / 2, dinding, .02); z.kotak(x2 - x1 + .6, .08, b + .1, (x1 + x2) / 2, .32, z2 + b / 2, garis, .02);
-  for (const s of [-1, 1]) { z.binaPintu(x1 - .1, pintu + s * pd / 2, PI / 2, pd - .1, '#bfe3ff', '#2b3f7d', 2.6); } z.aras = undefined;
+  for (const s of [-1, 1]) { z.binaPintu(x1 - .1, pintu + s * pd / 2, PI / 2, pd - .1, '#bfe3ff', '#2b3f7d', 2.6).siang = 1; } z.aras = undefined;
 }
 const tirai = (z, x, z0, w, h, c1, c2, y = 0) => { const n = Math.max(3, Math.round(w / .34)); for (let i = 0; i < n; i++) z.silinder(w / n * .56, w / n * .62, h, x - w / 2 + (i + .5) * w / n, y, z0 + (i % 2) * .08, i % 2 ? c1 : c2, undefined, 10); };
 const pembesarSuara = (z, x, y, z0, n, ry = 0) => { const G = []; for (let i = 0; i < n; i++) { z.tambah(new RoundedBoxGeometry(.86, .3, .5, 1, .03), '#24223a', 0, -i * .33, i * i * .012, 0, .05 * i, 0, G); z.tambah(new T.BoxGeometry(.7, .2, .02), '#4b4870', 0, -i * .33, .26 + i * i * .012, 0, .05 * i, 0, G); } const m = new T.Matrix4().makeRotationY(ry).setPosition(x, y, z0); for (const g of G) { g.applyMatrix4(m); z.g.push(g); } z.silinder(.015, .015, 1.6, x, y, z0, '#8f93a8', undefined, 6); };
@@ -56,7 +57,7 @@ export function binaDewan(pj, malam) {
   ktk(L, x2 - x1 + .7, h, .16, x, 0, z1 - .42, '#f3e9d8'); ktk(L, x2 - x1 + .8, .6, .22, x, 0, z1 - .46, '#c9b48c'); for (let i = 0; i < 9; i++) { const u = x1 + 2.2 + i * 3.6; ktk(L, 1.9, 3.8, .1, u, .9, z1 - .52, '#8fd0ee'); ktk(L, .07, 3.8, .14, u, .9, z1 - .54, '#ffffff'); ktk(L, 1.9, .07, .14, u, 3.2, z1 - .54, '#ffffff'); ktk(L, 2.1, .16, .2, u, 4.7, z1 - .55, EM); } for (let i = 0; i < 10; i++) ktk(L, .42, h - .1, .4, x1 + .4 + i * 3.58, 0, z1 - .6, '#fffaf0');
   for (let i = 0; i < 7; i++) { const v = z1 + 2 + i * 3.66; ktk(L, .1, 3.8, 1.9, x2 + .52, .9, v, '#8fd0ee'); ktk(L, .14, 3.8, .07, x2 + .54, .9, v, '#ffffff'); ktk(L, .2, .16, 2.1, x2 + .55, 4.7, v, EM); } for (const a of [x1 - .3, x2 + .3]) ktk(L, .5, h, .5, a, 0, z1 - .4, '#fffaf0');
   mukaJalan(L, malam, z, DW, 50, '#f3e9d8', 'DEWAN UTAMA');
-  z.bumbung = mesh(L, toon({ vertexColors: true, side: T.DoubleSide })); z.bumbung.add(z.papanJalan); z.s.add(z.bumbung); return z;
+  z.bumbung = mesh(L, toon({ vertexColors: true, side: T.DoubleSide })); z.bumbung.add(z.papanJalan); pintuSiang(z.bumbung, 'dewan', { x: x1 - .62, y: 0, z: 50, ry: -Math.PI / 2, w: 3.2, h: 2.9, jenis: 'kayu', R: { x1: -9, x2: 9, y1: 0, y2: 6, d: 13, o: [0, 1.75, -2.2] } }); { const F = []; for (const s of [-1, 1]) { ktk(F, .3, 3.2, .5, x1 - .55, 0, 50 + s * 1.86, '#fffaf0'); ktk(F, .36, 3.0, .1, x1 - .6, 0, 50 + s * 1.65, EM); } ktk(F, .3, .3, 4.2, x1 - .55, 2.9, 50, '#fffaf0'); ktk(F, .36, .08, 3.4, x1 - .6, 2.9, 50, EM); z.bumbung.add(mesh(F, z.bumbung.material)); } z.s.add(z.bumbung); return z;
 }
 
 export function binaAuditorium(pj, malam) {
