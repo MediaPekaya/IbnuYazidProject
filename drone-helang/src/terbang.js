@@ -29,7 +29,7 @@ export class Penerbangan {
   lihat(x, y, z) { this.kunciPandang = x == null ? null : new T.Vector3(x, y, z); }
   langkah(k) { // k: { maju, kanan, naik, pusing, gp, gy, zum } dalam -1..1
     const dt = LANGKAH, M = this.M, m0 = MOD[this.mod], m = { h: m0.h * M.laju, v: m0.v * M.naik, a: m0.a * M.pecut, y: m0.y * M.pusing }, s = this.skala; this.t += dt; this.p0.copy(this.p); let { maju = 0, kanan = 0, naik = 0, pusing = 0 } = k; const gerakSendiri = Math.abs(maju) + Math.abs(kanan) + Math.abs(naik) > .05;
-    { const turun = !this.terbang || this.keadaan === 'hidup' || this.keadaan === 'mendarat' || (this.keadaan === 'pulang' && this.fasa === 2) || this.tinggi() < M.saiz * .55 * s; this.kaki = clamp(this.kaki + (turun ? dt : -dt) / (.7 + Math.min(1.8, M.saiz * .22)), 0, 1); } // kaki masuk ke dalam badan bila sudah terbang, keluar semula sebelum mendarat
+    { const turun = !this.terbang || this.keadaan === 'hidup' || this.keadaan === 'mendarat' || (this.keadaan === 'pulang' && this.fasa === 2) || this.tinggi() < M.saiz * .55 * s; this.kaki = clamp(this.kaki + (turun ? dt : -dt) / (1.2 + Math.min(2.4, M.saiz * .26)), 0, 1); } // kaki masuk ke dalam badan bila sudah terbang, keluar semula sebelum mendarat
     // gimbal dan zum sentiasa boleh dikawal
     this.vgp = lerp(this.vgp, (k.gp || 0) * 1.1, 1 - Math.exp(-dt * 7)); this.vgy = lerp(this.vgy, (k.gy || 0) * 1.4, 1 - Math.exp(-dt * 7)); this.gp = clamp(this.gp + this.vgp * dt * (24 / this.f) ** .6, -1.571, .61); this.gy = clamp(this.gy + this.vgy * dt * (24 / this.f) ** .6, -2.9, 2.9);
     if (k.zum) this.fS = clamp(this.fS * Math.exp(k.zum * dt * 1.5), 18, 240); this.f = lerp(this.f, this.fS, 1 - Math.exp(-dt * 9));
