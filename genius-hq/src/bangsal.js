@@ -1,4 +1,5 @@
 // Bangsal rehat mewah di dataran kanan Istana Genius Digital: lapan tiang marmar, kubah biru berusuk emas, sofa keliling dan lampu gantung.
+import { limpahIstana } from './limpah.js';
 import * as T from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { toon } from './gaya.js';
@@ -38,7 +39,7 @@ export function binaBangsal(H) {
   for (const s of [-1, 1]) { const x = s * 2.35, z = -4.9; sld(L, .3, .2, .5, x, .1, z, PT, 20); cincin(L, .31, .035, x, .6, z, EM, 24); bla(L, .34, x, .86, z, '#4d9a3a'); for (let i = 0; i < 14; i++) { const a = i * 2.4, r = .3 * Math.sqrt((i + .5) / 14); bla(L, .07, x + Math.cos(a) * r, 1.13 - r * .5, z + Math.sin(a) * r, i % 3 ? '#ff7fa8' : '#ffffff'); } }
   // ---- lampu gantung kristal
   sld(A, .015, .015, .75, 0, Y + 3.05, 0, EM, 8); for (const [r, y, n] of [[.62, 2.72, 12], [.36, 2.98, 8]]) { cincin(A, r, .022, 0, Y + y, 0, EM, 32); for (let i = 0; i < n; i++) { const a = i / n * 2 * PI; sld(A, .02, .012, .08, Math.cos(a) * r, Y + y, Math.sin(a) * r, PT, 8); H.ML.tambah(cx + Math.cos(a) * r, Y + y + .12, cz + Math.sin(a) * r, { halo: .22, tanah: null, bola: .045 }); bla(A, .022, Math.cos(a) * r, Y + y - .07, Math.sin(a) * r, '#dff3ff', 1.8); } } bla(A, .1, 0, Y + 2.6, 0, '#dff3ff', 1.3);
-  const m = H.mIst ??= toon({ vertexColors: true, roughness: .5 }); g.add(mesh(L, m)); const atap = mesh(A, m); g.add(atap); H.g.userData.atapBangsal = BG.atap = atap;
+  const m = H.mIst ??= limpahIstana(toon({ vertexColors: true, roughness: .5 }), .6); g.add(mesh(L, m)); const atap = mesh(A, m); g.add(atap); H.g.userData.atapBangsal = BG.atap = atap;
   H.ML.tambah(cx, Y + 2.75, cz, { besar: 4.6, tanah: Y + .02, halo: 1.9 }); for (const s of [-1, 1]) H.ML.tambah(cx + s * 4.9, Y + 3.2, cz - 2, { besar: 2, tanah: null, halo: .5 });
 }
 // bumbung diangkat bila kamera dekat dan memandang dari atas, supaya yang duduk di dalam nampak
