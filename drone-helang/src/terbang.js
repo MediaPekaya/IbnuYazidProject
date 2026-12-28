@@ -37,7 +37,7 @@ export class Penerbangan {
     if (this.keadaan === 'hidup') { this.tk += dt; this.pintu = Math.min(1, this.pintu + dt * .55); if (this.pintu > .7 || this.daripada === 'tanah') { this.rpm = Math.min(.55, this.rpm + dt * .42); this.gas = lerp(this.gas, this.rpm > .3 ? .45 : 0, 1 - Math.exp(-dt * 4)); } if (this.rpm >= .55) { this.keadaan = 'terbang'; this.sasaranNaik = this.p.y + (M.tinggiNaik || 1.6) * s; } this.siapkan(); return; }
     if (this.sasaranNaik) { if (this.p.y < this.sasaranNaik && naik > -.2) naik = Math.max(naik, .45); else this.sasaranNaik = 0; }
     let had = m.h * s, tolakY = pusing, kaliV = 1;
-    const pandu = (sas, laju, tepat = .3) => { v1.copy(sas).sub(this.p); const d = Math.hypot(v1.x, v1.z), L = Math.min(laju * s, Math.sqrt(2 * m.a * .5 * s * Math.max(0, d - .02)), d * 1.6); v1.y = 0; if (d > 1e-4) v1.multiplyScalar(L / d); return d < tepat * s; };
+    const pandu = (sas, laju, tepat = .3) => { v1.copy(sas).sub(this.p); const d = Math.hypot(v1.x, v1.z), L = Math.min(laju * s, Math.sqrt(2 * m.a * .5 * s * Math.max(0, d - .02 * Math.min(1, s))), d * 1.6); v1.y = 0; if (d > 1e-4) v1.multiplyScalar(L / d); return d < tepat * s; };
     let auto = null;
     if (this.keadaan === 'pulang') { // naik ke paras selamat, balik, turun atas dok
       if (gerakSendiri) this.keadaan = 'terbang'; else { const r = this.rumah, d = Math.hypot(r.x - this.p.x, r.z - this.p.z), aman = Math.max(r.y + 14 * s, this.tinggiLaluan(r) + 10 * s) + (this.M.saiz > 20 ? this.M.tapak + 4 : 0) * s; auto = true; kaliV = clamp((this.p.y - aman) / s / 80, 1, 8); // dari tempat sangat tinggi: turun lebih laju
@@ -50,7 +50,7 @@ export class Penerbangan {
     { const d = Math.hypot(v1.x, v1.z) / had, u = Math.max(0, naik) * .75, k = Math.hypot(v1.x - this.v.x, v1.z - this.v.z) / had; this.gas = lerp(this.gas, clamp(Math.max(d * (.62 + Math.min(.38, k * 1.6)), u, .1), 0, 1), 1 - Math.exp(-dt * 11)); }
     // pecutan terhad, jadi gerakan melengkung dan berat seperti sebenar
     const am = m.a * s, kx = clamp((v1.x - this.v.x) * 2.6, -am, am), kz = clamp((v1.z - this.v.z) * 2.6, -am, am); this.condong.x = lerp(this.condong.x, kx, 1 - Math.exp(-dt * 9)); this.condong.z = lerp(this.condong.z, kz, 1 - Math.exp(-dt * 9)); this.v.x += this.condong.x * dt; this.v.z += this.condong.z * dt;
-    this.v.y += clamp((naik * (naik < 0 ? .75 * kaliV : 1) * m.v * s - this.v.y) * 3.4, -9 * s, 9 * s) * dt; this.vy = lerp(this.vy, tolakY * m.y, 1 - Math.exp(-dt * 5)); this.yaw = bungkus(this.yaw + this.vy * dt);
+    this.v.y += clamp((naik * (naik < 0 ? .75 * kaliV : 1) * m.v * s - this.v.y) * 3.4, -9 * s * (this.kLaju || 1), 9 * s * (this.kLaju || 1)) * dt; this.vy = lerp(this.vy, tolakY * m.y, 1 - Math.exp(-dt * 5)); this.yaw = bungkus(this.yaw + this.vy * dt);
     const g = this.rpm > .3 ? 1 : 0, bayu = .035 * s; this.p.x += (this.v.x + hg(this.t, 1) * bayu * g) * dt; this.p.y += (this.v.y + hg(this.t, 5) * bayu * .6 * g) * dt; this.p.z += (this.v.z + hg(this.t, 9) * bayu * g) * dt;
     if (this.langgar) { v2.set(0, 0, 0); if (this.langgar(this.p, (M.langgar || M.jejari) * s, v2)) { this.p.add(v2); const n = v2.lengthSq() ? v2.normalize() : v2, d = this.v.dot(n); if (d < 0) this.v.addScaledVector(n, -d); const c = this.condong.dot(n); if (c < 0) this.condong.addScaledVector(n, -c); /* terhalang: jangan menjunam ke dinding */ this.halangan = this.t; } }
     const lt = this.lantai(); if (this.p.y < lt) { this.p.y = lt; this.v.y = Math.max(0, this.v.y); } else if (this.keadaan === 'terbang' && !this.sasaranNaik && this.p.y < lt + .35 * s) this.v.y += (lt + .35 * s - this.p.y) * 14 * dt;
@@ -61,7 +61,7 @@ export class Penerbangan {
   }
   lantai() { return Math.max(this.aras(this.p.x, this.p.z, this.p.y), -1e9) + this.M.tapak * this.skala; }
   tinggi() { return this.p.y - this.lantai(); }
-  tinggiLaluan(r) { let h = -1e9; const G = this.M.langgar, n = G ? 90 : 40; if (G && this.tl && this.t - this.tl[0] < .4 && this.t >= this.tl[0]) return this.tl[1]; const dx = r.x - this.p.x, dz = r.z - this.p.z, L = Math.hypot(dx, dz) || 1, tepi = G ? [-G, 0, G] : [0], u0 = Math.max(0, 1 - 4000 * this.skala / Math.max(1, Math.hypot(r.x - this.p.x, r.z - this.p.z))); for (let i = 0; i <= n; i++) { const u = u0 + (1 - u0) * i / n; for (const g of tepi) h = Math.max(h, this.aras(lerp(this.p.x, r.x, u) - dz / L * g, lerp(this.p.z, r.z, u) + dx / L * g)); } if (G) this.tl = [this.t, h]; return h; } // badan besar: laluan selebar badan diperiksa
+  tinggiLaluan(r) { let h = -1e9; const G = this.M.langgar * this.skala, n = G ? 90 : 40; if (G && this.tl && this.t - this.tl[0] < .4 && this.t >= this.tl[0]) return this.tl[1]; const dx = r.x - this.p.x, dz = r.z - this.p.z, L = Math.hypot(dx, dz) || 1, tepi = G ? [-G, 0, G] : [0], u0 = Math.max(0, 1 - 4000 * this.skala / Math.max(1, Math.hypot(r.x - this.p.x, r.z - this.p.z))); for (let i = 0; i <= n; i++) { const u = u0 + (1 - u0) * i / n; for (const g of tepi) h = Math.max(h, this.aras(lerp(this.p.x, r.x, u) - dz / L * g, lerp(this.p.z, r.z, u) + dx / L * g)); } if (G) this.tl = [this.t, h]; return h; } // badan besar: laluan selebar badan diperiksa
   siapkan() { this.e.set(this.pitch, this.yaw, this.roll); this.q.setFromEuler(this.e); }
 }
 // Kamera gimbal: kekal rata pada ufuk walaupun badan condong
