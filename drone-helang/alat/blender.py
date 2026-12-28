@@ -38,7 +38,7 @@ BH = {
  'LEDPusar': bahan('LEDPusar', (.8, .9, 1), 0, .3, pancar=(1, .62, .24), kuat=9), 'Bara': bahan('Bara', (1, .5, .2), 0, .3, pancar=(1, .32, .08), kuat=14),
  'Lampu': bahan('Lampu', (1, 1, 1), 0, .3, pancar=(1, .93, .82), kuat=6),
  'Mutiara': bahan('Mutiara', (.74, .735, .72), .0, .32, .8, .08, n='halus_n', nk=.05, skala=.1), 'Merah': bahan('Merah', (.62, .02, .015), 0, .3, .5, .1), 'Kuning': bahan('Kuning', (.85, .48, .02), 0, .4), 'Kulit': bahan('Kulit', (.018, .017, .017), 0, .55, n='halus_n', nk=.6, skala=.25),
- 'Permata': bahan('Permata', (.006, .05, .55), .35, .02, 1, 0, ior=2.4, pancar=(.0, .06, .9), kuat=.12), 'Nila': bahan('Nila', (.004, .012, .060), .55, .22, 1, .03), 'Tingkap': bahan('Tingkap', (1, .8, .5), 0, .3, pancar=(1, .62, .26), kuat=1.9), 'Hijau': bahan('Hijau', (.035, .13, .025), 0, .8), 'Air': bahan('Air', (.01, .30, .36), .1, .04, 1, 0, pancar=(.01, .35, .42), kuat=.25),
+ 'Permata': bahan('Permata', (.006, .05, .55), .35, .02, 1, 0, ior=2.4, pancar=(.0, .06, .9), kuat=.12), 'Nila': bahan('Nila', (.004, .012, .060), .55, .22, 1, .03), 'Tingkap': bahan('Tingkap', (1, .8, .5), 0, .3, pancar=(1, .50, .16), kuat=1.25), 'Hijau': bahan('Hijau', (.035, .13, .025), 0, .8), 'Air': bahan('Air', (.01, .30, .36), .1, .04, 1, 0, pancar=(.01, .42, .50), kuat=.9),
  'Tulisan': bahan('Tulisan', (.83, .60, .33), 1, .25), 'TulisanPutih': bahan('TulisanPutih', (.62, .62, .62), 0, .5),
 }
 if os.environ.get('CAT'):  # warna badan untuk render: r,g,b,logam,kasar

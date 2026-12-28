@@ -103,13 +103,6 @@ def tambah_teks_sisi(M, nama, isi, saiz, x, y, z, medan, bahan='Tulisan', jarak=
     for q in (1, -1): M.tulis(f'{nama}{q}', isi, saiz, (q * x, y, z), (0, q, 0), (0, 0, 1), bahan, jarak, medan)
 
 # --- kapal besar: badan bersatu dengan sayap, lampu tingkap dan corak ---
-def manta(ID, IB, TB, BT, tumpul=70., hujung=374., nisbah=.62):
-    """Badan dan sayap bercantum. ID(|x|) tepi depan, IB tepi belakang, TB tebal, BT aras tengah. Pulangkan medan (x, y, z)."""
-    S1 = lengkung([(0, 0), (.03, .30), (.1, .58), (.25, .88), (.42, 1), (.62, .92), (.82, .62), (.94, .30), (1, .06)]); S2 = lengkung([(0, 0), (.03, .22), (.1, .44), (.25, .74), (.45, 1), (.65, 1), (.85, .84), (1, .66)])
-    def f(x, y, z):
-        a = np.abs(x); d, b = ID(a), IB(a); u = np.clip((d - y) / (d - b), 0, 1); w = np.clip(1 - a / F(tumpul), 0, 1); w = w * w * (3 - 2 * w); s = S1(u) * (1 - w) + S2(u) * w; t = TB(a) * s; c = BT(a)
-        return smax(smax(z - c - t * F(nisbah), c - t * F(1 - nisbah) - z, 3) * F(.9), np.maximum(np.maximum(y - d, b - y) * F(.62), a - F(hujung)), 2.5)
-    f.u = lambda x, y: (ID(np.abs(x)) - y) / (ID(np.abs(x)) - IB(np.abs(x))); return f
 def tampal(M, nama, medan, P, D, ux, saiz, bahan='Lampu', angkat=.25, cermin=True, jauh=400., had=None):
     """Petak nipis (tingkap, lampu) dilekat pada permukaan: sinar dari P ke arah D, setiap satu dua segi tiga."""
     P = np.array(P, float); D = np.broadcast_to(np.array(D, float), P.shape).copy(); D /= np.linalg.norm(D, axis=1)[:, None]; s = np.zeros(len(P)); g = lambda p: medan(*[p[:, i].astype(F) for i in range(3)]).astype(float)
@@ -130,3 +123,7 @@ def pita(M, nama, P, N, w, h, bahan='Emas', cermin=True, n=10):
     P, N = np.asarray(P, float), np.asarray(N, float); T = np.gradient(P, axis=0); T /= np.linalg.norm(T, axis=1)[:, None]; N = N - (N * T).sum(1)[:, None] * T; N /= np.linalg.norm(N, axis=1)[:, None]; B = np.cross(T, N); w = np.broadcast_to(np.asarray(w, float), (len(P),)); a = np.linspace(0, 2 * np.pi, n, endpoint=False); c, s = np.sign(np.cos(a)) * np.abs(np.cos(a)) ** .7, np.sign(np.sin(a)) * np.abs(np.sin(a)) ** .7
     v, t, nn = loft(np.array([P[i] + B[i] * w[i] * c[:, None] + N[i] * h * s[:, None] for i in range(len(P))]), 55); M.jaring(nama, v, t, nn, bahan, di=dua() if cermin else None)
 def pita_atas(M, nama, medan, x, y, w, h=1.1, bahan='Emas', cermin=True): M_ = turun(medan, x, y); pita(M, nama, *M_, w, h, bahan, cermin)
+def gelung(M, nama, P, N, w, h, bahan='Emas', di=None):  # jalur timbul tertutup (P tanpa titik ulangan)
+    k = len(P); q = np.r_[np.arange(k), 0, 1]; P, N = np.asarray(P, float)[q], np.asarray(N, float)[q]; a = np.linspace(0, 2 * np.pi, 10, endpoint=False); c, s = np.sign(np.cos(a)) * np.abs(np.cos(a)) ** .6, np.sign(np.sin(a)) * np.abs(np.sin(a)) ** .6; T = np.roll(P[:k], -1, 0) - np.roll(P[:k], 1, 0); T = T[q % k]; T /= np.linalg.norm(T, axis=1)[:, None]; B = np.cross(T, N)
+    v, t, nn = loft(np.array([P[i] + B[i] * w * c[:, None] + N[i] * h * s[:, None] for i in range(k + 1)]), 50); M.jaring(nama, v, t, nn, bahan, di=di)
+def bulatan(R, z, n=240): a = np.linspace(0, 2 * np.pi, n, endpoint=False); N = np.stack([np.cos(a), np.sin(a), 0 * a], 1); return N * R + [0, 0, z], N
