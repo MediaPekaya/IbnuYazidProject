@@ -92,5 +92,13 @@ Setiap drone ada kabin sendiri yang tertutup 360 darjah: `alat/kabin.py` (alat: 
 `src/kawalan.js` membaca papan kekunci, tetikus, sentuhan dan gamepad; `src/letak.js` menguruskan kayu yang muncul di mana jari menyentuh, susunan dan saiz butang sendiri (disimpan mengikut jenis peranti sebagai pecahan skrin) dan penukaran kekunci. Mod Mudah (asal): satu kayu, kiri kanan membelok sambil bergerak. Mod Pro: dua kayu. Tekan lama atau klik kanan pada satu tempat: drone terbang ke situ (`tuju` dalam `src/hudkota.js`).
 Ketajaman: telefon dan tablet tidak turun melebihi `LANTAI` dalam `src/main.js` selagi kesan belum dikurangkan; peranti lemah dikunci pada 30 fps, bukan dikaburkan.
 
+## Masa dunia dan cuaca
+
+- `src/langit.js`: langit mengikut jam sebenar peranti. Matahari terbit di timur dan terbenam di barat (`arahMatahari`), malam ada bintang dan bulan. Empat gambar langit HDRI (Poly Haven, CC0) dan satu langit mendung (`alat/mendung.py`) dicampur menjadi satu tekstur `tLangit`, cahaya persekitaran dan warna matahari dikira daripada tekstur itu. `JAM` dan `HARI` ialah pilihan dalam Tetapan (Masa, Cuaca); asalnya "Ikut masa dunia" dan "Ikut dunia".
+- Cuaca automatik (`cuacaDunia`) bertukar setiap 25 minit dan sama di semua peranti: cerah, mendung, hujan, ribut petir.
+- `src/hujan.js`: titisan hujan, kilat bercabang, guruh lewat mengikut jarak dan bunyi hujan. Semuanya fungsi masa dunia permainan supaya video dijana semula tepat; langit dibekukan semasa merakam.
+- Permukaan basah, lopak dan riak: `basah`/`hujan` dalam `kabutkan` (`src/dunia.js`). Lampu jalan malam dikira terus dalam shader (`LAMPU_JALAN`), jangan tambah `PointLight`.
+- Ujian: `?uji&jam=malam&hari=ribut`.
+
 ## Bangunan dan tumbuhan
 Muka bangunan (`src/bandar.js`, pelorek `BILIK` dan `MUKA`): bilik di sebalik kaca dikira dengan menjejak sinar ke dinding, siling dan perabot; papan kedai daripada kanvas `tNama`. Birai dan bumbung kaki lima (`rias`) sentiasa ada; balkoni, ambang dan penyaman udara (`kiniDekat`, `butir`) hanya dibina di sekitar kamera. Sel yang pecah dilukis oleh `src/rangka.js` (papak bergerigi, tetulang, tiang, dinding dalam) dan dinding bergerigi `GERIGI`. Semuanya fungsi tentu daripada benih, jadi video tetap boleh diulang tepat. Rumput dan bunga: `src/rumput.js`, sekitar kamera sahaja.
