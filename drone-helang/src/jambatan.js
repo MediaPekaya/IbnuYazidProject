@@ -10,8 +10,13 @@ export const arasJambatan = (x, z) => z < J.z0 - .5 || z > J.z1 + 1 || Math.abs(
 // geladak menahan drone dari bawah
 export function langgarJambatan(p, r, k) { if (p.z < J.z0 + 30 || p.z > J.z1 - 20) return false; const y = yG(p.z); if (Math.abs(p.x - xc(p.z)) > lebar(p.z) + r * .5 || p.y > y - 1.6 || p.y < y - 2.6 - r) return false; k.y -= p.y - (y - 2.6 - r); return true; }
 const kaki = [[16.5, -34], [14.4, -6], [13.3, 0], [12.7, 16], [12.3, 36], [10.6, 58], [7.4, 80], [4.2, 98], [2.5, 112]]; // [jarak dari tengah, tinggi dari geladak]
-// halangan untuk dunia.halang: [x, y, z, jejari, tinggi]
-export const halangJambatan = () => MENARA_J.flatMap(z => { const y = yG(z), q = []; for (const s of [1, -1]) q.push([xc(z) + s * 13.4, y - 34, z, 3, 34 + 62]); q.push([xc(z), y + 78, z, 6.5, 48]); return q; }).map(h => h);
+// Halangan menara ikut bentuk sebenar: dua kaki melengkung, palang bawah geladak, dua palang lengkung di atas dan mahkota. Ruang di antara kaki, dari geladak ke palang, kosong dan boleh dilalui.
+const jarakKaki = h => { let i = 1; while (i < kaki.length - 1 && kaki[i][1] < h) i++; const a = kaki[i - 1], b = kaki[i], u = clamp((h - a[1]) / (b[1] - a[1]), 0, 1); return a[0] + (b[0] - a[0]) * u; };
+export function langgarMenara(p, r, k) { let kena = false; for (const Z of MENARA_J) { const z = p.z - Z; if (Math.abs(z) > r + 9) continue; const X = xc(Z), x = p.x - X, h = p.y - yG(Z); if (Math.abs(x) > r + 24 || h > 127 + r || h < -60) continue;
+  // bola berjejari r melawan kotak: [tengah x, tengah h, separuh x, separuh h, separuh z]; tolakan mengikut arah titik terdekat
+  const kotak = (cx, ch, w, t, d) => { const dx = x - cx, dy = h - ch, qx = dx - clamp(dx, -w, w), qy = dy - clamp(dy, -t, t), qz = z - clamp(z, -d, d), e = Math.hypot(qx, qy, qz); if (e >= r) return; kena = true; if (e > 1e-3) { const q = (r - e) / e; k.x += qx * q; k.y += qy * q; k.z += qz * q; } else if (w - Math.abs(dx) < d - Math.abs(z)) k.x += Math.sign(dx || 1) * (w - Math.abs(dx) + r); else k.z += Math.sign(z || 1) * (d - Math.abs(z) + r); };
+  if (h < 113) { const u = clamp((h + 34) / 146, 0, 1); for (const s of [1, -1]) kotak(s * jarakKaki(clamp(h, -34, 112)), clamp(h, -60, 112), 2.2 - 1.1 * u, .01, 3.8 - 1.7 * u); }
+  kotak(0, -4.4, 13.5, 1.5, 3); const lengkung = (h0, naik, w, t, d) => { const q = clamp(x, -w, w), v = q / w; kotak(q, h0 + naik * (1 - v * v), .01, t, d); }; lengkung(40, 6.5, jarakKaki(40), 1.5, 2.2); lengkung(80, 3, jarakKaki(80), .95, 1.8); kotak(0, 47, 7.5, 3, 2.9); kotak(0, 118, 11, 8, .8); } return kena; }
 export function binaJambatan(D, { mP, mK, S, dd }) {
   const g = new T.Group(), rg = D.ringan, PT = rg ? 4 : 7, L = new Map();
   // kumpul geometri mengikut bahan dan bahagian panjang supaya yang di luar pandangan tidak dilukis

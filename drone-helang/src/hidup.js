@@ -1,7 +1,7 @@
 // Kehidupan bandar: orang, trafik, dan apa yang berlaku selepas serangan. Bomba memadam, ambulans mengambil mangsa, pemilik memanggil kontraktor, polis mencari pengendali drone.
 // Semua keadaan ialah data biasa dalam K, dimajukan 1/60 s dengan nombor rawak daripada K sendiri. Salin K = simpan dunia; video dijana dengan memainkan semula daripada salinan itu.
 import * as T from 'three'; import { PB, X1, Z1, benih, rawak, JB, pusat, blokDi } from './bandar.js'; import { zarah, serpih, zarahBaru, Z } from './zarah.js'; import { laju, paksi } from './pancut.js';
-import { dinoBaru, langkahDino, TAMAN } from './dino.js';
+import { takutLaut } from './hidupanlaut.js'; import { dinoBaru, langkahDino, TAMAN } from './dino.js';
 const { x0, z0, PX, PZ, N, OI, y: YB, S, T: TT } = PB, { clamp } = T.MathUtils, H60 = 1 / 60, TAU = Math.PI * 2, hyp = Math.hypot;
 export const AWAM = ['lkaos', 'lkemeja', 'lsut', 'pjubah', 'psut', 'pkaos'];
 const W1 = { lkaos: [0xd9d4c8, 0x2c3e50, 0xb5443c, 0x3f7d5a, 0xe3b23c, 0x22252b, 0x5c86b8, 0xf2f2ef], lkemeja: [0xc9d6e0, 0xf1efe8, 0x86a8c9, 0x4d6a57, 0xb9a3c9, 0x3a4152, 0xd9b48a, 0x7b2d3a], lsut: [0x2b3040, 0x1d1f26, 0x4a4f5c, 0x3b2f2a, 0x26405e, 0x5a5348], pjubah: [0x7a4a6a, 0x23434f, 0x1f1f25, 0x8a6b4f, 0x4c5f8a, 0x6d7d5b, 0xa85f6b], psut: [0x8a7bb0, 0xd98f8f, 0x5b8f8a, 0xcab391, 0x3f4f7f, 0xb85c7a, 0xe6ddd0], pkaos: [0xe07a5f, 0xf3e9d8, 0x4f86a6, 0x2d2f36, 0xc75b7a, 0x8fae6b, 0xe8c35a] }, W2 = [0x8898b0, 0x3d4a63, 0x9a9486, 0x4a4a50, 0x6b6358, 0x2c3140], TD = [0xe6cfe0, 0x1d1f26, 0xf0ece2, 0x9fb7c9, 0xc9a58a, 0x59456e, 0x7f9a86, 0xd8a7a0];
@@ -119,7 +119,7 @@ export function kena(K, bdr, P, p, R, arah, ringan) {
   hentam(K, bdr, P, p, R, L, utama, ringan);
   if (K.bangkai.length > 40) K.bangkai.splice(0, K.bangkai.length - 40);
   for (const d of K.dino) { const r = hyp(d.x - p[0], d.z - p[2]); if (d.f !== 'mati' && r < 170) { d.f = r < R * .9 ? 'mati' : 'lari'; d.t = t; d.yawS = Math.atan2(d.x - p[0], d.z - p[2]); if (d.f === 'mati') { d.tk = t; berita(K, `${d.nama} tumbang terkena letupan.`, 'amaran'); } } } if (p[0] > TAMAN.x0 - 43 && p[2] > TAMAN.z0 - 43 && p[0] < TAMAN.x1 + 43 && p[2] < TAMAN.z1 + 43 && !K.lepas) { K.lepas = t; K.lx = clamp(p[0], TAMAN.x0, TAMAN.x1); K.lz = clamp(p[2], TAMAN.z0, TAMAN.z1); { const e = [K.lx - TAMAN.x0, TAMAN.x1 - K.lx, K.lz - TAMAN.z0, TAMAN.z1 - K.lz], m = e.indexOf(Math.min(...e)); if (m === 0) K.lx = TAMAN.x0; else if (m === 1) K.lx = TAMAN.x1; else K.lz = m === 2 ? TAMAN.z0 : TAMAN.z1; } K.bunyi.push(['ngaum', p[0], p[2], 1]); berita(K, 'Pagar Taman Dinosaur rosak. T-Rex terlepas ke bandar!', 'amaran'); }
-  dikehendaki(K, L.length, utama ? Math.min(20, utama.mangsa.length) : 0); if (utama) utama.lapor = t + 8; return utama;
+  takutLaut(K, p, R); dikehendaki(K, L.length, utama ? Math.min(20, utama.mangsa.length) : 0); if (utama) utama.lapor = t + 8; return utama;
 }
 function mangsaBaru(K, a, q, mati) { a.f = 'korban'; a.mati = mati; a.t = K.t; klip(K, a, 'jatuh'); a.tk = K.t; a.ins = q.id; a.jaga = 0; q.mangsa.push(a.id); }
 // ---------- polis ----------
@@ -212,7 +212,7 @@ export function langkah(K, bdr, P, ringan) { const dt = H60; K.t += dt; const t 
 const F = new T.Frustum(), M4 = new T.Matrix4(), C = new T.Vector3(), SP = new T.Sphere(), o3 = [0, 0, 0], bk = [0, 0, 0], O = {};
 const nampak = (x, y, z, r) => { SP.center.set(x, y, z); SP.radius = r; return F.intersectsSphere(SP); };
 export const usung = [];
-export function lukis(K, cam, { orang, pejal, P, ringan, sisa = 0, dino }) {
+export function lukis(K, cam, { orang, pejal, P, ringan, sisa = 0, dino, laut }) {
   F.setFromProjectionMatrix(M4.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); C.setFromMatrixPosition(cam.matrixWorld); const zum = Math.max(1, 41 / cam.fov), t = K.t + sisa, jr = (x, y, z) => hyp(x - C.x, y - C.y, z - C.z) / zum, ix = pejal.indeks; orang.mula(); pejal.mula();
   const Jo = ringan ? [12, 42, 190] : [26, 90, 420], Jk = ringan ? [30, 95, 700] : [60, 200, 1500], Ju = ringan ? [75, 230, 700] : [150, 420, 1500], Jr = ringan ? [38, 130, 700] : [110, 380, 1600], ar = (d, J) => d < J[0] ? 0 : d < J[1] ? 1 : d < J[2] ? 2 : -1;
   const orangDi = (j, x, y, z, yaw, sk, kl, tk, c1, c2, pt, da, ha) => { const d = jr(x, y, z), a = ar(d, Jo); if (a < 0 || !nampak(x, y + .9, z, 1.6)) return; orang.tambah(j, a, x, y, z, yaw, sk, orang.bingkai(j, kl, tk, bk), c1, c2, pt, da, ha); };
@@ -224,7 +224,7 @@ export function lukis(K, cam, { orang, pejal, P, ringan, sisa = 0, dino }) {
   const h = K.polis.heli; if (h) { const a = ar(jr(h.x, h.y, h.z), [90, 300, 9e9]); if (nampak(h.x, h.y, h.z, 9)) { pejal.tambah(ix.heli, a, h.x, h.y, h.z, h.yaw, 0xffffff, 0, Math.min(.22, h.v * .006)); pejal.tambah(ix.bilah, 0, h.x + Math.sin(h.yaw) * .18, h.y + 3.6, h.z + Math.cos(h.yaw) * .18, t * 31 % TAU); } }
   for (const b of P.rumah) { const d = jr(b.x, YB, b.z), a = ar(d, Jr); if (a < 0 || !nampak(b.x, YB + 4, b.z, 16)) continue; const R = K.rosak[b.id]; pejal.tambah(ix['rumah' + b.rumah], a, b.xk ?? b.x, YB, b.zk, b.yaw, 0xffffff, R ? R.panas : 0, 0, 0, R ? R.hancur : 0, R ? R.bina : 1); }
   for (const id in K.rosak) { const R = K.rosak[id]; if (!R.kren || R.f !== 'bina' && R.f !== 'bersih') continue; const b = P.B[id], x = b.x + b.nx * S / 2 + 4, z = b.z - b.nz * S / 2 - 4, hh = Math.max(40, (R.pr ? R.pr.y + 1 : 1) * TT + 22); if (!nampak(x, hh / 2, z, hh)) continue; for (let y = 0; y < hh; y += 40) pejal.tambah(ix.krentiang, 0, x, YB + y - (y + 40 > hh ? y + 40 - hh : 0), z, 0); pejal.tambah(ix.krenlengan, 0, x, YB + hh, z, Math.sin(t * .13) * 1.4 - 2.2); }
-  if (dino) dino.lukis(K, t, F, C, zum); orang.siap(); pejal.siap();
+  if (dino) dino.lukis(K, t, F, C, zum); if (laut) laut.lukis(K, t, F, C, zum); orang.siap(); pejal.siap();
 }
 // untuk ujian: kedudukan kereta ke-q dan semua pejalan pada saat ini
 export const ujiJalan = (K, q) => { const k = K.kr; return diJalan(k.i[q], k.j[q], k.d[q], k.k[q], k.s[q], [0, 0, 0]); };

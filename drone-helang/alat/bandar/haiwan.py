@@ -37,7 +37,7 @@ class M:
             th, ph = np.meshgrid(np.linspace(0, np.pi, 9), np.linspace(0, TAU, 13), indexing='ij'); V = np.stack([np.sin(th) * np.cos(ph), np.cos(th), np.sin(th) * np.sin(ph)], -1).reshape(-1, 3) * r + np.array(c) * [sx, 1, 1]; F = [(i * 13 + j, i * 13 + j + 1, (i + 1) * 13 + j) for i in range(8) for j in range(12)] + [(i * 13 + j + 1, (i + 1) * 13 + j + 1, (i + 1) * 13 + j) for i in range(8) for j in range(12)]; s.tamb.append((V, np.array(F), 1, tl))
     def jala(s):
         d = nd.gaussian_filter(s.d.astype(np.float32), .8); V, F, _, _ = measure.marching_cubes(d, 0, spacing=[s.vox] * 3); V += [a[0] for a in s.ax]; lab = measure.label  # buang serpihan kecil
-        from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components as cc; n, L = cc(coo_matrix((np.ones(len(F) * 2), (np.r_[F[:, 0], F[:, 1]], np.r_[F[:, 1], F[:, 2]])), (len(V), len(V)))); b = np.bincount(L).argmax(); ok = L[F[:, 0]] == b; F = F[ok][:, ::-1]; u, inv = np.unique(F, return_inverse=True); return V[u], inv.reshape(-1, 3)
+        from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components as cc; n, L = cc(coo_matrix((np.ones(len(F) * 2), (np.r_[F[:, 0], F[:, 1]], np.r_[F[:, 1], F[:, 2]])), (len(V), len(V)))); b = np.bincount(L).argmax(); ok = L[F[:, 0]] == b; F = F[ok]; u, inv = np.unique(F, return_inverse=True); return V[u], inv.reshape(-1, 3)
 def normal(V, F): n = np.zeros_like(V); f = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]]); [np.add.at(n, F[:, i], f) for i in range(3)]; return n / (np.linalg.norm(n, axis=1, keepdims=True) + 1e-12)
 Rx = lambda a: np.array([[1, 0, 0], [0, np.cos(a), -np.sin(a)], [0, np.sin(a), np.cos(a)]]); Ry = lambda a: np.array([[np.cos(a), 0, np.sin(a)], [0, 1, 0], [-np.sin(a), 0, np.cos(a)]]); Rz = lambda a: np.array([[np.cos(a), -np.sin(a), 0], [np.sin(a), np.cos(a), 0], [0, 0, 1]])
 class Rangka:
@@ -59,7 +59,8 @@ def siap(m, R, klip, warna, tinggi, kuasa=5):
     for _ in range(14): W = .5 * W + .5 * (A @ W) / D
     if m.mulut is not None: bhn = m.mulut(V, N); UV[:, 1] = bhn / 8
     Vs, Ns, Us, Ws, Fs = [V], [N], [UV], [W], [F]; of = len(V)
-    for v, f, bh, tl in m.tamb: Vs.append(v); Ns.append(normal(v, f)); Us.append(np.tile([.5, bh / 8], (len(v), 1))); w = berat(v) if tl is None else np.eye(nb)[[R.n.index(tl)] * len(v)]; c = w.mean(0); Ws.append(np.tile(c, (len(v), 1)) if tl is None else w); Fs.append(f + of); of += len(v)
+    for v, f, bh, tl in m.tamb: q = v - v.mean(0); f = f if np.einsum('ij,ij->', q[f[:, 0]], np.cross(q[f[:, 1]], q[f[:, 2]])) > 0 else f[:, ::-1]; Vs.append(v); Ns.append(normal(v, f)); Us.append(np.tile([.5, bh / 8], (len(v), 1))); w = berat(v) if tl is None else np.eye(nb)[[R.n.index(tl)] * len(v)]; c = w.mean(0); Ws.append(np.tile(c, (len(v), 1)) if tl is None else w); Fs.append(f + of); of += len(v)
+    vol = np.einsum('ij,ij->', Vs[0][F[:, 0]], np.cross(Vs[0][F[:, 1]], Vs[0][F[:, 2]])); assert vol > 0, 'muka jala terbalik'
     V, N, UV, W, F = map(np.concatenate, (Vs, Ns, Us, Ws, Fs)); w4 = np.argsort(-W, 1)[:, :4]; wv = np.take_along_axis(W, w4, 1); wv /= wv.sum(1, keepdims=True); out = []; info = {}
     for nm, (n, ulang, f) in klip.items():
         info[nm] = [len(out), n, ulang]
@@ -243,7 +244,7 @@ def plesio():
     siap(m, R, {'jalan': (45, 1, gg(1)), 'lari': (24, 1, gg(1.35))}, [0x4b5b4c, 0xc9c3a4], 2)
 @daftar
 def badakair():
-    m = M('badakair', ((-.95, -.02, -2.0), (.95, 1.75, 2.35)), .021); m.loft([(.98, .9, .55, .56), (.92, .1, .72, .66), (.92, -.9, .7, .66), (1.0, -1.6, .42, .46)], .15); m.loft([(1.02, .9, .55, .56), (1.12, 1.3, .42, .44), (1.1, 1.65, .33, .33), (.98, 2.0, .36, .29), (.95, 2.12, .35, .25)], .15); m.loft([(.82, 1.35, .3, .2), (.72, 2.08, .3, .13)], .04)
+    m = M('badakair', ((-.95, -.02, -2.5), (.95, 1.75, 2.6)), .021); m.loft([(.98, .9, .55, .56), (.92, .1, .72, .66), (.92, -.9, .7, .66), (1.0, -1.6, .42, .46)], .15); m.loft([(1.02, .9, .55, .56), (1.12, 1.3, .42, .44), (1.1, 1.65, .33, .33), (.98, 2.0, .36, .29), (.95, 2.12, .35, .25)], .15); m.loft([(.82, 1.35, .3, .2), (.72, 2.08, .3, .13)], .04)
     m.bulat((.17, 1.27, 2.12), (.07, .06, .1), .05); m.bulat((.22, 1.45, 1.5), (.075, .085, .09), .05); m.kap((.27, 1.48, 1.2), (.35, 1.62, 1.16), .06, .035, .04, .6); m.kap((0, 1.12, -1.95), (0, .85, -1.98), .05, .06, .05)
     for z, a in ((.75, 'd'), (-1.15, 'b')): m.kap((.42, .7, z), (.45, .32, z), .27, .175, .15); m.kap((.45, .3, z), (.45, .08, z + .02), .165, .155, .06)
     for z in (.75, -1.15):

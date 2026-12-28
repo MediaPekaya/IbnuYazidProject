@@ -31,6 +31,10 @@ export const PROFIL = {
   mahkota: { kuat: .74, lekas: .6, pukul: { f0: 7, f1: 12, nada: 52, kuat: .7, dalam: .3 }, sil: { n: 16, rpm0: 900, rpm1: 6800, tajam: 1.15, ubah: .1, paip: [[92, 3, 1.5], [310, 4, .9], [880, 3, .4]], herot: 1.9, desis: .2, kuat: .7 }, turbin: { f0: 640, f1: 2300, nada: [[1, .6], [1.5, .35], [2.01, .25]], getar: .0012, kuat: .15 }, deru: { bawah: 1500, atas: 30, f0: .2, f1: .85 }, bakar: { kuat: 1.1, nada: 52 }, turbo: { f0: 2600, f1: 7400, kuat: .09, naik: .6, tiup: .8, getar: 0 } },
   // kota terapung: gegaran bumi, turbin raksasa dan lima enjin roket
   nusantara: { kuat: .8, lekas: 1.3, pukul: { f0: 2.6, f1: 4.4, nada: 27, kuat: 1.6, dalam: .6 }, turbin: { f0: 210, f1: 620, nada: [[1, .8], [1.5, .5], [2, .35], [3.02, .2]], getar: .001, kuat: .24 }, deru: { bawah: 700, atas: 18, f0: .35, f1: 1.1 }, bakar: { kuat: 1.7, nada: 34 } },
+  // jerung: enam silinder bot laju dengan pam jet yang menjerit di dalam air
+  jerung: { kuat: .6, lekas: .14, gear: 4, tukar: .06, sil: { n: 6, rpm0: 900, rpm1: 8200, tajam: 1.3, ubah: .24, paip: [[128, 3, 1.2], [440, 3.4, .8], [1250, 4, .35]], herot: 2.3, desis: .34, kuat: .85 }, turbin: { f0: 520, f1: 2900, nada: [[1, .6], [1.19, .35], [2.38, .18]], getar: .003, kuat: .16 }, deru: { bawah: 760, atas: 40, f0: .16, f1: .7 }, turbo: { f0: 1500, f1: 5200, kuat: .07, naik: .7, tiup: .6, getar: 0 } },
+  // pari: alunan lembut seperti nyanyian paus, dengung magnet dan deru air
+  pari: { kuat: .66, lekas: .5, dengung: { f0: 62, f1: 158, nada: [[1, 1], [1.498, .55], [2.01, .4], [2.997, .22], [4.02, .1]], denyut0: .45, denyut1: 2.6, dalam: .42, kuat: .75 }, ufo: { f0: 150, f1: 420, alun0: .7, alun1: 2.4, lebar: .1, cincin: 1.5, kuat: .22 }, deru: { bawah: 620, atas: 30, f0: .22, f1: .62 }, turbin: { f0: 380, f1: 1250, nada: [[1, .4], [1.5, .3]], getar: .002, kuat: .08 } },
 };
 export class Enjin {
   constructor(sr, P) { this.sr = sr; this.guna(P); }

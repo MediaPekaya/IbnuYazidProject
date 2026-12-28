@@ -12,6 +12,7 @@ export class BunyiKota {
       else if (k === 'runtuh') { this.desir(t, 7, 320, 90, .75 * a, .8); this.desir(t + .4, 5, 1500 * lp + 200, 260, .3 * a, 1, .8, 'bandpass'); for (let i = 0; i < 9; i++) this.desir(t + .5 + i * .42 + Math.random() * .2, .5, 900 * lp + 100, 70, (.35 + Math.random() * .4) * a, .004); }
       else if (k === 'runtuhkecil') { this.desir(t, .5, 3800 * lp + 200, 300, .6 * a, .003, 1.4, 'bandpass'); this.nada(t, .35, 90, 40, .6 * a); }
       else if (k === 'hempas') { this.nada(t, 1.6, 60, 20, 1.2 * a); this.desir(t, 5.5, 700 * lp + 150, 50, 1.2 * a, .02); }
+      else if (k === 'letupair') { const v = 1.5 * a; this.nada(t, 1.1, 120, 24, v * 1.6, 'triangle'); this.nada(t + .01, 2.4, 48, 18, v * 1.5); this.desir(t, 1.6, 900, 60, v * 1.3, .004, .9); this.desir(t + .2, 3.4, 420, 1300, v * .4, .3, 1.6, 'bandpass', .8); }
       else if (k === 'air') { this.desir(t, 2.2, 3400 * lp + 300, 500, .8 * a, .03, .8, 'bandpass'); this.nada(t, .7, 60, 26, .8 * a); }
       else if (k === 'ngaum') { const q = this.c.createGain(); for (const [f, g] of [[74, .5], [111, .3], [149, .18]]) this.nada(t, 2.1, f * 1.25, f * .62, g * a, 'sawtooth'); this.desir(t, 2.2, 900, 240, .6 * a, .25, 2.2, 'bandpass'); q.disconnect(); } } }
   // deruan enjin setiap peluru yang sedang terbang, dengan kesan Doppler bila melintas

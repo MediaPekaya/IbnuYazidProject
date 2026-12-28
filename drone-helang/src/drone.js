@@ -74,7 +74,7 @@ export class Drone {
     this.gimbalYaw = n('GimbalYaw'); this.gimbalRoll = n('GimbalRoll'); this.kameraNod = n('Kamera'); this.kipas = []; this.putar = 0; this.suis = { lampu: true };
     const L = []; akar.traverse(o => { if (/^Kipas_/.test(o.name)) L.push(o); });
     L.forEach((o, i) => { const k = o.name.slice(6), u = o.userData, R = u.jejari || .186, d = new T.Mesh(satu, cakera()), h = new T.Group(); d.scale.set(R, 1, R); d.position.y = u.paras ? u.paras + .0015 * M.saiz : .0285; d.renderOrder = 3; h.position.copy(o.position); h.quaternion.copy(o.quaternion); o.parent.add(h); h.add(d); /* cakera kabur setiap kipas */
-      this.kipas.push({ o, d, h, tolak: k === 'T', bilah: o.children.filter(m => /bilah|hujung/.test(m.name)), arah: u.arah || (k === 'HKa' || k === 'BKi' ? 1 : -1), a: [.4, 2.7, 1.2, 2][i % 4] + (i >> 2) }); });
+      this.kipas.push({ o, d, h, tolak: k === 'T' || /^PK/.test(k), bilah: o.children.filter(m => /bilah|hujung/.test(m.name)), arah: u.arah || (k === 'HKa' || k === 'BKi' ? 1 : -1), a: [.4, 2.7, 1.2, 2][i % 4] + (i >> 2) }); });
     // lampu suluh bawah dan titik lampu navigasi
     this.lampu = new T.SpotLight('#fff1dc', 0, 60, .5, .6, 1.6); this.lampu.position.set(0, M.gimbal[1] * .8, M.gimbal[2] * .4 - .02 * M.saiz); this.lampu.target.position.set(0, -1, -.5); this.badan.add(this.lampu, this.lampu.target);
     if (M.api) { this.api = apiEkzos(M.api, M.apiP); this.badan.add(this.api); }

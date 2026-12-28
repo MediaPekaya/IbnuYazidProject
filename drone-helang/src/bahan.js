@@ -3,6 +3,7 @@ import * as T from 'three';
 export const VARIAN = {
   obsidian: { nama: 'Obsidian Emas', cat: '#33353a', logamCat: .75, kasar: .3, gelap: '#17181b', emas: '#e2b36f', led: '#ffb45e' },
   mutiara: { nama: 'Mutiara Diraja', cat: '#e9e5dc', logamCat: .08, kasar: .26, gelap: '#24252a', emas: '#dba863', led: '#fff1dc' },
+  laut: { nama: 'Biru Lautan', cat: '#12557a', logamCat: .55, kasar: .2, gelap: '#0c1a24', emas: '#e3bd78', led: '#5fe4ff' },
   titanium: { nama: 'Titanium Malam', cat: '#7f858c', logamCat: .92, kasar: .34, gelap: '#1b1d21', emas: '#c9ced6', led: '#7fd6ff' },
   zamrud: { nama: 'Zamrud Istana', cat: '#0c4a3a', logamCat: .7, kasar: .26, gelap: '#0d1614', emas: '#e6bd72', led: '#8dffcf' },
   marun: { nama: 'Marun Sultan', cat: '#5e0f1c', logamCat: .7, kasar: .26, gelap: '#170c0e', emas: '#eabf7d', led: '#ffb08a' },
@@ -59,6 +60,8 @@ export function buatBahan(tx, { ringan = false } = {}) {
   for (const [n, m] of Object.entries(B)) { m.name = n; if (!TANPA_AO.has(n)) aoTampal(m); }
   // cahaya berlari keliling badan (UFO, bola, nasel): fungsi masa sahaja, jadi rakaman sentiasa sama
   B.uPusar = { value: 0 }; B.LEDPusar.customProgramCacheKey = () => 'pusar-helang'; B.LEDPusar.onBeforeCompile = s => { s.uniforms.uPusar = B.uPusar; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vPs;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvPs = position.xz;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vPs; uniform float uPusar;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n{ float a = atan(vPs.y, vPs.x); totalEmissiveRadiance *= .28 + 1.5 * pow(.5 + .5 * cos(a * 3. - uPusar * 5.), 5.); }'); };
+  // di dalam laut: cahaya pada badan dipudarkan ikut kedalaman (1,1,1 di udara); lampu sendiri kekal terang
+  B.uAirD = { value: new T.Vector3(1, 1, 1) }; for (const m of Object.values(B)) if (m.isMaterial) { const f = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { f.call(m, s, r); s.uniforms.uAirD = B.uAirD; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uAirD;').replace('#include <opaque_fragment>', 'outgoingLight = (outgoingLight - totalEmissiveRadiance) * uAirD + totalEmissiveRadiance * mix(vec3(1.), uAirD, .25);\n#include <opaque_fragment>'); }; }
   // tetapan: nama varian, atau { varian, badan, aksen, led } dengan warna sendiri
   const wC = new T.Color(); B.set = (o, led) => { if (typeof o === 'string' || !o) o = { varian: o, led }; const v = VARIAN[o.varian] || VARIAN.obsidian, em = sahWarna(o.aksen) ? o.aksen : v.emas, bd = sahWarna(o.badan) ? o.badan : null, L = sahWarna(o.led) ? o.led : v.led;
     B.Cat.color.set(bd || v.cat); B.Cat.metalness = v.logamCat; B.Cat.roughness = v.kasar; B.CatGelap.color.set(v.gelap); B.Mutiara.color.set('#e4e1da'); B.Mutiara.metalness = .04;
