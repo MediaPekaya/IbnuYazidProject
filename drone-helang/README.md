@@ -87,3 +87,7 @@ Setiap drone ada kabin sendiri yang tertutup 360 darjah: `alat/kabin.py` (alat: 
 
 ## Kenderaan kecemasan dan pancutan air
 `alat/bandar/kecemasan.py` mengukir kereta polis, ambulans, jentera bomba, lori kontraktor, helikopter dan muncung bumbung (SDF); `alat/bandar/padatpejal.mjs` memadatkannya ke `aset/bandar/pejal.bin`. Pancutan air dan hos: `src/pancut.js` (data dalam `K`, supaya video dijana semula tepat). Pakaian seragam bomba, paramedik dan polis: `seragam` dalam `src/makhluk.js`.
+
+## Kawalan
+`src/kawalan.js` membaca papan kekunci, tetikus, sentuhan dan gamepad; `src/letak.js` menguruskan kayu yang muncul di mana jari menyentuh, susunan dan saiz butang sendiri (disimpan mengikut jenis peranti sebagai pecahan skrin) dan penukaran kekunci. Mod Mudah (asal): satu kayu, kiri kanan membelok sambil bergerak. Mod Pro: dua kayu. Tekan lama atau klik kanan pada satu tempat: drone terbang ke situ (`tuju` dalam `src/hudkota.js`).
+Ketajaman: telefon dan tablet tidak turun melebihi `LANTAI` dalam `src/main.js` selagi kesan belum dikurangkan; peranti lemah dikunci pada 30 fps, bukan dikaburkan.
