@@ -2,7 +2,7 @@
 <html lang="ms">
 <head>
 <meta charset="utf-8"><base href="/"><meta name="drone" content="nusantara"><link rel="alternate" type="application/json" href="/nusantara/info.json"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>NUSANTARA</title><meta name="description" content="Drone 3D sebenar: terbang, rakam video 4K 60 fps, ambil gambar 4K, dan sambung ke bandar AI."><meta name="versi" content="20261228160524"><meta name="theme-color" content="#0b0d10">
+<title>NUSANTARA</title><meta name="description" content="Drone 3D sebenar: terbang, rakam video 4K 60 fps, ambil gambar 4K, dan sambung ke bandar AI."><meta name="versi" content="20261228161603"><meta name="theme-color" content="#0b0d10">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="logo-192.png"><link rel="apple-touch-icon" href="logo-180.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="HELANG X"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="format-detection" content="telephone=no">
 <link rel="preload" href="aset/fon/saira.woff2" as="font" type="font/woff2" crossorigin><script src="layar.js"></script><link rel="stylesheet" href="gaya.css">
 </head>
@@ -28,7 +28,7 @@
   <div class="sudut" id="hTR">
     <div class="kam"><button id="bRakam" title="Rakam video (R)" aria-label="Rakam video"><i></i></button><button id="bGambar" title="Ambil gambar 4K (F)" aria-label="Ambil gambar"><i></i></button><button id="bAkhir" title="Buka galeri" aria-label="Buka galeri"></button></div>
     <div class="pil" id="mutu"><button data-m="4k60">4K 60</button><button data-m="1080p120">1080p 120</button></div>
-    <button id="bTetapan" class="kecil">Tetapan</button><button id="bTempat" class="kecil" hidden>Tempat letupan <b>0</b></button>
+    <button id="bGrafik" class="kecil">Grafik <b></b></button><button id="bTetapan" class="kecil">Tetapan</button><button id="bTempat" class="kecil" hidden>Tempat letupan <b>0</b></button>
   </div>
   <div class="sudut" id="hBC">
     <div id="tele"><div><small>Tinggi</small><b id="tT">0.0</b><u>m</u></div><div><small>Laju</small><b id="tL">0</b><u>km/j</u></div><div><small>Jarak</small><b id="tJ">0</b><u>m</u></div><div><small>Lensa</small><b id="tF">24</b><u>mm</u></div><div><small>Bateri</small><b id="tB">100</b><u>%</u></div></div>
@@ -41,12 +41,14 @@
 </section>
 <aside id="tempat" hidden><h2>Tempat letupan <button data-x="1" aria-label="Tutup">×</button></h2><ul></ul></aside>
 <aside id="tetapan" hidden><h2>Tetapan <button data-tutup="tetapan" aria-label="Tutup">×</button></h2>
-  <label>Kawalan</label><div class="pil" id="kawalM"><button data-w="mudah">Mudah</button><button data-w="pro">Pro</button></div><p id="kawalP"></p><label for="peka" class="pc-x">Kepekaan kayu <output id="pekaO"></output></label><input id="peka" class="pc-x" type="range" min=".5" max="1.6" step=".05" value="1"><label class="suis pc-x"><input type="checkbox" id="sApung"> Kayu muncul di mana jari menyentuh</label><div class="pil"><button id="bSusun">Susun butang</button><button id="bKekunci">Tukar kekunci</button></div>
-  <label>Masa</label><div class="pil" id="cuaca"></div><label>Cuaca</label><div class="pil" id="hari"></div><p id="langitT"></p>
+  <div class="pil" id="tabT" role="tablist"><button data-t="grafik">Grafik</button><button data-t="kawalan">Kawalan</button><button data-t="dunia">Dunia</button><button data-t="kamera">Kamera</button></div>
+  <div class="tb" data-t="grafik"><label>Ketajaman gambar</label><div class="pil" id="grafik"></div><p id="mutuP"></p><p>Auto memilih yang paling tajam dan lancar untuk peranti ini.</p>
   <label>Warna gambar</label><div class="pil" id="gaya"></div>
-  <label for="ev">Dedahan <output id="evO">0</output></label><input id="ev" type="range" min="-2" max="2" step="0.1" value="0">
-  <label>Video dirakam daripada</label><div class="pil" id="sumber"><button data-s="kamera">Kamera drone</button><button data-s="skrin">Pandangan skrin</button></div>
-  <label class="suis pc-x"><input type="checkbox" id="sPip"> Paparan kecil kamera drone</label><label class="suis"><input type="checkbox" id="sGrid"> Garis panduan kamera</label><label class="suis"><input type="checkbox" id="sBunyi" checked> Bunyi enjin</label><p id="mutuP"></p>
+  <label for="ev">Cerah <output id="evO">0</output></label><input id="ev" type="range" min="-2" max="2" step="0.1" value="0"></div>
+  <div class="tb" data-t="kawalan"><label>Cara kawal</label><div class="pil" id="kawalM"><button data-w="mudah">Mudah</button><button data-w="pro">Pro</button></div><p id="kawalP"></p><label for="peka" class="pc-x">Kepekaan kayu <output id="pekaO"></output></label><input id="peka" class="pc-x" type="range" min=".5" max="1.6" step=".05" value="1"><label class="suis pc-x"><input type="checkbox" id="sApung"> Kayu muncul di mana jari menyentuh</label><div class="pil"><button id="bSusun">Susun butang</button><button id="bKekunci">Tukar kekunci</button></div><label class="suis"><input type="checkbox" id="sBunyi" checked> Bunyi enjin</label></div>
+  <div class="tb" data-t="dunia"><label>Masa</label><div class="pil" id="cuaca"></div><label>Cuaca</label><div class="pil" id="hari"></div><p id="langitT"></p></div>
+  <div class="tb" data-t="kamera"><label id="mutuT" hidden>Mutu video</label><label>Video dirakam daripada</label><div class="pil" id="sumber"><button data-s="kamera">Kamera drone</button><button data-s="skrin">Pandangan skrin</button></div>
+  <label class="suis pc-x"><input type="checkbox" id="sPip"> Paparan kecil kamera drone</label><label class="suis"><input type="checkbox" id="sGrid"> Garis panduan kamera</label></div>
 </aside>
 <aside id="kekunci" hidden><h2>Kekunci <button data-x="1" aria-label="Tutup">×</button></h2><p>Tekan satu kotak, kemudian tekan kekunci atau butang alat permainan yang anda mahu.</p><div class="kpl"><span></span><span>Papan kekunci</span><span>Alat permainan</span></div><ul></ul><button data-asal="1" class="bt">Kembali asal</button></aside>
 <div id="jana" hidden><div><h2 id="janaT">Menjana video</h2><p id="janaP"></p><i><b id="janaB"></b></i><button id="janaX">Batal</button></div></div>
