@@ -10,7 +10,7 @@ const T0 = TAPAK_IST, XS = T0.x1 + ISTD.pintu, XP = T0.x1 + ISTD.lot.m;
 // [x, z, arah tingkap hadapan]
 export const RUMAH_PENGAWAL = [[35.4, ZI - 5.05, -PI / 2], [35.4, ZI + 5.05, -PI / 2], [XS + 4.15, T0.z1 + 1.55, PI], [XS + 4.35, T0.z2 - 1.55, 0], [XP - 8.4, T0.z2 - 1.6, 0]];
 // tiang CCTV: [x, z, arah]
-export const CCTV = [[32.4, ZI - 6.65, -PI / 2], [32.4, ZI + 6.65, -PI / 2], [XS + 6.1, T0.z1 + .95, PI], [XS - 3.9, T0.z2 - .9, 0], [XP + 7.6, T0.z2 - 1, 0], [30.0, -14.4, PI], [30.0, 25.9, 0], [81.2, -14.4, PI], [81.2, 25.9, 0], [18.4, 43.4, PI / 2], [-175.2, 61.2, -PI / 2], [17.6, 165.9, PI / 2], [72.7, 162.4, PI]];
+export const CCTV = [[32.4, ZI - 6.65, -PI / 2], [32.4, ZI + 6.65, -PI / 2], [XS + 6.1, T0.z1 + .95, PI], [XS - 3.9, T0.z2 - .9, 0], [XP + 7.6, T0.z2 - 1, 0], [30.0, -14.4, PI], [30.0, 25.9, 0], [81.2, -14.4, PI], [81.2, 25.9, 0], [18.4, 43.4, PI / 2], [-175.2, 61.2, -PI / 2], [17.6, 189.9, PI / 2], [72.7, 162.4, PI]];
 
 export function tapakPengawal(H) {
   const { TN, g } = H, mS = H.mIst ??= toon({ vertexColors: true, roughness: .5 }), S = [], K = [], M = [], papan = [];

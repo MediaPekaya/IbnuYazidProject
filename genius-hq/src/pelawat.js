@@ -19,7 +19,7 @@ const TEMPAT = {
   web: { nod: 'w2', arah: [55, 4.5, 5], n: 'pejabat laman web' }, dewan: { nod: 'mg', arah: [48, 4, 46], n: 'Dewan Utama' },
   air: { nod: 'g2', arah: [-90, 15, 53], n: 'Masjid Genius Digital', depan: 2.3 }, taman: { nod: 't3', arah: [-35.2, 1, 30.6], n: 'taman bunga masjid' },
   masjid: { dalam: [[-104.6, 57.5], [-106.4, 49.5]], arah: [-105, 9.6, 33], n: 'ruang dalam masjid', depan: 2.2 }, istana: { nod: 'a4', arah: [88, 7, 111], n: 'istana dari luar' },
-  laman: { nod: 'b1', arah: [88, 8, 111], n: 'laman hadapan istana' }, auditorium: { nod: 'a3', arah: [-18, 7, 155.4], n: 'Auditorium Genius Digital' }, tempah: { n: 'ruang tetamu' },
+  laman: { nod: 'b1', arah: [88, 8, 111], n: 'laman hadapan istana' }, auditorium: { nod: 'a3', arah: [-18, 7, 179.4], n: 'Auditorium Genius Digital' }, tempah: { n: 'ruang tetamu' },
 };
 const URUT = ['web', 'tempah', 'dewan', 'air', 'taman', 'masjid', 'laman', 'istana', 'auditorium'], ACARA = ['Dewan Utama', 'Auditorium Genius Digital', 'program masjid'];
 const LINTAS = { x: 16.5, z1: -36.65, z2: -45.35 };
