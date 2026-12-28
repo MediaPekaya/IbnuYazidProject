@@ -5,7 +5,7 @@ import { MODEL } from './model.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 const pemuat = () => { const l = new GLTFLoader(); l.setMeshoptDecoder(MeshoptDecoder); l.setCrossOrigin('anonymous'); return l; };
 const pasang = (akar, B, bayang = true) => akar.traverse(o => { if (o.isMesh) { const n = (o.material.name || '').replace(/^_/, ''); if (B[n]) o.material = B[n]; o.castShadow = bayang && !['Kaca', 'Tulisan', 'TulisanPutih', 'LED'].includes(n); o.receiveShadow = bayang; } });
-export const VA = '?4'; // versi aset: naikkan bila fail GLB berubah
+export const VA = '?5'; // pemisah cache lama; aset baharu diurus oleh sw.js dan terbit.sh
 const GERAK = /^(GimbalYaw|GimbalRoll|Kamera|Kipas_\w+|PintuKa|PintuKi)$/;
 const satu = new T.RingGeometry(.086, 1, 72, 1).rotateX(-Math.PI / 2);
 // Cantum semua jejaring yang berkongsi bahan dan bergerak bersama: 86 lukisan jadi lebih kurang 30. Asalnya disimpan untuk Studio (buka bahagian).
@@ -52,8 +52,9 @@ export class Drone {
   }
 }
 export class Dok {
-  static async muat(asas, B, { ringan = false } = {}) { const g = await pemuat().loadAsync(`${asas}aset/dok${ringan ? '-ringan' : ''}.glb${VA}`); return new Dok(g.scene, B); }
-  constructor(akar, B) { this.g = new T.Group(); this.g.add(akar); pasang(akar, B); this.ka = akar.getObjectByName('PintuKa'); this.ki = akar.getObjectByName('PintuKi'); this.buka = 0; cantum(akar).urai(false); this.set(0); }
-  set(b) { this.buka = b; const e = b * b * (3 - 2 * b), a = e * 1.92; this.ka.rotation.z = -a; this.ki.rotation.z = a; }
+  static async muat(asas, B, { ringan = false, model = 'helang' } = {}) { const R = MODEL[model].dok, g = await pemuat().loadAsync(`${asas}aset/${R.fail}${ringan ? '-ringan' : ''}.glb${VA}`); return new Dok(g.scene, B, R); }
+  constructor(akar, B, R = MODEL.helang.dok) { this.R = R; this.g = new T.Group(); const p = new T.Group(); if (R.putar) p.rotation.y = Math.PI / 2; p.add(akar); this.g.add(p); pasang(akar, B); this.ka = akar.getObjectByName('PintuKa'); this.ki = akar.getObjectByName('PintuKi'); this.buka = 0; cantum(akar).urai(false); this.set(0); }
+  set(b) { this.buka = b; const e = b * b * (3 - 2 * b), a = e * this.R.buka; this.ka.rotation.z = -a; this.ki.rotation.z = a; }
+  buang() { this.g.removeFromParent(); this.g.traverse(o => { if (o.isMesh) o.geometry.dispose(); }); }
 }
 export async function muatKokpit(asas, B, { ringan = false } = {}) { const g = await pemuat().loadAsync(`${asas}aset/kokpit${ringan ? '-ringan' : ''}.glb${VA}`); pasang(g.scene, B, false); g.scene.traverse(o => { const c = o.isMesh && /^(Karbon|Kulit|CatGelap)$/.test(o.material.name) && o.geometry.attributes.color; if (c) { const n = c.count, w = new Uint8Array(n * 3).fill(255); o.geometry.setAttribute('color', new T.BufferAttribute(w, 3, true)); } }); const skrin = [0, 1, 2].map(i => g.scene.getObjectByName('Skrin_' + i)); return { g: g.scene, skrin }; }

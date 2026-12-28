@@ -89,20 +89,30 @@ for f in [] if MODEL else sorted(glob.glob(K + '/*.npz')):
     else: o = bpy.data.objects.new(nama, me); S.collection.objects.link(o); o.parent = N[nd]; OB.append(o)
 mod = sys.argv[1]; SET = os.environ.get('SET', 'drone')
 import tulisan
+F = np.float32
 if MODEL: tulisan.model(MD, S, N, BH, jejaring, OB)
 elif SET == 'drone': tulisan.tambah(S, N, BH, jejaring, OB)
 else:  # dok atau kokpit menggantikan drone
     for o in list(OB): bpy.data.objects.remove(o)
     for e in list(N.values()) + [akar]: bpy.data.objects.remove(e)
     OB.clear(); N.clear(); BIL = 1 / 8. if SET == 'kokpit' else 1 / 80.; akar = kosong('KOKPIT' if SET == 'kokpit' else 'DOK'); buka = float(os.environ.get('BUKA', 0))
-    if SET == 'dok': N['PintuKa'] = kosong('PintuKa', akar, (497, 0, 404)); N['PintuKi'] = kosong('PintuKi', akar, (-497, 0, 404))
-    for f in sorted(glob.glob(K + ('/kok_*.npz' if SET == 'kokpit' else '/dok_*.npz'))):
+    RM = None; EX = np.array([497, 0, 404])
+    if SET.startswith('dok_'): import rumah; RM = rumah.R[SET[4:]]; EX = np.array(RM.ex)  # rumah armada
+    if SET != 'kokpit': N['PintuKa'] = kosong('PintuKa', akar, EX); N['PintuKi'] = kosong('PintuKi', akar, EX * [-1, 1, 1])
+    for f in sorted(glob.glob(K + ('/kok_*.npz' if SET == 'kokpit' else f'/rumah_{SET[4:]}/*.npz' if RM else '/dok_*.npz'))):
         nama = os.path.basename(f)[:-4]; D = np.load(f); b, nd = str(D['bahan']), str(D['nod'])
         if nd == 'dok_pintu':
             for q, m in (('PintuKa', 1), ('PintuKi', -1)):
-                me = jejaring(nama + q, (D['v'] - [497, 0, 404]) * [m, 1, 1], D['t'][:, ::m], D['n'] * [m, 1, 1], BIL); me.materials.append(BH[b]); o = bpy.data.objects.new(nama + q, me); S.collection.objects.link(o); o.parent = N[q]; OB.append(o)
+                me = jejaring(nama + q, (D['v'] - EX) * [m, 1, 1], D['t'][:, ::m], D['n'] * [m, 1, 1], BIL); me.materials.append(BH[b]); o = bpy.data.objects.new(nama + q, me); S.collection.objects.link(o); o.parent = N[q]; OB.append(o)
         else: me = jejaring(nama, D['v'], D['t'], D['n'], BIL); me.materials.append(BH[b]); o = bpy.data.objects.new(nama, me); S.collection.objects.link(o); o.parent = akar; OB.append(o)
-    if SET == 'dok':
+    if RM:  # nama drone pada badan, pintu dan pelapik
+        N['Badan'] = akar; tl = tulisan.penulis(S, N, BH, jejaring, OB)
+        for i, q in enumerate(RM.teks if tl else []):
+            nd, p = q[5] if len(q) > 5 else None, np.array(q[2], float); g = np.array(RM.ex) * [-1 if nd == 'PintuKi' else 1, 1, 1]
+            if nd: tl(f'txt_{i}', q[0], q[1], p - g, q[3], q[4], jarak=1.35, nod=nd, medan=lambda x, y, z: RM.luar(x + F(g[0]), y, z + F(g[2])), angkat=.4)
+            elif abs(q[4][2]) > .5: tl(f'txt_{i}', q[0], q[1], p, q[3], q[4], jarak=1.35, medan=RM.P['badan'][0] if 'KARGO' != q[0] else RM.P['peti'][0], angkat=.3)
+            else: tl(f'txt_{i}', q[0], q[1], p + [0, 0, .4], q[3], q[4], jarak=1.35)
+    if SET != 'kokpit':
         N['PintuKa'].rotation_euler.y = math.radians(buka); N['PintuKi'].rotation_euler.y = -math.radians(buka)
     else:
         import dok
@@ -118,6 +128,7 @@ if mod == 'render':
     if SET == 'drone':
      for i, (k, a) in enumerate(({k: 24 + 57 * j for j, k in enumerate(MD.motor_)} if MODEL else {'HKa': 24, 'HKi': 160, 'BKa': 75, 'BKi': 118}).items()): N['Kipas_' + k].rotation_euler.z = math.radians(a)
     V = {'depan': ((.62, 1.02, .42), (0, .02, -.02), 58), 'bawah': ((-.62, .95, -.36), (0, .03, -.02), 55), 'belakang': ((-.70, -.98, .5), (0, 0, -.02), 58), 'atas': ((.02, .30, 1.35), (0, 0, 0), 55), 'gimbal': ((.20, .52, -.02), (0, .13, -.03), 70), 'sisi': ((1.3, .06, .12), (0, 0, -.02), 60), 'motor': ((.44, .50, .20), (.225, .205, .03), 80), 'badan': ((.22, .40, .34), (.0, .05, .01), 60), 'dok': ((1.7, -2.3, 1.35), (0, 0, .33), 42), 'dokd': ((.9, -1.5, .75), (.2, -.4, .3), 42), 'kokpit': ((0, 0, 0), (0, 1, -.22), 17), 'ikon': ((0, -.42, 1.55), (0, .0, 0), 74), 'ekor': ((-.24, -.46, .22), (0, -.08, .01), 60)}[pand]
+    if RM_ := os.environ.get('DOKSK'): q_, z_ = float(RM_), float(os.environ['DOKZ']); V = (tuple(q * q_ for q in V[0][:2]) + (V[0][2] * q_ * .75 + z_ * .6,), (0, 0, z_), V[2])
     if MODEL: SK = float(os.environ.get('SK', 1)); V = (tuple(q * SK for q in V[0]), tuple(q * SK for q in V[1]), V[2])
     c = bpy.data.cameras.new('K'); co = bpy.data.objects.new('K', c); S.collection.objects.link(co); co.location = V[0]; co.rotation_euler = (Vector(V[1]) - Vector(V[0])).to_track_quat('-Z', 'Y').to_euler(); c.lens = V[2]; c.clip_start = .002; S.camera = co; c.dof.use_dof = True; c.dof.focus_distance = (Vector(V[1]) - Vector(V[0])).length * .93; c.dof.aperture_fstop = 11
     w = bpy.data.worlds.new('W'); S.world = w; w.use_nodes = True; nt = w.node_tree; bg = nt.nodes['Background']; e = nt.nodes.new('ShaderNodeTexEnvironment'); e.image = bpy.data.images.load(HDR); mp = nt.nodes.new('ShaderNodeMapping'); tc = nt.nodes.new('ShaderNodeTexCoord'); mp.inputs['Rotation'].default_value = (0, 0, math.radians(float(os.environ.get('PUTAR', 60)))); nt.links.new(tc.outputs['Generated'], mp.inputs[0]); nt.links.new(mp.outputs[0], e.inputs[0]); nt.links.new(e.outputs[0], bg.inputs[0]); bg.inputs[1].default_value = float(os.environ.get('TERANG', .9))

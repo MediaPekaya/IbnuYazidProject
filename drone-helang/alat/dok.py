@@ -25,16 +25,17 @@ def cincin(x, y, z):
     r = np.sqrt(x * x + y * y); d = np.minimum(np.abs(r - 300) - 4, np.abs(r - 318) - 1.2); d = np.maximum(d, -(np.abs(np.abs(x) - np.abs(y)) - 0)) if False else d
     a, b = np.abs(x), np.abs(y); h = np.minimum(np.maximum(np.abs(a - 72) - 13, b - 105), np.maximum(a - 72, b - 12)); return smax(np.minimum(d, h), np.abs(z - 401) - .9, .5)
 def kaki(x, y, z): a, b = np.abs(x) - 350, np.abs(y) - 330; d = kotak(a, b, z - 27, (95, 70, 27), 8); k = a - 58 * np.round(np.clip(a / 58, -1, 1)); return tolak(d, petak(k, z - 28, (15, 17), 14), 2)
-def luar_pintu(x, y, z):
+def luar_pintu(x, y, z): return smax(isi_pintu(x, y, z), 408 - z, 4)
+def isi_pintu(x, y, z):  # tanpa tapak: bawah pintu terbuka supaya drone muat di dalam
     d = cem(x, y, 488 , 448, 64); s = (np.abs(x) - 488) * .94 + (z - 560) * .34; q = (np.abs(y) - 448) * .94 + (z - 600) * .34
-    return smax(smax(smax(d, s, 12), smax(q, z - 690 + .00007 * x * x, 16), 12), 408 - z, 4)
+    return smax(smax(d, s, 12), smax(q, z - 690 + .00007 * x * x, 16), 12)
 def pintu(x, y, z):  # sebelah kanan (x>0)
-    d = luar_pintu(x, y, z); e = smax(d, -(d + 13), 3); e = smax(e, 2.5 - x, 3); a = np.abs(y)
+    d = luar_pintu(x, y, z); e = smax(d, -(isi_pintu(x, y, z) + 13), 3); e = smax(e, 2.5 - x, 3); a = np.abs(y)
     e = tolak(e, np.maximum(np.abs(a - 300 - .35 * (z - 540)) - 1.4, -(d + 3.5)), 1.2)
     e = tolak(e, smax(smax(petak(y, z - 520, (150, 46), 20), 455 - x, 4), -(d + 6), 2), 4); return e
 def pintu_hiasan(x, y, z): d = luar_pintu(x, y, z); return smax(smax(np.abs(petak(y, z - 520, (156, 52), 26)) - 1.7, 440 - x, 1), np.abs(d) - 1.6, .8)
 def pintu_led(x, y, z): d = luar_pintu(x, y, z); return smax(smax(petak(y, z - 520, (105, 3.2), 3), 440 - x, 1), np.abs(d + 5.2) - 1.8, .6)
-def pintu_dalam(x, y, z): d = luar_pintu(x, y, z) + 14.5; return smax(smax(d, -(d + 5), 1), 9 - x, 2)
+def pintu_dalam(x, y, z): d = isi_pintu(x, y, z) + 14.5; return smax(smax(smax(d, -(d + 5), 1), 9 - x, 2), 416 - z, 1)
 def engsel(x, y, z): a, b = np.abs(x) - 497, np.abs(y) - 250; d = silinder(a, z - 404, b, 13, 46, 3); k = b - 23 * np.round(np.clip(b / 23, -1, 1)); return tolak(d, np.maximum(np.abs(np.abs(k) - 11.5) - .8, 12 - np.sqrt(a * a + (z - 404) ** 2)), .6)
 def estop_t(x, y, z): return tolak(kotak(x - 392, y + 434, z - 300, (34, 9, 34), 6), silinder(x - 392, z - 300, y + 444, 26, 4, 1), 1)
 def estop(x, y, z): return np.minimum(silinder(x - 392, z - 300, y + 446, 14, 14, 1), silinder(x - 392, z - 300, y + 458, 23, 7, 4))
