@@ -2,7 +2,7 @@
 <html lang="ms">
 <head>
 <meta charset="utf-8"><base href="/"><meta name="drone" content="mahkota"><link rel="alternate" type="application/json" href="/mahkota/info.json"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>MAHKOTA</title><meta name="description" content="Drone 3D sebenar: terbang, rakam video 4K 60 fps, ambil gambar 4K, dan sambung ke bandar AI."><meta name="versi" content="20261228132948"><meta name="theme-color" content="#0b0d10">
+<title>MAHKOTA</title><meta name="description" content="Drone 3D sebenar: terbang, rakam video 4K 60 fps, ambil gambar 4K, dan sambung ke bandar AI."><meta name="versi" content="20261228133728"><meta name="theme-color" content="#0b0d10">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="logo-192.png"><link rel="apple-touch-icon" href="logo-180.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="HELANG X"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="format-detection" content="telephone=no">
 <link rel="preload" href="aset/fon/saira.woff2" as="font" type="font/woff2" crossorigin><script src="layar.js"></script><link rel="stylesheet" href="gaya.css">
 </head>
@@ -24,6 +24,7 @@
     </div>
   </div>
   <div class="sudut" id="hTC"><div id="rec" hidden><i></i><span id="recT">00:00</span><em id="recM"></em><button id="recX">Henti</button></div><div id="polisK" hidden></div><div id="khasK" hidden><b></b><button>Kembali ke drone</button></div><div id="beritaK" role="status"></div></div>
+  <div id="radar" hidden title="Radar (tekan untuk jauhkan)"><canvas width="200" height="200"></canvas></div>
   <div class="sudut" id="hTR">
     <div class="kam"><button id="bRakam" title="Rakam video (R)" aria-label="Rakam video"><i></i></button><button id="bGambar" title="Ambil gambar 4K (F)" aria-label="Ambil gambar"><i></i></button><button id="bAkhir" title="Buka galeri" aria-label="Buka galeri"></button></div>
     <div class="pil" id="mutu"><button data-m="4k60">4K 60</button><button data-m="1080p120">1080p 120</button></div>
