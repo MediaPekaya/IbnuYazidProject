@@ -1,4 +1,5 @@
 // Rumah pengawal di setiap pintu istana, gerbang parkir dan tiang CCTV besar di semua pintu kompleks. Polisnya dalam pengawal.js.
+import { limpahIstana } from './limpah.js';
 import * as T from 'three';
 import { toon } from './gaya.js';
 import { TAPAK_IST, ZI, ISTD } from './pelantepi.js';
@@ -13,7 +14,7 @@ export const RUMAH_PENGAWAL = [[35.4, ZI - 5.05, -PI / 2], [35.4, ZI + 5.05, -PI
 export const CCTV = [[32.4, ZI - 6.65, -PI / 2], [32.4, ZI + 6.65, -PI / 2], [XS + 6.1, T0.z1 + .95, PI], [XS - 3.9, T0.z2 - .9, 0], [XP + 7.6, T0.z2 - 1, 0], [30.0, -14.4, PI], [30.0, 25.9, 0], [81.2, -14.4, PI], [81.2, 25.9, 0], [18.4, 43.4, PI / 2], [-175.2, 61.2, -PI / 2], [17.6, 189.9, PI / 2], [72.7, 162.4, PI]];
 
 export function tapakPengawal(H) {
-  const { TN, g } = H, mS = H.mIst ??= toon({ vertexColors: true, roughness: .5 }), S = [], K = [], M = [], papan = [];
+  const { TN, g } = H, mS = H.mIst ??= limpahIstana(toon({ vertexColors: true, roughness: .5 }), .6), S = [], K = [], M = [], papan = [];
   // ---- gerbang parkir: lengkung sama seperti gerbang hadapan, palang automatik sentiasa terangkat bila kereta bos keluar masuk
   gapura(H, XP, T0.z2, 0, 'ISTANA GENIUS DIGITAL', 1.25, false);
   for (const s of [-1, 1]) { const x = XP + s * 3.75, z = T0.z2 - 2.1; ktk(S, .42, 1.05, .42, x, TN, z, NILA); ktk(S, .5, .08, .5, x, TN + 1.05, z, EMAS); for (let i = 0; i < 7; i++) { const G = new T.BoxGeometry(.1, .44, .07); G.translate(0, .22 + i * .44, 0); G.rotateZ(-s * -.13); G.translate(x, TN + .9, z + .25); warnai(G, i % 2 ? '#ffffff' : '#d8323c', S); } }

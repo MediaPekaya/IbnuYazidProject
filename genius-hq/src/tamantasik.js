@@ -18,7 +18,10 @@ export function tapakTasik(H) {
   const { g, TN, ML } = H, A = alatTapak(H, 0, 0), { B, luas, bebendul, lampu, bunga, pagarHijau, palma, pokok } = A, L = [], X1 = -190.4, X2 = -115, Z1 = 137, Z2 = 233.6, kt = (a, b, c, d) => [[a, c], [b, c], [b, d], [a, d]];
   // ---- turapan: laluan keliling tasik, dua plaza, paksi masuk dari jalan parkir masjid
   luas(gelung(1.27), .05, B.krim, 2, [gelung(1.035)]); bebendul(gelung(1.27), true, .24, .14, '#fff6e6');
-  for (const [a, b] of [[Z1, 153.4], [217.6, Z2]]) { luas(kt(X1 + 3, X2 - 3, a, b), .044, B.krim, 2); } luas(kt(TX - 2, TX + 2, 128.4, Z1), .05, B.krim, 2);
+  for (const [a, b] of [[Z1, 153.4], [217.6, Z2]]) { luas(kt(X1 + 3, X2 - 3, a, b), .044, B.krim, 2); } luas(kt(TX - 1.8, TX + 1.8, 128.27, Z1), .085, B.krim, 2);
+  // pintu masuk taman tasik: laluan lurus berbebendul antara petak parkir, diapit bunga, dua tiang gerbang di garisan pagar
+  for (const s of [-1, 1]) { const x = TX + s * 1.8; bebendul([[x, 128.3], [x, Z1]], false, .24, .17, '#fff6e6'); { const P = kt(...[TX + s * 1.92, TX + s * 3.3].sort((p, q) => p - q), 133.05, Z1 - .1); luas(P, .1, B.rumput, 4); bebendul(P, true, .16, .19, '#f3ead8'); bunga([[TX + s * 2.35, 133.5], [TX + s * 2.35, Z1 - .5]], .62, .62, s > 0 ? 2 : 3); }
+    const px = TX + s * 3.05, pz = 134; ktk(L, .95, .5, .95, px, TN, pz, MR2); ktk(L, .72, 2.3, .72, px, TN + .5, pz, MR); ktk(L, .5, 1.5, .76, px, TN + .9, pz, MR2); ktk(L, .95, .14, .95, px, TN + 2.8, pz, MR2); ktk(L, .8, .06, .8, px, TN + 2.94, pz, EM); bla(L, .27, px, TN + 3.24, pz, MR); ML.tambah(px, TN + 3.24, pz, { besar: 2.6, tanah: TN + .1 }); }
   for (const s of [-1, 1]) luas(kt(...(s < 0 ? [X1 + 3, X1 + 6] : [X2 - 6, X2 - 3]), 153.4, 217.6), .044, B.krim, 2);
   // ---- tasik: bebendul marmar bertingkat, dasar, air, pulau
   bebendul(gelung(1.02), true, 1.1, .34, MR); bebendul(gelung(1.02), true, .5, .46, MR2); bebendul(gelung(.995), true, .12, .5, EM);

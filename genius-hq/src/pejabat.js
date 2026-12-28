@@ -41,6 +41,7 @@ export const gelapkan = s => { if (!s.vertexShader.includes('#include <project_v
  float l = dot(gl_FragColor.rgb, vec3(.3, .59, .11)), bl = .55 + .45 * smoothstep(-7., -11., vG.z); gl_FragColor.rgb = mix(gl_FragColor.rgb, (l * vec3(.055, .085, .21) + gl_FragColor.rgb * .03) * bl, g); }\n#include <colorspace_fragment>`); };
 T.Material.prototype.onBeforeCompile = gelapkan;
 export { toon };
+const uji0 = () => window.HQ;
 
 // Dinding lutsinar: apa-apa yang menghalang antara kamera dan orang/bilik yang dilihat dibuka lembut (macam rumah anak patung).
 export const TEMBUS = { uKam: { value: new T.Vector3() }, uFok: { value: new T.Vector3() }, uJr: { value: 2 }, uPtg: { value: 0 } };
@@ -207,7 +208,7 @@ export class Pejabat {
       this.blokP(x, mz, .78, 1.1, 1.1); this.tapak(x, mz, 2, 2); this.permaidani(x, mz, 3.3, 2.7, wr); [[-1, 0, '#7ed7c4'], [1, 0, '#ffb3c7'], [0, -1, '#ffd166'], [0, 1, '#9db8ff']].forEach(([a, b, w]) => { const k = this.binaKerusi(w, 2), t = { jenis: 'makan', x: x + a * .88, z: mz + b * .88, yaw: Math.atan2(-a, -b), tolak: .4, kerusi: k, guna: null, alas: { y: .62, d: .36 } }; k.position.set(t.x, 0, t.z); k.rotation.y = t.yaw; this.s.add(k); this.makan.push(t); const mk = this.binaMangkuk(); mk.position.set(t.x - a * .33, .62, t.z - b * .33); mk.visible = false; this.s.add(mk); t.mangkuk = mk; });
       this.silinder(.008, .008, .8, x, 2.7, mz, '#5a5378'); this.tambah(new T.ConeGeometry(.24, .22, 24, 1, true), '#ff8fb3', x, 2.62, mz); this.bola(.07, x, 2.54, mz, '#fff3c4'); } this.lampuTitik(7.6, 2.2, 4, '#ffd9a0', 6, 7);
     // pagar kayu + bunga menjalar, gerbang di sebelah kiri
-    this.pagar(4.55, .15, 10.9, .15); this.pagar(4.55, .15, 4.55, 3.2); this.pagar(4.55, 4.7, 4.55, 7.6); this.pagar(4.55, 7.6, 11.9, 7.6);
+    this.pagar(4.55, .15, 10.12, .15); this.pagar(4.55, .15, 4.55, 3.2); this.pagar(4.55, 4.7, 4.55, 7.6); this.pagar(4.55, 7.6, 11.9, 7.6);
     for (const z of [3.25, 4.65]) this.kotak(.13, 2.05, .13, 4.55, 0, z, '#c98f5e', .03); for (let i = 0; i <= 14; i++) { const a = i / 14 * PI, z = 3.95 - Math.cos(a) * .74, y = 2 + Math.sin(a) * .42; this.kotak(.1, .1, .22, 4.55, y - .05, z, '#c98f5e', .03); this.bungaR(4.55, y + .05, z, i); this.bungaR(4.62, y - .03, z + .05, i + 5); } this.papanMakan = this.plak('RUANG MAKAN', 1.1, .26, 4.66, 2.06, 3.95, PI / 2, '#2f7d5b');
   }
   bungaR(x, y, z, i, s = 1) { const w = ['#ff7fae', '#ffd166', '#ffffff', '#b58cff', '#ff9f7a'][i % 5]; for (let k = 0; k < 5; k++) { const a = k / 5 * 6.283 + i, G = new T.SphereGeometry(.034 * s, 6, 5); G.scale(1, 1, .55); this.tambah(G, w, x + Math.sin(i * 1.3) * .03, y + Math.sin(a) * .036 * s, z + Math.cos(a) * .036 * s, PI / 2 + Math.sin(i) * .5); } this.bola(.02 * s, x + .02, y, z, w === '#ffd166' ? '#e0783a' : '#ffb520'); for (const k of [-1, 1]) { const G = new T.SphereGeometry(.05 * s, 6, 5); G.scale(1.4, .3, .7); this.tambah(G, k > 0 ? '#4fb477' : '#6fce8e', x - .02, y - .035, z + k * .06 * s, i, 0, k * .4); } }
@@ -287,7 +288,7 @@ export class Pejabat {
   // Setiap bangunan sentiasa ada. Bumbung hanya dibuka (pudar lembut) bila yang dilihat memang di dalam bangunan itu.
   paparZon(cam, f, dt = 1, orang = 0) {
     const jauh = cam.position.distanceTo(f), luar = this.luarSaja && jauh > 13; paparBangsal(cam, f, this.luarSaja && jauh > 9); this.lampauJauh = jauh > 96;
-    LUBANG.uPdF.value.copy(f); { const u = luar ? 0 : orang ? 2.6 : jauh * .42 * (1 - T.MathUtils.smoothstep(jauh, 42, 62)), r = LUBANG.uPdR; r.value += (u - r.value) * Math.min(1, dt * 5); if (u === 0 && r.value < .02) r.value = 0; }
+    this.bandar.istana.luar.lalu.lukis(cam, f); this.bandar.kota?.lukis(cam, uji0() ? 99 : 1); LUBANG.uPdF.value.copy(f); { const u = luar ? 0 : orang ? 2.6 : jauh * .42 * (1 - T.MathUtils.smoothstep(jauh, 42, 62)), r = LUBANG.uPdR; r.value += (u - r.value) * Math.min(1, dt * 5); if (u === 0 && r.value < .02) r.value = 0; }
     for (const z of Object.values(this.zon)) { const q = z.ruang, o = z.buka ? 1.2 : .1; z.buka = jauh < (z.buka ? 92 : 84) && !luar && f.x > q.x1 - o && f.x < q.x2 + o && f.z > q.z1 - o && f.z < q.z2 + o;
       const u = z.uPudar, t = z.buka ? 1 : 0; u.value += Math.sign(t - u.value) * Math.min(Math.abs(t - u.value), dt / .55); z.bumbung.visible = u.value < 1; z.s.visible = !!(z.tetap || z.sentiasa || u.value > 0); if (z.potong) tukarMasjid(z, cam); if (z.tukar) z.tukar(cam, f); }
     // malam di dalam bangunan: lampu siling menerangi seluruh ruang
@@ -303,7 +304,7 @@ export class Pejabat {
     this.t += dt; this.cahayaPapan.intensity = this.malam ? 7 : 2;
     this.led.forEach((m, i) => m.visible = Math.sin(this.t * (3 + i % 5) + i * 1.9) > -.35); const d = jamDinding(), mn = d.m + d.s / 60; this.jarum[0].rotation.z = -(d.j % 12 + mn / 60) / 12 * 6.2832; this.jarum[1].rotation.z = -mn / 60 * 6.2832; this.jarum[2].rotation.z = -d.s / 60 * 6.2832; if (this._jd !== d.s) { this._jd = d.s; this.lukisDigital(d); }
     this.tl = (this.tl || 0) + dt; if (this.tl > 120) { this.tl = 0; this.lukisLangit(); } this.tidur.forEach(k => { if (k.tuju || k.tarik > .01) this.selimut(k, dt); });
-    for (const p of this.semuaPintu ??= [this, ...Object.values(this.zon)].flatMap(z => z.pintu)) { p.paksa -= dt; const b = p.paksa > 0 || p.siang && this.siang || this.orang?.some(o => Math.hypot(o.x - p.x, o.z - p.z) < 1.25 && (p.lantai == null || Math.abs(o.y - p.lantai) < 1.5)); p.q += ((b ? 1 : 0) - p.q) * Math.min(1, dt * 5); p.m.position.x = p.x + p.dx * p.w * .96 * p.q; p.m.position.z = p.z + p.dz * p.w * .96 * p.q; }
+    for (const p of this.semuaPintu ??= [this, ...Object.values(this.zon)].flatMap(z => z.pintu)) { p.paksa -= dt; const b = p.paksa > 0 || p.siang && this.siang || this.orang?.some(o => Math.hypot(o.x - p.x, o.z - p.z) < (p.ikut ? .55 : 1.25) && (p.lantai == null || Math.abs(o.y - p.lantai) < 1.5)); p.q += ((b ? 1 : 0) - p.q) * Math.min(1, dt * 5); p.m.position.x = p.x + p.dx * p.w * .96 * p.q; p.m.position.z = p.z + p.dz * p.w * .96 * p.q; }
     this.lb.maju(dt, TEMBUS.uFok.value); this.bandar.maju(dt, this.kenderaan); majuSolat(this.zon.masjid, dt); majuMasjid(this.zon.masjid, dt); majuAuditorium(this.zon.auditorium, this.t); this.zon.istana.t = this.t; this.zon.istana.malam = this.malam; majuIstana(this.zon.istana, dt); this.zon.asramal.maju(dt); this.zon.asramap.maju(dt); majuTetamu(this, dt); majuPejabat2(this.zon.web, dt); majuLangsir(this, dt); majuAircon(this, dt); majuSayap(this, dt); this.almari.maju(dt); const tv = this.tv; tv.maju(dt); this.cahayaTV.intensity = (tv.hidup || tv.main ? 1 : .25) * (this.malam ? 7 : 1.6) * (.85 + Math.sin(this.t * 7) * .1 + Math.sin(this.t * 2.3) * .08);
     this.majuBuih(this, [11.46, this.sinki.z]);
   }
