@@ -1,4 +1,4 @@
-// Sepuluh menara drone di jalur timur kompleks. Setiap menara ada tapak, kabinet kawalan, tangga bersangkar, dulang kabel dan pelantar enam segi
+// Dua belas menara drone (satu menara satu drone) di jalur timur kompleks. Setiap menara ada tapak, kabinet kawalan, tangga bersangkar, dulang kabel dan pelantar enam segi
 // yang menyimpan satu drone HELANG X, dengan piring satelit, antena dan lampu merah di puncak. Model drone dimuat selepas office dibuka.
 import * as T from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -9,7 +9,8 @@ import { aset } from './aset.js';
 import { muatGLB } from './rangka.js';
 import { ARMADA } from './armadadata.js';
 const PI = Math.PI, BT = '#eef1f6', NV = '#1b3a7c', EM = '#dca53a', KL = '#aeb6c6', KB = '#23262f';
-export const MENARA = Array.from({ length: 10 }, (_, i) => ({ no: i + 1, x: 122.4, z: -10.4 + i * 17.1 })), YT = 31, YL = .32; // YT aras pelantar, YL aras lantai tapak (dari TN)
+const JM = 14.25; // jarak antara menara
+export const MENARA = Array.from({ length: 12 }, (_, i) => ({ no: i + 1, x: 122.4, z: -12.8 + i * JM })), YT = 31, YL = .32; // YT aras pelantar, YL aras lantai tapak (dari TN)
 // satu menara satu drone, ikut urutan. Drone baharu yang belum ada dalam aset/armada.glb diambil terus daripada laman drone (dron.js)
 export const lengkap = J => ({ ...J, s: Math.min(4.4, 1.35 / (J.putar ? J.x * .72 : J.x), 1.4 / J.z) }), JENIS = ARMADA.map(lengkap);
 export const DX = 1.3, YP = YT + .24, sudutTepi = k => PI / 6 + k * PI / 3; // DX: petak drone dari pusat menara, YP: aras atas pelapik petak
@@ -82,7 +83,7 @@ function leburWarna(L) { let n = 0, k = 0; for (const [o] of L) { n += o.geometr
 export function tapakMenara(H, bahan) {
   const { g, TN, ML } = H, n = MENARA.length, B = bentukMenara(), lam = o => { const m = batu(o); m.asal = '#ffffff'; bahan.push(m); return m; }, M4 = new T.Matrix4(), S = [lam({ vertexColors: true, roughness: .48 }), lam({ vertexColors: true, metalness: .55, roughness: .32 })];
   const mK = new T.MeshStandardMaterial({ color: '#bfe0ff', transparent: true, opacity: .26, roughness: .06, depthWrite: false, side: T.DoubleSide }), mC = new T.MeshBasicMaterial({ color: '#d8ecff' }), semua = new T.Group(); semua.name = 'menara'; g.add(semua);
-  for (let a = 0; a < n; a += 5) for (const [G, m, b] of [[B.S, S[0], 1], [B.E, S[1], 1], [B.K, mK, 0], [B.C, mC, 0]]) { const im = new T.InstancedMesh(G, m, 5); for (let i = 0; i < 5; i++) im.setMatrixAt(i, M4.makeTranslation(MENARA[a + i].x, TN, MENARA[a + i].z)); im.computeBoundingSphere(); im.castShadow = !!b; im.receiveShadow = !!b; semua.add(im); }
+  for (let a = 0; a < n; a += 4) for (const [G, m, b] of [[B.S, S[0], 1], [B.E, S[1], 1], [B.K, mK, 0], [B.C, mC, 0]]) { const im = new T.InstancedMesh(G, m, 4); for (let i = 0; i < 4; i++) im.setMatrixAt(i, M4.makeTranslation(MENARA[a + i].x, TN, MENARA[a + i].z)); im.computeBoundingSphere(); im.castShadow = !!b; im.receiveShadow = !!b; semua.add(im); }
   // lif: keadaan setiap menara. y = aras lantai kabin, b = bukaan pintu bawah, a = bukaan pintu atas
   const lif = MENARA.map((m, i) => ({ y: i % 2 ? YT : YL, b: 0, a: 0, guna: null, kot: 1 })), iK = new T.InstancedMesh(B.kb, S[0], n), iKK = new T.InstancedMesh(B.kbK, mK, n), iD = new T.InstancedMesh(B.dn, S[0], n * 6); for (const q of [iK, iKK, iD]) { q.frustumCulled = false; semua.add(q); } iK.castShadow = true;
   const letakLif = () => { let u = 0; lif.forEach((l, i) => { if (!l.kot) return; l.kot = 0; u = 1; const X = MENARA[i].x + LIF.x, Z = MENARA[i].z + LIF.z, q = LIF.w, bk = Math.max(l.b * (Math.abs(l.y - YL) < .05 ? 1 : 0), l.a * (Math.abs(l.y - YT) < .05 ? 1 : 0)); M4.makeTranslation(X, TN + l.y, Z); iK.setMatrixAt(i, M4); iKK.setMatrixAt(i, M4); [[X - q + .02, YL, l.b], [X - q + .02, YT, l.a], [X - q + .13, l.y, bk]].forEach(([x, y, k], j) => { for (const s of [0, 1]) iD.setMatrixAt(i * 6 + j * 2 + s, M4.makeTranslation(x + (s ? 0 : .03), TN + y, Z + (s ? 1 : -1) * (.31 + k * .3))); }); }); if (u) for (const q of [iK, iKK, iD]) q.instanceMatrix.needsUpdate = true; }; letakLif();
@@ -99,7 +100,7 @@ export function tapakMenara(H, bahan) {
     const q = new T.Mesh(mergeGeometries(Q.map(x => x.index ? x.toNonIndexed() : x)), S[0]); q.castShadow = q.receiveShadow = true; semua.add(q); }
   for (const m of MENARA) { for (const s of [-1, 1]) ML.tambah(m.x - 4.2, TN + 1.25, m.z + s * 1.9, { halo: .55, besar: 3.6, tanah: TN + .22 }); for (const k of [0, 1, 2, 3, 4, 5]) { const a = k * PI / 3; ML.tambah(m.x + Math.cos(a) * 6.2, TN + YT + 1.16, m.z + Math.sin(a) * 6.2, { halo: .8, besar: 3.4, tanah: TN + YT + .03 }); } }
   // taman kemas antara menara
-  for (let i = 0; i <= n; i++) { const z = MENARA[0].z + (i - .5) * 17.1; if (i === n) break; if (i) { tumbuh('palma', 120.6, TN, z, .95); tumbuh('palma', 125.8, TN, z, .95); tumbuh('sakura', 123.2, TN, z, .72); for (const [d, j] of [[-3, 'hidra'], [-2, 'ros'], [2, 'ros'], [3, 'hidra']]) { tumbuh(j, 120.2, TN, z + d, .8); tumbuh(j, 126, TN, z + d, .8); } for (const d of [-1.7, 1.7]) { tumbuh('bola', 118.6, TN, z + d, .75); tumbuh('ungu', 123.2, TN, z + d, .85); } } }
+  for (let i = 0; i <= n; i++) { const z = MENARA[0].z + (i - .5) * JM; if (i === n) break; if (i) { tumbuh('palma', 120.6, TN, z, .95); tumbuh('palma', 125.8, TN, z, .95); tumbuh('sakura', 123.2, TN, z, .72); for (const [d, j] of [[-1.9, 'hidra'], [-1, 'ros'], [1, 'ros'], [1.9, 'hidra']]) { tumbuh(j, 120.2, TN, z + d, .8); tumbuh(j, 126, TN, z + d, .8); } for (const d of [-1.4, 1.4]) { tumbuh('bola', 118.6, TN, z + d, .75); tumbuh('ungu', 123.2, TN, z + d, .85); } } }
   // ---- drone di petak masing-masing: dimuat selepas office dibuka, dua paras perincian
   const A = { jenis: JENIS, mesh: null, sorok: -1, tetap: [] }, W3 = new T.Vector3(), Q3 = new T.Quaternion(), E3 = new T.Vector3(), mD = lam({ vertexColors: true, roughness: .34, metalness: .22 }); let hadD = 70, tm = 0, t = 0, kot = 1;
   // drone di menara i: pilihan user dalam Tetapan, kalau tiada ikut urutan
