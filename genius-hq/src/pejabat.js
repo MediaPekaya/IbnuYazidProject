@@ -95,7 +95,7 @@ export class Pejabat {
   // bayang matahari mengikut tempat yang dilihat; bila jauh, liputannya membesar. Digerakkan ikut grid piksel bayang supaya tidak berkelip
   ikutBayang(f, jarak) {
     const m = this.matahari, c = m.shadow.camera, q = [9, 14, 22, 34, 50, 74, 110, 150], R = q.find(x => x > jarak * .56) || 150; if (this.rb !== R && !(this.rb > R && jarak * .56 > R * .82)) { this.rb = R; c.left = c.bottom = -R; c.right = c.top = R; c.updateProjectionMatrix(); this.fb = null; }
-    const u = this.rb * .12; if (this.fb && Math.abs(this.fb.x - f.x) < u && Math.abs(this.fb.z - f.z) < u) return; const g = this.rb * 2 / 4096 * 16; this.fb = new T.Vector3(Math.round(f.x / g) * g, 0, Math.round(f.z / g) * g); m.target.position.copy(this.fb); m.position.copy(this.fb).addScaledVector(this.arahS, 130); m.target.updateMatrixWorld();
+    const u = this.rb * .12; if (this.fb && Math.abs(this.fb.x - f.x) < u && Math.abs(this.fb.z - f.z) < u) return; this.bayangBeralih = 1; const g = this.rb * 2 / 4096 * 16; this.fb = new T.Vector3(Math.round(f.x / g) * g, 0, Math.round(f.z / g) * g); m.target.position.copy(this.fb); m.position.copy(this.fb).addScaledVector(this.arahS, 130); m.target.updateMatrixWorld();
   }
   kulit() {
     this.aras = .4;
