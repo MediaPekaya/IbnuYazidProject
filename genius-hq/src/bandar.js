@@ -26,10 +26,7 @@ export class Bandar {
     const pokok = (L, x, z, s, i, j = 0) => tumbuh(i % 7 === 3 ? 'sakura' : i % 2 ? 'pokok' : 'tua', x, TN, z, s * (j ? 1.25 : 1)), semak = (L, x, z, s, i) => { tumbuh(i % 2 ? 'semak' : 'bola', x, TN, z, s * 1.05); tumbuh(['ros', 'melur', 'kuning'][i % 3], x + .85 * s, TN, z + .12, s * .8); };
     // pagar, gerbang dan taman istana: istana.js
     for (const [x, z, s] of [[-22, -12.4, 1.15], [-15.5, -12.8, .95], [-9, -13.2, 1.05], [-2.5, -12.6, .9], [3.5, -13.2, 1.1], [10, -12.6, .95], [16.5, -13, 1.1], [-22.9, 4.6, .85], [-22.9, -4, .85]]) pokok(0, x, z, s, Math.round(x + z + 90)); for (let i = 0; i < 16; i++) semak(0, -18.5 + i * 2.35, -9.1 - (i % 2) * .2, .85, i); for (let i = 0; i < 13; i++) if (Math.abs(-18 + i * 2.45 + 1) > 2.7) semak(0, -18 + i * 2.45, 18.75, .7, i); for (let i = 0; i < 6; i++) semak(0, -21.4, -6 + i * 2.4, .7, i); for (let i = 0; i < 4; i++) semak(0, -21.7, 9 + i * 2.4, .7, i);
-    // bukit di kejauhan sahaja; jalan, rumah dan menara bandar: kota.js
-    for (let k = 0; k < 46; k++) { const t = k / 46 * 2 * PI + .1, R = 880 + r() * 130, G = new T.SphereGeometry(95 + r() * 60, 20, 8); G.scale(1.5, .5 + r() * .3, 1.5); G.translate(-30 + Math.sin(t) * R, -14, 50 + Math.cos(t) * R); J.push(cat(G, ['#6f9fb0', '#7fae9f', '#86b59a'][k % 3], 96)); }
     this.istana = binaIstana(this);
-    this.jauh = new T.Mesh(mergeGeometries(J), batu({ vertexColors: true, side: T.DoubleSide })); this.g.add(this.jauh);
     // langit dan awan gebu
     this.kubah = binaLangit();
     { const G = new T.SphereGeometry(430, 48, 20, 0, 2 * PI, 0, PI * .56), u = G.attributes.uv; const l = this.langit = new T.Mesh(G, this.kubah.mat); l.frustumCulled = false; l.renderOrder = -10; l.onBeforeRender = (r, s, c) => { const e = c.matrixWorld.elements; l.matrixWorld.makeTranslation(e[12], -20, e[14]); }; this.g.add(l); }
@@ -37,7 +34,7 @@ export class Bandar {
   }
   suasana(s) {
     this.maju(0); this.istana.suasana(s);
-    const t = { siang: '#ffffff', senja: '#ffd3bd', malam: '#7f88c4' }[s]; for (const m of [this.jauh]) m.material.color.set(t); this.tanah.material.color.set({ siang: '#ffffff', senja: '#ffeadf', malam: '#a9b4dc' }[s]); this.kota?.suasana(s); this.skrg = s; for (const a of this.awan) { a.material.color.set({ siang: '#ffffff', senja: '#ffc9bd', malam: '#4c5290' }[s]); a.material.opacity = s === 'malam' ? .5 : .95; }
+    this.tanah.material.color.set({ siang: '#ffffff', senja: '#ffeadf', malam: '#a9b4dc' }[s]); this.kota?.suasana(s); this.skrg = s; for (const a of this.awan) { a.material.color.set({ siang: '#ffffff', senja: '#ffc9bd', malam: '#4c5290' }[s]); a.material.opacity = s === 'malam' ? .5 : .95; }
   }
   // kota dibina di belakang selepas aplikasi dibuka
   pasangKota(k) { this.kota = k; k.pasangIsyarat(this.istana.luar.lalu.J); if (this.skrg) k.suasana(this.skrg); return k; }
