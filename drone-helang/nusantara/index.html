@@ -2,7 +2,7 @@
 <html lang="ms">
 <head>
 <meta charset="utf-8"><base href="/"><meta name="drone" content="nusantara"><link rel="alternate" type="application/json" href="/nusantara/info.json"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>NUSANTARA</title><meta name="description" content="Drone 3D sebenar: terbang, rakam video 4K 60 fps, ambil gambar 4K, dan sambung ke bandar AI."><meta name="versi" content="20261228161858"><meta name="theme-color" content="#0b0d10">
+<title>NUSANTARA</title><meta name="description" content="Drone 3D sebenar: terbang, rakam video 4K 60 fps, ambil gambar 4K, dan sambung ke bandar AI."><meta name="versi" content="20261229004131"><meta name="theme-color" content="#0b0d10">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="logo-192.png"><link rel="apple-touch-icon" href="logo-180.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="HELANG X"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="format-detection" content="telephone=no">
 <link rel="preload" href="aset/fon/saira.woff2" as="font" type="font/woff2" crossorigin><script src="layar.js"></script><link rel="stylesheet" href="gaya.css">
 </head>
@@ -31,6 +31,7 @@
     <button id="bGrafik" class="kecil">Grafik <b></b></button><button id="bTetapan" class="kecil">Tetapan</button><button id="bTempat" class="kecil" hidden>Tempat letupan <b>0</b></button>
   </div>
   <div class="sudut" id="hBC">
+    <div id="pantas" role="group" aria-label="Tukar pandangan"><button data-v="kokpit">Dalam</button><button data-v="ekor">Luar</button><button data-v="orbit">360°</button><button data-v="gimbal">Kamera</button></div>
     <div id="tele"><div><small>Tinggi</small><b id="tT">0.0</b><u>m</u></div><div><small>Laju</small><b id="tL">0</b><u>km/j</u></div><div><small>Jarak</small><b id="tJ">0</b><u>m</u></div><div><small>Lensa</small><b id="tF">24</b><u>mm</u></div><div><small>Bateri</small><b id="tB">100</b><u>%</u></div></div>
     <div id="aksi"><div id="terbangK"><button id="bTerbang" class="tahan" title="Tekan lama (G berlepas, H pulang)"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path class="naik" d="M12 9.500V2.500M9.300 5 12 2.300 14.700 5"/><path class="rumah" d="M7.800 6.700 12 2.800l4.200 3.900M9.200 6v4.200h5.600V6"/><path d="M9 14h6l1.500 3.200h-9zM9 14.600 5.500 13M15 14.600 18.500 13M2.500 12.400h6M15.500 12.400h6M8.500 17.200v2.600M15.500 17.200v2.600"/></svg></i><em>Terbang</em></button><button id="bMendarat" class="tahan" title="Tekan lama untuk mendarat (G)"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.500h6l1.500 3.200h-9zM9 5.100 5.500 3.500M15 5.100l3.500-1.600M2.500 2.900h6M15.500 2.900h6M12 10.500v7M9.300 15l2.700 2.700L14.700 15M5 21h14"/></svg></i><em>Mendarat</em></button></div><button id="bMod" class="kecil">Biasa</button></div>
   </div>
