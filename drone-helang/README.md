@@ -120,3 +120,6 @@ JERUNG dan PARI (`selam: true` dalam `src/model.js`) boleh terbang dan menyelam;
 
 ## Akaun
 Firebase Authentication (percuma): Google dan emel/kata laluan. `src/akaun.js` (skrin masuk, profil, pengasingan data setiap akaun: `AWALAN` untuk localStorage, `SIMPANAN` untuk IndexedDB), `src/akaunawan.js` (Firebase Auth, dimuat berasingan). Pendaftaran hanya melalui Google; kata laluan dicipta dan disahkan sebelum masuk. Skrin masuk tidak keluar dalam bingkai (bandar pengguna), tetingkap `?terima` dan `?uji` (guna `?uji&masuk` untuk mengujinya). `/__/` tidak boleh dipintas oleh `sw.js`. APK: `HelangApk.google()` membuka akaun Google telefon; SHA-1 kunci tandatangan berdaftar dalam aplikasi Android projek Firebase.
+
+## Orang bandar (muka)
+16 jenis orang direka sendiri daripada data MakeHuman (CC0), bukan muka orang sebenar. Bentuk muka, warna kulit, kening, misai dan janggut setiap orang ada dalam `MUKA` di `alat/bandar/orang.py`. Bina semula: `MH=<assets MakeHuman> python3 orang.py <keluar>`, kemudian `padat.mjs … 6600,1700,240`. Atlas alfa menyimpan jenis kain: simpan WebP dengan `exact=True`, dan kecilkan setiap saluran berasingan (mengecilkan RGBA terus menghitamkan kulit). Jenis baharu ditambah di hujung `JENIS` dan `AWAM` (`src/hidup.js`).

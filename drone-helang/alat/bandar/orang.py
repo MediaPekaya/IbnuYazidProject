@@ -1,6 +1,6 @@
-"""Penduduk bandar: 10 jenis orang daripada data MakeHuman (CC0), rangka 20 tulang, gerakan CMU + pose sendiri.
+"""Penduduk bandar: 16 jenis orang daripada data MakeHuman (CC0), rangka 20 tulang, gerakan CMU + pose sendiri.
 Guna: MH=<folder assets MakeHuman> python3 orang.py <folder keluar>    kemudian: node padat.mjs"""
-import gzip, json, struct, base64, os, sys, numpy as np
+import gzip, json, struct, base64, os, sys, trimesh, numpy as np
 from PIL import Image, ImageFilter
 R = os.environ['MH'].rstrip('/') + '/'; K = sys.argv[1]; os.makedirs(K, exist_ok=True); SINI = os.path.dirname(os.path.abspath(__file__))
 def buka(f):
@@ -10,7 +10,7 @@ BM, BA = buka('base.pack'); P0 = BA['positions'].reshape(-1, 3); NV = len(P0)
 def sasar(n):
     m, a = buka(f'web/targets/{n}.pack'); d = np.zeros((NV, 3), np.float32); s = list(m['targets'].values())[0][2]
     for i, k in enumerate('xyz'): d[a['idx'], i] = (a[k + 'lo'].astype(np.uint16) | (a[k + 'hi'].astype(np.uint16) << 8)).astype(np.int16) * s
-    return d
+    d[0] = d[[1, 6, 4848, 6757]].mean(0); return d  # bucu 0 (kelopak mata) rosak dalam data asal: tanpa ini satu duri panjang keluar dari mata
 # ---- rangka 20 tulang (nama VRM) ----
 T20 = ['hips', 'spine', 'chest', 'upperChest', 'neck', 'head', 'leftShoulder', 'leftUpperArm', 'leftLowerArm', 'leftHand', 'rightShoulder', 'rightUpperArm', 'rightLowerArm', 'rightHand', 'leftUpperLeg', 'leftLowerLeg', 'leftFoot', 'rightUpperLeg', 'rightLowerLeg', 'rightFoot']
 IB = [-1, 0, 1, 2, 3, 4, 3, 6, 7, 8, 3, 10, 11, 12, 0, 14, 15, 0, 17, 18]
@@ -95,13 +95,40 @@ def normal(V, T):
     n = np.zeros_like(V); f = np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]])
     for k in range(3): np.add.at(n, T[:, k], f)
     return n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9)
-ATLAS = 2560; SEL = 512
+ATLAS = 3072; SEL = 512
 atlas = Image.new('RGB', (ATLAS, ATLAS), (128, 128, 128)); lapik = Image.new('L', (ATLAS, ATLAS), 0)
 WR = {'short01': np.array([30, 26, 25.]), 'short02': np.array([40, 31, 27.]), 'short03': np.array([28, 25, 25.]), 'bob02': np.array([46, 33, 27.])}
-JENIS = [ # nama, jantina, umur, kaum, pakaian, kasut, rambut, kulit, tambahan
- ('lkaos', 'male', 'young', 'asian', 'male_casualsuit04', 'shoes02', 'short02', None), ('lkemeja', 'male', 'old', 'asian', 'male_casualsuit03', 'shoes04', None, 'kopiah'), ('lsut', 'male', 'young', 'african', 'male_elegantsuit01', 'shoes04', 'short01', None),
- ('pjubah', 'female', 'young', 'asian', 'mindfront_kimono', 'shoes03', None, 'tudung'), ('psut', 'female', 'young', 'asian', 'male_casualsuit03', 'shoes03', None, 'tudung'), ('pkaos', 'female', 'young', 'asian', 'female_casualsuit01', 'shoes02', 'bob02', None),
- ('pekerja', 'male', 'young', 'african', 'male_worksuit01', 'shoes04', None, 'helmet'), ('polis', 'male', 'young', 'asian', 'male_casualsuit03', 'shoes04', 'short03', 'topi'), ('bomba', 'male', 'young', 'asian', 'male_casualsuit03', 'shoes04', None, 'bomba'), ('medik', 'male', 'young', 'caucasian', 'male_casualsuit03', 'shoes02', 'short02', None)]
+JENIS = [ # nama, jantina, umur, kaum, pakaian, kasut, rambut, tambahan  (urutan 10 yang pertama jangan diubah: hidup.js guna nombornya)
+ ('lkaos', 'male', 'young', 'asian', 'male_casualsuit04', 'shoes02', 'short02', None), ('lkemeja', 'male', 'old', 'asian', 'male_casualsuit03', 'shoes04', None, 'kopiah'), ('lsut', 'male', 'middleage', 'asian', 'male_elegantsuit01', 'shoes04', 'short01', None),
+ ('pjubah', 'female', 'young', 'asian', 'mindfront_kimono', 'shoes03', None, 'tudung'), ('psut', 'female', 'middleage', 'asian', 'male_casualsuit03', 'shoes03', None, 'tudung'), ('pkaos', 'female', 'young', 'asian', 'female_casualsuit01', 'shoes02', 'bob02', None),
+ ('pekerja', 'male', 'middleage', 'african', 'male_worksuit01', 'shoes04', 'short04', 'helmet'), ('polis', 'male', 'young', 'asian', 'male_casualsuit03', 'shoes04', 'short04', 'topi'), ('bomba', 'male', 'young', 'asian', 'male_casualsuit03', 'shoes04', 'short04', 'bomba'), ('medik', 'male', 'young', 'asian', 'male_casualsuit03', 'shoes02', 'short04', None),
+ ('lindia', 'male', 'middleage', 'african', 'male_casualsuit03', 'shoes04', 'short01', None), ('lcina', 'male', 'young', 'asian', 'male_casualsuit03', 'shoes02', 'short04', None), ('lpelancong', 'male', 'middleage', 'caucasian', 'male_casualsuit04', 'shoes02', 'short02', None),
+ ('pcina', 'female', 'young', 'asian', 'female_casualsuit01', 'shoes02', 'ponytail01', None), ('pindia', 'female', 'young', 'african', 'female_casualsuit01', 'shoes02', 'braid01', None), ('ptua', 'female', 'old', 'asian', 'mindfront_kimono', 'shoes03', None, 'tudung')]
+# Muka rekaan sendiri: bentuk (sasaran MakeHuman, dua belah sekali), warna kulit, kening, misai/janggut. Bukan muka orang sebenar.
+MUKA = {
+ 'lkaos': dict(b={'head_head-oval': .5, 'nose_nose-width2-incr': .4, 'chin_chin-prominent-incr': .3}, k=(206, 158, 124), kening=2, jg=(0, 0, .10)),
+ 'lkemeja': dict(b={'head_head-rectangular': .5, 'nose_nose-hump-incr': .5, 'nose_nose-flaring-incr': .4, 'cheek_*-cheek-inner-decr': .4, 'ears_*-ear-scale-incr': .4}, k=(184, 134, 102), kening=9, uban=.75, jg=(.75, .8, .3)),
+ 'lsut': dict(b={'head_head-square': .5, 'chin_chin-jaw-drop-incr': .3, 'nose_nose-scale-horiz-incr': .3, 'head_head-fat-incr': .25}, k=(192, 142, 108), kening=4, jg=(.8, .75, .28)),
+ 'pjubah': dict(b={'head_head-oval': .7, 'eyes_*-eye-scale-incr': .4, 'nose_nose-scale-horiz-decr': .4, 'mouth_mouth-upperlip-volume-incr': .3}, k=(218, 172, 140), kening=10, bibir=.55),
+ 'psut': dict(b={'head_head-round': .7, 'cheek_*-cheek-volume-incr': .5, 'nose_nose-width3-incr': .4}, k=(200, 150, 116), kening=1, bibir=.45),
+ 'pkaos': dict(b={'head_head-invertedtriangular': .5, 'eyes_*-eye-epicanthus-in': .5, 'nose_nose-volume-decr': .3}, k=(228, 188, 160), kening=8, bibir=.5),
+ 'pekerja': dict(b={'head_head-rectangular': .4, 'nose_nose-scale-horiz-incr': .5, 'mouth_mouth-lowerlip-volume-incr': .4}, k=(142, 98, 72), kening=12, jg=(.85, .1, .32)),
+ 'polis': dict(b={'head_head-square': .6, 'chin_chin-width-incr': .5, 'chin_chin-prominent-incr': .4}, k=(194, 146, 112), kening=3, jg=(.5, 0, .16)),
+ 'bomba': dict(b={'head_head-diamond': .5, 'chin_chin-bones-incr': .4, 'nose_nose-curve-convex': .3}, k=(188, 138, 104), kening=2, jg=(0, 0, .22)),
+ 'medik': dict(b={'head_head-oval': .4, 'nose_nose-point-width-incr': .3, 'head_head-fat-decr': .3}, k=(212, 166, 134), kening=4, jg=(0, 0, .08)),
+ 'lindia': dict(b={'head_head-oval': .5, 'nose_nose-greek-incr': .5, 'eyes_*-eye-scale-incr': .35, 'nose_nose-hump-incr': .4}, k=(136, 94, 68), kening=12, jg=(1., .9, .5)),
+ 'lcina': dict(b={'head_head-round': .6, 'eyes_*-eye-epicanthus-in': .8, 'nose_nose-greek-decr': .4, 'eyes_*-eye-height2-decr': .3}, k=(226, 184, 154), kening=5, jg=(0, 0, .05)),
+ 'lpelancong': dict(b={'head_head-rectangular': .5, 'nose_nose-scale-depth-incr': .5, 'chin_chin-cleft-incr': .5}, k=(228, 182, 160), kening=4, mata='eyes_blue', rbt=(98, 72, 48), jg=(.45, .5, .35)),
+ 'pcina': dict(b={'head_head-round': .5, 'eyes_*-eye-epicanthus-in': .7, 'chin_chin-height-decr': .3, 'nose_nose-scale-horiz-decr': .3}, k=(234, 194, 168), kening=5, bibir=.6),
+ 'pindia': dict(b={'head_head-oval': .6, 'eyes_*-eye-scale-incr': .6, 'nose_nose-greek-incr': .4, 'mouth_mouth-lowerlip-volume-incr': .4}, k=(154, 108, 80), kening=2, bibir=.55),
+ 'ptua': dict(b={'head_head-round': .5, 'cheek_*-cheek-inner-decr': .3, 'chin_chin-width-incr': .3}, k=(198, 150, 118), kening=7, uban=.5, bibir=.25)}
+WR.update({'short04': np.array([28, 25, 24.]), 'ponytail01': np.array([32, 26, 24.]), 'braid01': np.array([24, 20, 20.])})
+def bentukmuka(q):
+    d = np.zeros((NV, 3), np.float32)
+    lelaki = {'chin_chin-bones-incr': .35, 'chin_chin-width-incr': .25, 'eyes_*-eye-scale-decr': .2, 'neck_neck-scale-horiz-incr': .3} if 'jg' in q else {}
+    for n, w in [*{'mouth_mouth-angles-up': .95, 'eyebrows_eyebrows-angle-up': .55, 'eyebrows_eyebrows-trans-up': .3}.items(), *lelaki.items(), *q['b'].items()]:
+        for x in ((n.replace('*', 'l'), n.replace('*', 'r')) if '*' in n else (n,)): d += sasar(x) * w
+    return d
 def imej(n):
     for x in ('.jpg', '.png'):
         if os.path.exists(R + 'textures/' + n + x): return Image.open(R + 'textures/' + n + x).convert('RGBA')
@@ -135,6 +162,51 @@ def buat_baju(n):
     return f
 KX0, KY0, KX1, KY1 = .632, .17, 1.0, .86  # petak kepala dalam tekstur kulit
 SK = {}
+TK = lambda n: ((np.abs(sasar(n)).sum(1) > 1e-4) & (np.arange(NV) < 13380))
+def peta_kepala(w, h): # setiap piksel tekstur kepala -> segi tiga + koordinat barisentrik
+    Tq = np.concatenate([FB[:, [0, 1, 2]], FB[:, [0, 2, 3]]]); Uq = np.concatenate([UB[:, [0, 1, 2]], UB[:, [0, 2, 3]]]); m = (Tq < 13380).all(1); Tq, Uq = Tq[m], Uq[m]
+    u = UVB[Uq]; X = (u[..., 0] - KX0) / (KX1 - KX0) * w - .5; Y = ((1 - u[..., 1]) - KY0) / (KY1 - KY0) * h - .5; return raster(X, Y, w, h), Tq
+def raster(X, Y, w, h):
+    it = np.full((h, w), -1, np.int32); bc = np.zeros((h, w, 3), np.float32)
+    for i in np.where((X.max(1) >= 0) & (X.min(1) < w) & (Y.max(1) >= 0) & (Y.min(1) < h))[0]:
+        x0, x1 = max(0, int(np.floor(X[i].min()))), min(w - 1, int(np.ceil(X[i].max()))); y0, y1 = max(0, int(np.floor(Y[i].min()))), min(h - 1, int(np.ceil(Y[i].max())))
+        if x1 < x0 or y1 < y0: continue
+        gx, gy = np.meshgrid(np.arange(x0, x1 + 1), np.arange(y0, y1 + 1)); (ax, bx, cx), (ay, by, cy) = X[i], Y[i]; D = (by - cy) * (ax - cx) + (cx - bx) * (ay - cy)
+        if abs(D) < 1e-9: continue
+        l0 = ((by - cy) * (gx - cx) + (cx - bx) * (gy - cy)) / D; l1 = ((cy - ay) * (gx - cx) + (ax - cx) * (gy - cy)) / D; l2 = 1 - l0 - l1; k = (l0 > -.02) & (l1 > -.02) & (l2 > -.02); r = it[y0:y1 + 1, x0:x1 + 1]; r[k] = i; bc[y0:y1 + 1, x0:x1 + 1][k] = np.stack([l0, l1, l2], -1)[k]
+    return it, bc
+def cap(P, nama, tek, px, py, pz, dz): # unjur jaring nipis (kening, bulu mata) dari depan ke atas kulit: pulangkan alfa setiap piksel
+    m, a, V, W = pasang(P, nama); T, U = muka(a['faceSizes'], a['faceVerts'], a['faceUVs']); uv = a['uvs'].reshape(-1, 2)[U]; sk = 700; lo = V[:, :2].min(0) - .02; hi = V[:, :2].max(0) + .02; w, h = ((hi - lo) * sk).astype(int); (it, bc) = raster((V[T][..., 0] - lo[0]) * sk, (V[T][..., 1] - lo[1]) * sk, w, h); im = np.array(imej(tek))[..., 3].astype(float) / 255; q = (uv[it] * bc[..., None]).sum(2); al = im[((1 - q[..., 1]) * (im.shape[0] - 1)).astype(int) % im.shape[0], (q[..., 0] * (im.shape[1] - 1)).astype(int) % im.shape[1]] * (it >= 0)
+    ix = ((px - lo[0]) * sk).astype(int); iy = ((py - lo[1]) * sk).astype(int); ok = (ix >= 0) & (ix < w) & (iy >= 0) & (iy < h) & (pz > V[:, 2].min() - dz); o = np.zeros(px.shape); o[ok] = al[iy[ok], ix[ok]]; return o
+def lembut(x, a, b): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
+HP = (752, 1416); PK = None
+def kepala(j, P): # tekstur kepala khas setiap orang: warna kulit, kening, garis bulu mata, bibir, misai dan janggut
+    global PK
+    if PK is None: PK = peta_kepala(*HP)
+    q = MUKA[j[0]]; (it, bc), Tq = PK; ada = it >= 0; pos = (P[Tq[it]] * bc[..., None]).sum(2); px, py, pz = [np.where(ada, pos[..., i], -99) for i in range(3)]
+    A = np.array(warna(j).crop([int(v * 2048) for v in (KX0, KY0, KX1, KY1)]).resize(HP, Image.LANCZOS).filter(ImageFilter.UnsharpMask(3, 90, 2))).astype(float); rng = np.random.default_rng(len(j[0]) * 7 + ord(j[0][1]))
+    m_, a_, Ve, _ = pasang(P, 'eyes_low-poly'); mata = Ve.mean(0); mul = P[TK('mouth_mouth-scale-vert-incr')].mean(0); hdg = P[TK('nose_nose-scale-vert-incr')].mean(0); depan = pz > mata[2] - .55; dagu = P[TK('chin_chin-height-incr')][:, 1].min()
+    def campurw(al, c): A[:] = A * (1 - al[..., None]) + np.array(c, float) * al[..., None]
+    ub = q.get('uban', 0); bulu = np.array([30, 23, 20.]) * (1 - ub) + np.array([205, 192, 172.]) * ub if 'rbt' not in q else np.array(q['rbt']) * .75
+    # teduhan lembut: kelopak mata, tepi hidung, bawah bibir
+    for sx in (-1, 1): e_ = np.hypot((px - sx * Ve[Ve[:, 0] > 0][:, 0].mean()) / .22, (py - mata[1] - .03) / .13); A *= 1 - .20 * (np.exp(-e_ ** 2) * depan)[..., None] * np.array([.8, 1, 1.05])
+    pipi = sum(np.exp(-((px - sx * .47) / .2) ** 2 - ((py - (mata[1] + mul[1]) / 2 + .02) / .17) ** 2) for sx in (-1, 1)) * depan; A *= 1 + pipi[..., None] * np.array([.05, -.05, -.05])
+    # bibir: ikut kemerahan asal kulit di sekitar mulut
+    dl = np.exp(-(np.abs(px / .27) ** 3 + np.abs((py - mul[1]) / .13) ** 3)) * depan; rd = A[..., 0] / (A[..., 1] + 1); r0 = np.median(rd[ada & (dl > .02)]); bb = dl * lembut(rd, r0 * 1.04, r0 * 1.22); kl = np.array(q['k'], float); campurw(bb * q.get('bibir', .22), kl * [.86, .52, .52])
+    # misai, janggut, tunggul
+    kmi, kja, ktu = q.get('jg', (0, 0, 0)); nz = rng.random(HP[::-1]); nz = np.array(Image.fromarray((nz * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(.8))).astype(float) / 255; nz = lembut(nz, .36, .62); luar = 1 - np.clip(dl * 0 + np.exp(-(np.abs(px / .25) ** 4 + np.abs((py - mul[1]) / .085) ** 4)) * 1.5, 0, 1)
+    ym = mul[1] + .165 - .32 * px ** 2 - .10 * lembut(np.abs(px), .2, .34); mi = np.exp(-((py - ym) / .062) ** 4) * lembut(-np.abs(px), -.36, -.24) * depan * luar
+    ja = lembut(-np.abs(px), -.30, -.16) * lembut(-py, -(mul[1] - .13), -(mul[1] - .20)) * lembut(py, dagu - .1, dagu) * depan * luar; ja = np.maximum(ja, np.exp(-((np.abs(px) - .30) / .05) ** 2) * lembut(-py, -(mul[1] + .1), -mul[1]) * lembut(py, dagu, dagu + .1) * depan * .8)
+    yt = mul[1] + .02 + .75 * np.maximum(0, np.abs(px) - .34); tu = lembut(-py, -yt - .1, -yt + .12) * lembut(py, dagu - .45, dagu - .1) * (pz > mata[2] - 1.0) * luar; tu = np.maximum(tu, mi)
+    campurw(tu * ktu * (.55 + .45 * nz), bulu * .6 + kl * .25); campurw(np.clip(mi * kmi * (.5 + .6 * nz), 0, .95), bulu); campurw(np.clip(ja * kja * (.45 + .65 * nz), 0, .95), bulu)
+    kn = cap(P, 'eyebrows_eyebrow%03d' % q['kening'], 'eyebrows_eyebrow%03d' % q['kening'], px, py - .11 * (.3 - np.abs(px)), pz, .25); kn = np.array(Image.fromarray((kn * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(.9))).astype(float) / 255; campurw(np.clip(kn * 1.25, 0, .93), bulu)
+    bm = cap(P, 'eyelashes_eyelashes0%d' % (1 if j[1] == 'female' else 2), 'eyelashes_eyelashes0%d' % (1 if j[1] == 'female' else 2), px, py, pz, .12); bm = np.array(Image.fromarray((bm * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.1))).astype(float) / 255; campurw(np.clip(bm * (1.2 if j[1] == 'female' else .7), 0, .9), [26, 19, 17])
+    return Image.fromarray(np.clip(A, 0, 255).astype(np.uint8))
+WS = {}
+def warna(j): # kulit asas dibawa ke warna sasaran orang itu; butiran kulit dikekalkan
+    if j[0] not in WS:
+        A = np.array(kulit(j)).astype(float); m = A[int(.44 * 2048):int(.58 * 2048), int(.80 * 2048):int(.90 * 2048)].reshape(-1, 3); m = np.median(m, 0); WS[j[0]] = Image.fromarray(np.clip((A / m) ** 1.08 * np.array(MUKA[j[0]]['k'], float), 0, 255).astype(np.uint8))
+    return WS[j[0]]
 def kulit(j):
     k = f'{j[2]}_{j[3]}_{j[1]}'
     if k not in SK:
@@ -143,22 +215,25 @@ def kulit(j):
         A = A * .82 + A.mean(2, keepdims=True) * .18; rata = A[260:330, 560:900].mean((0, 1)); yy, xx = np.mgrid[0:2048, 0:2048] / 2048; tr = (xx > .14) & (xx < .62) & (yy > .1) & (yy < .8); A[tr] = rata; SK[k] = Image.fromarray(np.clip(A * .97, 0, 255).astype(np.uint8))  # badan di bawah baju: warna rata sahaja
     return SK[k]
 for j in JENIS: letak('b_' + j[4], 512, buat_baju(j[4]))
+BADAN = {}
 for j in JENIS:
-    k = f'{j[2]}_{j[3]}_{j[1]}'
-    if 'h_' + k not in PETA:
-        w, h = 376, 708; x, y = tempat(w, h); atlas.paste(kulit(j).crop([int(v * 2048) for v in (KX0, KY0, KX1, KY1)]).resize((w, h), Image.LANCZOS), (x, y)); PETA['h_' + k] = (x, y, w, h)
-for j in JENIS: letak(f'k_{j[2]}_{j[3]}_{j[1]}', 256, lambda: (kulit(j), None))
+    P = (P0 + sum((sasar(f'macrodetails_{j[3]}-{j[1]}-{u}') + sasar(f'macrodetails_universal-{j[1]}-{u}-averagemuscle-averageweight')) * w for u, w in ({'middleage': (('young', .62), ('old', .38))}.get(j[2], ((j[2], 1),)))) + bentukmuka(MUKA[j[0]])).astype(np.float64); BADAN[j[0]] = P
+    w, h = 376, 708; x, y = tempat(w, h); atlas.paste(kepala(j, P).resize((w, h), Image.LANCZOS), (x, y)); PETA['h_' + j[0]] = (x, y, w, h)
+for j in JENIS: letak('k_' + j[0], 160, lambda: (warna(j), None))
 def pejal(k, c, m): return letak('w_' + k, 32, lambda: (Image.new('RGB', (32, 32), c), Image.new('L', (32, 32), m)))
 for ji, j in enumerate(JENIS):
-    nm, jan, umur, kaum, baju, kasut, rambut, extra = j; P = P0 + sasar(f'macrodetails_{kaum}-{jan}-{umur}') + sasar(f'macrodetails_universal-{jan}-{umur}-averagemuscle-averageweight') ; P = P.astype(np.float64)
+    nm, jan, umur, kaum, baju, kasut, rambut, extra = j; P = BADAN[nm]
     bahag = [] # (V, W, T, U, uvs, kotak, ofsZ)
     mb, ab, Vb, Wb = pasang(P, 'outfit_' + baju); T, U = muka(ab['faceSizes'], ab['faceVerts'], ab['faceUVs']); bahag.append((Vb, Wb, T, U, ab['uvs'].reshape(-1, 2), PETA['b_' + baju])); buang = np.zeros(NV, bool); buang[ab['deleteVerts']] = 1
-    if kasut: ms, as_, Vs, Ws = pasang(P, 'shoes_' + kasut); T, U = muka(as_['faceSizes'], as_['faceVerts'], as_['faceUVs']); kk = letak('s_' + kasut, 128, lambda: (imej('outfit_' + kasut), None)); bahag.append((Vs, Ws, T, U, as_['uvs'].reshape(-1, 2), kk)); buang[as_['deleteVerts']] = 1
+    if kasut: ms, as_, Vs, Ws = pasang(P, 'shoes_' + kasut); T, U = muka(as_['faceSizes'], as_['faceVerts'], as_['faceUVs']); m = (Vs[T][..., 1].max(1) < Vs[:, 1].min() + 1.0) | (baju != 'female_casualsuit01'); T, U = T[m], U[m]; kk = letak('s_' + kasut, 128, lambda: (imej('outfit_' + kasut), None)); bahag.append((Vs, Ws, T, U, as_['uvs'].reshape(-1, 2), kk)); buang[as_['deleteVerts']] = 1
     if rambut: mr, ar, Vr, Wr = pasang(P, 'hair_' + rambut); T, U = muka(ar['faceSizes'], ar['faceVerts'], ar['faceUVs']); 
     if rambut:
-        def br(): im = imej('hair_' + rambut); A = np.array(im).astype(float); a = A[..., 3:] / 255; c = (A[..., :3] * a).sum((0, 1)) / max(a.sum(), 1); B = A[..., :3] * a + c * (1 - a); B = B.mean(2, keepdims=True) / max(c.mean(), 1); return Image.fromarray(np.clip(B ** 1.25 * WR[rambut], 0, 255).astype(np.uint8)), None  # rambut hitam atau perang gelap, urat kekal
-        bahag.append((Vr, Wr, T, U, ar['uvs'].reshape(-1, 2), letak('r_' + rambut, 256, br)))
-    me, ae, Ve, We = pasang(P, 'eyes_low-poly'); T, U = muka(ae['faceSizes'], ae['faceVerts'], ae['faceUVs']); bahag.append((Ve, We, T, U, ae['uvs'].reshape(-1, 2), letak('m_mata', 64, lambda: (imej('eyes_darkbrown'), None))))
+        ima = np.array(imej('hair_' + rambut))[..., 3].astype(float) / 255; qa = ar['uvs'].reshape(-1, 2)[U]; al = np.zeros(len(T))
+        for w_ in ((1 / 3, 1 / 3, 1 / 3), (.8, .1, .1), (.1, .8, .1), (.1, .1, .8), (.45, .45, .1), (.45, .1, .45), (.1, .45, .45)): t_ = (qa * np.array(w_)[None, :, None]).sum(1); al += ima[((1 - t_[:, 1]) % 1 * (ima.shape[0] - 1)).astype(int), (t_[:, 0] % 1 * (ima.shape[1] - 1)).astype(int)] / 7
+        T, U = T[al > .42], U[al > .42]  # hujung rambut yang lut sinar dibuang, supaya tepi rambut tidak jadi kepingan hitam
+        def br(): im = imej('hair_' + rambut); A = np.array(im).astype(float); a = A[..., 3:] / 255; c = (A[..., :3] * a).sum((0, 1)) / max(a.sum(), 1); B = A[..., :3] * a + c * (1 - a); B = B.mean(2, keepdims=True) / max(c.mean(), 1); return Image.fromarray(np.clip(B ** 1.25 * np.array(MUKA[nm].get('rbt', WR[rambut])), 0, 255).astype(np.uint8)), None  # rambut hitam atau perang gelap, urat kekal
+        bahag.append((Vr, Wr, T, U, ar['uvs'].reshape(-1, 2), letak('r_' + rambut + ('_' + nm if 'rbt' in MUKA[nm] else ''), 256, br)))
+    me, ae, Ve, We = pasang(P, 'eyes_low-poly'); T, U = muka(ae['faceSizes'], ae['faceVerts'], ae['faceUVs']); bahag.append((Ve, We, T, U, ae['uvs'].reshape(-1, 2), letak('m_' + MUKA[nm].get('mata', 'eyes_darkbrown'), 192, lambda: (imej(MUKA[nm].get('mata', 'eyes_darkbrown')), None))))
     # kulit yang tidak dilindungi baju
     reg = BA['regions']; badan = np.zeros(NV, bool); badan[:13380] = 1; H = sendi(P); hd = H[5]
     J_ = np.arange(NV); F = FB[(badan[FB]).all(1)]; UF = UB[(badan[FB]).all(1)]
@@ -177,10 +252,16 @@ for ji, j in enumerate(JENIS):
             g = ada[np.abs(V[ada, 1] - y) < l]; q = np.array([np.nan if not len(k := g[np.abs((bn[g] - i + nb / 2) % nb - nb / 2) < 1.6]) else np.percentile(rj[k], 80) for i in range(nb)]); ok = ~np.isnan(q); q = np.interp(np.arange(nb), np.arange(nb)[ok], q[ok], period=nb); return (np.roll(q, 1) + 2 * q + np.roll(q, -1)) / 4
         ra, rb = cincin(ya, .3), cincin(yb, .3); u = ((ya - V[:, 1]) / (ya - yb)).clip(0, 1); I = np.arange(nb + 1); A_ = np.interp(bn % nb, I, np.r_[ra, ra[0]]); B_ = np.interp(bn % nb, I, np.r_[rb, rb[0]]); sas = A_ + (B_ - A_) * u ** .85 + .05 * np.sin(an * 11 + V[:, 1] * 2.2) * np.sin(np.pi * u) ; kn = (V[:, 1] < ya) & (V[:, 1] > yb) & np.isin(np.arange(NV), ada) & ~np.isin(np.arange(NV), mk); rn = np.where(kn, np.maximum(rj, sas), rj); fk = rn / np.maximum(rj, .01); V[:, 0] *= fk; V[:, 2] = zc + (V[:, 2] - zc) * fk
         for it in range(3): s = np.zeros_like(V); np.add.at(s, E[:, 0], V[E[:, 1]]); L = s / np.maximum(dg, 1); g = ada[~np.isin(ada, tepi)]; V[g] += (L[g] - V[g]) * .5
-        uv = np.full((1, 2), .5); bahag.append((V, W0, T, np.zeros_like(T), uv, pejal('tudung', (175, 175, 175), 128))); buang |= sel & (el > 1.12) & (P[:, 1] > H[4][1] - .2)
+        gl = ada[~np.isin(ada, tepi) & (V[ada, 1] < ya + .1) & (V[ada, 1] > yb - .45) & (np.abs(V[ada, 0]) < .85)]
+        for it in range(16): s = np.zeros_like(V); np.add.at(s, E[:, 0], V[E[:, 1]]); L = s / np.maximum(dg, 1); V[gl] += (L[gl] - V[gl]) * .6  # lipatan bawah dagu diratakan
+        # berat tulang ikut kedudukan kain, bukan kulit asal: tanpa ini kain di leher terbelah bila kepala menoleh
+        WT = W0.copy(); WT[:, 4] += WT[:, 5]; WT[:, 5] = 0
+        for it in range(14): sw = np.zeros_like(WT); np.add.at(sw, E[:, 0], WT[E[:, 1]]); WT[ada] = (WT * .4 + sw / np.maximum(dg, 1) * .6)[ada]
+        ak = (lambda t: t * t * (3 - 2 * t))(np.clip((V[:, 1] - H[4][1] + .15) / (mt[1] - .75 - H[4][1] + .15), 0, 1))[:, None]; ev = np.sqrt((V[:, 0] / .6) ** 2 + ((V[:, 1] - mt[1] + .22) / np.where(V[:, 1] > mt[1] - .22, .66, .84)) ** 2); ak = np.maximum(ak, np.where(V[:, 2] > mt[2] - .9, 1 - lembut(ev, 1.06, 1.5), 0)[:, None]); WT = WT / np.maximum(WT.sum(1, keepdims=True), 1e-6) * (1 - ak); WT[:, 5] += ak[:, 0]
+        uv = np.full((1, 2), .5); bahag.append((V, WT, T, np.zeros_like(T), uv, pejal('tudung', (175, 175, 175), 128))); buang |= sel & (el > 1.12) & (P[:, 1] > H[4][1] - .2)
     F = F[~buang[F].any(1)]; 
     m2 = (badan[FB]).all(1) & ~buang[FB].any(1); F = FB[m2]; UF = UB[m2]; T = np.concatenate([F[:, [0, 1, 2]], F[:, [0, 2, 3]]]); U = np.concatenate([UF[:, [0, 1, 2]], UF[:, [0, 2, 3]]]); kp_ = W0[:, 4] + W0[:, 5] > .5; tg = W0[:, 9] + W0[:, 13] > .35; ln = W0[:, 7] + W0[:, 11] + W0[:, 8] + W0[:, 12] + W0[:, 9] + W0[:, 13] > .5; nampak = kp_ | (ln if baju in ('male_casualsuit04', 'female_casualsuit01', 'male_worksuit01') else tg) | (0 if kasut else W0[:, 16] + W0[:, 19] > .5) | ((P[:, 1] > H[4][1] - .55) & (np.abs(P[:, 0]) < .75)); m3 = nampak[T].any(1); T, U = T[m3], U[m3]
-    uk = UVB[U]; kk_ = ((uk[..., 0] > KX0) & (1 - uk[..., 1] > KY0) & (1 - uk[..., 1] < KY1)).all(1); bahag.append((P, W0, T[~kk_], U[~kk_], UVB, PETA[f'k_{umur}_{kaum}_{jan}'])); hx, hy, hw, hh = PETA[f'h_{umur}_{kaum}_{jan}']; UVH = np.stack([(UVB[:, 0] - KX0) / (KX1 - KX0), 1 - ((1 - UVB[:, 1]) - KY0) / (KY1 - KY0)], 1).clip(0, 1); bahag.append((P, W0, T[kk_], U[kk_], UVH, (hx, hy, hw, hh)))
+    uk = UVB[U]; kk_ = ((uk[..., 0] > KX0) & (1 - uk[..., 1] > KY0) & (1 - uk[..., 1] < KY1)).all(1); bahag.append((P, W0, T[~kk_], U[~kk_], UVB, PETA['k_' + nm])); hx, hy, hw, hh = PETA['h_' + nm]; UVH = np.stack([(UVB[:, 0] - KX0) / (KX1 - KX0), 1 - ((1 - UVB[:, 1]) - KY0) / (KY1 - KY0)], 1).clip(0, 1); bahag.append((P, W0, T[kk_], U[kk_], UVH, (hx, hy, hw, hh)))
     # topi: jasad putaran pada kepala
     KW = np.zeros((1, 20)); KW[0, 5] = 1; kp = P[(P[:, 1] > hd[1] + .2) & badan]; cx, cz = 0, (kp[:, 2].max() + kp[:, 2].min()) / 2 - .06; ty = kp[:, 1].max(); rx = np.abs(kp[:, 0]).max() * .93; rz = (kp[:, 2].max() - kp[:, 2].min()) / 2 * .97
     def putar(prof, kunci, lonjong=1.0, depan=0., n=20): # prof: (jejari berganda, tinggi relatif puncak dm)
@@ -194,6 +275,15 @@ for ji, j in enumerate(JENIS):
     if extra == 'helmet': putar([(1.02, -.92), (1.42, -.95), (1.44, -.9), (1.16, -.82), (1.15, -.4), (.98, .05), (.62, .26), (.0, .34)], pejal('helmet', (236, 178, 20), 0), depan=.3)
     if extra == 'bomba': putar([(1.02, -.98), (1.5, -1.1), (1.52, -1.02), (1.2, -.82), (1.2, -.4), (1.02, .1), (.62, .36), (.0, .44)], pejal('bomba', (196, 34, 22), 0), depan=.15); putar([(1.215, -.78), (1.23, -.76), (1.23, -.6), (1.215, -.58)], pejal('pantul', (230, 230, 190), 0))
     if extra == 'topi': putar([(1.04, -.88), (1.1, -.86), (1.09, -.5), (1.36, -.12), (1.3, .02), (.9, .1), (0, .14)], pejal('topi', (18, 24, 46), 0)); putar([(1.105, -.86), (1.32, -.93), (1.34, -.9), (1.105, -.8)], pejal('hitam', (12, 12, 14), 0), depan=.35); putar([(1.112, -.72), (1.118, -.6)], pejal('emas', (205, 160, 60), 0))
+    # rambut di bawah topi dibuang, supaya topi duduk kemas dan rambut tepi sahaja kelihatan
+    if rambut and extra in ('helmet', 'topi', 'bomba'):
+        i = [k for k, b in enumerate(bahag) if b[0] is Vr][0]; b = bahag[i]; rj = np.hypot(b[0][:, 0] / rx, (b[0][:, 2] - cz) / rz); jahat = (b[0][:, 1] > ty - .84) | (rj > 1.13) | ((b[0][:, 2] > Ve[:, 2].max() - .35) & (b[0][:, 1] < ty - .8)); m = ~jahat[b[2]].any(1); bahag[i] = (b[0], b[1], b[2][m], b[3][m], *b[4:])
+    # muka yang tidak mungkin kelihatan (rongga mulut, dalam soket mata, kulit bawah kain) dibuang, jadi bajet segi tiga pergi ke muka dan tangan
+    Vs_ = np.concatenate([np.asarray(b[0], float) for b in bahag]); of = np.cumsum([0] + [len(b[0]) for b in bahag]); Ts_ = np.concatenate([b[2] + o for b, o in zip(bahag, of)]); ms_ = trimesh.Trimesh(Vs_, Ts_, process=False); a_, b_, c_ = [Vs_[Ts_[:, k]] for k in range(3)]; fn = np.cross(b_ - a_, c_ - a_); fn /= np.maximum(np.linalg.norm(fn, axis=1, keepdims=True), 1e-12); nl = np.concatenate([np.full(len(b[2]), b[0] is not P) for b in bahag]); rg = np.random.default_rng(3)
+    ml = P[TK('mouth_mouth-scale-vert-incr')]; gm = (a_ + b_ + c_) / 3; nl |= (np.abs(gm[:, 0]) < .34) & (np.abs(gm[:, 1] - ml[:, 1].mean()) < .13) & (gm[:, 2] > ml[:, 2].max() - .32)  # celah bibir tetap berlatar
+    for it in range(40):
+        g = np.where(~nl)[0]; d = rg.normal(size=(len(g), 3)); d /= np.linalg.norm(d, axis=1, keepdims=True); d += fn[g] * 1.02; d /= np.linalg.norm(d, axis=1, keepdims=True); w_ = rg.dirichlet((1, 1, 1), len(g)); o_ = a_[g] * w_[:, :1] + b_[g] * w_[:, 1:2] + c_[g] * w_[:, 2:] + fn[g] * .004; nl[g[~ms_.ray.intersects_any(o_, d)]] = 1
+    of = np.cumsum([0] + [len(b[2]) for b in bahag]); bahag = [(b[0], b[1], b[2][nl[of[i]:of[i + 1]]], b[3][nl[of[i]:of[i + 1]]], *b[4:]) for i, b in enumerate(bahag)]
     # cantum: pecah ikut (bucu, uv)
     VV, NN, UU, WW, TT = [], [], [], [], []; of = 0
     for V, W, T, U, uv, (kx, ky, ks, *kt) in bahag:
