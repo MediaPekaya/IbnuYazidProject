@@ -1,0 +1,20 @@
+Kenderaan dalam folder ini diubah suai (dipermudah, warna, lambang dan nombor plat dibuang) oleh alat/kereta.mjs daripada model asal di Sketchfab,
+lesen Creative Commons Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/):
+
+lambo.glb: "2021 Lamborghini Countach LPI 800-4" oleh Lexyc16, https://sketchfab.com/3d-models/d76b94884432422b966d1a7f8815afb5
+gtr.glb: "Nissan Skyline R34 GT-R" oleh Lexyc16, https://sketchfab.com/3d-models/ff8fb2251dfa4bb9979e7022c5a6666c
+konsep.glb: "Concept Car 040  - public domain" oleh unityfan777, https://sketchfab.com/3d-models/9363e93183274ea1bad403ea6fe3ee79
+sedan.glb: "Gourami - Luxury Saloon" oleh ministephen, https://sketchfab.com/3d-models/bf29aca039c447ab913608e3f6818875
+kabrio.glb: "2019 BMW i8 Roadster" oleh Anders.Chin, https://sketchfab.com/3d-models/be86c11531c0485990aff2b79fdbe997
+cruiser.glb: "Toyota Land Cruiser J200 2017" oleh David_Holiday, https://sketchfab.com/3d-models/374e85a6e18743429f6d9c0e7bbffb3c
+hilux.glb: "Toyota Hilux Revo" oleh David_Holiday, https://sketchfab.com/3d-models/37c57ebdccbb448e96050f9a75dd0477
+rangers.glb: "Range Rover" oleh tosbin, https://sketchfab.com/3d-models/a85ccd028acb406793603ae8b2a5e696
+bandar.glb: "Honda City RS" oleh howtodrwcars, https://sketchfab.com/3d-models/1d5a7dc0b3674e779bf88afdd2f4fd46
+avanza.glb: "Toyota Avanza Car 3d" oleh Purple0972, https://sketchfab.com/3d-models/ddf3743fdca84acc9d295a3005586c42
+civic.glb: "Honda Civic EX Sedan" oleh boombasslord, https://sketchfab.com/3d-models/d4ece2ac855b40d3823f053b49301fa6
+elektrik.glb: "Tesla M3 model" oleh wintrez, https://sketchfab.com/3d-models/3a602469d7874d1397efa67182198705
+van.glb: "Mercedes Benz Sprinter 2006" oleh Max-5532, https://sketchfab.com/3d-models/f69de1315bb049c8946d57f6006acd73
+sylphy.glb: "Nissan Sylphy ev 2018" oleh a0930582398, https://sketchfab.com/3d-models/26b14a10024e4a3ca5f27af75b0d6d88
+hatch.glb: "BMW Serie 1 2010" oleh Max-5532, https://sketchfab.com/3d-models/757bc6c49d894ece85a6950c0a7fbb67
+suv.glb: "Range Rover Evoque" oleh minghau, https://sketchfab.com/3d-models/e0bb09118ab84fe0a0530bd0df2fd74a
+jauh.glb: bentuk jauh semua kenderaan di atas.

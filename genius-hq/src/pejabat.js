@@ -18,7 +18,6 @@ import { binaDewan } from './dewan.js';
 import { binaAuditorium } from './auditorium.js';
 import { AUD } from './pelantepi.js';
 import { majuAuditorium } from './dalamauditorium.js';
-import { siapParkir } from './tapak.js';
 import { binaMasjid, majuMasjid, suasanaMasjid, tukarMasjid } from './masjid.js';
 import { PETAK1, PETAK2, PETAKI } from './kawasan.js';
 import { PMB } from './pelantepi.js';
@@ -72,7 +71,7 @@ export class Pejabat {
     for (const n in KZ) { const z = this.zon[n], [[x1, x2, z1, z2, y], [a, b, c, d]] = KZ[n]; z.kotakZ = { x1, x2, z1, z2, y }; z.ruang = { x1: a, x2: b, z1: c, z2: d }; const g = new T.Group(); g.name = n + '-dalam'; for (const m of [...z.s.children]) if (m !== z.bumbung) g.add(m); z.kumpulan = z.s; z.s.add(g); z.s = g; z.buka = false; pasangPudar(z);
       // lampu dalam zon mesti lampu kongsi: bilangan lampu yang berubah memaksa kad grafik menyusun semula semua bahan (sangkut)
       const PL = []; z.kumpulan.updateWorldMatrix(true, true); z.kumpulan.traverse(o => { if (o.isPointLight) PL.push(o); }); for (const l of PL) { const p = l.getWorldPosition(new T.Vector3()), t = this.lb.tempat(p.x, p.y, p.z, '#' + l.color.getHexString(), l.intensity, l.distance); t.intensity = l.intensity; for (const k in z) if (z[k] === l) z[k] = t; if (z.dapurZ?.cahayaTV === l) z.dapurZ.cahayaTV = t; l.removeFromParent(); } }
-    this.lampuTitik(BG.x, BG.y + 2.5, BG.z, '#ffd99a', 11, 9); this.petakKenderaan(); siapParkir(this.s); this.tumbuhan = tanamSemua(this.s); this.lukisLangit();
+    this.lampuTitik(BG.x, BG.y + 2.5, BG.z, '#ffd99a', 11, 9); this.petakKenderaan(); this.tumbuhan = tanamSemua(this.s); this.lukisLangit();
   }
   // ---- alat binaan (semua perabot statik digabung jadi satu mesh supaya laju)
   tambah(geo, warna, x, y, z, ry = 0, rx = 0, rz = 0, ke = this.g) {

@@ -6,6 +6,7 @@ import { SIKAP } from './solat.js';
 import { pandu, topi } from './kenderaan.js';
 import { NOD, cariNod, pintuDunia, jalanMasjid } from './laluan.js';
 import { MOTOR } from './bengkel.js';
+import { pintuKend, muatKend } from './kend.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), Y1 = V(0, 1, 0), KIRI = [['left', 1], ['right', -1]], r = (a, b) => a + Math.random() * (b - a);
 const XT = -176.75, XG = -176.5, t = (x, z, l = 0) => ({ x, z, y: 0, l, esk: 0 });
 const luarPintu = (q, k, m) => { const w = V(m * k.pintu.x, 0, k.pintu.z).applyAxisAngle(Y1, q.ny); return { x: q.x + w.x, z: q.z + w.z, y: 0, l: 0 }; };
@@ -13,10 +14,20 @@ const luarPintu = (q, k, m) => { const w = V(m * k.pintu.x, 0, k.pintu.z).applyA
 const kerusi = (k, i, o = V()) => o.set(...k.terbuka.kerusi[i]).applyAxisAngle(Y1, k.rotation.y).add(k.position), _k = V();
 export function dudukKereta(a, k, i) {
   const b = a.badan, S = k.terbuka; b.akar.visible = k.visible; kerusi(k, i, _k); a.pos.set(_k.x, 0, _k.z); b.akar.rotation.y = k.rotation.y; b.akar.updateMatrixWorld();
-  if (!i) for (const [s, m] of KIRI) b.capai(s, V(S.stereng[0] + m * .15, S.stereng[1] + .02, S.stereng[2]).applyAxisAngle(Y1, k.rotation.y).add(k.position), b.arah(-m * .3, .5, .8), b.arah(-m * .5, -.6, .5), b.arah(m * .7, -1, -.1));
+  if (!i) for (const [s, m] of KIRI) b.capai(s, V(S.stereng[0] + m * .17, S.stereng[1] + .02, S.stereng[2]).applyAxisAngle(Y1, k.rotation.y).add(k.position), b.arah(-m * .3, .5, .8), b.arah(-m * .5, -.6, .5), b.arah(m * .7, -1, -.1));
   else for (const [s, m] of KIRI) b.capai(s, b.titik(m * .1, S.kerusi[1][1] / b.skala + .1, .34), b.arah(-m * .6, -.1, .8), b.arah(0, -1, -.1), b.arah(m, -.4, -.4));
 }
 export function* naikTerbuka(a, k, i) { const b = a.badan, x = a.pos.x, z = a.pos.z; b.main('dengar', { pudar: .3 }); yield* a.pusing(k.rotation.y); b.sikap(SIKAP.kereta(b, k.terbuka.kerusi[i][1]), .9); yield* a.tunggu(1, (d, q) => { const u = T.MathUtils.smoothstep(q, 0, .95); dudukKereta(a, k, i); a.pos.set(x + (_k.x - x) * u, Math.sin(u * Math.PI) * .1, z + (_k.z - z) * u); }); }
+// kereta berbumbung: buka pintu, duduk di kerusi, tutup pintu. i: 0 pemandu (kanan), 1 penumpang (kiri)
+const ts = (q, a) => T.MathUtils.smoothstep(q, 0, a), tempat = (k, i, o = V()) => { const [x, y, z] = k.sebenar.u.kerusi; return o.set(i ? -x : x, y, z).applyAxisAngle(Y1, k.rotation.y).add(k.position); };
+export function* naikKereta(a, k, i) {
+  const b = a.badan, s = i ? 1 : -1; if (k.terbuka) { yield* naikTerbuka(a, k, i); return; } if (!k.sebenar) { b.akar.visible = false; return; } muatKend(k.sebenar.n).catch(() => { });
+  try { yield* a.tunggu(.6, (d, q) => { b.capai(i ? 'right' : 'left', b.titik(i ? -.2 : .2, .95, .42), b.arah(0, .2, 1), b.arah(0, -1, 0)); pintuKend(k, s, Math.min(1, q / .55)); }); b.lepas(); const x = a.pos.x, z = a.pos.z; b.main('dengar', { pudar: .3 }); b.sikap(SIKAP.kereta(b, k.sebenar.u.kerusi[1]), .8); yield* a.tunggu(.95, (d, q) => { const u = ts(q, .9); tempat(k, i, _k); a.pos.set(x + (_k.x - x) * u, 0, z + (_k.z - z) * u); }); yield* a.tunggu(.5, (d, q) => pintuKend(k, s, 1 - Math.min(1, q / .45))); } finally { pintuKend(k, s, 0); b.lepas(); b.akar.visible = false; }
+}
+export function* turunKereta(a, k, i) {
+  const b = a.badan, s = i ? 1 : -1; if (k.terbuka || !k.sebenar) return; const x = a.pos.x, z = a.pos.z, r = k.rotation.y, p = tempat(k, i); b.akar.visible = true; b.akar.rotation.y = r; b.sikap(SIKAP.kereta(b, k.sebenar.u.kerusi[1]), .01); a.pos.x = p.x; a.pos.z = p.z;
+  try { yield* a.tunggu(.5, (d, q) => pintuKend(k, s, Math.min(1, q / .45))); b.gk = 0; b.main('dengar', { pudar: .5 }); yield* a.tunggu(.8, (d, q) => { const u = ts(q, .75); a.pos.x = p.x + (x - p.x) * u; a.pos.z = p.z + (z - p.z) * u; }); yield* a.tunggu(.45, (d, q) => pintuKend(k, s, 1 - Math.min(1, q / .4))); } finally { pintuKend(k, s, 0); b.gk = 0; b.lepas(); a.pos.x = x; a.pos.z = z; }
+}
 export const turunTerbuka = b => { b.gk = 0; b.lepas(); };
 // barisan kenderaan: tunggu sebentar kalau ada kenderaan lain bergerak dekat petak ini
 function* giliran(a, k) { const L = () => a.w.asas.pj.kenderaan || []; let h = 0; while (h < 14 && L().some(o => o !== k && o.laju > .05 && Math.hypot(o.position.x - k.position.x, o.position.z - k.position.z) < 13)) h += yield; }
@@ -43,13 +54,14 @@ export const KEMASJID = {
     try {
       const s = luarPintu(P, k, 1); this.buat = km ? 'Pergi ke motor' : 'Pergi ke kereta'; if (dari === 'masjid') yield* this.kePetakMasjid(s); else if (dari === 'utama') yield* this.jalan(s); else { yield* this.jalan(pintuDunia(dari)); yield* this.jalur([t(pintuDunia(dari).x + .9, 168), t(s.x - .3, 167.3), s]); }
       yield* this.pusing(P.ny); yield* giliran(this, k); this.sfx(km ? 'cekak!' : 'klik!', '#5b6b8f'); yield* this.tunggu(.7, () => b.capai('right', b.titik(-.12, km ? 1.0 : .82, .36), b.arah(0, 0, 1), b.arah(0, -1, 0))); b.lepas();
-      if (km) { helm = topi(this.warna); const hd = b.h.getRawBoneNode('head'); b.akar.updateWorldMatrix(true, true); helm.position.copy(b.kepala(V())).add(V(0, .1, 0)); helm.quaternion.copy(b.akar.quaternion); b.akar.parent.add(helm); helm.updateWorldMatrix(true, true); hd.attach(helm); b.main('dengar', { pudar: .5 }); b.sikap(SIKAP.motor(b), .7); b.genggam.left = b.genggam.right = .85; } else b.akar.visible = false;
+      if (km) { helm = topi(this.warna); const hd = b.h.getRawBoneNode('head'); b.akar.updateWorldMatrix(true, true); helm.position.copy(b.kepala(V())).add(V(0, .1, 0)); helm.quaternion.copy(b.akar.quaternion); b.akar.parent.add(helm); helm.updateWorldMatrix(true, true); hd.attach(helm); b.main('dengar', { pudar: .5 }); b.sikap(SIKAP.motor(b), .7); b.genggam.left = b.genggam.right = .85; } else yield* naikKereta(this, k, 0); b.akar.visible = km;
       naik = 1; this.perjalanan = ke; k.memandu = this; this.dalamKend = k; ikut(); this.sfx(km ? 'brum brum' : 'vrooom', '#ff8a3d'); this.buat = (pergi ? 'Ke masjid naik ' : 'Balik dari masjid naik ') + k.jenis; yield* this.tunggu(1.1, ikut); const J = jalanMasjid(dari, ke, P, T1), lain = () => S.pj.kenderaan;
       yield* pandu(k, J.undur, { undur: true, v: 1.9, a: 1.2, tiap: ikut }); yield* this.tunggu(.4, ikut); yield* pandu(k, J.maju, { v: 8.5, a: 2.2, tiap: ikut, lain }); yield* this.tunggu(.5, ikut);
     } finally {
       helm?.removeFromParent(); const Q = naik ? T1 : P; if (naik) { if (P !== k.rumah) P.guna = null; k.petak = T1; this.w = S.dunia[ke]; const s = luarPintu(T1, k, 1); this.pos.set(s.x, 0, s.z); this.kendDibawa = pergi ? k : null; } else if (pergi) T1.guna = null;
       k.position.set(Q.x, 0, Q.z); k.rotation.y = Q.ny; k.guna = null; k.memandu = null; k.laju = 0; b.akar.visible = true; this.dalamKend = null; this.perjalanan = null; if (km) b.gk = 0; b.lepas(); b.genggam.left = b.genggam.right = .22; this.sibuk = sb;
     }
+    if (!km && naik) { this.sibuk = true; try { yield* turunKereta(this, k, 0); } finally { this.sibuk = sb; } }
     this.sfx('dah sampai!', '#2fa884'); if (pergi) yield* this.dariPetakMasjid(T1); else if (ke !== 'utama') { const q = pintuDunia(ke); yield* this.jalur([t(this.pos.x - .3, 167.3), t(q.x + .9, 168), q]); if (this.bilik?.nama === ke) this.w = this.bilik.w; this.pos.y = this.w.peta.y; } return true;
   },
   // solat terputus di tengah jalan: kenderaan tidak ditinggalkan di masjid
