@@ -24,7 +24,8 @@ Salin folder ini ke satu folder kerja, kemudian `export KERJA=<folder kerja> REP
 4. `uji1.sh <k> <tinggi>`: bakar tekstur, pasang rangka, tangkap gambar `g_<k>.jpg`. `rangka.py` mesti dijalankan semula setiap kali selepas `bakar.py`.
    - Kepala yang keluar berongga (cangkerang nipis, biasa pada muka berkedut): `jaring_penuh.py hb_<k> 320`, kemudian `isi.py hb_<k> 4 [y,z,jejari sanggul]` memejalkannya dan boleh menambah sanggul, kemudian ulang dari `cantum.py`.
    - `padu.sh <k>` menyusun gambar badan, muka dan gerakan; `ujialir.py 1 <k>` menyemak lukisan sejajar dengan bentuk; `pinggang.json` = baris pinggang dalam gambar depan.
-5. `kecil.py <folder manusia> <k…>`: gambar kecil muka. Salin `keluar/<k>.glb` ke `manusia/`.
+   - **Muka baharu tanpa mengubah badan (muka Melayu, kulit licin):** lukis muka depan `hm_<k>.png` dan sisi `hs_<k>.png` di atas helaian `liatsisi.py`, kemudian `siapmuka.py`, `licin.py`, `kulitv.py`, `kerja1.sh <k>`, `padamsisi.py` dan `betulsisi.py` (kening dan telinga sisi), `halusmuka.py`/`halus.py` (lekuk pipi, kain tudung), akhir sekali `uji2.sh <k> <tinggi>`. Semak dekat dengan `foto3.cjs <k> dekat` dan `gabmuka.py <k…>`.
+5. `kecil.py <folder manusia> <k…>`: gambar kecil muka (daripada `f_<k>_dekat.png`). Salin `keluar/<k>.glb` ke `manusia/`.
 6. Bandar: `HANYA=… ATLAS=… python3 alat/bandar/orang.py <krew>` untuk sepuluh jenis lama yang dikekalkan, `gabung.py <krew> <keluar>`, kemudian `node alat/bandar/padat.mjs <keluar>/orang.json <keluar> <keluar>/orang.bin 7000,1300,240`.
 
 `pejal.json`: baju labuh yang mesti padat keliling, `[baris kelim, baris atas, labuh tudung di belakang]` dalam piksel gambar depan. Tanpanya kelim nipis jadi berlubang.

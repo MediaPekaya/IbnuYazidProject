@@ -43,4 +43,6 @@ D=basis(P0)@U; nv=m.vertices.copy(); nv[:,:2]=toV(P0+D);
 r=np.linspace(0,h,60); sx=[]
 for a in r: s=np.abs(P0[:,1]-a)<8; sx.append(np.ptp((P0+D)[s,0])/max(np.ptp(P0[s,0]),1) if s.sum()>50 else 1)
 sx=nd.gaussian_filter1d(np.clip(sx,.8,1.1),3); zc=np.median(nv[:,2]); nv[:,2]=zc+(nv[:,2]-zc)*(1-(1-np.interp(P0[:,1],r,sx))*.7); print('skala x',np.round([sx.min(),sx.max()],2))
+if fb is not None and k!='l1_': # hidung Melayu: batang rendah dan hujung tidak terlalu ke depan
+    hd=toV(fb[[4]])[0]; bt=toV(fb[[168]])[0]; dpn=nv[:,2]>np.percentile(nv[nv[:,1]>I['ymu']-.02,2],70); u=np.clip((nv[:,1]-hd[1])/(bt[1]-hd[1]),0,1); jr=np.hypot((nv[:,0]-hd[0]-(bt[0]-hd[0])*u)/.026,np.where(nv[:,1]<hd[1],(nv[:,1]-hd[1])/.02,np.where(nv[:,1]>bt[1],(nv[:,1]-bt[1])/.03,0))); nv[:,2]-=np.exp(-jr**2)*(.0125 if k[0]=='w' else .009)*(1-.45*u)*dpn; print('hidung',round(float(hd[1]),3))
 np.save(f'c_{k}.asal.npy',m.vertices.astype(np.float32)); m2=trimesh.Trimesh(nv,m.faces,process=False); m2.export(f'c_{k}.ply')

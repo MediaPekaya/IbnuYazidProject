@@ -1,0 +1,1 @@
+cd "${KERJA:?folder kerja}"; k=$1; python3 cantum.py $k > jc_$k.log 2>&1; python3 hadap.py $k; python3 lentur.py $k 2>/dev/null | grep "muka\|IoU\|skala"; python3 liatsisi.py $k > /dev/null; echo $k siap

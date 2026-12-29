@@ -1,0 +1,12 @@
+"""licinkan kulit muka pada h_k.png (kedut dan bayang dilembutkan; mata, kening, bibir dan lubang hidung kekal). python3 licin.py k kuasa"""
+import sys,numpy as np,mediapipe as mp; from PIL import Image,ImageDraw; from scipy import ndimage as nd; from skimage.color import rgb2lab,lab2rgb
+from mediapipe.tasks import python as mpt; from mediapipe.tasks.python import vision as v; import json
+k,g=sys.argv[1],float(sys.argv[2]); im=Image.open(f'hm_{k}.png').convert('RGB'); a=np.asarray(im); L_=v.FaceLandmarker.create_from_options(v.FaceLandmarkerOptions(base_options=mpt.BaseOptions(model_asset_path='wt/mp/face.task'))); P=np.array([[p.x*768,p.y*768] for p in L_.detect(mp.Image(image_format=mp.ImageFormat.SRGB,data=a.copy())).face_landmarks[0]])
+F=v.FaceLandmarksConnections if hasattr(v,'FaceLandmarksConnections') else None
+from scipy.spatial import ConvexHull
+def isi(I,b): m=Image.new('L',(768,768)); q=P[I]; q=q[ConvexHull(q).vertices]; ImageDraw.Draw(m).polygon([tuple(x) for x in q],fill=255); return nd.binary_dilation(np.asarray(m)>0,iterations=b)
+mata=[33,133,160,158,144,153,159,145,157,173,246,161,163,7]; mat2=[263,362,387,385,380,373,386,374,384,398,466,388,390,249]; kn=[70,63,105,66,107,55,65,52,53,46]; kn2=[300,293,334,296,336,285,295,282,283,276]; bb=[61,291,0,17,37,267,84,314,40,270,91,321,146,375,185,409]; hd=[1,2,98,327,4,5,48,278,64,294]
+S=isi(list(range(468)),-0 or 1); kec=isi(mata,5)|isi(mat2,5)|isi(kn,6)|isi(kn2,6)|isi(bb,6)|isi(hd,3); LA=rgb2lab(a/255.); kul=nd.binary_fill_holes(nd.binary_opening((LA[...,0]>26)&(np.hypot(LA[...,1],LA[...,2])>13))); M=S&~kec&kul
+def blur(X,M,s): w=nd.gaussian_filter(M.astype(float),s); return np.stack([nd.gaussian_filter(X[...,i]*M,s)/np.maximum(w,1e-3) for i in range(3)],-1)
+Mk=S&kul&~kec; b=blur(LA,Mk,15.); hal=LA-blur(LA,Mk,2.2); w=nd.gaussian_filter(nd.binary_erosion(M,iterations=2).astype(float),3)[...,None]*g; out=LA*(1-w)+(b+hal*.6)*w; o=(lab2rgb(out).clip(0,1)*255).astype(np.uint8); Image.fromarray(o).save(f'h_{k}.png')
+q=json.load(open(f'h_{k}.json')); G=np.asarray(Image.open(f'g_{k}.png').convert('RGB')).copy(); h_=(q[2]-q[0],q[3]-q[1]); sm=np.asarray(Image.fromarray(o).resize(h_,Image.LANCZOS)); wm=np.asarray(Image.fromarray((np.clip(w[...,0]/max(g,.01),0,1)*255).astype(np.uint8)).resize(h_))[...,None]/255.; c=G[q[1]:q[3],q[0]:q[2]]; c[:]=(c*(1-wm)+sm*wm).astype(np.uint8); Image.fromarray(G).save(f'g_{k}.png'); Image.fromarray(c).resize((768,768),Image.LANCZOS).save(f'h_{k}_r.png')

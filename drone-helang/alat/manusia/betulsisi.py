@@ -1,0 +1,15 @@
+"""betulkan lukisan sisi sebelum dibakar: w2 telinga dan garis rambut digerakkan ke tempatnya pada bentuk; w3 telinga dan kulit di luar muka ditutup kain tudung"""
+import sys,os,shutil,numpy as np; from PIL import Image,ImageDraw; from scipy import ndimage as nd; from scipy.interpolate import RBFInterpolator; from skimage.color import rgb2lab,lab2rgb
+k=sys.argv[1]
+if not os.path.exists(f'hs1_{k}.png'): shutil.copy(f'hs0_{k}.png' if os.path.exists(f'hs0_{k}.png') else f'hs_{k}.png',f'hs1_{k}.png')
+a=np.asarray(Image.open(f'hs1_{k}.png').convert('RGB')).astype(float)
+if k=='l4': # telinga dan garis rambut ikut bentuk kepala
+    A=np.array([(430,392),(490,480),(390,605),(370,490),(405,505),(330,150),(265,285),(318,370),(320,445),(510,612),(570,622),(680,330),(180,150),(250,50),(440,120),(120,260),(45,510),(95,690),(560,690),(210,522),(150,340),(640,540),(600,120)],float)*.6+[160,40]; B=np.array([(395,425),(448,490),(365,606),(343,500),(380,535),(315,128),(250,265),(268,365),(325,438),(520,612),(598,615),(672,320),(190,132),(255,54),(480,118),(105,260),(67,520),(108,690),(572,655),(212,522),(150,340),(640,530),(600,118)],float)*.6+[160,40]
+if k in ('w2','l4'):
+    if k=='w2': o=np.array([160,40]); A=np.array([(198,265),(250,265),(228,225),(205,328),(240,315),(222,280),(85,110),(130,165),(170,248),(268,380),(300,440),(40,280),(52,425),(60,200),(120,330),(330,120),(400,350),(110,560),(420,560),(110,40),(230,38),(380,130)],float)+o
+    if k=='w2': B=np.array([(172,290),(230,285),(212,263),(180,342),(222,332),(198,302),(84,120),(114,190),(152,262),(226,390),(238,445),(40,280),(52,425),(60,200),(108,335),(330,120),(400,350),(110,560),(420,560),(110,40),(230,38),(380,130)],float)+o
+    e=np.array([(x,y) for x in (0,384,767) for y in (0,384,767) if (x,y)!=(384,384)],float); y,x=np.mgrid[0:768:8,0:768:8]; f=RBFInterpolator(np.r_[B,e],np.r_[A,e]-np.r_[B,e],kernel='thin_plate_spline',smoothing=4)(np.c_[x.ravel(),y.ravel()]).reshape(96,96,2); f=np.stack([nd.zoom(f[...,i],8,order=1) for i in (0,1)],-1); y,x=np.mgrid[0:768,0:768]; a=np.stack([nd.map_coordinates(a[...,i],[y+f[...,1],x+f[...,0]],order=1,mode='nearest') for i in range(3)],-1)
+if k=='w3':
+    L=rgb2lab(a/255.); C=np.hypot(L[...,1],L[...,2]); m=Image.new('L',(768,768)); ImageDraw.Draw(m).polygon([(q[0]*1.28,q[1]*1.28) for q in [(150,95),(183,105),(222,160),(248,200),(265,258),(263,300),(245,362),(200,375),(150,360)]],fill=255); muka=np.asarray(m)>0; lt=nd.binary_dilation(~muka&(C>9),iterations=7)&~muka; tel=np.zeros_like(lt); tel[245:380,350:440]=1; lt|=tel; bg=(np.abs(L-L[5,5]).max(-1)<9)&False; S=~muka&~lt&~nd.binary_dilation(muka,iterations=3); S[:, :int(1.28*175)]=0
+    s=16.; w=nd.gaussian_filter(S.astype(float),s); w2=nd.gaussian_filter(S.astype(float),60.); f=np.stack([(nd.gaussian_filter(L[...,i]*S,s)+.02*nd.gaussian_filter(L[...,i]*S,60.))/np.maximum(w+.02*w2,1e-6) for i in range(3)],-1); al=nd.gaussian_filter(lt.astype(float),2.5)[...,None]*(~muka)[...,None]; a=lab2rgb(L*(1-al)+f*al).clip(0,1)*255
+Image.fromarray(a.clip(0,255).astype(np.uint8)).save(f'hs_{k}.png'); shutil.copy(f'hs_{k}.png',f'hs0_{k}.png')

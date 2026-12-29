@@ -2,8 +2,9 @@
 import sys,json,numpy as np,trimesh,fast_simplification
 from PIL import Image; from scipy import ndimage as nd; from scipy.spatial import cKDTree as KD; from skimage import measure
 k=sys.argv[1]; H=float(sys.argv[2]) if len(sys.argv)>2 else .0026
+HL={'w4':1.5,'l4':1.9,'w1':1.5,'w2':1.5,'w3':1.6}.get(k,1.2) # kelicinan kulit muka
 def vol(n):
-    d=np.load(n+'.vol.npz'); F=d['F'].astype(np.float32); h=float(d['h']); G=nd.gaussian_filter(np.clip(F,-12,12) if n[0]=='h' else np.clip(F,-5,5),.9 if n[0]=='h' else 1.); g=np.sqrt(sum(x*x for x in np.gradient(G,h))); return np.clip(G/np.maximum(g,np.percentile(g[np.abs(F)<3],10)),-.05,.05),d['o'],h
+    d=np.load(n+'.vol.npz'); F=d['F'].astype(np.float32); h=float(d['h']); F=nd.median_filter(F,5) if n[0]=='h' else F; G=nd.gaussian_filter(np.clip(F,-12,12) if n[0]=='h' else np.clip(F,-5,5),HL if n[0]=='h' else 1.); g=np.sqrt(sum(x*x for x in np.gradient(G,h))); return np.clip(G/np.maximum(g,np.percentile(g[np.abs(F)<3],10)),-.05,.05),d['o'],h
 def bb(f):
     a=np.array(Image.open(f).getchannel('A'))>127; y,x=np.where(a); return x.min(),y.min(),x.max()+1,y.max()+1
 b=trimesh.load(f'b_{k}.ply',process=False); c=trimesh.load(f'hb_{k}.ply',process=False); q=json.load(open(f'h_{k}.json')); import os; cb=np.array(json.load(open(f'hb_{k}.had.json'))) if os.path.exists(f'hb_{k}.had.json') else c.bounds; J=np.array(json.load(open(f'g_{k}_j.json')))
