@@ -15,9 +15,9 @@ const G = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M
 export const gambarAkaun = a => a.foto ? `<img src="${selamat(a.foto)}" alt="" referrerpolicy="no-referrer">` : `<b>${selamat((a.nama || a.emel || '?').trim()[0].toUpperCase())}</b>`;
 
 // simpan siapa yang masuk; jika bukan pemegang data yang sedang dibuka, buka semula dengan data akaun itu
-function masukkan(u) { const lama = pemilik || u.uid; if (!pemilik) tulis('hlx_pemilik', u.uid); akaun = { uid: u.uid, nama: u.displayName || u.email.split('@')[0], emel: u.email, foto: u.photoURL || '' }; tulis('hlx_akaun', akaun); if ((lama === u.uid ? 'hlx_' : `hlx_${u.uid}_`) !== AWALAN) { location.reload(); return; } tutup(); dispatchEvent(new Event('helang-akaun')); }
+function masukkan(u) { const lama = pemilik || u.uid; if (!pemilik) tulis('hlx_pemilik', u.uid); akaun = { uid: u.uid, nama: u.displayName || u.email.split('@')[0], emel: u.email, foto: u.photoURL || '' }; tulis('hlx_akaun', akaun); if ((lama === u.uid ? 'hlx_' : `hlx_${u.uid}_`) !== AWALAN) { window.JAGA.muat(); return; } tutup(); dispatchEvent(new Event('helang-akaun')); }
 let E; function tutup() { document.body.classList.remove('masuk'); if (E) { const e = E; E = null; e.classList.add('x'); setTimeout(() => e.remove(), 500); } }
-export async function keluar() { try { await (await awan()).keluar(); } catch { /* luar talian: tetap keluar pada peranti ini */ } tulis('hlx_akaun', null); location.reload(); }
+export async function keluar() { try { await (await awan()).keluar(); } catch { /* luar talian: tetap keluar pada peranti ini */ } tulis('hlx_akaun', null); window.JAGA.muat(); }
 
 function buka() {
   if (E) return; document.body.classList.add('masuk'); E = document.createElement('section'); E.id = 'masuk'; E.setAttribute('role', 'dialog'); E.setAttribute('aria-label', 'Masuk'); document.body.append(E);

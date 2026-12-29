@@ -10,5 +10,7 @@
   // tanda "sedang hidup" hanya semasa di skrin: ditutup atau ditukar ke aplikasi lain secara biasa tidak dikira
   const tanda = h => { if (!awas || !sentuh) return; s.hidup = h ? 1 : 0; simpan(); }; tanda(!document.hidden);
   document.addEventListener('visibilitychange', () => tanda(!document.hidden)); addEventListener('pagehide', () => tanda(false)); addEventListener('pageshow', e => { if (e.persisted) tanda(true); });
-  J.naik = () => { s.a = had(Math.max(s.a | 0, J.aras) + 1); s.hidup = 0; simpan(); }; J.semula = () => { s.a = 0; simpan(); };
+  J.naik = () => { s.a = had(Math.max(s.a | 0, J.aras) + 1); s.hidup = 0; simpan(); }; // muat semula: pulangkan memori grafik dahulu, jika tidak laman lama dan baharu memegangnya serentak dan telefon boleh menutup aplikasi
+  J.muat = (t = 0) => setTimeout(() => { J.pergi = true; dispatchEvent(new Event('hlx-lepas')); setTimeout(() => location.reload(), 150); }, t);
+  J.semula = () => { s.a = 0; simpan(); };
 })();
