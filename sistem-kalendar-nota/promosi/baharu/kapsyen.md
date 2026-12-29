@@ -30,17 +30,40 @@ Anda dari negeri mana? Kongsikan di ruangan komen.
 #CalendarNote #GeniusDigital #KalendarMalaysia #TarikhHijrah #WaktuSolat
 ```
 
-## Threads
+## Threads (pilih satu)
 
 ```
-Hujung minggu di Kelantan: Jumaat dan Sabtu.
-Hujung minggu di Selangor: Sabtu dan Ahad.
+Nota dalam satu aplikasi. Kalendar dalam aplikasi lain. Waktu solat pula aplikasi lain lagi.
 
-Sebab itu Calendar Note ikut negeri anda. Cuti umum, cuti sekolah, tarikh Hijrah dan waktu solat, semuanya dalam satu kalendar.
+Kami satukan semuanya dalam Calendar Note.
 
-Versi baharu ini boleh tulis nota terus dengan pen. Ada 10 jenis berus dan pembaris.
+Kalendarnya ikut negeri anda, lengkap dengan tarikh Hijrah. Notanya pula kini boleh ditulis dengan pen, macam menulis di buku.
 
-Anda jenis taip nota atau tulis tangan?
+Berapa aplikasi yang anda guna sekarang untuk urus hari anda?
+
+https://geniusdigital.space/products/calendar-note
+```
+
+```
+Masih tulis nota atas kertas sebab tak selesa menaip?
+
+Versi baharu Calendar Note ada mod pen. Tulis terus di skrin dengan pen atau jari, pilih daripada 10 jenis berus, kemudian simpan sebagai PDF.
+
+Kalendar, tarikh Hijrah dan waktu solat pun ada di situ.
+
+https://geniusdigital.space/products/calendar-note
+```
+
+```
+Satu aplikasi untuk:
+
+cuti ikut negeri,
+tarikh Hijrah,
+waktu solat,
+peringatan,
+dan nota tulisan tangan.
+
+Namanya Calendar Note. Versi baharu kini tersedia.
 
 https://geniusdigital.space/products/calendar-note
 ```
