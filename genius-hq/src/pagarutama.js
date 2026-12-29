@@ -7,7 +7,7 @@ import { tumbuh } from './pokok.js';
 import { lorek } from './geo2d.js';
 import { PU, GP, JA, SEMPADAN_JA } from './pelantepi.js';
 import { binaKejiranan, PINTU } from './rumahjiran.js';
-import { MODEL, WARNA, bahanMY, leburMY } from './keretamy.js';
+import { parkirRamai } from './kumpulankereta.js';
 import { LaluLintas } from './trafik.js';
 import { SIMPANG_JA } from './pelankota.js';
 export { LaluLintas };
@@ -41,7 +41,7 @@ export function tapakLuar(H, bahan) {
   const R = [], o = JA + 3.5 + 2.6, jr = 21.3; const baris = (x, z, dx, dz, L, ry, sisi) => { const n = Math.floor(L / jr); for (let i = 0; i < n; i++) R.push([[0, 1, 2, 3, 4][(i * 2 + sisi * 3 + (i >> 2)) % 5], x + dx * (i + .5) * L / n, z + dz * (i + .5) * L / n, ry, sisi * 4 + Math.floor(i / 5)]); };
   const W = PU.x2 - PU.x1 + 2 * o, D = PU.z2 - PU.z1 + 2 * o - 14; baris(PU.x1 - o, PU.z1 - o, 1, 0, W, 0, 0); baris(PU.x2 + o, PU.z1 - o + 7, 0, 1, D, -PI / 2, 1); baris(PU.x1 - o, PU.z2 + o, 1, 0, W, PI, 2); baris(PU.x1 - o, PU.z1 - o + 7, 0, 1, D, PI / 2, 3);
   for (let i = R.length - 1; i >= 0; i--) if (cabang(R[i][1], R[i][2], 15.5)) R.splice(i, 1); const kj = binaKejiranan(g, R, ML, TN); for (const b of kj.bahan) { b.asal = '#ffffff'; bahan.push(b); }
-  { const mP = bahanMY(); mP.asal = '#ffffff'; bahan.push(mP); const S = new Map(); kj.parkir.forEach(([x, z, r], i) => { const k = Math.round(r * 2) + '|' + (Math.abs(Math.sin(r)) > .5 ? z > 90 : x > -30); (S.get(k) || S.set(k, []).get(k)).push([MODEL[(i * 3 + 2) % MODEL.length], x, z, r, WARNA[(i * 5) % WARNA.length]]); }); for (const L of S.values()) { const M = new T.Mesh(leburMY(L), mP); g.add(M); } }
+  kj.parkir.forEach(([x, z, r], i) => parkirRamai(x, 0, z, r, i * 3 + 2));
   // pokok di belakang rumah
   keliling(o + 24.5, 9, (x, z, i) => { if (cabang(x, z, 9)) return; for (let k = 0; k < 2; k++) tumbuh(['pokok', 'tua', 'pokok', 'pokok', 'sakura'][(i + k) % 5], x + (rn(i + k * 50) - .5) * 5, TN, z + (rn(i + 90 + k * 50) - .5) * 5, 1.2 + rn(i + 9 + k) * .8); });
   // taman tasik di barat daya: tamantasik.js. Belakang auditorium: deretan pokok yang tersusun

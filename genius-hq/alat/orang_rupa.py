@@ -141,12 +141,13 @@ def dalaman(v, tunik, seluar, muka, pakai): # tanpa tudung (bilik tidur sahaja):
 def rambutP(v, muka, pakai='rambut', leher='#8fa3b8'): T = mukaBaru(kecil(tex(FP, 'head'), SK), kecil(tex(muka, 'head'), SK)); kepala(v, FP, tutupDada(T, Potong(FP, bahan='head'), leher, 1.42), pakai, 'KepalaRambut')
 def abaya(nama, tajuk, tudung, dress, belah=None, nq=None, dalam='#8fa3b8', nqb=1.2, kaki='#23222a'):
     v = VRM(tajuk, F10); p, _ = labuh(v, tudung, dress, 'tudung', 'Luar', belah, kaki); kepala(v, F10, None, 'tudung telekung', 'KepalaTutup'); telekung(v); dalaman(v, dalam, dalam, F10, 'rambut'); rambutP(v, F10, leher=dalam); nq and niqab(v, F10, nq[0], nq[1], nqb); siap(v, nama, p)
-def tunik(nama, tajuk, tudung, baju, seluar=None, muka=F06): # baju kurung dan tudung bawal (F06)
+def tunik(nama, tajuk, tudung, baju, seluar=None, muka=F06, tdg=None): # baju kurung dan tudung bawal (F06)
     n = F06; v = VRM(tajuk, n); p = Potong(n, bahan='body'); S = SB; T = kecil(tex(n, 'body'), S); Q = raster(p, S); m = ~tapis(T) & (lum(T) > .1); T = cat(T, m, baju, had=(.45, 1.4)); N = kecil(normal(n, 'body'), SN); k = kasut(p); v.nodus('Badan', [(p.ambil(~k), v.bahan('Baju', T, n=N, dua=True))], 'tudung'); v.nodus('KasutBadan', [(p.ambil(k), v.bahan('Kasut', T, kasar=.6))], 'tudung', {'kasut': 1, 'stokin': [.7, .68, .66]})
     H = kecil(tex(n, 'head'), SK); q = Potong(n, bahan='head'); u = q.uvc; C = kulit(q.warna(tex(n, 'head'))); isl = komponen(q, True); kn = np.zeros(len(isl), bool)
     for i in np.unique(isl):
         w = isl == i; cc = q.warna(tex(n, 'head'))[w].mean(0)
         if cc.min() > .5 and cc.max() - cc.min() < .1: kn |= w
+    if tdg is not None: kn = tdg
     mK = topengUV(q, kn, SK); H2 = cat(H, mK, tudung, .9, had=(.5, 1.12)); v.nodus('KepalaTutup', [(q.ambil(~kn), v.bahan('Muka', H, kasar=.52))], 'tudung telekung', muka=True); A = tex(n, 'opacity'); mm = Potong(n, bahan='opacity'); bulu = mm.c[:, 2] > 1.5; Ab = np.asarray(Image.fromarray((A * 255).astype(np.uint8)).resize((1024, 256), Image.LANCZOS)).astype(np.float32) / 255; Ar = Ab.copy(); Ar[..., :3] = np.clip(hx(tudung) * (lum(Ab) / .8)[..., None], 0, 1)
     v.nodus('Tudung', [(q.ambil(kn), v.bahan('Tudung', H2, kasar=.9, dua=True)), (mm.ambil(~bulu), v.bahan('Tudung', Ar, kasar=.9, alfa=.4, dua=True))], 'tudung'); v.nodus('Bulu', [(mm.ambil(bulu), v.bahan('Rambut', Ab, alfa=.42, dua=True))], 'tudung telekung', muka=True); telekung(v); dalaman(v, baju, baju, n, 'rambut'); rambutP(v, n, leher=baju); siap(v, nama, p)
 def sopan(nama, n, tajuk, c, z=1.44, lebih=()): # leher baju ditutup
@@ -183,4 +184,22 @@ R['muslimah-salju'] = lambda: abaya('muslimah-salju', 'Salju', '#f3f1ee', '#e9e6
 R['muslimah-puteri'] = lambda: abaya('muslimah-puteri', 'Puteri', '#d68d9c', '#f1e4e0', dalam='#e6c3c8')
 R['muslimah-biru'] = lambda: abaya('muslimah-biru', 'Biru', '#5f8bbd', '#dfe6f0', nq=('#5f8bbd', 1), dalam='#a9c0dc', nqb=1.42)
 R['muslimah-raya'] = lambda: tunik('muslimah-raya', 'Raya', '#dfa58f', '#b5735f')
+# lapan orang ikut prompt user (alat/wajah.py)
+def lembaran(f, a, b): return (baca(f, (0, 0, a, 720), 2), baca(f, (a, 0, b, 720), 2)), baca(f, (640, 0, 1280, 720), 2) # depan, belakang, potret
+def _awamL(): g, m = lembaran('awam-l.webp', 360, 690); awam('awam-l', 'Lelaki polo', 'Male_Adult_09', 'Male_Adult_10', m, g, kasutW='#d8d5ce', kn=.45, lengan_=True)
+def _hudL(): g, m = lembaran('hud-l.webp', 348, 625); awam('hud-l', 'Lelaki hoodie', 'Male_Adult_17', 'Business_Male_01', m, g, kn=.45)
+def _guardL(): g, m = lembaran('guard-l.webp', 350, 640); awam('guard-l', 'Pengawal keselamatan', 'Police_Male_01', 'Business_Male_02', m, g, kn=.5)
+def tutupW(c, z=1.44): return dict(tutup=lambda T, p: tutupDada(T, p, c, z), ubah=lambda T, p, Q, kt: tutupDada(T, p, c, z)) # leher baju wanita ditutup
+def _pakcik(): awam('pakcik', 'Pak cik', 'Male_Adult_08', 'Business_Male_06', baca('pakcik.webp', None, 2), kasutW='#2b211a', uban=.12, lengan_=True)
+def _awamP(): awam('awam-p', 'Wanita blaus', 'Female_Adult_01', 'Business_Female_04', baca('awam-p.webp', None, 2), kasutW='#e4e1da', **tutupW('#f3efe9'))
+def jaketG(T, p, Q, kt): # jaket kulit berkilat jadi jaket kanvas kelabu
+    z = np.nan_to_num(Q[..., 2]); x = np.abs(np.nan_to_num(Q[..., 0])); T = tutupDada(T, p, '#d9d8d4', 1.44); l = lum(T); m = ((z > 1.02) | (x > .22) & (z > .8)) & ~kt & ~((np.nan_to_num(Q[..., 1]) < 0) & (x < .075) & (z > 1.31) & (l > .5)); f = .74 + np.clip((l - nd.gaussian_filter(l, 2.5)) * 1.6, -.22, .12); return campur(T, hx('#74767a') * f[..., None] * 1.25, halus(m, 2))
+def _gayaP(): awam('gaya-p', 'Wanita jaket', 'Female_Adult_04', 'Female_Adult_05', baca('gaya-p.webp', None, 2), tutup=tutupW('#d9d8d4')['tutup'], ubah=jaketG, leher='#d9d8d4')
+def _makcik(): awam('makcik', 'Mak cik', 'Female_Adult_09', 'Female_Adult_09', baca('makcik.webp', None, 2), rambut='#3b3835', kelabu=1, **tutupW('#efe9df'))
+def _hijabP(): # muka potret pada kepala bertudung F06
+    n = F06; V, H, TK, kulitB = wajah(n, baca('hijab-p.webp', None, 3)); d = D(n); T = kecil(tex(n, 'head'), len(TK))[..., :3]; q = Potong(n, bahan='head'); isl = komponen(q, True); kn = np.zeros(len(isl), bool)
+    for i in np.unique(isl): w = isl == i; c = q.warna(tex(n, 'head'))[w].mean(0); kn |= w & (c.min() > .5 and c.max() - c.min() < .1)
+    m = topengUV(q, kn, len(TK)); T = np.where(m[..., None], T, TK); asal = d['P'], d['H'], _t.get((n, 'head')); d['P'], d['H'] = V, H; _t[n, 'head'] = np.dstack([T, np.ones(T.shape[:2])]).astype(np.float32); tunik('hijab-p', 'Wanita berhijab', '#8d9ab5', '#a9bbd0', tdg=kn); d['P'], d['H'] = asal[:2]
+R.update({'awam-l': _awamL, 'hud-l': _hudL, 'guard-l': _guardL, 'pakcik': _pakcik, 'awam-p': _awamP, 'gaya-p': _gayaP, 'makcik': _makcik, 'hijab-p': _hijabP}); BARU = set(R) & {'awam-l', 'hud-l', 'guard-l', 'pakcik', 'awam-p', 'gaya-p', 'hijab-p', 'makcik'}
+if not PILIH or BARU & set(PILIH): exec(open(__file__.replace('orang.py', 'wajah.py')).read())
 for k in (PILIH or R): R[k]()
