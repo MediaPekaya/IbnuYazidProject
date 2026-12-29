@@ -2,7 +2,6 @@
 import * as T from 'three';
 import { toon, batu } from './gaya.js';
 import { tumbuh } from './pokok.js';
-import { binaKend } from './bengkel.js';
 import { LP, lapisTetap, bergerak } from './nyata.js';
 import { lorek, bujur, dalam } from './geo2d.js';
 export { lorek, bujur };
@@ -44,12 +43,7 @@ export function alatTapak(H, cx, cz, pusing = 0) { // pusing = 1: hadapan tapak 
 const TT = new Map(); let ok; const okuTx = () => ok ??= batu({ transparent: true, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8, map: kv(256, 256, (c) => lukisOKU(c, 128, 128, 1)) });
 export const lukisOKU = (c, x, y, s, w = '#fff') => { c.save(); c.translate(x, y); c.scale(s, s); c.strokeStyle = c.fillStyle = w; c.lineWidth = 15; c.lineCap = c.lineJoin = 'round'; c.beginPath(); c.arc(-18, -92, 15, 0, 7); c.fill(); c.beginPath(); c.moveTo(-16, -62); c.lineTo(-10, 6); c.lineTo(44, 6); c.lineTo(66, 66); c.lineTo(86, 58); c.moveTo(-14, -30); c.lineTo(34, -30); c.stroke(); c.lineWidth = 13; c.beginPath(); c.arc(-14, 38, 54, -2.0, 1.25, true); c.stroke(); c.restore(); };
 
-// ---- kereta mewah yang diparkir: bentuk sebenar dipermudah, dilukis berkumpulan ikut model dan warna
-const Pk = new Map(), KM = [['velfire', '#f4f4f2'], ['lambo', '#f2b21b'], ['velfire', '#17161f'], ['gtr', '#f4f5f8'], ['mclaren', '#ff7a1a'], ['velfire', '#c9ccd4'], ['alfa', '#c3122f'], ['lambo', '#f3f4f6'], ['gtr', '#1f4fa8'], ['lambo', '#7ac52a'], ['velfire', '#5a1f2c'], ['mclaren', '#f4f4fa']]; let kr = 0;
-export const parkir = (x, z, ry, k = kr++) => { const q = KM[k % KM.length], n = q.join(); (Pk.get(n) || Pk.set(n, { q, L: [] }).get(n)).L.push([x, z, ry]); };
-function mudah(m, w, sel = .06) { const k = binaKend(m, w), P = [], N = [], C = [], v = new T.Vector3(), n = new T.Vector3(), nm = new T.Matrix3(), S = new Map(), T3 = []; k.position.set(0, 0, 0); k.rotation.set(0, 0, 0); k.updateMatrixWorld(true); k.traverse(o => { if (!o.isMesh || !o.geometry.attributes.color) return; const G = o.geometry, p = G.attributes.position, q = G.attributes.normal, c = G.attributes.color, I = G.index; nm.getNormalMatrix(o.matrixWorld); const jm = I ? I.count : p.count; for (let i = 0; i < jm; i++) { const j = I ? I.getX(i) : i; v.fromBufferAttribute(p, j).applyMatrix4(o.matrixWorld); n.fromBufferAttribute(q, j).applyMatrix3(nm).normalize(); const key = Math.round(v.x / sel) + 2048 + (Math.round(v.y / sel) + 2048) * 4096 + (Math.round(v.z / sel) + 2048) * 16777216; let s = S.get(key); if (!s) S.set(key, s = [0, 0, 0, 0]); s[0] += v.x; s[1] += v.y; s[2] += v.z; s[3]++; T3.push(s, n.x, n.y, n.z, c.getX(j), c.getY(j), c.getZ(j)); } });
-  for (let i = 0; i < T3.length; i += 21) { const a = T3[i], b = T3[i + 7], c = T3[i + 14]; if (a === b || b === c || a === c) continue; for (const o of [0, 7, 14]) { const s = T3[i + o]; P.push(s[0] / s[3], s[1] / s[3], s[2] / s[3]); N.push(T3[i + o + 1], T3[i + o + 2], T3[i + o + 3]); C.push(T3[i + o + 4], T3[i + o + 5], T3[i + o + 6]); } } const G = new T.BufferGeometry(); G.setAttribute('position', new T.Float32BufferAttribute(P, 3)); G.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); G.setAttribute('color', new T.Float32BufferAttribute(C, 3)); return G; }
-export function siapParkir(sc) { const M = bergerak(toon({ vertexColors: true, roughness: .16, metalness: .3 })), Q = new T.Quaternion(), Y = new T.Vector3(0, 1, 0), m = new T.Matrix4(); for (const { q, L } of Pk.values()) { const im = new T.InstancedMesh(mudah(...q), M, L.length); L.forEach(([x, z, r], i) => { Q.setFromAxisAngle(Y, r); im.setMatrixAt(i, m.compose(new T.Vector3(x, .0, z), Q, new T.Vector3(1, 1, 1))); }); im.castShadow = im.receiveShadow = true; im.computeBoundingSphere(); sc.add(im); } Pk.clear(); return M; }
+export { parkir } from './kumpulankereta.js';
 
 // ---- semua jalan tar dan kaki lima luar (tepidata.js): permukaan, bebendul dan lintasan zebra
 import TEPI from './tepidata.js';
