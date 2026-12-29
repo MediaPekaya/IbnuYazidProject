@@ -1,6 +1,6 @@
 // N dicop oleh terbit.sh daripada isi folder aset, jadi model atau tekstur baharu sentiasa sampai ke semua peranti.
 // Cache aset besar supaya aplikasi dibuka pantas dan boleh digunakan tanpa internet; kod sentiasa ambil yang terbaharu dahulu.
-const N = 'helang-a86f886870';
+const N = 'helang-a72dca877f';
 self.addEventListener('install', () => self.skipWaiting()); self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(q => q !== N).map(q => caches.delete(q)))).then(() => clients.claim())));
 // simpan rangka aplikasi yang dimuat sebelum pekerja ini aktif (bukaan pertama)
 self.addEventListener('message', e => { const L = e.data && e.data.simpan; if (!Array.isArray(L)) return; e.waitUntil(caches.open(N).then(async c => { for (const u of new Set(L)) { if (new URL(u, location).origin !== location.origin || await c.match(u)) continue; const r = await fetch(u, { cache: 'no-cache' }).catch(() => null); if (r && r.ok) await c.put(u, r).catch(() => {}); } })); });
