@@ -2,7 +2,7 @@
 import { build } from 'esbuild'; import { rm } from 'node:fs/promises';
 const c = { bundle: true, minify: true, format: 'esm', target: 'es2022', logLevel: 'warning', legalComments: 'none' };
 await rm('js', { recursive: true, force: true });
-await build({ ...c, entryPoints: { app: 'src/main.js' }, outdir: '.', splitting: true, chunkNames: 'js/[name]-[hash]' });
+await build({ ...c, entryPoints: { app: 'src/main.js', 'manusia/app': 'src/manusia.js' }, outdir: '.', splitting: true, chunkNames: 'js/[name]-[hash]' });
 await build({ ...c, entryPoints: { klien: 'src/klien.js' }, outdir: '.' });
 await build({ ...c, entryPoints: { sdk: 'src/sdk.js' }, outdir: '.', external: ['./sdk-inti.js', './klien.js'] });
 const luar = { name: 'three-luar', setup(b) { b.onResolve({ filter: /^three$/ }, () => ({ path: 'three', namespace: 'luar' })); b.onLoad({ filter: /.*/, namespace: 'luar' }, () => ({ contents: 'module.exports = globalThis.__HELANG_THREE;', loader: 'js' })); } };
