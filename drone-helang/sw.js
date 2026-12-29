@@ -1,6 +1,6 @@
 // Aplikasi dibuka terus daripada simpanan peranti, tanpa menunggu internet. Setiap fail disimpan di bawah cap isinya (cap.js, dijana terbit.sh), jadi kemas kini hanya memuat turun fail yang benar-benar berubah.
 // Versi baharu dimuat turun senyap oleh pekerja baharu; aplikasi bertukar kepadanya bila bebas (src/main.js, "kemas kini sendiri").
-importScripts('cap.js?v=0'); // { V, CAP: laluan → cap isi, RANGKA: fail yang mesti ada untuk membuka aplikasi }
+importScripts('cap.js?v=20261229180237'); // { V, CAP: laluan → cap isi, RANGKA: fail yang mesti ada untuk membuka aplikasi }
 const { V, CAP, RANGKA } = self.HLXCAP, C = 'helang-isi', AKAR = new URL(self.registration.scope).pathname;
 const jalur = u => { let p = decodeURI(u.pathname).slice(AKAR.length); if (p === '' || p.endsWith('/')) p += 'index.html'; return CAP[p] ? p : CAP[p + '/index.html'] ? p + '/index.html' : ''; };
 const kunci = p => AKAR + p + '?h=' + CAP[p], capIsi = async b => [...new Uint8Array(await crypto.subtle.digest('SHA-1', b))].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 10);
