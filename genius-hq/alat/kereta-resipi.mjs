@@ -17,4 +17,7 @@ export const RESIPI = {
   sylphy: { fail: '26b14a', L: 4.63, yaw: 0, cat: 'Grey', buang: 'default_(4|56|8|9) |Material_25', kaca: 'default_25', merah: 'Plastic_Red', getah: 'Tire_1', lencana: [[-0.103, 0.0858, 0.584, 0.739, 1.56, 2.31, '#0c0d0f'], [-0.0601, 0.0773, 0.928, 1.05, -2.31, -1.56, 'cat'], [0.3, 0.575, 0.928, 1.01, -2.31, -1.56, 'cat'], [-0.652, -0.378, 0.936, 1.02, -2.31, -1.56, 'cat'], [-0.489, -0.249, 0.653, 0.739, -2.31, -1.56, 'cat']] },
   hatch: { fail: '757bc6', L: 4.24, yaw: 0, cat: 'Carosserie', kaca: 'Vitre', getah: 'Pneu', lampu: 'Phare_0', lencana: [[-0.0536, 0.0536, 0.746, 0.836, 1.37, 2.12, 'cat'], [-0.322, 0.322, 0.379, 0.521, 1.37, 2.12, '#0c0d0f'], [-0.0715, 0.0715, 0.782, 0.925, -2.12, -1.37, 'cat'], [-0.313, 0.259, 0.415, 0.575, -2.12, -1.37, '#0c0d0f']] },
   suv: { fail: 'e0bb09', L: 4.37, yaw: 0, buang: '13_-_Default', kaca: '^Glass', lampu: 'Ligths' },
+  // motor: dua roda berasingan
+  sukan: { fail: '693e83', L: 2.12, yaw: Math.PI, motor: 1, catWarna: [.95, .62, .1, .42], getah: '^Wheels', kaca: '^Glass', lampu: '^Lights', rmin: .5, rmax: .8, tahap: [['a', 24000, .004], ['b', 6000, .02], ['c', 700, .08]] },
+  klasik: { fail: 'a50d88', L: 2.1, condong: .18, yaw: -Math.PI / 2, motor: 1, cat: 'Benzobak_white', getah: 'Protector|rezina', kaca: 'Prozrach', merah: 'StopSignal', lampu: 'lampochka', rmin: .5, rmax: .8, tahap: [['a', 24000, .004], ['b', 6000, .02], ['c', 700, .08]] },
 };

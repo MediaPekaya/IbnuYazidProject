@@ -17,4 +17,6 @@ van.glb: "Mercedes Benz Sprinter 2006" oleh Max-5532, https://sketchfab.com/3d-m
 sylphy.glb: "Nissan Sylphy ev 2018" oleh a0930582398, https://sketchfab.com/3d-models/26b14a10024e4a3ca5f27af75b0d6d88
 hatch.glb: "BMW Serie 1 2010" oleh Max-5532, https://sketchfab.com/3d-models/757bc6c49d894ece85a6950c0a7fbb67
 suv.glb: "Range Rover Evoque" oleh minghau, https://sketchfab.com/3d-models/e0bb09118ab84fe0a0530bd0df2fd74a
+sukan.glb: "Motorcycle" oleh Silas6, https://sketchfab.com/3d-models/693e83d86e1e4e5b95e4314dbdd95d40
+klasik.glb: "Honda CB500f Scrambler (Custom)" oleh Denis_M, https://sketchfab.com/3d-models/a50d882468854f05bd559fe878914d54
 jauh.glb: bentuk jauh semua kenderaan di atas.
