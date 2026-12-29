@@ -30,7 +30,7 @@ export class Bandar {
     this.istana = binaIstana(this);
     // langit dan awan gebu
     this.kubah = binaLangit();
-    { const G = new T.SphereGeometry(430, 48, 20, 0, 2 * PI, 0, PI * .56), u = G.attributes.uv; const l = this.langit = new T.Mesh(G, this.kubah.mat); l.frustumCulled = false; l.renderOrder = -10; l.onBeforeRender = (r, s, c) => { const e = c.matrixWorld.elements; l.matrixWorld.makeTranslation(e[12], -20, e[14]); }; this.g.add(l); }
+    { const G = new T.SphereGeometry(430, 48, 24, 0, 2 * PI, 0, PI * .66), u = G.attributes.uv; const l = this.langit = new T.Mesh(G, this.kubah.mat); l.frustumCulled = false; l.renderOrder = -10; l.onBeforeRender = (r, s, c) => { const e = c.matrixWorld.elements; l.matrixWorld.makeTranslation(e[12], e[13], e[14]); }; this.g.add(l); }
     this.awan = [];
   }
   suasana(s) {
