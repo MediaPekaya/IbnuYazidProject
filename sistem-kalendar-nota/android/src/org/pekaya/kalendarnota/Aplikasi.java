@@ -14,7 +14,7 @@ import java.io.StringWriter;
  * Android pada pembukaan seterusnya. Setiap ranap natif menaikkan tahap: 0 biasa, 1 ringan, 2 ringan + tanpa GPU, 3 skrin pemulihan.
  */
 public class Aplikasi extends Application {
-  static final int VERSI = 5;
+  static final int VERSI = 6;
   static SharedPreferences rekod(Context c) { return c.getSharedPreferences("ranap", Context.MODE_PRIVATE); }
   /** Bahasa ikut pilihan akaun dalam laman (KNApp.bahasa); asalnya Inggeris. */
   static String t(Context c, String ms, String en) { return "ms".equals(rekod(c).getString("bahasa", "en")) ? ms : en; }
@@ -39,7 +39,9 @@ public class Aplikasi extends Application {
 
   /** Dipanggil sekali setiap kali proses bermula. */
   static void periksa(Context c) {
-    SharedPreferences p = rekod(c); SharedPreferences.Editor e = p.edit(); int tahap = p.getInt("tahap", 0); String punca = null;
+    SharedPreferences p = rekod(c); SharedPreferences.Editor e = p.edit(); int tahap = p.getInt("tahap", 0), lama = p.getInt("versi", 0); String punca = null;
+    /* versi baharu: cuba semula cip grafik sekali (tanpa GPU, pen dan animasi tersangkut). Jika ranap lagi, tahap naik sendiri. */
+    if (lama > 0 && lama < VERSI && tahap >= 2) tahap = 1;
     if (Build.VERSION.SDK_INT >= 30) {
       long lepas = p.getLong("dilihat", 0), kini = lepas;
       for (ApplicationExitInfo x : c.getSystemService(ActivityManager.class).getHistoricalProcessExitReasons(null, 0, 8)) {

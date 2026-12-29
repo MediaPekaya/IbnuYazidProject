@@ -47,6 +47,7 @@ cd sistem-kalendar-nota/ujian
 ./mula.sh                             # emulator + pelayan 5056
 ./semua.sh u1 u2 u4 u8 u9 u10 jam     # fungsi utama
 ./semua.sh pen pen-laju makluman      # mod pen dan makluman kemas kini (tambah `telefon`: node pen.mjs telefon)
+node pen-lancar.mjs 4 sw          # bingkai sesaat ketika menulis, sasaran jauh melebihi 120
 ./semua.sh keselamatan peraturan2     # data pengguna tidak boleh dibaca orang lain
 ./statik.sh                           # kalendar muat satu skrin pada 12 saiz ke atas
 ./henti.sh

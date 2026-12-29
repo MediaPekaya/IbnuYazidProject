@@ -79,7 +79,7 @@ public class UtamaActivity extends Activity {
   @Override protected void onCreate(Bundle s) {
     super.onCreate(s); akar = new FrameLayout(this); akar.setBackgroundColor(0xFFFFF1F6); setContentView(akar);
     if (Build.VERSION.SDK_INT >= 35) akar.setOnApplyWindowInsetsListener((v, in) -> { Insets b = in.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime()); v.setPadding(b.left, b.top, b.right, b.bottom); return WindowInsets.CONSUMED; });
-    terima(getIntent());
+    kadarTinggi(); terima(getIntent());
     SharedPreferences r = Aplikasi.rekod(this); if (r.getString("sebab", null) != null || Aplikasi.tahap(this) >= 3) { r.edit().remove("sebab").putInt("tahap", Math.min(2, Aplikasi.tahap(this))).commit(); paparPulih(null); return; }
     mulaWeb();
   }
@@ -88,10 +88,18 @@ public class UtamaActivity extends Activity {
     try { pulih = hidup = false; skrinPulih = null; akar.removeAllViews(); if (web != null) web.destroy(); web = binaWeb(); akar.addView(web, new FrameLayout.LayoutParams(-1, -1)); web.loadUrl(LAMAN); mulaPengawas(); } catch (Throwable e) { web = null; android.util.Log.e("KalendarNota", "web", e); String j = android.util.Log.getStackTraceString(e); Aplikasi.rekod(this).edit().putString("akhir", j.substring(0, Math.min(3500, j.length()))).commit(); paparPulih(null); }
   }
   private WebView binaWeb() {
-    WebView web = new WebView(this); WebSettings w = web.getSettings(); w.setJavaScriptEnabled(true); w.setDomStorageEnabled(true); w.setDatabaseEnabled(true); w.setMediaPlaybackRequiresUserGesture(false); w.setAllowFileAccess(false); w.setAllowContentAccess(false); w.setGeolocationEnabled(true); w.setTextZoom(100); w.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW); w.setUserAgentString(w.getUserAgentString() + " KalendarNotaApp/5");
+    WebView web = new WebView(this); WebSettings w = web.getSettings(); w.setJavaScriptEnabled(true); w.setDomStorageEnabled(true); w.setDatabaseEnabled(true); w.setMediaPlaybackRequiresUserGesture(false); w.setAllowFileAccess(false); w.setAllowContentAccess(false); w.setGeolocationEnabled(true); w.setTextZoom(100); w.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW); w.setUserAgentString(w.getUserAgentString() + " KalendarNotaApp/6");
     web.setBackgroundColor(0xFFFFF1F6); lajuPen(web); web.setOverScrollMode(WebView.OVER_SCROLL_NEVER); web.addJavascriptInterface(new Jambatan(), "KNApp"); web.setWebViewClient(new Klien()); web.setWebChromeClient(new Krom());
     if (Aplikasi.tahap(this) >= 2) web.setLayerType(android.view.View.LAYER_TYPE_SOFTWARE, null); /* pemacu grafik telefon bermasalah: lukis tanpa GPU */
     return web;
+  }
+  /** Skrin 90/120/144 Hz: minta kadar bingkai tertinggi pada resolusi yang sama supaya pen dan animasi benar-benar licin. */
+  private void kadarTinggi() {
+    try {
+      android.view.Display.Mode kini = getWindowManager().getDefaultDisplay().getMode(), pilih = kini;
+      for (android.view.Display.Mode m : getWindowManager().getDefaultDisplay().getSupportedModes()) if (m.getPhysicalWidth() == kini.getPhysicalWidth() && m.getPhysicalHeight() == kini.getPhysicalHeight() && m.getRefreshRate() > pilih.getRefreshRate() + .5f) pilih = m;
+      android.view.WindowManager.LayoutParams a = getWindow().getAttributes(); a.preferredDisplayModeId = pilih.getModeId(); getWindow().setAttributes(a);
+    } catch (Throwable e) { android.util.Log.w("KalendarNota", e); }
   }
   /** Pen: terima setiap titik sebaik dibaca oleh skrin, tanpa menunggu giliran bingkai (Android 11 ke atas). */
   @android.annotation.SuppressLint("ClickableViewAccessibility")

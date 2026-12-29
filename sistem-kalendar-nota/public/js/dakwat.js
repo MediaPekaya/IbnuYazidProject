@@ -46,11 +46,11 @@ export class Pelukis {
   constructor(st, S) { this.st = st; this.B = BERUS[st.b]; this.S = S || { i: 0, x: 0, y: 0, t: 0, m: 0, n: null, jauh: 0, r: 0 }; if (this.B.nib) { this.c = Math.cos(-st.u * RAD); this.s = Math.sin(-st.u * RAD); this.e = Math.max(.32, st.s * .035); } if (!S) { const p = st.p; this.S.r = ((p[0] * 73856093) ^ (p[1] * 19349663)) >>> 0 || 7; } }
   klon() { return new Pelukis(this.st, { ...this.S, n: this.S.n && [...this.S.n] }); }
   rawak() { let a = (this.S.r = (this.S.r + 0x6d2b79f5) | 0); a = Math.imul(a ^ (a >>> 15), a | 1); a ^= a + Math.imul(a ^ (a >>> 7), a | 61); return ((a ^ (a >>> 14)) >>> 0) / 4294967296; }
-  /** T = Path2D (berus isi) atau konteks kanvas (berus bertekstur). Lukis lengkung sehingga titik tengah terakhir. */
-  maju(T) {
+  /** T = Path2D (berus isi) atau konteks kanvas (berus bertekstur). Lukis lengkung sehingga titik tengah terakhir (atau sehingga titik ke-had). */
+  maju(T, had = this.st.p.length / 4 - 1) {
     const p = this.st.p, N = p.length / 4, S = this.S; if (!N) return this;
-    if (S.i === 0) { S.x = p[0]; S.y = p[1]; S.t = p[2]; S.m = p[3]; if (N < 2) return this; this.mula(T); S.i = 1; this.ke(T, (p[0] + p[4]) / 2, (p[1] + p[5]) / 2, (p[2] + p[6]) / 2, (p[3] + p[7]) / 2); }
-    for (; S.i < N - 1; S.i++) { const j = S.i * 4; this.lengkung(T, p[j], p[j + 1], p[j + 2], p[j + 3], (p[j] + p[j + 4]) / 2, (p[j + 1] + p[j + 5]) / 2, (p[j + 2] + p[j + 6]) / 2, (p[j + 3] + p[j + 7]) / 2); }
+    if (S.i === 0) { S.x = p[0]; S.y = p[1]; S.t = p[2]; S.m = p[3]; if (N < 2 || had < 1) return this; this.mula(T); S.i = 1; this.ke(T, (p[0] + p[4]) / 2, (p[1] + p[5]) / 2, (p[2] + p[6]) / 2, (p[3] + p[7]) / 2); }
+    for (; S.i < had; S.i++) { const j = S.i * 4; this.lengkung(T, p[j], p[j + 1], p[j + 2], p[j + 3], (p[j] + p[j + 4]) / 2, (p[j + 1] + p[j + 5]) / 2, (p[j + 2] + p[j + 6]) / 2, (p[j + 3] + p[j + 7]) / 2); }
     return this;
   }
   lengkung(T, cx, cy, ct, cm, x, y, t, m) { const S = this.S, x0 = S.x, y0 = S.y, t0 = S.t, m0 = S.m, dd = Math.hypot(x0 - 2 * cx + x, y0 - 2 * cy + y), n = had(Math.ceil(Math.sqrt(dd * 6)), 1, 24); for (let i = 1; i <= n; i++) { const u = i / n, v = 1 - u, a = v * v, b = 2 * u * v, c = u * u; this.ke(T, a * x0 + b * cx + c * x, a * y0 + b * cy + c * y, a * t0 + b * ct + c * t, a * m0 + b * cm + c * m); } }

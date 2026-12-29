@@ -24,6 +24,7 @@ Kalendar Malaysia/dunia, peringatan berbunyi, nota peribadi dengan 29 reka bentu
 | `public/js/tetapan.js`, `admin.js`, `masuk.js`, `pasang.js` | Tetapan/profil, admin, log masuk, pemasangan |
 | `firestore.rules` | Pemilik sahaja boleh baca nota; admin baca profil |
 | `public/js/pena.js`, `dakwat.js` | Mod Pen dalam nota: tangkapan pen laju, 10 berus, pemadam, laso, pembaris; enjin dakwat dan simpanan `users/{uid}/dakwat` |
+| `public/js/basah.js`, `lembar.js` | Paparan pen 120 bingkai sesaat: dakwat basah di bawah mata pen, dan halaman kering sebagai kepingan gambar pegun |
 | `public/js/makluman.js`, `public/kemas-kini.json`, `alat/maklum.mjs` | Makluman kemas kini: kad dalam aplikasi, daftar push, penghantar |
 | `android/` | Bingkai APK (Java, Gradle): `bina.sh`; pop-up akaun Google asli telefon |
 
@@ -47,7 +48,9 @@ Setiap keluaran ada satu makluman formal di atas `public/kemas-kini.json` (`id` 
 Hanya peranti yang membenarkan notifikasi menerimanya. Percuma, tanpa kad; rekod penghantaran di `maklum/{id}` (pelayan sahaja).
 
 ## Mod Pen
-Satu halaman = dokumen `dakwat/{nid-hal}` (jalur termampat, had 940 KB); nota menyimpan `dk` (versi setiap halaman) dan `lk` (gambar kecil untuk kad). Dakwat ialah vektor, jadi tajam pada semua zum dan dalam PDF. Pen dibaca daripada `pointerrawupdate` + titik bergabung + ramalan, dilukis pada kanvas `desynchronized`; tapak tangan diabaikan selepas pen dikesan. Had: aplikasi web tidak boleh selaju aplikasi asli sepenuhnya, dan tekanan bergantung pada pen peranti.
+Satu halaman = dokumen `dakwat/{nid-hal}` (jalur termampat, had 940 KB); nota menyimpan `dk` (versi setiap halaman) dan `lk` (gambar kecil untuk kad). Dakwat ialah vektor, jadi tajam pada semua zum dan dalam PDF. Semua titik pen (titik bergabung) dilukis sekali setiap bingkai dengan ramalan hujung; tapak tangan diabaikan selepas pen dikesan. Had: aplikasi web tidak boleh selaju aplikasi asli sepenuhnya, dan tekanan bergantung pada pen peranti.
+
+**Kelicinan (sasaran 120 bingkai sesaat):** yang mahal bukan pengiraan garisan tetapi penghantaran kanvas ke skrin. Sebab itu (1) lapisan dakwat duduk di sebelah `.kertas`, **bukan di dalamnya** (unsur berskala memaksa seluruh kertas dilukis dua kali setiap bingkai); (2) jalur baharu dilukis pada petak kecil `basah.js` dan hanya petak yang disentuh berubah; (3) halaman kering `lembar.js` ialah `ImageBitmap` pegun yang dihantar sekali sahaja; (4) kerja berat (kering, gambar kecil, simpan) menunggu tangan berehat dan dipecah kepada ≤4 ms. Selepas ubah apa-apa di sini, jalankan `ujian/pen-lancar.mjs` (CPU 4× lebih perlahan; bacaan 300+ bingkai/s adalah biasa) dan `LAMA=1 node pen.mjs` (laluan Safari). APK 1.6+ meminta kadar skrin tertinggi (90/120/144 Hz) dan mencuba semula cip grafik selepas naik versi; skrin 60 Hz kekal 60.
 
 ## Reka bentuk 3D
 `cd alat/render3d && python render.py <nama> lp tajam` (2560×1600 dan 1350×2400; perlu pakej `bpy` 5.x), kemudian `python webp.py` dan `node alat/lakaran.mjs <nama>`. Pemandangan tingkap `pejabat` ialah `luar.webp` (dirender dengan `LUAR=1 python render.py gunung l tajam`). Semak tepi jalur dan fokus pada saiz 1:1 sebelum terbit: tiada yang bergerigi atau kabur. Daftar reka dalam `REKA` (`reka-senarai.js`), `GAMBAR`, `GERAK` dan `JALUR` (`reka-gambar.js`), serta fon dan warna dalam `dokumen.js`. Fail webp disimpan kekal oleh service worker, jadi naikkan `VG` dalam `reka-gambar.js` jika gambar ditukar.
