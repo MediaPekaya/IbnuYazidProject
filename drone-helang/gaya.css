@@ -147,3 +147,8 @@ body:not([data-hal=terbang]) #kekunci{display:none}
 .sentuh #hTL #terbangK{gap:10px;align-items:flex-start}.sentuh #hTL #terbangK em{white-space:normal;text-align:center;line-height:1.15;max-width:76px}
 #grafik [data-k=auto]{order:-1}.pendek #tetapan #mutuP+p{display:none}
 .sentuh:not(.pendek) body.papan #papan{align-content:center}.sentuh:not(.pendek) #papan section{zoom:1.22;max-height:calc((var(--lh) - 40px)/1.22)}
+#pantas{display:none}.sentuh #pantas{display:flex;gap:2px;padding:3px;border-radius:12px;background:rgba(12,14,18,.62);border:1px solid var(--b);pointer-events:auto;order:9}#pantas button{padding:9px 13px;border-radius:9px;font-size:14px;font-weight:500;white-space:nowrap;touch-action:none}#pantas button.on{background:var(--e);color:#17130c}
+.sentuh body[data-hal=terbang] #mesej{margin-bottom:calc(52px*var(--u,1))}body.susun #pantas{outline:2px dashed rgba(255,255,255,.75);outline-offset:4px}.sentuh #hud button{touch-action:none}
+.pendek.sentuh:has(#radar:not([hidden])) #pantas{transform:translateX(56px)}
+.pendek.sentuh body.khas[data-hal=terbang] #mesej{margin-bottom:0}.pendek.sentuh body.khas:has(#mesej.on) #pantas{visibility:hidden}
+.pendek.sentuh body.pip.khas #pantas{display:none}

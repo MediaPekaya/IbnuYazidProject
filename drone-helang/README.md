@@ -111,3 +111,9 @@ JERUNG dan PARI (`selam: true` dalam `src/model.js`) boleh terbang dan menyelam;
 
 ## Grafik
 `suaikan()` dalam `src/main.js`: Auto (PC 4K; telefon dan tablet bermula 1080 garis, paling rendah 810) atau pilihan tetap 720, 1080, 2K, 4K (`GRAFIK`, `setGrafik`). Pilihan tetap tidak dikurangkan oleh pelaras `ukur`, hanya kesan dan kadar bingkai. Grafik melebihi 1080 yang menyebabkan aplikasi terhenti diturunkan sendiri ke 1080 pada bukaan seterusnya (`grafikUji`).
+
+## Lampu malam, banyak jari dan zum
+
+- `src/suluh.js`: semua lampu kawasan tapak dilukis sekali ke dalam satu peta cahaya 1280 × 800 (dilihat dari atas) dan setiap bahan membacanya sekali sahaja, jadi bilangan lampu tidak memberatkan telefon. `titik` = tiang lampu, `limpah` = lampu limpah; kedua-duanya dipanggil dalam `src/pangkalan.js`.
+- `src/sentuhbanyak.js`: pelayar telefon tidak menghasilkan `click` untuk jari kedua, jadi klik dijana sendiri. Kedudukan butang baharu mesti ditambah dalam `BOLEH` (`src/letak.js`).
+- Zum keluar daripada drone mengekalkan kamera pada tapak drone itu (`lepasDrone`); zum masuk semula kembali ke drone (`balikDrone`). Dalam pandangan pulau, zum masuk menuju ke arah jari atau tetikus (`zumKe`).
