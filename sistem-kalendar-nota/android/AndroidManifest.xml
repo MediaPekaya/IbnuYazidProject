@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
   <uses-permission android:name="android.permission.INTERNET"/>
   <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
   <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
@@ -20,6 +20,11 @@
       <intent-filter><action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.DEFAULT"/><category android:name="android.intent.category.BROWSABLE"/><data android:scheme="kalendarnota" android:host="masuk"/></intent-filter>
     </activity>
     <receiver android:name=".PenggeraReceiver" android:exported="false"/>
+    <service android:name=".PushService" android:exported="false"><intent-filter><action android:name="com.google.firebase.MESSAGING_EVENT"/></intent-filter></service>
+    <service android:name=".SemakJob" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE"/>
+    <!-- Firebase dimulakan sendiri dalam Aplikasi (tiada google-services.json); tiada pengumpulan data penggunaan -->
+    <provider android:name="com.google.firebase.provider.FirebaseInitProvider" android:authorities="${applicationId}.firebaseinitprovider" tools:node="remove"/>
+    <meta-data android:name="delivery_metrics_exported_to_big_query_enabled" android:value="false"/>
     <receiver android:name=".MulaReceiver" android:exported="true"><intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/><action android:name="android.intent.action.MY_PACKAGE_REPLACED"/><action android:name="android.intent.action.TIME_SET"/><action android:name="android.intent.action.TIMEZONE_CHANGED"/></intent-filter></receiver>
   </application>
 </manifest>

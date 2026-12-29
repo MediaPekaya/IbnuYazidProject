@@ -31,9 +31,12 @@ cd sistem-kalendar-nota && npx -y firebase-tools@14 hosting:channel:list --proje
 Perubahan laman sampai ke semua aplikasi (web, PWA dan APK) dalam lebih kurang 30 saat. Pengguna tidak perlu tekan apa-apa dan tidak terkeluar dari akaun.
 ```bash
 cd sistem-kalendar-nota
+# 1. tulis makluman baharu di atas public/kemas-kini.json (id seterusnya, Melayu + Inggeris, ayat formal)
 ./terbit.sh                                                                   # cop versi baharu, catat nombor versi
 npx -y firebase-tools@14 deploy --only hosting --project kalendar-nota-bayu    # tambah ",firestore:rules" hanya jika rules berubah
 ujian/sah.sh <versi>                                                          # laman live mesti sama dengan kod
+NODE_USE_ENV_PROXY=1 node alat/maklum.mjs --uji                               # kira penerima, tiada yang dihantar
+NODE_USE_ENV_PROXY=1 node alat/maklum.mjs                                     # push makluman ke bar notifikasi semua peranti
 ```
 Kemudian commit dan push `main`. APK dibina dengan `android/bina.sh` (naikkan `versionCode` dahulu) hanya jika folder `android/` atau ikon APK berubah; push `main` akan menyalinnya ke GitHub Pages.
 
@@ -43,14 +46,18 @@ Ujian guna emulator dengan data palsu, bukan data pengguna. Perlu Node, Java 21,
 cd sistem-kalendar-nota/ujian
 ./mula.sh                             # emulator + pelayan 5056
 ./semua.sh u1 u2 u4 u8 u9 u10 jam     # fungsi utama
+./semua.sh pen pen-laju makluman      # mod pen dan makluman kemas kini (tambah `telefon`: node pen.mjs telefon)
+node pen-lancar.mjs 4 sw          # bingkai sesaat ketika menulis, sasaran jauh melebihi 120
 ./semua.sh keselamatan peraturan2     # data pengguna tidak boleh dibaca orang lain
 ./statik.sh                           # kalendar muat satu skrin pada 12 saiz ke atas
 ./henti.sh
 node live6.mjs                        # laman sebenar, dengan akaun ujian yang dipadam sendiri
+node live-push.mjs                    # laman sebenar: aplikasi mendaftar push (--hantar menghantar kepada semua pengguna)
 ```
 
 ## Kehendak tetap pemilik
 - Setiap kemas kini terus diterbitkan ke semua aplikasi, commit, dan push `main`.
+- Setiap kemas kini dihantar sebagai notifikasi push kepada semua pengguna (`alat/maklum.mjs`): apa yang dikemas kini, ditambah baik dan ditambah. Ayat formal dan kemas, bukan ayat sembang.
 - Hujung setiap balasan, beri 3 link:
   1. Buka aplikasi: https://kalendar-nota-bayu.firebaseapp.com
   2. APK Android: https://mediapekaya.github.io/IbnuYazidProject/kalendar-nota/KalendarNota.apk
@@ -60,7 +67,7 @@ node live6.mjs                        # laman sebenar, dengan akaun ujian yang d
 - Kalendar pada tablet, laptop dan PC muat satu skrin tanpa scroll. Telefon boleh scroll.
 - Link produk untuk promosi dan QR: `https://geniusdigital.space/products/calendar-note`.
 
-## Keadaan semasa (26 Disember 2026)
-- Web versi `20261225150218`, APK 1.4 (`versionCode` 5), logo 3D "Calendar Note", carousel pelancaran dalam `promosi/`.
-- Belum disahkan pada telefon sebenar: notifikasi di bar telefon semasa aplikasi ditutup, ikon APK 1.4, dan kalendar satu skrin pada tablet Huawei.
+## Keadaan semasa (29 Disember 2026)
+- Web versi `20261229144041`, APK 1.6 (`versionCode` 7), nota dengan mod Pen (dilicinkan, sasaran 120 bingkai sesaat), push makluman kemas kini, logo 3D "Calendar Note", carousel pelancaran dalam `promosi/`.
+- Belum disahkan pada telefon sebenar: notifikasi di bar telefon semasa aplikasi ditutup, ikon APK, kalendar satu skrin pada tablet Huawei, kelajuan pen (M-Pencil, S Pen, Apple Pencil), dan push pada Android, iPhone serta Huawei tanpa perkhidmatan Google.
 - Cadangan pengerasan akaun: pemilik hidupkan pengesahan 2 langkah pada akaun Google admin.

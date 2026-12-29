@@ -13,4 +13,4 @@ export const TEMA = [
 ];
 export const BUNYI = [['kotak_muzik', _t('Kotak Muzik')], ['kalimba', _t('Kalimba')], ['loceng_angin', _t('Loceng Angin')], ['burung_pagi', _t('Burung Pagi')], ['marimba_ceria', _t('Marimba Ceria')]];
 /* versi APK terkini (Aplikasi.VERSI); APK lebih lama ditawarkan butang kemas kini */
-export const VERSI_APK = 4;
+export const VERSI_APK = 6;

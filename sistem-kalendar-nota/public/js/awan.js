@@ -6,6 +6,7 @@ import { _t, KOD } from './bahasa.js';
 import { FIREBASE, ADMIN } from './konfig.js';
 export const EMU = ['localhost', '127.0.0.1'].includes(location.hostname) && localStorage.emu === '1';
 const app = initializeApp(EMU ? { ...FIREBASE, authDomain: location.host } : FIREBASE);
+export const aplikasi = app;
 export const auth = A.initializeAuth(app, { persistence: [A.indexedDBLocalPersistence, A.browserLocalPersistence], popupRedirectResolver: A.browserPopupRedirectResolver });
 auth.languageCode = KOD;
 export let db; /* boleh diganti: selepas log keluar, salinan tempatan dibuang dan sambungan baharu dibuat */

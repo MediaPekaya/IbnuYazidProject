@@ -15,6 +15,7 @@ import * as L from './lokasi.js';
 import * as P from './peringatan.js';
 import { _t, KOD, tetapkan } from './bahasa.js';
 import { bukaPasang } from './pasang.js';
+import { bukaBaharu, mulaMakluman } from './makluman.js';
 const app = $('#app');
 /* ---------- latar ---------- */
 /* kalendar & log masuk: latar bergerak. Halaman lain: latar lembut pegun supaya menaip dan menatal kekal licin. */
@@ -49,20 +50,21 @@ W.A.onAuthStateChanged(W.auth, async (u) => {
   const n = ++masukKe; $('#pemula')?.classList.add('siap'); setTimeout(() => $('#pemula')?.remove(), 600); disekat = false;
   if (!u) { W.tutupData(); tutupAdmin(); isi = bar = null; semasa = ''; NT.editor?.keluar?.(); document.body.dataset.hal = 'masuk'; app.replaceChildren(paparMasuk()); sessionStorage.kn_skrin = 1; tema(); latarHalaman(); return; }
   if (!W.adaKata(u)) { if (!(await popupKata(u)) || n !== masukKe) return; }
-  await W.bukaData(u, ASAS); if (n !== masukKe) return; if (bahasaAkaun()) return; tema(); if (sessionStorage.kn_skrin || (history.state?.kn !== 1 && !location.hash)) history.replaceState({ kn: 1 }, '', '#kalendar'); rangka(); papar(true); if (sessionStorage.kn_skrin) { delete sessionStorage.kn_skrin; P.kesan('berjaya'); } L.segar(); L.autoGPS().then((t) => t && toast(_t('Lokasi dikemas kini: ') + t, { ik: 'lokasi' }));
+  await W.bukaData(u, ASAS); if (n !== masukKe) return; if (bahasaAkaun()) return; tema(); if (sessionStorage.kn_skrin || (history.state?.kn !== 1 && !location.hash)) history.replaceState({ kn: 1 }, '', '#kalendar'); rangka(); papar(true); if (sessionStorage.kn_skrin) { delete sessionStorage.kn_skrin; P.kesan('berjaya'); } mulaMakluman(); if (sessionStorage.kn_baharu) { delete sessionStorage.kn_baharu; setTimeout(bukaBaharu, 700); } L.segar(); L.autoGPS().then((t) => t && toast(_t('Lokasi dikemas kini: ') + t, { ik: 'lokasi' }));
   if (!u.emailVerified) { const c = setInterval(async () => { if (W.auth.currentUser !== u) return clearInterval(c); await u.reload().catch(() => {}); if (u.emailVerified) { clearInterval(c); await u.getIdToken(true); toast(_t('Email disahkan'), { ik: 'benar' }); W.siar('profil'); } }, 20000); }
 });
 W.hasilRedirect().catch((e) => { const m = W.ralat(e); if (m) { toast(m, { ik: 'amaran', ms: 6000 }); P.kesan('ralat'); } });
 document.addEventListener('visibilitychange', () => { if (document.hidden) { NT.simpanSegera(); return; } if (D.sedia) { L.segar(); L.autoGPS(); } }); addEventListener('pagehide', () => NT.simpanSegera());
 /* APK Android */
-window.knMasuk = (m) => W.kembaliGoogle(m).catch((e) => { toast(W.ralat(e), { ik: 'amaran' }); P.kesan('ralat'); }); window.knBalik = () => { if (tutupAtas()) return true; if (adaHelaian()) return true; if (laluan()[1]) { location.hash = '#' + laluan()[0]; return true; } if (D.sedia && laluan()[0] !== 'kalendar') { location.hash = '#kalendar'; return true; } return false; }; window.knIzin = () => { W.siar('profil'); W.siar('events'); }; window.KNApp?.sedia?.();
+window.knMasuk = (m) => W.kembaliGoogle(m).catch((e) => { toast(W.ralat(e), { ik: 'amaran' }); P.kesan('ralat'); }); window.knBalik = () => { if (tutupAtas()) return true; if (adaHelaian()) return true; if (laluan()[1]) { location.hash = '#' + laluan()[0]; return true; } if (D.sedia && laluan()[0] !== 'kalendar') { location.hash = '#kalendar'; return true; } return false; }; window.knIzin = () => { W.siar('profil'); W.siar('events'); W.siar('izin'); }; window.knBaharu = () => (D.sedia ? bukaBaharu() : (sessionStorage.kn_baharu = 1)); window.KNApp?.sedia?.();
 /* ---------- riak sentuhan & bunyi klik visual ---------- */
 document.addEventListener('pointerdown', (e) => { const b = e.target.closest('.btn,.sel,.bar-tab a,.cip-btn,.kad-buka'); if (!b || matchMedia('(prefers-reduced-motion: reduce)').matches) return; const r = b.getBoundingClientRect(), s = Math.max(r.width, r.height) * 2.2, i = h('i.riak', { style: { left: e.clientX - r.left - s / 2 + 'px', top: e.clientY - r.top - s / 2 + 'px', width: s + 'px', height: s + 'px' } }); b.append(i); setTimeout(() => i.remove(), 650); }, { passive: true });
 /* ---------- auto-kemas kini: versi baharu masuk sendiri tanpa butang atau refresh ---------- */
 let versi = null, baru = false, sentuhan = Date.now(); for (const n of ['pointerdown', 'keydown', 'input', 'wheel', 'touchmove']) addEventListener(n, () => { sentuhan = Date.now(); }, { passive: true, capture: true });
 async function semakVersi() { try { const v = (await (await fetch('version.json?' + Date.now(), { cache: 'no-store' })).json()).v; if (versi === null) { versi = document.documentElement.dataset.v || v; } if (v && v !== versi) { baru = true; pasangVersi(); } } catch {} }
 async function pasangVersi() { if (!baru || adaHelaian() || P.sedangDering() || NT.sedangEksport() || (!document.hidden && Date.now() - sentuhan < 7000) || !navigator.onLine) return; if (NT.adaSuntingan()) { NT.simpanSegera(); return; } const k = 'kn_muat', s = JSON.parse(sessionStorage[k] || '[]').filter((t) => Date.now() - t < 6e5); if (s.length >= 3) return; s.push(Date.now()); sessionStorage[k] = JSON.stringify(s); baru = false; sessionStorage.kn_baru = 1; try { await (await navigator.serviceWorker?.getRegistration())?.update(); } catch {} location.reload(); }
-if (sessionStorage.kn_baru) { delete sessionStorage.kn_baru; setTimeout(() => toast(_t('Aplikasi telah dikemas kini'), { ik: 'reka' }), 1500); }
+delete sessionStorage.kn_baru; /* makluman kemas kini dipaparkan oleh makluman.js */
 semakVersi(); setInterval(() => { if (!document.hidden) semakVersi(); }, 30000); setInterval(pasangVersi, 2500); document.addEventListener('visibilitychange', () => { if (!document.hidden) semakVersi(); }); addEventListener('online', semakVersi);
-if ('serviceWorker' in navigator && (location.protocol === 'https:' || localStorage.sw === '1')) { navigator.serviceWorker.register('sw.js').catch(() => {}); navigator.serviceWorker.addEventListener('message', (e) => { if (e.data?.t) { location.hash = '#kalendar'; setTimeout(() => KL.adaKal() && KL.pergi(e.data.t), 300); } }); }
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || localStorage.sw === '1')) { navigator.serviceWorker.register('sw.js').catch(() => {}); navigator.serviceWorker.addEventListener('message', (e) => { if (e.data?.kk) { D.sedia ? bukaBaharu() : (sessionStorage.kn_baharu = 1); return; } if (e.data?.t) { location.hash = '#kalendar'; setTimeout(() => KL.adaKal() && KL.pergi(e.data.t), 300); } }); }
+if (location.hash === '#baharu') { history.replaceState(null, '', '#kalendar'); sessionStorage.kn_baharu = 1; }
 if (location.hash === '#pasang') { history.replaceState(null, '', '#kalendar'); setTimeout(bukaPasang, 900); }

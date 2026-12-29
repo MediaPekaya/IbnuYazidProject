@@ -1,7 +1,7 @@
 plugins { id 'com.android.application' version '8.7.3' }
 android {
   namespace 'org.pekaya.kalendarnota'; compileSdk 35; buildToolsVersion '35.0.0'
-  defaultConfig { applicationId 'org.pekaya.kalendarnota'; minSdk 26; targetSdk 35; versionCode 5; versionName '1.4' }
+  defaultConfig { applicationId 'org.pekaya.kalendarnota'; minSdk 26; targetSdk 35; versionCode 7; versionName '1.6' }
   sourceSets.main { manifest.srcFile 'AndroidManifest.xml'; java.srcDirs = ['src']; res.srcDirs = ['res'] }
   compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
   signingConfigs { terbit { storeFile file(System.getenv('KUNCI') ?: 'tiada.jks'); storePassword System.getenv('KUNCI_KATA'); keyAlias 'kn'; keyPassword System.getenv('KUNCI_KATA') } }
@@ -13,4 +13,6 @@ dependencies {
   implementation 'androidx.credentials:credentials:1.3.0'
   implementation 'androidx.credentials:credentials-play-services-auth:1.3.0'
   implementation 'com.google.android.libraries.identity.googleid:googleid:1.1.1'
+  /* push makluman kemas kini */
+  implementation 'com.google.firebase:firebase-messaging:24.1.0'
 }
