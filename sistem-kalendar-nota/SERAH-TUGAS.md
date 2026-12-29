@@ -51,6 +51,7 @@ cd sistem-kalendar-nota/ujian
 ./statik.sh                           # kalendar muat satu skrin pada 12 saiz ke atas
 ./henti.sh
 node live6.mjs                        # laman sebenar, dengan akaun ujian yang dipadam sendiri
+node live-push.mjs                    # laman sebenar: aplikasi mendaftar push (--hantar menghantar kepada semua pengguna)
 ```
 
 ## Kehendak tetap pemilik
@@ -66,6 +67,6 @@ node live6.mjs                        # laman sebenar, dengan akaun ujian yang d
 - Link produk untuk promosi dan QR: `https://geniusdigital.space/products/calendar-note`.
 
 ## Keadaan semasa (29 Disember 2026)
-- APK 1.5 (`versionCode` 6), nota dengan mod Pen, push makluman kemas kini, logo 3D "Calendar Note", carousel pelancaran dalam `promosi/`.
+- Web versi `20261229134518`, APK 1.5 (`versionCode` 6), nota dengan mod Pen, push makluman kemas kini, logo 3D "Calendar Note", carousel pelancaran dalam `promosi/`.
 - Belum disahkan pada telefon sebenar: notifikasi di bar telefon semasa aplikasi ditutup, ikon APK, kalendar satu skrin pada tablet Huawei, kelajuan pen (M-Pencil, S Pen, Apple Pencil), dan push pada Android, iPhone serta Huawei tanpa perkhidmatan Google.
 - Cadangan pengerasan akaun: pemilik hidupkan pengesahan 2 langkah pada akaun Google admin.
