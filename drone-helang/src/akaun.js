@@ -22,7 +22,7 @@ export async function keluar() { try { await (await awan()).keluar(); } catch { 
 function buka() {
   if (E) return; document.body.classList.add('masuk'); E = document.createElement('section'); E.id = 'masuk'; E.setAttribute('role', 'dialog'); E.setAttribute('aria-label', 'Masuk'); document.body.append(E);
   const lapuk = window.HelangApk && !window.HelangApk.google; let M = null; // APK lama belum ada pemilih akaun Google
-  const rangka = h => { E.innerHTML = `<div class="mT"><h1>HELANG X</h1><p>Terbang, rakam dan kawal semua drone anda.</p></div><div class="mB">${h}<p class="mR" role="alert"></p></div>`; }, ralat = t => { const r = E && E.querySelector('.mR'); if (r) r.textContent = t; }, sibuk = b => { if (E) E.querySelectorAll('button,input').forEach(q => { q.disabled = b; }); };
+  const rangka = h => { const n = E.querySelector('#mN'), nama = n ? n.innerHTML : ''; E.innerHTML = `<div class="mT"><h1>HELANG X</h1><p>Terbang, rakam dan kawal semua drone anda.</p><div id="mN" aria-hidden="true">${nama}</div></div><div class="mB">${h}<p class="mR" role="alert"></p></div>`; }, ralat = t => { const r = E && E.querySelector('.mR'); if (r) r.textContent = t; }, sibuk = b => { if (E) E.querySelectorAll('button,input').forEach(q => { q.disabled = b; }); };
   const jalan = async f => { ralat(''); sibuk(true); try { await f(); } catch (e) { ralat(teks(e)); } sibuk(false); };
   const terima = u => { if (!u) return; if (M.adaKata(u)) masukkan(u); else cipta(u); };
   const pintu = () => {

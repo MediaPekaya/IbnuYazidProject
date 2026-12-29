@@ -12,6 +12,8 @@ Drone 3D sebenar milik Genius Digital: boleh dilihat 360 darjah, diterbangkan da
 | Bunyi enjin | `src/enjin.js` (12 profil disintesis setiap sampel: silinder, gear, turbo, kipas, jet), `src/bunyi.js` |
 | Warna | `src/bahan.js` (`WARNA`), `src/warna.js`: badan, bingkai dan lampu disimpan ikut drone |
 | Skrin melintang dan penuh | `layar.js` (dimuat dalam `<head>`), papan kawalan titik tiga `#papan` dalam `index.html` dan `gaya.css` |
+| Simpan video di latar belakang | `src/latar.js` (barisan dan pengawal kelajuan), `jana.js` (aplikasi kedua tanpa skrin dalam Web Worker dan OffscreenCanvas): permainan terus berjalan semasa video dijana; penjana berehat lebih lama bila permainan menjadi berat. Peranti yang tidak mampu dua serentak (mod jimat, RAM bawah 4 GB, tiada OffscreenCanvas) menjana selepas drone mendarat. Telefon yang pernah tertutup semasa menyimpan guna cara itu seterusnya (`latarX`) |
+| Latar halaman masuk | `src/tayang.js`: tayangan bergerak setiap drone, 6.5 saat setiap satu, dilukis terus oleh enjin pada ketajaman dan kelajuan skrin (4K dan sehingga 120 fps di PC). Drone baharu masuk sendiri; letak slaidnya dalam `SLAID` |
 | Galeri | `src/simpan.js` (IndexedDB + OPFS dalam peranti), `src/galeri.js` |
 | API awan | `src/awan.js`, `firestore.rules`: dokumen `drone/{sha256(API key)}`, arahan, telemetri, warna, media. Setiap drone ada key sendiri (`src/halapi.js`) |
 | Alamat setiap drone | `alat/laman.mjs` menjana `/<model>/`, `/<model>/sdk.js`, `/<model>/info.json` semasa `terbit.sh` (tidak disimpan dalam git) |

@@ -1,0 +1,16 @@
+// Pihak halaman bagi penjana video latar belakang (jana.js): satu barisan rakaman, satu benang, dan pengawal kelajuan supaya permainan kekal licin.
+export const bolehLatar = ({ jimat }) => typeof Worker !== 'undefined' && typeof OffscreenCanvas !== 'undefined' && !jimat && (navigator.deviceMemory || 8) >= 4;
+export class Latar {
+  // o: { mula(): tetapan untuk pekerja, ubah(L): dipanggil bila keadaan berubah, ringan }
+  constructor(o) { this.o = o; this.L = []; this.w = null; this.rehat = 20; this.t = this.n = this.maks = 0; this.asas = 0; this.id = 0; }
+  get sibuk() { return this.L.length > 0; }
+  tambah(k) { return new Promise((ya, tidak) => { this.L.push({ id: ++this.id, k, p: 0, ya, tidak }); this.o.ubah(this); if (this.L.length === 1) this.kerja(); }); }
+  buka() { if (this.w) return this.sedia; clearTimeout(this.tutupT); this.sedia = new Promise((ya, tidak) => { let w; try { w = this.w = new Worker(new URL('jana.js?jana&uji' + (this.o.soalan || ''), document.baseURI), { type: 'module' }); } catch (e) { return tidak(e); }
+    w.onerror = e => { e.preventDefault && e.preventDefault(); const x = new Error(e.message || 'pekerja gagal'); tidak(x); this.habis({ gagal: x.message }); }; w.onmessage = e => { const m = e.data; if (m.sedia) return ya(); if (m.gagal) tidak(new Error(m.gagal)); this.habis(m); }; w.postMessage({ mula: this.o.mula() }); }); this.sedia.catch(() => {}); return this.sedia; }
+  async kerja() { const q = this.L[0]; if (!q) return; try { await this.buka(); } catch { return; /* habis() sudah dipanggil */ } if (this.L[0] !== q) return; if (q.batal) return this.habis({ dibatal: true }); q.mula = performance.now(); this.rehat = this.o.ringan ? 60 : 20; this.w.postMessage({ rehat: this.rehat }); const { pita, ...k } = q.k, d = pita.d.slice(0, pita.n * pita.constructor.N); this.w.postMessage({ kerja: { ...k, d, n: pita.n } }, [d.buffer]); }
+  habis(m) { const q = this.L[0]; if (m.p) { if (q) { q.p = m.p.f; q.lagi = m.p.lagi; this.o.ubah(this); } return; } if (!q) { if (m.gagal) this.tutup(); return; } this.L.shift(); if (m.siap) q.ya(m.siap); else q.tidak(m.dibatal ? 'batal' : new Error(m.gagal)); if (m.gagal) this.tutup(); this.o.ubah(this); if (this.L.length) this.kerja(); else if (this.w) { clearTimeout(this.tutupT); this.tutupT = setTimeout(() => this.L.length || this.tutup(), this.o.ringan ? 0 : 90000); /* memori dipulangkan */ } }
+  batal() { const q = this.L[0]; if (!q) return; q.batal = true; if (q.mula) this.w.postMessage({ batal: true }); else { this.tutup(); this.habis({ dibatal: true }); } }
+  tutup() { if (this.w) this.w.terminate(); this.w = null; }
+  // setiap bingkai permainan: jika permainan menjadi lebih berat daripada biasa, penjana berehat lebih lama
+  denyut(s, main) { const ms = s * 1000; if (!this.sibuk) { if (ms < 100) this.asas = this.asas ? this.asas + (ms - this.asas) * .01 : ms; return; } if (!this.w) return; this.t += ms; this.n++; this.maks = Math.max(this.maks, ms); if (this.t < 400) return; const m = this.t / this.n, b = Math.min(this.asas || 16.7, 34), r = this.rehat; this.t = this.n = 0; if (!main) this.rehat = 0; else if (m > b * 1.16 || this.maks > b * 3.4 + 6) this.rehat = Math.min(260, r * 1.35 + 5); else this.rehat = Math.max(0, r * .93 - .5); this.maks = 0; if (Math.abs(this.rehat - r) > .4) this.w.postMessage({ rehat: this.rehat }); }
+}

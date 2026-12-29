@@ -1,6 +1,7 @@
 // Enkoder video (WebCodecs, dalam pelayar, percuma) dan ambil foto. Setiap bingkai dikodkan tepat pada masanya, jadi 4K 60 dan 1080p 120 adalah sebenar.
 import { Muxer, ArrayBufferTarget, StreamTarget } from 'mp4-muxer';
 export const MUTU = { '4k60': { nama: '4K · 60 fps', w: 3840, h: 2160, fps: 60, br: 85e6 }, '1080p120': { nama: '1080p · 120 fps', w: 1920, h: 1080, fps: 120, br: 45e6 } };
+if (typeof location !== 'undefined' && /[?&]uji.*[?&]kecil/.test(location.search)) for (const k in MUTU) Object.assign(MUTU[k], { w: 640, h: 360, br: 6e6 }); // ujian pantas sahaja
 export const FOTO = { w: 3840, h: 2160 };
 const calon = [['avc1.640034', 'avc'], ['avc1.4d0034', 'avc'], ['hvc1.1.6.L156.B0', 'hevc'], ['av01.0.13M.08', 'av1'], ['vp09.00.52.08', 'vp9']];
 export async function pilihKodek(m) {
