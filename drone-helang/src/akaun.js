@@ -4,6 +4,7 @@ export let akaun = baca('hlx_akaun'); // { uid, nama, emel, foto }: supaya aplik
 const pemilik = baca('hlx_pemilik'), asing = !!(akaun && pemilik && pemilik !== akaun.uid); // akaun pertama pada peranti ini memegang data yang sudah sedia ada
 export const AWALAN = asing ? `hlx_${akaun.uid}_` : 'hlx_', SIMPANAN = asing ? 'helang-' + akaun.uid : 'helang';
 const perlu = !(Q.has('uji') && !Q.has('masuk')) && window.top === window && !Q.has('terima'); // dalam bandar pengguna (bingkai atau tetingkap SDK) tiada skrin masuk
+let terus = false; try { terus = !!sessionStorage.getItem('hlx_terus'); sessionStorage.removeItem('hlx_terus'); } catch { /* mod peribadi */ }
 const $ = s => document.querySelector(s), selamat = t => String(t ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const RALAT = { 'auth/invalid-credential': 'Emel atau kata laluan tidak betul.', 'auth/wrong-password': 'Emel atau kata laluan tidak betul.', 'auth/user-not-found': 'Emel atau kata laluan tidak betul.', 'auth/invalid-email': 'Emel tidak betul.', 'auth/too-many-requests': 'Terlalu banyak percubaan. Cuba semula sebentar lagi, atau masuk dengan Google.', 'auth/network-request-failed': 'Tiada internet. Sambung internet dan cuba lagi.', 'auth/weak-password': 'Kata laluan terlalu mudah. Guna sekurang-kurangnya 8 aksara.', 'auth/password-does-not-meet-requirements': 'Kata laluan terlalu mudah. Guna sekurang-kurangnya 8 aksara.', 'auth/user-disabled': 'Akaun ini telah ditutup.', 'auth/user-mismatch': 'Pilih akaun Google yang sama dengan akaun ini.' };
 const BATAL = ['auth/popup-closed-by-user', 'auth/cancelled-popup-request', 'auth/user-cancelled'], teks = e => { if (BATAL.includes(e.code)) return ''; console.error(e); return RALAT[e.code] || (/import|fetch/i.test(e.message) ? RALAT['auth/network-request-failed'] : 'Tidak berjaya. Cuba lagi. (' + (e.code || e.message) + ')'); };
@@ -15,12 +16,18 @@ const G = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M
 export const gambarAkaun = a => a.foto ? `<img src="${selamat(a.foto)}" alt="" referrerpolicy="no-referrer">` : `<b>${selamat((a.nama || a.emel || '?').trim()[0].toUpperCase())}</b>`;
 
 // simpan siapa yang masuk; jika bukan pemegang data yang sedang dibuka, buka semula dengan data akaun itu
-function masukkan(u) { const lama = pemilik || u.uid; if (!pemilik) tulis('hlx_pemilik', u.uid); akaun = { uid: u.uid, nama: u.displayName || u.email.split('@')[0], emel: u.email, foto: u.photoURL || '' }; tulis('hlx_akaun', akaun); if ((lama === u.uid ? 'hlx_' : `hlx_${u.uid}_`) !== AWALAN) { window.JAGA.muat(); return; } tutup(); dispatchEvent(new Event('helang-akaun')); }
+function masukkan(u) { const lama = pemilik || u.uid; if (!pemilik) tulis('hlx_pemilik', u.uid); akaun = { uid: u.uid, nama: u.displayName || u.email.split('@')[0], emel: u.email, foto: u.photoURL || '' }; tulis('hlx_akaun', akaun); if ((lama === u.uid ? 'hlx_' : `hlx_${u.uid}_`) !== AWALAN) { try { sessionStorage.setItem('hlx_terus', '1'); } catch { /* mod peribadi */ } window.JAGA.muat(); return; } tutup(); dispatchEvent(new Event('helang-akaun')); }
 let E; function tutup() { document.body.classList.remove('masuk'); if (E) { const e = E; E = null; e.classList.add('x'); setTimeout(() => e.remove(), 500); } }
 export async function keluar() { try { await (await awan()).keluar(); } catch { /* luar talian: tetap keluar pada peranti ini */ } tulis('hlx_akaun', null); window.JAGA.muat(); }
 
+// halaman depan untuk pengguna yang sudah berdaftar: setiap kali aplikasi dibuka semula, tayangan semua drone dan satu butang untuk terbang
+function sambut() {
+  document.body.classList.add('masuk'); E = document.createElement('section'); E.id = 'masuk'; E.className = 'sambut'; E.setAttribute('role', 'dialog'); E.setAttribute('aria-label', 'Selamat kembali'); document.body.append(E);
+  E.innerHTML = `<div class="sB"><h1>HELANG X</h1><div id="mN" aria-hidden="true"></div><button class="tB" type="button"><span>TERBANG</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.500 2.500 2.800 10.100l7.300 3.800 3.800 7.300z" fill="currentColor"/></svg></button><p>Selamat kembali, <b>${selamat(akaun.nama)}</b><button class="tukar" type="button">Guna akaun lain</button></p></div>`;
+  E.querySelector('.tB').onclick = tutup; E.tabIndex = -1; E.focus({ preventScroll: true }); E.onkeydown = e => { if (e.key === 'Enter' && e.target === E) { e.preventDefault(); tutup(); } }; E.querySelector('.tukar').onclick = keluar;
+}
 function buka() {
-  if (E) return; document.body.classList.add('masuk'); E = document.createElement('section'); E.id = 'masuk'; E.setAttribute('role', 'dialog'); E.setAttribute('aria-label', 'Masuk'); document.body.append(E);
+  if (E) { E.remove(); E = null; } document.body.classList.add('masuk'); E = document.createElement('section'); E.id = 'masuk'; E.setAttribute('role', 'dialog'); E.setAttribute('aria-label', 'Masuk'); document.body.append(E);
   const lapuk = window.HelangApk && !window.HelangApk.google; let M = null; // APK lama belum ada pemilih akaun Google
   const rangka = h => { const n = E.querySelector('#mN'), nama = n ? n.innerHTML : ''; E.innerHTML = `<div class="mT"><h1>HELANG X</h1><p>Terbang, rakam dan kawal semua drone anda.</p><div id="mN" aria-hidden="true">${nama}</div></div><div class="mB">${h}<p class="mR" role="alert"></p></div>`; }, ralat = t => { const r = E && E.querySelector('.mR'); if (r) r.textContent = t; }, sibuk = b => { if (E) E.querySelectorAll('button,input').forEach(q => { q.disabled = b; }); };
   const jalan = async f => { ralat(''); sibuk(true); try { await f(); } catch (e) { ralat(teks(e)); } sibuk(false); };
@@ -48,5 +55,5 @@ export function binaProfil({ mesej }) {
   I.onsubmit = e => { e.preventDefault(); const f = e.target; if (f.dataset.f === 'nama') { const n = f.nama.value.trim(); if (n) jalan(m => m.nama(n), () => { akaun.nama = n; tulis('hlx_akaun', akaun); papar(); mesej('Nama disimpan.'); }); } else { const s = semakKata(f); if (s) return mesej(s, 4000); jalan(m => m.kata(f.kata.value), () => { papar(); mesej('Kata laluan ditukar.'); }); } };
   addEventListener('helang-akaun', papar); return { papar };
 }
-if (perlu) { if (!akaun) buka(); else { // sudah masuk: terus terbuka, kemudian semak di belakang bahawa akaun masih sah
+if (perlu) { if (!akaun) buka(); else { if (!terus) sambut(); // sudah masuk: semak di belakang bahawa akaun masih sah
   const semak = async () => { while (!window.SEDIA) await new Promise(a => setTimeout(a, 1000)); await new Promise(a => setTimeout(a, 3000)); try { const m = await awan(), u = await m.sedia(); if (!u || !await m.sah()) { tulis('hlx_akaun', null); akaun = null; buka(); } } catch { /* luar talian: semak lagi pada bukaan akan datang */ } }; semak(); } }
