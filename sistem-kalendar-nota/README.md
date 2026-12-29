@@ -23,6 +23,8 @@ Kalendar Malaysia/dunia, peringatan berbunyi, nota peribadi dengan 29 reka bentu
 | `public/js/bahasa.js`, `kamus.js` | Bahasa Inggeris (asal) / Melayu |
 | `public/js/tetapan.js`, `admin.js`, `masuk.js`, `pasang.js` | Tetapan/profil, admin, log masuk, pemasangan |
 | `firestore.rules` | Pemilik sahaja boleh baca nota; admin baca profil |
+| `public/js/pena.js`, `dakwat.js` | Mod Pen dalam nota: tangkapan pen laju, 10 berus, pemadam, laso, pembaris; enjin dakwat dan simpanan `users/{uid}/dakwat` |
+| `public/js/makluman.js`, `public/kemas-kini.json`, `alat/maklum.mjs` | Makluman kemas kini: kad dalam aplikasi, daftar push, penghantar |
 | `android/` | Bingkai APK (Java, Gradle): `bina.sh`; pop-up akaun Google asli telefon |
 
 ## Terbitkan kemas kini
@@ -36,6 +38,16 @@ Asal **Inggeris**. Pengguna tukar di Tetapan → *App language* atau di skrin lo
 
 ## Notifikasi
 APK 1.3+: `Penggera.java` memasang penggera jam (`setAlarmClock`) dan notifikasi keluar di bar telefon dengan bunyi walaupun aplikasi ditutup. iPhone dan komputer: notifikasi keluar semasa aplikasi terbuka sahaja (tiada pelayan push); alternatif ialah *Masukkan semua ke kalendar telefon* (.ics). Ujian: Tetapan → Bunyi & notifikasi → *Cuba notifikasi*.
+
+## Makluman kemas kini (push)
+Setiap keluaran ada satu makluman formal di atas `public/kemas-kini.json` (`id` menaik, `ms` dan `en`: `tajuk`, `ringkas` untuk bar notifikasi, `isi` untuk butiran). `terbit.sh` berhenti jika tiada makluman baharu atau ayatnya bahasa sembang; `--senyap` hanya untuk pembetulan kecil keluaran yang sama. Selepas deploy: `NODE_USE_ENV_PROXY=1 node alat/maklum.mjs` (`--uji` untuk kiraan sahaja). Selamat diulang jika terputus, tetapi jangan jalankan semula beberapa hari kemudian: peranti yang baru mendaftar sudah melihat makluman itu dalam aplikasi.
+- **Web (PC, Mac, Android, iPhone/iPad 16.4+ yang dipasang ke skrin utama):** Firebase Cloud Messaging; alamat push dalam `users/{uid}/peranti`, dibuang semasa log keluar. Service worker memaparkan notifikasi walaupun aplikasi ditutup.
+- **APK 1.5+:** `PushService.java` (perkhidmatan Google) dan `SemakJob.java` (semakan setiap jam untuk Huawei/Honor tanpa perkhidmatan Google). Nombor `id` memastikan setiap makluman keluar sekali sahaja.
+- **APK lama:** notifikasi keluar apabila aplikasi dibuka, dan butang pasang versi terkini ada dalam "Apa yang baharu".
+Hanya peranti yang membenarkan notifikasi menerimanya. Percuma, tanpa kad; rekod penghantaran di `maklum/{id}` (pelayan sahaja).
+
+## Mod Pen
+Satu halaman = dokumen `dakwat/{nid-hal}` (jalur termampat, had 940 KB); nota menyimpan `dk` (versi setiap halaman) dan `lk` (gambar kecil untuk kad). Dakwat ialah vektor, jadi tajam pada semua zum dan dalam PDF. Pen dibaca daripada `pointerrawupdate` + titik bergabung + ramalan, dilukis pada kanvas `desynchronized`; tapak tangan diabaikan selepas pen dikesan. Had: aplikasi web tidak boleh selaju aplikasi asli sepenuhnya, dan tekanan bergantung pada pen peranti.
 
 ## Reka bentuk 3D
 `cd alat/render3d && python render.py <nama> lp tajam` (2560×1600 dan 1350×2400; perlu pakej `bpy` 5.x), kemudian `python webp.py` dan `node alat/lakaran.mjs <nama>`. Pemandangan tingkap `pejabat` ialah `luar.webp` (dirender dengan `LUAR=1 python render.py gunung l tajam`). Semak tepi jalur dan fokus pada saiz 1:1 sebelum terbit: tiada yang bergerigi atau kabur. Daftar reka dalam `REKA` (`reka-senarai.js`), `GAMBAR`, `GERAK` dan `JALUR` (`reka-gambar.js`), serta fon dan warna dalam `dokumen.js`. Fail webp disimpan kekal oleh service worker, jadi naikkan `VG` dalam `reka-gambar.js` jika gambar ditukar.

@@ -14,7 +14,7 @@ import java.io.StringWriter;
  * Android pada pembukaan seterusnya. Setiap ranap natif menaikkan tahap: 0 biasa, 1 ringan, 2 ringan + tanpa GPU, 3 skrin pemulihan.
  */
 public class Aplikasi extends Application {
-  static final int VERSI = 4;
+  static final int VERSI = 5;
   static SharedPreferences rekod(Context c) { return c.getSharedPreferences("ranap", Context.MODE_PRIVATE); }
   /** Bahasa ikut pilihan akaun dalam laman (KNApp.bahasa); asalnya Inggeris. */
   static String t(Context c, String ms, String en) { return "ms".equals(rekod(c).getString("bahasa", "en")) ? ms : en; }
@@ -27,6 +27,7 @@ public class Aplikasi extends Application {
       if (asal != null) asal.uncaughtException(t, e);
     });
     try { periksa(this); } catch (Throwable e) { android.util.Log.w("KalendarNota", e); }
+    try { Makluman.mula(this); Makluman.jadualSemak(this); } catch (Throwable e) { android.util.Log.w("KalendarNota", e); }
   }
 
   static void catat(Context c, String sebab) {

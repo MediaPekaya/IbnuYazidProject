@@ -55,7 +55,28 @@ service cloud.firestore {
         allow read, delete: if pemilik(uid);
         allow create, update: if pemilik(uid) && !disekat(uid) && idSah(id)
           && request.resource.data.keys().size() <= 40
-          && teks(request.resource.data, 'html', 900000) && teks(request.resource.data, 'reka', 30);
+          && teks(request.resource.data, 'html', 900000) && teks(request.resource.data, 'reka', 30)
+          // lk = lakaran kecil tulisan tangan, dk = versi setiap halaman tulisan tangan
+          && (!('lk' in request.resource.data) || (request.resource.data.lk is string && request.resource.data.lk.size() <= 90000 && request.resource.data.lk.matches('^data:image/(png|webp);base64,.*')))
+          && (!('dk' in request.resource.data) || (request.resource.data.dk is map && request.resource.data.dk.size() <= 60));
+      }
+      // tulisan tangan (pen): satu dokumen setiap halaman nota
+      match /dakwat/{id} {
+        allow read, delete: if pemilik(uid);
+        allow create, update: if pemilik(uid) && !disekat(uid) && idSah(id)
+          && request.resource.data.keys().hasOnly(['d', 'v', 'n', 'h'])
+          && request.resource.data.d is string && request.resource.data.d.size() <= 960000
+          && request.resource.data.v is number && request.resource.data.n is string && request.resource.data.n.size() <= 40
+          && request.resource.data.h is int && request.resource.data.h >= 0 && request.resource.data.h < 60;
+      }
+      // peranti yang membenarkan notifikasi: t = alamat push. Hanya pemilik; penghantar guna akses pelayan, bukan aplikasi.
+      match /peranti/{id} {
+        allow read, delete: if pemilik(uid);
+        allow create, update: if pemilik(uid) && !disekat(uid) && idSah(id)
+          && request.resource.data.keys().hasOnly(['t', 'b', 'j', 'masa'])
+          && request.resource.data.t is string && request.resource.data.t.size() >= 20 && request.resource.data.t.size() <= 600
+          && request.resource.data.b in ['ms', 'en'] && request.resource.data.j in ['web', 'apk']
+          && request.resource.data.masa is number;
       }
       match /media/{id} {
         allow read, delete: if pemilik(uid);
