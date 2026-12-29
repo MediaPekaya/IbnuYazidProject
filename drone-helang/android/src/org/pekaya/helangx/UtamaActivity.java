@@ -11,6 +11,7 @@ import android.media.MediaScannerConnection;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.CancellationSignal;
 import android.os.Environment;
 import android.provider.MediaStore;
 import android.util.Base64;
@@ -26,6 +27,14 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import androidx.credentials.CredentialManager;
+import androidx.credentials.CredentialManagerCallback;
+import androidx.credentials.GetCredentialRequest;
+import androidx.credentials.GetCredentialResponse;
+import androidx.credentials.exceptions.GetCredentialCancellationException;
+import androidx.credentials.exceptions.GetCredentialException;
+import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption;
+import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.OutputStream;
@@ -35,6 +44,7 @@ import java.util.concurrent.ConcurrentHashMap;
 /* Tetingkap penuh untuk HELANG X. Kod dan model diambil dari laman langsung (disimpan oleh pekerja servis untuk kegunaan tanpa internet), jadi aplikasi sentiasa versi terbaharu. */
 public class UtamaActivity extends Activity {
   static final String HOS = "drone-helang-x.web.app", LAMAN = "https://" + HOS + "/";
+  static final String KLIEN_GOOGLE = "526855836734-7k8m2dg260n30330hecgs9bcd5klpak1.apps.googleusercontent.com"; // pengenal awam klien web projek drone-helang-x
   WebView w;
 
   @Override protected void onCreate(Bundle b) {
@@ -46,7 +56,7 @@ public class UtamaActivity extends Activity {
 
   void bina() {
     w = new WebView(this); w.setBackgroundColor(Color.rgb(11, 13, 16)); setContentView(w);
-    WebSettings s = w.getSettings(); s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true); s.setMediaPlaybackRequiresUserGesture(false); s.setAllowFileAccess(false); s.setAllowContentAccess(false); s.setTextZoom(100); s.setUserAgentString(s.getUserAgentString() + " HelangXApp/1");
+    WebSettings s = w.getSettings(); s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true); s.setMediaPlaybackRequiresUserGesture(false); s.setAllowFileAccess(false); s.setAllowContentAccess(false); s.setTextZoom(100); s.setUserAgentString(s.getUserAgentString() + " HelangXApp/2");
     w.setOverScrollMode(View.OVER_SCROLL_NEVER); w.addJavascriptInterface(new Jambatan(), "HelangApk"); w.setWebChromeClient(new WebChromeClient());
     w.setWebViewClient(new WebViewClient() {
       /* laman lain dibuka di pelayar, jadi jambatan fail hanya boleh dicapai oleh laman HELANG X */
@@ -56,6 +66,18 @@ public class UtamaActivity extends Activity {
     });
     w.loadUrl(LAMAN); w.requestFocus();
   }
+
+  /* pilih akaun Google yang ada dalam telefon; token identiti dipulangkan kepada laman */
+  void akaunGoogle() {
+    try {
+      GetCredentialRequest q = new GetCredentialRequest.Builder().addCredentialOption(new GetSignInWithGoogleOption.Builder(KLIEN_GOOGLE).build()).build();
+      CredentialManager.create(this).getCredentialAsync(this, q, new CancellationSignal(), this::runOnUiThread, new CredentialManagerCallback<GetCredentialResponse, GetCredentialException>() {
+        @Override public void onResult(GetCredentialResponse h) { try { jawabGoogle(GoogleIdTokenCredential.createFrom(h.getCredential().getData()).getIdToken(), ""); } catch (Exception e) { jawabGoogle(null, "Akaun Google tidak dapat dibaca"); } }
+        @Override public void onError(GetCredentialException e) { String m = String.valueOf(e.getMessage()); jawabGoogle(null, e instanceof GetCredentialCancellationException && !m.startsWith("[") ? "batal" : m); }
+      });
+    } catch (Throwable e) { jawabGoogle(null, "Perkhidmatan Google tiada pada peranti ini"); }
+  }
+  void jawabGoogle(String token, String sebab) { runOnUiThread(() -> w.evaluateJavascript("window.hlxGoogle&&window.hlxGoogle(" + (token == null ? "null" : org.json.JSONObject.quote(token)) + "," + org.json.JSONObject.quote(sebab) + ")", null)); }
 
   void penuh() {
     if (Build.VERSION.SDK_INT >= 30) { getWindow().setDecorFitsSystemWindows(false); WindowInsetsController c = getWindow().getInsetsController(); if (c != null) { c.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE); c.hide(WindowInsets.Type.systemBars()); } }
@@ -72,6 +94,7 @@ public class UtamaActivity extends Activity {
   class Jambatan {
     class Fail { OutputStream o; Uri u; File f; }
     final ConcurrentHashMap<String, Fail> buka = new ConcurrentHashMap<>();
+    @JavascriptInterface public void google() { runOnUiThread(UtamaActivity.this::akaunGoogle); }
     @JavascriptInterface public String mula(String nama, String jenis) {
       try {
         boolean video = jenis.startsWith("video/"); if (!video && !jenis.startsWith("image/")) return ""; nama = nama.replaceAll("[^A-Za-z0-9._ -]", "_"); String folder = video ? Environment.DIRECTORY_MOVIES : Environment.DIRECTORY_PICTURES; Fail x = new Fail();

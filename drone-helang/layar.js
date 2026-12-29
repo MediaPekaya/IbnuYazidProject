@@ -15,7 +15,7 @@
   atur(); addEventListener('resize', atur); addEventListener('orientationchange', () => { atur(); setTimeout(atur, 300); }); addEventListener('focusout', () => setTimeout(() => { atur(); dispatchEvent(new Event('helang-layar')); }, 250));
   const ada = () => document.fullscreenElement || document.webkitFullscreenElement, kunci = () => { try { const p = screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape'); p && p.catch(() => {}); } catch { /* tidak disokong: guna putaran */ } };
   let sibuk = false; L.bolehPenuh = !apl && !!(el.requestFullscreen || el.webkitRequestFullscreen);
-  L.penuh = async () => { if (sibuk) return; if (ada() || !L.bolehPenuh) { if (sentuh) kunci(); return; } sibuk = true; try { await (el.requestFullscreen || el.webkitRequestFullscreen).call(el, { navigationUI: 'hide' }); } catch { /* pelayar menolak: cuba lagi pada sentuhan seterusnya */ } sibuk = false; if (sentuh) kunci(); };
+  L.penuh = async () => { if (sibuk || document.body.classList.contains('masuk')) return; /* sentuhan pada skrin masuk diperlukan oleh tetingkap Google */ if (ada() || !L.bolehPenuh) { if (sentuh) kunci(); return; } sibuk = true; try { await (el.requestFullscreen || el.webkitRequestFullscreen).call(el, { navigationUI: 'hide' }); } catch { /* pelayar menolak: cuba lagi pada sentuhan seterusnya */ } sibuk = false; if (sentuh) kunci(); };
   L.tukarPenuh = () => ada() ? (document.exitFullscreen || document.webkitExitFullscreen).call(document) : L.penuh();
   if (sentuh) { kunci(); for (const n of ['touchend', 'click']) addEventListener(n, () => { if (!menulis() && !ada()) L.penuh(); }, { capture: true, passive: true }); }
 })();

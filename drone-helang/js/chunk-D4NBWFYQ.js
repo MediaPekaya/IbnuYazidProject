@@ -1,0 +1,1 @@
+var o="drone-helang-x",e="https://drone-helang-x.web.app",t=`https://firestore.googleapis.com/v1/projects/${o}/databases/(default)/documents`,s="AIzaSyDHZoxjZVsW1rDILuMs2HZ4G2hoEJqEUWM";export{o as a,e as b,t as c,s as d};

@@ -1,0 +1,52 @@
+// Akaun pengguna: masuk dengan Google, cipta kata laluan sekali, kemudian boleh masuk dengan emel juga. Setiap akaun ada tetapan, API key dan galeri sendiri dalam peranti.
+const Q = new URLSearchParams(location.search), baca = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, tulis = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch { /* mod peribadi */ } };
+export let akaun = baca('hlx_akaun'); // { uid, nama, emel, foto }: supaya aplikasi terus terbuka walaupun tanpa internet
+const pemilik = baca('hlx_pemilik'), asing = !!(akaun && pemilik && pemilik !== akaun.uid); // akaun pertama pada peranti ini memegang data yang sudah sedia ada
+export const AWALAN = asing ? `hlx_${akaun.uid}_` : 'hlx_', SIMPANAN = asing ? 'helang-' + akaun.uid : 'helang';
+const perlu = !(Q.has('uji') && !Q.has('masuk')) && window.top === window && !Q.has('terima'); // dalam bandar pengguna (bingkai atau tetingkap SDK) tiada skrin masuk
+const $ = s => document.querySelector(s), selamat = t => String(t ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const RALAT = { 'auth/invalid-credential': 'Emel atau kata laluan tidak betul.', 'auth/wrong-password': 'Emel atau kata laluan tidak betul.', 'auth/user-not-found': 'Emel atau kata laluan tidak betul.', 'auth/invalid-email': 'Emel tidak betul.', 'auth/too-many-requests': 'Terlalu banyak percubaan. Cuba semula sebentar lagi, atau masuk dengan Google.', 'auth/network-request-failed': 'Tiada internet. Sambung internet dan cuba lagi.', 'auth/weak-password': 'Kata laluan terlalu mudah. Guna sekurang-kurangnya 8 aksara.', 'auth/password-does-not-meet-requirements': 'Kata laluan terlalu mudah. Guna sekurang-kurangnya 8 aksara.', 'auth/user-disabled': 'Akaun ini telah ditutup.', 'auth/user-mismatch': 'Pilih akaun Google yang sama dengan akaun ini.' };
+const BATAL = ['auth/popup-closed-by-user', 'auth/cancelled-popup-request', 'auth/user-cancelled'], teks = e => { if (BATAL.includes(e.code)) return ''; console.error(e); return RALAT[e.code] || (/import|fetch/i.test(e.message) ? RALAT['auth/network-request-failed'] : 'Tidak berjaya. Cuba lagi. (' + (e.code || e.message) + ')'); };
+let W; const awan = () => W || (W = import('./akaunawan.js').catch(e => { W = null; throw e; }));
+const medanKata = (tajuk = 'Kata laluan') => `<div class="duaK"><label>${tajuk}<input name="kata" type="password" autocomplete="new-password" minlength="8" maxlength="128" required></label><label>Sahkan kata laluan<input name="sah" type="password" autocomplete="new-password" minlength="8" maxlength="128" required></label></div><label class="lihatK"><input type="checkbox" data-lihat> Tunjuk kata laluan</label>`;
+const semakKata = f => { const a = f.kata.value, b = f.sah.value; if (a.length < 8) return 'Kata laluan mesti sekurang-kurangnya 8 aksara.'; if (a !== b) return 'Kedua-dua kata laluan tidak sama.'; return ''; };
+const tunjuk = e => { if (e.target.matches('[data-lihat]')) for (const i of e.target.form.querySelectorAll('[name=kata],[name=sah]')) i.type = e.target.checked ? 'text' : 'password'; };
+const G = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.540 0 6.710 1.220 9.210 3.600l6.850-6.850C35.900 2.380 30.470 0 24 0 14.620 0 6.510 5.380 2.560 13.220l7.980 6.190C12.430 13.720 17.740 9.500 24 9.500z"/><path fill="#4285F4" d="M46.980 24.550c0-1.570-.150-3.090-.380-4.550H24v9.020h12.940c-.580 2.960-2.260 5.480-4.780 7.180l7.730 6c4.510-4.180 7.090-10.360 7.090-17.650z"/><path fill="#FBBC05" d="M10.530 28.590c-.480-1.450-.760-2.990-.760-4.590s.270-3.140.760-4.590l-7.980-6.190C.920 16.460 0 20.120 0 24c0 3.880.920 7.540 2.560 10.780l7.970-6.190z"/><path fill="#34A853" d="M24 48c6.480 0 11.930-2.130 15.890-5.810l-7.730-6c-2.150 1.450-4.920 2.300-8.160 2.300-6.260 0-11.570-4.220-13.470-9.910l-7.980 6.190C6.510 42.620 14.620 48 24 48z"/></svg>';
+export const gambarAkaun = a => a.foto ? `<img src="${selamat(a.foto)}" alt="" referrerpolicy="no-referrer">` : `<b>${selamat((a.nama || a.emel || '?').trim()[0].toUpperCase())}</b>`;
+
+// simpan siapa yang masuk; jika bukan pemegang data yang sedang dibuka, buka semula dengan data akaun itu
+function masukkan(u) { const lama = pemilik || u.uid; if (!pemilik) tulis('hlx_pemilik', u.uid); akaun = { uid: u.uid, nama: u.displayName || u.email.split('@')[0], emel: u.email, foto: u.photoURL || '' }; tulis('hlx_akaun', akaun); if ((lama === u.uid ? 'hlx_' : `hlx_${u.uid}_`) !== AWALAN) { location.reload(); return; } tutup(); dispatchEvent(new Event('helang-akaun')); }
+let E; function tutup() { document.body.classList.remove('masuk'); if (E) { const e = E; E = null; e.classList.add('x'); setTimeout(() => e.remove(), 500); } }
+export async function keluar() { try { await (await awan()).keluar(); } catch { /* luar talian: tetap keluar pada peranti ini */ } tulis('hlx_akaun', null); location.reload(); }
+
+function buka() {
+  if (E) return; document.body.classList.add('masuk'); E = document.createElement('section'); E.id = 'masuk'; E.setAttribute('role', 'dialog'); E.setAttribute('aria-label', 'Masuk'); document.body.append(E);
+  const lapuk = window.HelangApk && !window.HelangApk.google; let M = null; // APK lama belum ada pemilih akaun Google
+  const rangka = h => { E.innerHTML = `<div class="mT"><h1>HELANG X</h1><p>Terbang, rakam dan kawal semua drone anda.</p></div><div class="mB">${h}<p class="mR" role="alert"></p></div>`; }, ralat = t => { const r = E && E.querySelector('.mR'); if (r) r.textContent = t; }, sibuk = b => { if (E) E.querySelectorAll('button,input').forEach(q => { q.disabled = b; }); };
+  const jalan = async f => { ralat(''); sibuk(true); try { await f(); } catch (e) { ralat(teks(e)); } sibuk(false); };
+  const terima = u => { if (!u) return; if (M.adaKata(u)) masukkan(u); else cipta(u); };
+  const pintu = () => {
+    rangka(`<h2>Masuk</h2>${lapuk ? '<p>Untuk masuk dengan Google, pasang aplikasi terbaharu dahulu.</p><a class="bt u" href="https://mediapekaya.github.io/IbnuYazidProject/helang-x/HelangX.apk">Muat turun aplikasi terbaharu</a>' : `<button class="gB" type="button">${G}<span>Teruskan dengan Google</span></button>`}<div class="atau"><span>atau</span></div><form><label>Emel<input name="emel" type="email" autocomplete="username" inputmode="email" required></label><label>Kata laluan<input name="kata" type="password" autocomplete="current-password" required></label><button class="bt" type="submit">Masuk dengan emel</button></form><p class="nota">Kali pertama? Guna Google untuk mendaftar. Lupa kata laluan? Masuk dengan Google, kemudian tukar dalam Profil.</p>`);
+    const g = E.querySelector('.gB'); if (g) g.onclick = () => M ? jalan(async () => terima(await M.google())) : ralat('Sedang menyambung. Tekan sekali lagi.');
+    E.querySelector('form').onsubmit = e => { e.preventDefault(); const f = e.target; jalan(async () => { M = M || await awan(); terima(await M.emel(f.emel.value.trim(), f.kata.value)); }); };
+  };
+  const cipta = u => {
+    rangka(`<h2>Lengkapkan profil</h2><div class="siapa">${gambarAkaun({ nama: u.displayName, emel: u.email, foto: u.photoURL })}<div>${selamat(u.email)}<button type="button" class="tukar">Guna akaun lain</button></div></div><form><input type="hidden" autocomplete="username" value="${selamat(u.email)}"><label>Nama<input name="nama" maxlength="60" autocomplete="name" required value="${selamat(u.displayName || '')}"></label>${medanKata()}<button class="bt u" type="submit">Simpan dan masuk</button></form>`);
+    E.querySelector('.tukar').onclick = () => jalan(async () => { await M.keluar(); pintu(); }); const f = E.querySelector('form'); f.onchange = tunjuk; f.onsubmit = e => { e.preventDefault(); const s = semakKata(f); if (s) return ralat(s); jalan(async () => { await M.kata(f.kata.value); await M.nama(f.nama.value.trim()); masukkan(M.kini()); }); };
+  };
+  pintu(); const sambung = () => awan().then(async m => { M = m; const u = await m.sedia(); if (u && E) terima(u); }).catch(e => ralat(teks(e))); sambung(); addEventListener('online', () => !M && sambung());
+}
+
+// halaman Profil dalam aplikasi
+export function binaProfil({ mesej }) {
+  const I = $('#profilI'); let sibuk = false; const jalan = async (f, siap) => { if (sibuk) return; sibuk = true; I.querySelectorAll('button').forEach(b => { b.disabled = true; }); try { await f(await awan()); siap && siap(); } catch (e) { const t = teks(e); if (t) mesej(t, 5000); } sibuk = false; I.querySelectorAll('button').forEach(b => { b.disabled = false; }); };
+  const papar = () => {
+    if (!akaun) { I.innerHTML = '<div class="kepala"><h2>Profil</h2><p>Belum masuk.</p></div>'; return; }
+    I.innerHTML = `<div class="kepala"><h2>Profil</h2></div><div class="kadkad"><div class="kad"><div class="siapa">${gambarAkaun(akaun)}<div><strong>${selamat(akaun.nama)}</strong><span>${selamat(akaun.emel)}</span></div></div><form data-f="nama"><label>Nama<input name="nama" maxlength="60" required value="${selamat(akaun.nama)}"></label><button class="bt" type="submit">Simpan nama</button></form><button class="bt" data-f="keluar">Log keluar</button></div><div class="kad"><h3>Tukar kata laluan</h3><form data-f="kata"><input type="hidden" autocomplete="username" value="${selamat(akaun.emel)}">${medanKata('Kata laluan baharu')}<button class="bt u" type="submit">Simpan kata laluan</button></form></div></div>`;
+  };
+  I.onchange = tunjuk; I.onclick = e => { if (e.target.dataset.f === 'keluar') keluar(); };
+  I.onsubmit = e => { e.preventDefault(); const f = e.target; if (f.dataset.f === 'nama') { const n = f.nama.value.trim(); if (n) jalan(m => m.nama(n), () => { akaun.nama = n; tulis('hlx_akaun', akaun); papar(); mesej('Nama disimpan.'); }); } else { const s = semakKata(f); if (s) return mesej(s, 4000); jalan(m => m.kata(f.kata.value), () => { papar(); mesej('Kata laluan ditukar.'); }); } };
+  addEventListener('helang-akaun', papar); return { papar };
+}
+if (perlu) { if (!akaun) buka(); else { // sudah masuk: terus terbuka, kemudian semak di belakang bahawa akaun masih sah
+  const semak = async () => { while (!window.SEDIA) await new Promise(a => setTimeout(a, 1000)); await new Promise(a => setTimeout(a, 3000)); try { const m = await awan(), u = await m.sedia(); if (!u || !await m.sah()) { tulis('hlx_akaun', null); akaun = null; buka(); } } catch { /* luar talian: semak lagi pada bukaan akan datang */ } }; semak(); } }
