@@ -68,6 +68,6 @@ node live-push.mjs                    # laman sebenar: aplikasi mendaftar push (
 - Link produk untuk promosi dan QR: `https://geniusdigital.space/products/calendar-note`.
 
 ## Keadaan semasa (29 Disember 2026)
-- Web versi `20261229134518`, APK 1.5 (`versionCode` 6), nota dengan mod Pen, push makluman kemas kini, logo 3D "Calendar Note", carousel pelancaran dalam `promosi/`.
+- Web versi `20261229144041`, APK 1.6 (`versionCode` 7), nota dengan mod Pen (dilicinkan, sasaran 120 bingkai sesaat), push makluman kemas kini, logo 3D "Calendar Note", carousel pelancaran dalam `promosi/`.
 - Belum disahkan pada telefon sebenar: notifikasi di bar telefon semasa aplikasi ditutup, ikon APK, kalendar satu skrin pada tablet Huawei, kelajuan pen (M-Pencil, S Pen, Apple Pencil), dan push pada Android, iPhone serta Huawei tanpa perkhidmatan Google.
 - Cadangan pengerasan akaun: pemilik hidupkan pengesahan 2 langkah pada akaun Google admin.
