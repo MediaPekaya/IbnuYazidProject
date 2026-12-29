@@ -16,6 +16,7 @@ const muat = new GLTFLoader(); muat.register(p => new VRMLoaderPlugin(p));
 // fail watak dipadatkan (alat/padat.mjs). Pelayar lama yang menyekat WebAssembly guna pembuka JavaScript biasa
 const dekod = MeshoptDecoder.supported ? MeshoptDecoder.ready.then(() => muat.setMeshoptDecoder(MeshoptDecoder)).catch(() => muat.setMeshoptDecoder(DekodJS)) : Promise.resolve(muat.setMeshoptDecoder(DekodJS));
 // watak yang guna fail sama berkongsi gambar dan bentuk, jadi sepuluh orang pun memori hampir sama dengan seorang
+const LENGK = { Index: 0, Middle: .35, Ring: .7, Little: 1 };
 const TEKSTUR = {}, BENTUK = {}, dikongsi = new WeakSet();
 muat.register(p => ({ name: 'KONGSI_TEKSTUR', loadTexture(i) { const k = p.options.path + '#' + i; return TEKSTUR[k] ??= p.loadTextureImage(i, p.json.textures[i].source, p.textureLoader).then(t => { if (t) dikongsi.add(t); return t; }); } }));
 const kongsiBentuk = (url, akar) => { let i = 0; akar.traverse(o => { if (!o.isMesh) return; const k = url + '#' + i++, g = BENTUK[k]; if (g) { if (g !== o.geometry) o.geometry.dispose(); o.geometry = g; } else { BENTUK[k] = o.geometry; dikongsi.add(o.geometry); } }); };
@@ -246,12 +247,33 @@ export class Watak {
     }
     const lk = Math.min(1, dt * 4.5); this._yaw += (ty - this._yaw) * lk; this._pit += (tp - this._pit) * lk;
     if (Math.abs(this._yaw) + Math.abs(this._pit) > .002) { tambah(c.neck, this._pit * .4, this._yaw * .45, 0); tambah(c.head, this._pit * .5, this._yaw * .5, 0); }
+    if (this.nyata && !this.lena && !(this.selang > .05)) this._mata(dt, ty, tp);
+    if (this.cakap && !this.khusyuk) { const g = this.goyang; tambah(c.head, Math.sin(g * 5.3) * .022 + Math.sin(g * 2.1 + 1) * .03, Math.sin(g * 1.7) * .05, Math.sin(g * 1.3 + 2) * .02); }
     this._toleh += (this.toleh - this._toleh) * Math.min(1, dt * 3.2); if (Math.abs(this._toleh) > .002) { tambah(c.neck, 0, this._toleh * .45, 0); tambah(c.head, 0, this._toleh * .55, 0); }
-    if (this._gw > .001) { this._kaki('left', this._gw); this._kaki('right', this._gw); }
+    if (this._gw > .001) { this._kaki('left', this._gw); this._kaki('right', this._gw); this._kk = null; } else this._pijak(dt);
     // tangan
     for (const sisi of ['left', 'right']) { const K = this.ik[sisi]; K.w += (K.tuju - K.w) * Math.min(1, dt * 6.5); if (K.w > .004) this._ik(sisi, K); }
     this._jari(dt); this._muka(dt);
     if (this.selang > .05) { this.vrm.humanoid.update(); this.vrm.nodeConstraintManager?.update(); this._sp = 1; } else { if (this._sp) { this._sp = 0; this.akar.updateWorldMatrix(true, true); this.vrm.humanoid.update(); this.vrm.springBoneManager?.reset(); } this.vrm.update(dt); }
+  }
+  // Tapak kaki yang memijak lantai kekal di tempatnya (tidak menggelongsor): dikunci, badan bergerak di atasnya, kemudian kaki diangkat dan melangkah.
+  _pijak(dt) {
+    const boleh = !this.selang && !this.lena && !this.katil && /^(jalan|dengar|tunggu|cakap|regang|gelak)/.test(this.klip) && this.pudar > .6 && this.akar.visible;
+    if (!boleh) { this._kk = null; return; } const KK = this._kk ??= { left: { k: 0, x: 0, z: 0, ox: 0, oz: 0 }, right: { k: 0, x: 0, z: 0, ox: 0, oz: 0 } }, s = this.akar.scale.x, had = .17 * s;
+    for (const sisi of ['left', 'right']) {
+      const K = KK[sisi], lain = KK[sisi === 'left' ? 'right' : 'left'], U = this.tulang[sisi + 'UpperLeg'], L = this.tulang[sisi + 'LowerLeg'], F = this.tulang[sisi + 'Foot']; U.updateWorldMatrix(true, true); const W = F.getWorldPosition(V()), h = (W.y - this.akar.position.y) / s - this.kakiY;
+      if (K.k && (h > .072 || Math.hypot(K.x - W.x, K.z - W.z) > had)) { K.k = 0; K.a = Math.hypot(K.ox, K.oz); } else if (!K.k && h < .05 && Math.hypot(K.ox, K.oz) < .02 * s && !(lain.k === 0 && lain.a > .03 && Math.hypot(lain.ox, lain.oz) > .03)) { K.k = 1; K.x = W.x + K.ox; K.z = W.z + K.oz; K.a = 0; }
+      if (K.k) { K.ox = K.x - W.x; K.oz = K.z - W.z; } else { const e = Math.exp(-dt * 11); K.ox *= e; K.oz *= e; }
+      const o = Math.hypot(K.ox, K.oz); if (o < .002) continue; const naik = K.k || !K.a ? 0 : Math.sin(Math.min(1, o / K.a) * Math.PI) * Math.min(.07, K.a * .45) * (h < .05 ? 1 : 0);
+      const S = U.getWorldPosition(V()), E = L.getWorldPosition(V()), qF = F.getWorldQuaternion(Q()), a = S.distanceTo(E), b = E.distanceTo(W), d0 = V(W.x + K.ox, W.y + naik * s, W.z + K.oz).sub(S), d = Math.min(d0.length(), a + b - .003), n = d0.normalize(), l = E.clone().sub(S).addScaledVector(this.arah(0, 0, 1, V()), .04), p = l.addScaledVector(n, -l.dot(n)).normalize(), cs = T.MathUtils.clamp((a * a + d * d - b * b) / (2 * a * d), -1, 1);
+      const E2 = S.clone().addScaledVector(n, a * cs).addScaledVector(p, a * Math.sqrt(1 - cs * cs)), T2 = S.clone().addScaledVector(n, d); this._putar(U, E.clone().sub(S), E2.sub(S), 1); L.getWorldPosition(E); F.getWorldPosition(W); this._putar(L, W.sub(E), T2.sub(E), 1); L.getWorldQuaternion(_q2).invert(); F.quaternion.copy(_q2.multiply(qF)); F.updateWorldMatrix(false, true);
+    }
+  }
+  // Mata bergerak dahulu sebelum kepala, dan sentiasa beralih sedikit seperti mata sebenar
+  _mata(dt, ty, tp) {
+    const E = this._em2 ??= { l: this.h.getNormalizedBoneNode('leftEye'), r: this.h.getNormalizedBoneNode('rightEye'), t: 0, sx: 0, sy: 0, x: 0, y: 0 }; if (!E.l || !E.r) return;
+    if ((E.t -= dt) < 0) { const luas = this.khusyuk ? .03 : this.pandang ? .05 : .2; E.sx = (Math.random() - .5) * 2 * luas; E.sy = (Math.random() - .6) * luas; E.t = this.pandang ? .3 + Math.random() * 1.1 : .5 + Math.random() * 2.6; if (Math.abs(E.sx) > .13 && Math.random() < .5) this.kelip = Math.min(this.kelip, 0); }
+    const gx = T.MathUtils.clamp((ty - this._yaw) * .8 + E.sx, -.42, .42), gy = T.MathUtils.clamp((tp - this._pit) * .7 + E.sy, -.26, .2), c = Math.min(1, dt * 26); E.x += (gx - E.x) * c; E.y += (gy - E.y) * c; E.l.rotation.set(E.y, E.x, 0); E.r.rotation.set(E.y, E.x, 0);
   }
   _putar(n, dari, ke, w) { n.getWorldQuaternion(_q); _q2.setFromUnitVectors(dari.normalize(), ke.normalize()).multiply(_q); n.parent.getWorldQuaternion(_q3).invert(); n.quaternion.slerp(_q3.multiply(_q2), w); n.updateWorldMatrix(false, true); }
   _ik(sisi, K) {
@@ -270,16 +292,16 @@ export class Watak {
     if (this.bulat) this._O = this.bulat; this._bl = (this._bl || 0) + ((this.bulat ? 1 : 0) - (this._bl || 0)) * Math.min(1, dt * 9);
     for (const s of ['left', 'right']) {
       this._g[s] += (this.genggam[s] - this._g[s]) * Math.min(1, dt * 8); const g = this._g[s], tn = s === 'left' ? 1 : -1; let i = 0;
-      for (const [n, j, r] of this.jari[s]) { let c = (this.tunjuk && s === 'right' && j === 'Index' ? .1 : g) * (r === 'Distal' ? .8 : 1.15); if (this.taip) c = .35 + (r === 'Proximal' ? Math.max(0, Math.sin(kedut.value * (9 + (i % 4) * 1.7) + i * 2.1 + (s === 'left' ? 0 : 1.3))) * .38 : .1); n.rotation.set(0, 0, tn * (c + (j === 'Little' ? .06 : 0))); if (s === 'right' && this._bl > .01) n.rotation.z += (this._O.sudut.get(n) - n.rotation.z) * this._bl; i++; }
-      this.jari[s].ibu.forEach((n, q) => { n.rotation.set(0, -tn * g * (q ? .55 : .35), 0); if (s === 'right' && this._bl > .01) n.quaternion.slerp(this._O.ibu[q], this._bl); });
+      for (const [n, j, r] of this.jari[s]) { let c = (this.tunjuk && s === 'right' && j === 'Index' ? .1 : g) * (r === 'Distal' ? .8 : 1.15); if (this.taip) c = .35 + (r === 'Proximal' ? Math.max(0, Math.sin(kedut.value * (9 + (i % 4) * 1.7) + i * 2.1 + (s === 'left' ? 0 : 1.3))) * .38 : .1); { const o = LENGK[j] ?? 0, st = this.taip || this.tunjuk ? 0 : 1; n.rotation.set(0, r === 'Proximal' ? tn * (o - .4) * -.28 * st * (g < .5 ? 1 : 0) : 0, tn * (c * (st ? (.72 + o * .75) * (r === 'Proximal' ? .85 : r === 'Distal' ? .95 : 1.55) : 1) + (st ? Math.sin(this.goyang * .6 + o * 3 + (s === 'left' ? 0 : 2)) * .025 : j === 'Little' ? .06 : 0))); } if (s === 'right' && this._bl > .01) n.rotation.z += (this._O.sudut.get(n) - n.rotation.z) * this._bl; i++; }
+      this.jari[s].ibu.forEach((n, q) => { n.rotation.set(0, -tn * (g * (q ? .55 : .35) + (q ? .08 : .14)), 0); if (s === 'right' && this._bl > .01) n.quaternion.slerp(this._O.ibu[q], this._bl); });
     }
   }
   _muka(dt) {
     const e = this.vrm.expressionManager; if (!e) return; this.kelip -= dt; let kl = 0;
-    if (this.lena) kl = 1; else if (this.kelip < 0) { kl = Math.sin(Math.min(1, -this.kelip / .16) * Math.PI); if (this.kelip < -.16) this.kelip = 1.6 + Math.random() * 3.6; }
-    let m = this.buka; if (this.cakap) m = Math.max(m, Math.abs(Math.sin(kedut.value * 11.3) * Math.sin(kedut.value * 6.1 + 1)) * .85); if (this.kunyah) m = Math.max(m, (Math.sin(kedut.value * 9) * .5 + .5) * .22);
+    if (this.lena) kl = 1; else if (this.kelip < 0) { const q = -this.kelip; kl = q < .07 ? q / .07 : q < .1 ? 1 : Math.max(0, 1 - (q - .1) / .14); if (q > .24) this.kelip = Math.random() < .14 ? .12 : 1.4 + Math.random() * 4.4; }
+    let m = this.buka; if (this.cakap) { const S = this._suku ??= { t: 0, m: 0, o: 0, f: 2 }; S.f -= dt; if ((S.t -= dt) < 0) { const rehat = S.f < 0; if (S.f < -.35) S.f = 1.2 + Math.random() * 2.8; S.m = rehat ? 0 : Math.random() < .22 ? .06 : .16 + Math.random() * .34; S.o = Math.random() < .35 ? .8 : 0; S.t = .07 + Math.random() * .1; } m = Math.max(m, S.m); } if (this.kunyah) m = Math.max(m, (Math.sin(kedut.value * 9) * .5 + .5) * .22);
     if (this.lena) m = Math.max(0, Math.sin(this.nafas)) * .12;
-    this._mulut += (m - this._mulut) * Math.min(1, dt * 18); const oo = this.cakap ? Math.max(0, Math.sin(kedut.value * 4.7)) : 0;
+    this._mulut += (m - this._mulut) * Math.min(1, dt * 18); this._oo = (this._oo || 0) + ((this.cakap ? this._suku.o : 0) - (this._oo || 0)) * Math.min(1, dt * 14); const oo = this._oo;
     e.setValue('aa', this._mulut * (1 - oo * .6)); e.setValue('ou', this._mulut * oo * .7);
     for (const x of ['happy', 'relaxed', 'sad', 'angry']) { const v = this._em[x] = (this._em[x] || 0) + ((this.emosi === x ? (x === 'happy' ? 1 : .55) : 0) - (this._em[x] || 0)) * Math.min(1, dt * 5); e.setValue(x, v); }
     e.setValue('blink', this._em.happy > .5 && !this.nyata ? 0 : kl);
