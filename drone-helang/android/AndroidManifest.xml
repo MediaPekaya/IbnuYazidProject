@@ -5,9 +5,20 @@
   <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28"/>
   <uses-feature android:name="android.hardware.touchscreen" android:required="false"/>
   <uses-feature android:glEsVersion="0x00030000" android:required="true"/>
+  <queries>
+    <intent><action android:name="android.support.customtabs.action.CustomTabsService"/></intent>
+    <intent><action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.BROWSABLE"/><data android:scheme="https"/></intent>
+  </queries>
   <application android:label="HELANG X" android:icon="@mipmap/ikon" android:roundIcon="@mipmap/ikon" android:theme="@style/Tema" android:allowBackup="false" android:usesCleartextTraffic="false" android:hardwareAccelerated="true" android:largeHeap="true" android:resizeableActivity="true" android:appCategory="game">
-    <activity android:name=".UtamaActivity" android:exported="true" android:launchMode="singleTask" android:screenOrientation="sensorLandscape" android:windowSoftInputMode="adjustResize" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|locale|layoutDirection">
+    <meta-data android:name="asset_statements" android:resource="@string/asset_statements"/>
+    <activity android:name=".UtamaActivity" android:exported="true" android:screenOrientation="sensorLandscape">
+      <meta-data android:name="android.support.customtabs.trusted.DEFAULT_URL" android:value="https://drone-helang-x.web.app/"/>
+      <meta-data android:name="android.support.customtabs.trusted.STATUS_BAR_COLOR" android:resource="@color/latar"/>
+      <meta-data android:name="android.support.customtabs.trusted.NAVIGATION_BAR_COLOR" android:resource="@color/latar"/>
+      <meta-data android:name="android.support.customtabs.trusted.DISPLAY_MODE" android:value="sticky-immersive"/>
+      <meta-data android:name="android.support.customtabs.trusted.SCREEN_ORIENTATION" android:value="landscape"/>
       <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
     </activity>
+    <activity android:name=".WebActivity" android:exported="false" android:launchMode="singleTask" android:screenOrientation="sensorLandscape" android:windowSoftInputMode="adjustResize" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|locale|layoutDirection"/>
   </application>
 </manifest>

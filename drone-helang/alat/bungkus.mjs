@@ -1,6 +1,6 @@
 // Bungkus aplikasi (app.js), SDK bandar (sdk.js + sdk-inti.js, guna THREE milik bandar) dan klien kawalan jauh (klien.js).
 import { build } from 'esbuild'; import { rm } from 'node:fs/promises';
-const c = { bundle: true, minify: true, format: 'esm', target: 'es2022', logLevel: 'warning', legalComments: 'none' };
+const c = { bundle: true, minify: true, format: 'esm', target: ['chrome80', 'safari14', 'firefox80'] /* telefon lama juga */, logLevel: 'warning', legalComments: 'none' };
 await rm('js', { recursive: true, force: true });
 await build({ ...c, entryPoints: { app: 'src/main.js', 'manusia/app': 'src/manusia.js' }, outdir: '.', splitting: true, chunkNames: 'js/[name]-[hash]' });
 await build({ ...c, entryPoints: { klien: 'src/klien.js' }, outdir: '.' });

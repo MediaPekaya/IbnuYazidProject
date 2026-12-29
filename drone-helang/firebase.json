@@ -1,7 +1,8 @@
 {
   "hosting": {
     "public": ".",
-    "ignore": ["firebase.json", "firestore.rules", "**/.*", "**/node_modules/**", "src/**", "alat/**", "android/**", "apk/**", "package*.json", "README.md", "terbit.sh", "*.log"],
+    "appAssociation": "NONE",
+    "ignore": ["firebase.json", "firestore.rules", ".firebase/**", ".gitignore", "**/.gitignore", "**/.DS_Store", ".firebaserc", "**/node_modules/**", "src/**", "alat/**", "android/**", "apk/**", "package*.json", "README.md", "terbit.sh", "*.log"],
     "headers": [
       { "source": "**", "headers": [{ "key": "Cache-Control", "value": "no-cache" }, { "key": "X-Content-Type-Options", "value": "nosniff" }, { "key": "Referrer-Policy", "value": "no-referrer" }, { "key": "Access-Control-Allow-Origin", "value": "*" }] },
       { "source": "/version.json", "headers": [{ "key": "Cache-Control", "value": "no-store" }] },

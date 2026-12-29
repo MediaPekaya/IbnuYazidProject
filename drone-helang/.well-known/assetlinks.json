@@ -1,0 +1,1 @@
+[{ "relation": ["delegate_permission/common.handle_all_urls"], "target": { "namespace": "android_app", "package_name": "org.pekaya.helangx", "sha256_cert_fingerprints": ["B1:85:8B:5F:60:66:B4:E5:C2:C5:51:17:17:3D:49:4B:5A:7C:DB:0D:AF:3A:16:8D:5B:F7:3D:A3:73:B3:A6:D2"] } }]
