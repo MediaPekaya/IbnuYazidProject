@@ -1,0 +1,146 @@
+{
+"cakera": {
+"kotak": [
+0.3,
+0.2278,
+0.3969,
+0.2743
+],
+"kecil": "data:image/webp;base64,UklGRoIAAABXRUJQVlA4IHYAAAAQBACdASoYAA4APu1yrU+pp6QiMAgBMB2JYgCdMoAC7zgumCEnLq2NgAD3UMm5/egn0r7IGSAejvxwhhepoEXe3pkwQJl1KQ7J34kQDKwy6yLt+fZE7OsEg7qxbDBF6cM9vqgGq1tQDP9YhyPqvLpWIBYtnYYA"
+},
+"camar": {
+"kotak": [
+0.3117,
+0.0965,
+0.3516,
+0.3514
+],
+"kecil": "data:image/webp;base64,UklGRnIAAABXRUJQVlA4IGYAAAAQBACdASoYAA4APu1iqk4ppaQiMAgBMB2JQBOkCYhmS8DadzGimYn3AAD+yh9XIoXWHCbYQgYpXKMTB1DJ4O2pTTniYjqCjM5WB6Ig1qNZjjVOxeD3BUQwv/xEfkPJWyIleULdEAA="
+},
+"enggang": {
+"kotak": [
+0.2629,
+0.2625,
+0.4754,
+0.2833
+],
+"kecil": "data:image/webp;base64,UklGRnwAAABXRUJQVlA4IHAAAACwAwCdASoYAA4APu1iqk2ppaQiMAgBMB2JQBOgAlG0GQm5K/cTTgD945s66D50EWjbMoThSqZcaR7q7s2mvPtkiE+PFFnPutzxRFClffavMSrR/cubYA3shy6h6EGZBC+dhdm6jgvnRq7k0g7HZAAA"
+},
+"garuda": {
+"kotak": [
+0.2191,
+0.134,
+0.4719,
+0.3479
+],
+"kecil": "data:image/webp;base64,UklGRmoAAABXRUJQVlA4IF4AAADwAwCdASoYAA4APu1iqk2ppaQiMAgBMB2JQBWABDuHtvHBo6Ze54xAAP7x0QWtWZFY1BAAciKmqKeHNxUQ4UUH1JKdGcQnN3rdZWz+uogyLvNV8ohWlcgF1seqPuAA"
+},
+"helang": {
+"kotak": [
+0.2422,
+0.2333,
+0.532,
+0.2792
+],
+"kecil": "data:image/webp;base64,UklGRoIAAABXRUJQVlA4IHYAAABwBACdASoYAA4APu1kqU2ppaQiMAgBMB2JQBOmUGS2T/gMOw33rtwMPC46AAD+PC5bco1ceX9JGnewDkItoyx/Wc+FNhWwIqmzNhORFf6PxGgZEwXgHYuAaL5pZUdOlha/InGrnDKJUYELD5s/jjnZcEMnkAAA"
+},
+"jerung": {
+"kotak": [
+0.3137,
+0.2215,
+0.4367,
+0.2722
+],
+"kecil": "data:image/webp;base64,UklGRlIAAABXRUJQVlA4IEYAAABQAwCdASoYAA4APu1iqU2zpaOiMAgCcB2JZACdMoR3ADmagAD+7IkuY8l2a086XviH5zkB+uc5cc5bJlwDGO19hPRCAAAA"
+},
+"kelip": {
+"kotak": [
+0.3578,
+0.2944,
+0.2703,
+0.1507
+],
+"kecil": "data:image/webp;base64,UklGRooAAABXRUJQVlA4IH4AAAAQBACdASoYAA4APu1iqk2ppaQiMAgBMB2JQBOmUABtMVT9vwXSXukUkADeWChGOA+9ldlSQj6tgAJs9KaNUmL3VTso2ivBw3cXMnY0oyep3Xc9W7xfPZqrtEMXaWrvcCKgBf3MpD5oNf7t22ZpMKs98IgVltTdFHqNikMAAAA="
+},
+"kilat": {
+"kotak": [
+0.2969,
+0.2382,
+0.4125,
+0.2264
+],
+"kecil": "data:image/webp;base64,UklGRnIAAABXRUJQVlA4IGYAAAAwBACdASoYAA4APu1krU6ppaSiMAgBMB2JYgCsMoRwACm+cgD8I+3Nk0gA/u1CHvk0+ruMySTZE8jiPLYgpp6hITrIdiZyj3+1cQYNnS7iyfDodHx7oRbtQAk+DHQtKu6Gs+YqAAA="
+},
+"layang": {
+"kotak": [
+0.3535,
+0.2069,
+0.2777,
+0.3028
+],
+"kecil": "data:image/webp;base64,UklGRnwAAABXRUJQVlA4IHAAAABwBACdASoYAA4APu1iqk4ppaQiMAgBMB2JYgCdMoRwACn+Mbd7I+PXqrTyAAD+xNStQYBNWz3oS/dJduPjVtVPrnJy8z6N4Q9pHYKnMLmVy1IJ+rTUwzS6vUtRxh7utHfNRIL+XsJS/NoUijC5QOAA"
+},
+"mahkota": {
+"kotak": [
+0.1715,
+0.125,
+0.584,
+0.4507
+],
+"kecil": "data:image/webp;base64,UklGRnIAAABXRUJQVlA4IGYAAADwAwCdASoYAA4APu1iqk2ppaQiMAgBMB2JQBYdhFVYeKWSMD9Zb97AAP7JzXjvZTy9dUR+yjPq0rvSLeT8NzLAgtTQYtuLmSs4vd2q7tUMYzRt26XmzFO7LRFpLInhkEaJFUkAAAA="
+},
+"nusantara": {
+"kotak": [
+0.2094,
+0.1639,
+0.5375,
+0.4104
+],
+"kecil": "data:image/webp;base64,UklGRmYAAABXRUJQVlA4IFoAAAAQBACdASoYAA4APu1iqk2ppaQiMAgBMB2JQAALixK3oKO/klgfiwVtIAD+7iTauL8Srtlrq5kTiDdxyma3fPyTmHvsCBBp1ZbneTXoEEkz5GnGwvVM84HRwAA="
+},
+"pari": {
+"kotak": [
+0.1777,
+0.2215,
+0.4719,
+0.2743
+],
+"kecil": "data:image/webp;base64,UklGRlwAAABXRUJQVlA4IFAAAACQAwCdASoYAA4APu1iqU2ppaOiMAgBMB2JZACxGwACbPOWf+IAAP7s0/y8pJKGfgHQSyfiJikTfxC4gKm4gITuO45yrsGnM74lNmwi2AIAAA=="
+},
+"pipit": {
+"kotak": [
+0.3008,
+0.2583,
+0.4031,
+0.2292
+],
+"kecil": "data:image/webp;base64,UklGRogAAABXRUJQVlA4IHwAAADQAwCdASoYAA4APu1iqU2ppaOiMAgBMB2JQBWABEOCnGZErq8i/gAA/uiC/Ui4gKWPGQAO4/Sm7kgEB6RTaPe3P7j6yW5j6jEgvaSEKWIHxDRmizYAPzrkEfkoKRqcgkyAO2n7pax8jHZ4EI0JR6JnHncTNXclFYqNRtAA"
+},
+"purnama": {
+"kotak": [
+0.3738,
+0.1396,
+0.259,
+0.4681
+],
+"kecil": "data:image/webp;base64,UklGRpgAAABXRUJQVlA4IIwAAAAwBACdASoYAA4APu1iqU2ppaOiMAgBMB2JZgC06CGrmmZD97bb2NA9LwAA/sBOTn520w5OH7JWr2nu0bsw1UYBJ+6TR9LRu5oKJ7XzM7A58WpyrYYA3Sbs7EDAwvldffMZ8H0toAY+o0JxJFocLPPm1NUarOKmKG6QxmtnnzuEK5/8HF2SPfF10AAAAA=="
+},
+"rajawali": {
+"kotak": [
+0.243,
+0.2764,
+0.4965,
+0.2583
+],
+"kecil": "data:image/webp;base64,UklGRoIAAABXRUJQVlA4IHYAAACwAwCdASoYAA4APu1iqk4ppaQiMAgBMB2JQBUehCxgYUtqtYJy4AD+YUdDtTHdLUJmqsXWCfi/z0BFsw2WBb2U+nhEbjllOap0MiS+Go8m8Y8S7AwF0dxJy+HS50UgWCuI+FPTrv8ZqMzhj3Dmdvn6rV0ZkAAA"
+},
+"tebuan": {
+"kotak": [
+0.3438,
+0.1722,
+0.316,
+0.3563
+],
+"kecil": "data:image/webp;base64,UklGRnoAAABXRUJQVlA4IG4AAADQAwCdASoYAA4APu1iqU2ppaQiMAgBMB2JQBOgBDV7cFfcLAPM2wAA/ltZYyKlwParXdFNfw7zdzkIQyAH/lsWGhKhUYAo1RS9Rl+89XAKTJa3UeqdbRr6wEV4bhMXgjczGG1FRo3ZQB3AxkhQAA=="
+}
+}

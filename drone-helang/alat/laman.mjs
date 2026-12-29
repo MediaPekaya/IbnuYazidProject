@@ -1,5 +1,8 @@
 // Satu alamat setiap drone: /<model>/ (aplikasi terus dengan drone itu), /<model>/sdk.js dan /<model>/info.json. Dijalankan oleh terbit.sh selepas versi dicop.
 import { readFile, writeFile, mkdir } from 'node:fs/promises'; import { MODEL, lajuMaks } from '../src/model.js'; import { LAMAN, REST } from '../src/konfig.js';
+// senarai slaid halaman depan (depan.js): turutan tayangan langsung, kotak dan latar kecil daripada alat/depan.py
+{ const t = await readFile('src/tayang.js', 'utf8'), blok = t.slice(t.indexOf('export const SLAID'), t.indexOf('\n};')), U = [...blok.matchAll(/^  (\w+): \{/gm)].map(x => x[1]), K = JSON.parse(await readFile('alat/depan.json', 'utf8')), D = [...new Set([...U, ...Object.keys(MODEL)])].filter(k => K[k] && MODEL[k]).map(k => [k, MODEL[k].nama, MODEL[k].jenis, K[k].kotak, K[k].kecil]);
+  const tiada = Object.keys(MODEL).filter(k => !K[k]); if (tiada.length) console.warn('AWAS: drone tanpa gambar halaman depan (alat/depan.cjs):', tiada.join(' ')); const d = await readFile('depan.js', 'utf8'); await writeFile('depan.js', d.replace(/^  const D = \[.*\];$/m, () => `  const D = ${JSON.stringify(D)};`)); }
 const h = await readFile('index.html', 'utf8');
 for (const [k, M] of Object.entries(MODEL)) {
   await mkdir(k, { recursive: true }); const u = `${LAMAN}/${k}`;

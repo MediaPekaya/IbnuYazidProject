@@ -179,3 +179,8 @@ body.masuk #hud,body.masuk #atas,body.masuk #titik,body.masuk #papan{visibility:
 .sB p{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 14px;font-size:15px}.sB p b{font-weight:600;margin-left:-9px}
 .pendek .sB{gap:9px;padding-bottom:calc(12px + var(--s))}.pendek .sB h1{font-size:26px}.pendek .tB{min-height:50px;font-size:17px;min-width:250px}.pendek .sB p{font-size:14px}
 @media (prefers-reduced-motion:reduce){.tB:after{animation:none;display:none}.tB,.tB svg{transition:none}}
+/* tayangan serta-merta (depan.js): latar dan drone berasingan, digerakkan oleh kad grafik sahaja */
+#depan{position:fixed;inset:0;z-index:55;overflow:hidden;background:#0b0d10;pointer-events:none;transition:opacity .65s ease}#depan.x{opacity:0}
+.dS{position:absolute;inset:0;overflow:hidden;will-change:transform;backface-visibility:hidden}.dK{position:absolute;left:50%;top:50%;width:max(var(--lw,100vw),calc(var(--lh,100vh)*16/9));aspect-ratio:16/9;transform:translate(-50%,-50%)}
+.dB,.dL{position:absolute;left:-8%;top:-8%;width:116%;height:116%;will-change:transform}.dB{background-size:100% 100%}.dB img{display:block;width:100%;height:100%}.dL img{position:absolute;height:auto}
+.sB .mR{color:#ff9d8a;font-size:15px}.sB .mR:empty{display:none}.tB>*{position:relative;z-index:1}.tB i{position:absolute;z-index:0;inset:0;background:#f6d9a8;transform-origin:0 0;transform:scaleX(0);transition:transform .5s ease-out}.lepas .tB i{transform:scaleX(var(--mu,0))}.lepas .tB:after{animation-duration:1.4s}

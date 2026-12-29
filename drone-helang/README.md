@@ -128,3 +128,12 @@ Firebase Authentication (percuma): Google dan emel/kata laluan. `src/akaun.js` (
 Orang awam utama ialah lapan model terperinci `alat/manusia/` (halaman `/manusia/`, tukar warna baju dan seluar mengikut `W1`/`W2K` dalam `src/hidup.js`); pasukan kecemasan dan enam jenis lain daripada data MakeHuman di bawah.
 
 16 jenis orang asal direka sendiri daripada data MakeHuman (CC0), bukan muka orang sebenar. Bentuk muka, warna kulit, kening, misai dan janggut setiap orang ada dalam `MUKA` di `alat/bandar/orang.py`. Bina semula: `MH=<assets MakeHuman> python3 orang.py <keluar>`, kemudian `padat.mjs … 6600,1700,240`. Atlas alfa menyimpan jenis kain: simpan WebP dengan `exact=True`, dan kecilkan setiap saluran berasingan (mengecilkan RGBA terus menghitamkan kulit). Jenis baharu ditambah di hujung `JENIS` dan `AWAM` (`src/hidup.js`).
+
+## Halaman depan serta-merta
+
+Drone mesti nampak sebaik aplikasi dibuka: tiada skrin memuat dan tiada latar kosong.
+
+- `depan.js` (skrip biasa, sebelum `app.js`) menayangkan semua drone daripada gambar berlapis dalam `aset/depan/` (latar + drone lutsinar, 2560 × 1440). Gerakannya hanya `transform`, dijalankan oleh kad grafik, jadi kekal bergerak semasa enjin 3D dimuat. Butang TERBANG ada sejak saat pertama; jika ditekan sebelum enjin sedia, kemajuan ditunjukkan pada butang itu dan aplikasi masuk sendiri.
+- Bila enjin sedia dan peranti cukup laju (45 bingkai sesaat ke atas), tayangan 3D langsung (`src/tayang.js`) mengambil alih pada pertukaran slaid. Jika tidak, tayangan bergambar diteruskan.
+- **Drone baharu atau rupa drone berubah:** `node alat/depan.cjs <drone> <folder>` kemudian `python3 alat/depan.py <folder>` (folder mesti ada tangkapan semua drone, kerana `alat/depan.json` ditulis semula). `alat/laman.mjs` memberi amaran jika ada drone tanpa gambar.
+- `sw.js` membuka aplikasi terus daripada simpanan peranti. `cap.js` (dijana `alat/cap.mjs` semasa `terbit.sh`) menyenaraikan cap isi setiap fail, jadi kemas kini hanya memuat turun fail yang berubah. Jangan ubah fail selepas `cap.mjs` dijalankan: cap yang tidak sepadan membuatkan pemasangan versi baharu ditolak.

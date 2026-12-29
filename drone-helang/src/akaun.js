@@ -17,17 +17,14 @@ export const gambarAkaun = a => a.foto ? `<img src="${selamat(a.foto)}" alt="" r
 
 // simpan siapa yang masuk; jika bukan pemegang data yang sedang dibuka, buka semula dengan data akaun itu
 function masukkan(u) { const lama = pemilik || u.uid; if (!pemilik) tulis('hlx_pemilik', u.uid); akaun = { uid: u.uid, nama: u.displayName || u.email.split('@')[0], emel: u.email, foto: u.photoURL || '' }; tulis('hlx_akaun', akaun); if ((lama === u.uid ? 'hlx_' : `hlx_${u.uid}_`) !== AWALAN) { try { sessionStorage.setItem('hlx_terus', '1'); } catch { /* mod peribadi */ } window.JAGA.muat(); return; } tutup(); dispatchEvent(new Event('helang-akaun')); }
-let E; function tutup() { document.body.classList.remove('masuk'); if (E) { const e = E; E = null; e.classList.add('x'); setTimeout(() => e.remove(), 500); } }
+const DP = window.DEPAN || { nama() {}, tamat() {} }; // tayangan serta-merta (depan.js)
+let E; function tutup() { document.body.classList.remove('masuk'); DP.tamat(); if (E) { const e = E; E = null; e.classList.add('x'); setTimeout(() => e.remove(), 500); } }
 export async function keluar() { try { await (await awan()).keluar(); } catch { /* luar talian: tetap keluar pada peranti ini */ } tulis('hlx_akaun', null); window.JAGA.muat(); }
 
-// halaman depan untuk pengguna yang sudah berdaftar: setiap kali aplikasi dibuka semula, tayangan semua drone dan satu butang untuk terbang
-function sambut() {
-  document.body.classList.add('masuk'); E = document.createElement('section'); E.id = 'masuk'; E.className = 'sambut'; E.setAttribute('role', 'dialog'); E.setAttribute('aria-label', 'Selamat kembali'); document.body.append(E);
-  E.innerHTML = `<div class="sB"><h1>HELANG X</h1><div id="mN" aria-hidden="true"></div><button class="tB" type="button"><span>TERBANG</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.500 2.500 2.800 10.100l7.300 3.800 3.800 7.300z" fill="currentColor"/></svg></button><p>Selamat kembali, <b>${selamat(akaun.nama)}</b><button class="tukar" type="button">Guna akaun lain</button></p></div>`;
-  E.querySelector('.tB').onclick = tutup; E.tabIndex = -1; E.focus({ preventScroll: true }); E.onkeydown = e => { if (e.key === 'Enter' && e.target === E) { e.preventDefault(); tutup(); } }; E.querySelector('.tukar').onclick = keluar;
-}
+// halaman depan untuk pengguna yang sudah berdaftar: setiap kali aplikasi dibuka semula, tayangan semua drone dan satu butang untuk terbang. Dilukis oleh depan.js sebelum fail ini dimuat; di sini hanya disambungkan
+function sambut() { E = $('#masuk.sambut'); if (!E) return; E.querySelector('.tukar').onclick = keluar; DP.masuk = tutup; if (window.SEDIA && DP.tekan) tutup(); }
 function buka() {
-  if (E) { E.remove(); E = null; } document.body.classList.add('masuk'); E = document.createElement('section'); E.id = 'masuk'; E.setAttribute('role', 'dialog'); E.setAttribute('aria-label', 'Masuk'); document.body.append(E);
+  if (E) { E.remove(); E = null; } document.body.classList.add('masuk'); E = document.createElement('section'); E.id = 'masuk'; E.setAttribute('role', 'dialog'); E.setAttribute('aria-label', 'Masuk'); document.body.append(E); DP.tekan = false;
   const lapuk = window.HelangApk && !window.HelangApk.google; let M = null; // APK lama belum ada pemilih akaun Google
   const rangka = h => { const n = E.querySelector('#mN'), nama = n ? n.innerHTML : ''; E.innerHTML = `<div class="mT"><h1>HELANG X</h1><p>Terbang, rakam dan kawal semua drone anda.</p><div id="mN" aria-hidden="true">${nama}</div></div><div class="mB">${h}<p class="mR" role="alert"></p></div>`; }, ralat = t => { const r = E && E.querySelector('.mR'); if (r) r.textContent = t; }, sibuk = b => { if (E) E.querySelectorAll('button,input').forEach(q => { q.disabled = b; }); };
   const jalan = async f => { ralat(''); sibuk(true); try { await f(); } catch (e) { ralat(teks(e)); } sibuk(false); };
@@ -41,7 +38,7 @@ function buka() {
     rangka(`<h2>Lengkapkan profil</h2><div class="siapa">${gambarAkaun({ nama: u.displayName, emel: u.email, foto: u.photoURL })}<div>${selamat(u.email)}<button type="button" class="tukar">Guna akaun lain</button></div></div><form><input type="hidden" autocomplete="username" value="${selamat(u.email)}"><label>Nama<input name="nama" maxlength="60" autocomplete="name" required value="${selamat(u.displayName || '')}"></label>${medanKata()}<button class="bt u" type="submit">Simpan dan masuk</button></form>`);
     E.querySelector('.tukar').onclick = () => jalan(async () => { await M.keluar(); pintu(); }); const f = E.querySelector('form'); f.onchange = tunjuk; f.onsubmit = e => { e.preventDefault(); const s = semakKata(f); if (s) return ralat(s); jalan(async () => { await M.kata(f.kata.value); await M.nama(f.nama.value.trim()); masukkan(M.kini()); }); };
   };
-  pintu(); const sambung = () => awan().then(async m => { M = m; const u = await m.sedia(); if (u && E) terima(u); }).catch(e => ralat(teks(e))); sambung(); addEventListener('online', () => !M && sambung());
+  pintu(); DP.nama(); const sambung = () => awan().then(async m => { M = m; const u = await m.sedia(); if (u && E) terima(u); }).catch(e => ralat(teks(e))); sambung(); addEventListener('online', () => !M && sambung());
 }
 
 // halaman Profil dalam aplikasi

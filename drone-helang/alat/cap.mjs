@@ -1,0 +1,6 @@
+// cap.js: cap isi setiap fail aplikasi untuk sw.js. Dijalankan oleh terbit.sh selepas semua fail siap: node alat/cap.mjs <versi>
+import { readdir, readFile, writeFile } from 'node:fs/promises'; import { createHash } from 'node:crypto'; import { MODEL } from '../src/model.js';
+const V = process.argv[2] || '0', CAP = {}, jalan = async d => { for (const f of (await readdir(d, { withFileTypes: true })).sort((a, b) => a.name < b.name ? -1 : 1)) { const p = `${d}/${f.name}`; if (f.isDirectory()) await jalan(p); else L.push(p); } }, L = ['index.html', 'app.js', 'gaya.css', 'layar.js', 'jaga.js', 'depan.js', 'jana.js', 'manifest.webmanifest', 'logo-192.png', 'logo-180.png', 'logo-512.png', ...Object.keys(MODEL).map(k => k + '/index.html')];
+await jalan('js'); await jalan('aset'); for (const p of L) CAP[p] = createHash('sha1').update(await readFile(p)).digest('hex').slice(0, 10);
+const RANGKA = L.filter(p => /^(index\.html|app\.js|gaya\.css|layar\.js|jaga\.js|depan\.js|manifest\.webmanifest|logo-192\.png|js\/.*|aset\/fon\/.*)$/.test(p));
+await writeFile('cap.js', `self.HLXCAP = ${JSON.stringify({ V, RANGKA, CAP })};\n`); const s = await readFile('sw.js', 'utf8'), b = s.replace(/cap\.js\?v=\w+/, 'cap.js?v=' + V); if (!b.includes('cap.js?v=' + V)) throw new Error('sw.js tidak dicop'); await writeFile('sw.js', b); console.log(L.length, 'fail dicap');
