@@ -2,12 +2,12 @@
 <html lang="ms">
 <head>
 <meta charset="utf-8"><base href="/"><meta name="drone" content="pari"><link rel="alternate" type="application/json" href="/pari/info.json"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>PARI</title><meta name="description" content="Drone 3D sebenar: terbang, rakam video 4K 60 fps, ambil gambar 4K, dan sambung ke bandar AI."><meta name="versi" content="20261229112106"><meta name="theme-color" content="#0b0d10">
+<title>PARI</title><meta name="description" content="Drone 3D sebenar: terbang, rakam video 4K 60 fps, ambil gambar 4K, dan sambung ke bandar AI."><meta name="versi" content="20261229153309"><meta name="theme-color" content="#0b0d10">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="logo-192.png"><link rel="apple-touch-icon" href="logo-180.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="HELANG X"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="format-detection" content="telephone=no">
 <link rel="preload" href="aset/fon/saira.woff2" as="font" type="font/woff2" crossorigin><script src="layar.js"></script><script src="jaga.js"></script><link rel="stylesheet" href="gaya.css">
 </head>
 <body data-hal="terbang">
-<canvas id="k"></canvas>
+<canvas id="k"></canvas><canvas id="slaid" hidden></canvas>
 <div id="tirai"></div><div id="muat"><div class="mk"><h1>HELANG X</h1><p id="muatT">Menyediakan drone</p><i><b id="muatB"></b></i></div></div>
 <header id="atas"><a class="jenama" href="#terbang">HELANG X</a><button id="bDrone" class="kecil" aria-haspopup="dialog" title="Pilih drone"><span>HELANG X</span></button><nav id="tab"><button data-h="terbang">Terbang</button><button data-h="studio">Studio 3D</button><button data-h="galeri">Galeri</button><button data-h="api">API</button><button data-h="pasang" hidden>Pasang</button><button data-h="profil">Profil</button></nav><button id="bPenuh" class="kecil" title="Skrin penuh">Skrin penuh</button></header>
 <button id="titik" aria-label="Buka papan kawalan" aria-haspopup="dialog"><i></i><i></i><i></i></button>
@@ -23,7 +23,7 @@
       <button data-v="kokpit"><b>1</b>Dalam kokpit</button><button data-v="gimbal"><b>2</b>Kamera drone</button><button data-v="ekor"><b>3</b>Ikut belakang</button><button data-v="orbit"><b>4</b>Pusing 360°</button><button data-v="tanah"><b>5</b>Dari tanah</button><button data-v="jalan"><b>6</b>Jalan kaki</button>
     </div>
   </div>
-  <div class="sudut" id="hTC"><div id="rec" hidden><i></i><span id="recT">00:00</span><em id="recM"></em><button id="recX">Henti</button></div><div id="polisK" hidden></div><div id="khasK" hidden><b></b><button>Kembali ke drone</button></div><div id="beritaK" role="status"></div></div>
+  <div class="sudut" id="hTC"><div id="rec" hidden><i></i><span id="recT">00:00</span><em id="recM"></em><button id="recX">Henti</button></div><div id="polisK" hidden></div><div id="khasK" hidden><b></b><button>Kembali ke drone</button></div><div id="latar" role="status" hidden><i></i><span id="latarT"></span><button id="latarX" aria-label="Batal simpan video">×</button></div><div id="beritaK" role="status"></div></div>
   <div id="radar" hidden title="Radar (tekan untuk jauhkan)"><canvas width="200" height="200"></canvas></div>
   <div class="sudut" id="hTR">
     <div class="kam"><button id="bRakam" title="Rakam video (R)" aria-label="Rakam video"><i></i></button><button id="bGambar" title="Ambil gambar 4K (F)" aria-label="Ambil gambar"><i></i></button><button id="bAkhir" title="Buka galeri" aria-label="Buka galeri"></button></div>
@@ -55,7 +55,7 @@
 <div id="jana" hidden><div><h2 id="janaT">Menjana video</h2><p id="janaP"></p><i><b id="janaB"></b></i><button id="janaX">Batal</button></div></div>
 
 <section id="studio"><div class="st"><label>Set warna</label><div class="pil" id="varian"></div><label>Warna badan</label><div class="pil sw" id="wBadan"></div><label>Warna bingkai</label><div class="pil sw" id="wAksen"></div><label>Warna lampu</label><div class="pil sw" id="wLed"></div><label for="ledak">Buka bahagian</label><input id="ledak" type="range" min="0" max="1" step="0.001" value="0"><div class="pil"><button id="sKipas">Hidupkan enjin</button><button id="sGas">Pecut</button><button id="sDok">Tunjuk rumah</button><button id="sPutar" class="on">Pusing 360°</button></div><div class="pil" id="sudut"></div></div><ul id="spek"></ul></section>
-<section id="galeri" class="hal"><div class="isi"><div class="kepala"><h2>Galeri</h2><p id="galI"></p></div><div id="gal"></div></div></section>
+<section id="galeri" class="hal"><div class="isi"><div class="kepala"><h2>Galeri</h2><p id="galI"></p><p id="galL" hidden></p></div><div id="gal"></div></div></section>
 <section id="api" class="hal"><div class="isi" id="apiI"></div></section>
 <section id="pasang" class="hal"><div class="isi" id="pasangI"></div></section>
 <section id="profil" class="hal"><div class="isi" id="profilI"></div></section>
