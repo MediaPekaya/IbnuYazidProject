@@ -1,0 +1,3 @@
+Potret rujukan dijana AI (tiada orang sebenar) daripada prompt user; dipakai oleh alat/wajah.py untuk bentuk dan tekstur muka.
+awam-l, hud-l, guard-l: ElevenLabs. pakcik, makcik, awam-p, gaya-p, hijab-p: AI Horde (model komuniti ICBINP XL).
+Badan, rangka dan pakaian asal: Microsoft Rocketbox Avatar Library (lesen MIT).
