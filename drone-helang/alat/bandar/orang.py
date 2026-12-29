@@ -95,7 +95,7 @@ def normal(V, T):
     n = np.zeros_like(V); f = np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]])
     for k in range(3): np.add.at(n, T[:, k], f)
     return n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9)
-ATLAS = 3072; SEL = 512
+ATLAS = int(os.environ.get('ATLAS', 3072)); SEL = 512
 atlas = Image.new('RGB', (ATLAS, ATLAS), (128, 128, 128)); lapik = Image.new('L', (ATLAS, ATLAS), 0)
 WR = {'short01': np.array([30, 26, 25.]), 'short02': np.array([40, 31, 27.]), 'short03': np.array([28, 25, 25.]), 'bob02': np.array([46, 33, 27.])}
 JENIS = [ # nama, jantina, umur, kaum, pakaian, kasut, rambut, tambahan  (urutan 10 yang pertama jangan diubah: hidup.js guna nombornya)
@@ -104,6 +104,7 @@ JENIS = [ # nama, jantina, umur, kaum, pakaian, kasut, rambut, tambahan  (urutan
  ('pekerja', 'male', 'middleage', 'african', 'male_worksuit01', 'shoes04', 'short04', 'helmet'), ('polis', 'male', 'young', 'asian', 'male_casualsuit03', 'shoes04', 'short04', 'topi'), ('bomba', 'male', 'young', 'asian', 'male_casualsuit03', 'shoes04', 'short04', 'bomba'), ('medik', 'male', 'young', 'asian', 'male_casualsuit03', 'shoes02', 'short04', None),
  ('lindia', 'male', 'middleage', 'african', 'male_casualsuit03', 'shoes04', 'short01', None), ('lcina', 'male', 'young', 'asian', 'male_casualsuit03', 'shoes02', 'short04', None), ('lpelancong', 'male', 'middleage', 'caucasian', 'male_casualsuit04', 'shoes02', 'short02', None),
  ('pcina', 'female', 'young', 'asian', 'female_casualsuit01', 'shoes02', 'ponytail01', None), ('pindia', 'female', 'young', 'african', 'female_casualsuit01', 'shoes02', 'braid01', None), ('ptua', 'female', 'old', 'asian', 'mindfront_kimono', 'shoes03', None, 'tudung')]
+if os.environ.get('HANYA'): JENIS = [j for j in JENIS if j[0] in os.environ['HANYA'].split(',')]  # contoh HANYA=pekerja,polis,bomba,medik (orang awam datang dari alat/manusia)
 # Muka rekaan sendiri: bentuk (sasaran MakeHuman, dua belah sekali), warna kulit, kening, misai/janggut. Bukan muka orang sebenar.
 MUKA = {
  'lkaos': dict(b={'head_head-oval': .5, 'nose_nose-width2-incr': .4, 'chin_chin-prominent-incr': .3}, k=(206, 158, 124), kening=2, jg=(0, 0, .10)),

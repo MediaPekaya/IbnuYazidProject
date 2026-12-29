@@ -27,7 +27,12 @@ PG=json.load(open('pinggang.json')).get(k) if os.path.exists('pinggang.json') el
 PG,xm_=(PG if isinstance(PG,list) else [PG,0])
 if PG: # baju dan seluar yang tidak nampak dari depan: satu warna rata, dipisah di pinggang (elak bayang gelap merebak ke belakang)
     y_=v[:,1]; yk=wy(PG); nm_=(~terang)&(n[:,2]<.45); md=(wx(J[23][0])+wx(J[24][0]))/2; a_=lambda q:np.median(W0[terang&q],0); lb_=np.abs(v[:,0]-md)<np.where(y_>I['ysh']-.3,.26,.17); jl=np.min([np.linalg.norm(np.stack([v[:,0]-wx(J[a][0]),v[:,1]-wy(J[a][1])],1),axis=1) for a in (13,14,15,16)],0); kulit_=(C[:,0]-C[:,2]>38)
-    baju=a_((y_>yk+.05)&(y_<I['ysh']-.08)&(np.abs(v[:,0]-md)<.14)&(np.abs(v[:,0]-md)>xm_)); seluar=a_((y_<yk-.1)&(y_>yk-.5)&(np.abs(v[:,0]-md)<.17)); C[nm_&(y_>yk)&(y_<I['ysh']+.0)&lb_&~kulit_]=baju; C[nm_&(y_<=yk)&(y_>wy(max(J[27][1],J[28][1]))+.03)&(np.abs(v[:,0]-md)<.2)&~kulit_]=seluar
+    baju=a_((y_>yk+.05)&(y_<I['ysh']-.08)&(np.abs(v[:,0]-md)<.14)&(np.abs(v[:,0]-md)>xm_)); seluar=a_((y_<yk-.1)&(y_>yk-.5)&(np.abs(v[:,0]-md)<.17)); C[nm_&(y_>yk)&(y_<I['ysh']+.0)&lb_&(~kulit_|(np.abs(v[:,0]-md)<.145))]=baju; C[nm_&(y_<=yk)&(y_>wy(max(J[27][1],J[28][1]))+.03)&(np.abs(v[:,0]-md)<.2)&(~kulit_|(np.abs(v[:,0]-md)<.155))]=seluar
+if k=='w4': # tengkuk: warna kulit rata
+    t_=(v[:,1]>I['ysh']+.045)&(v[:,1]<I['ymu']-.005)&(np.abs(v[:,0]-I['ox'])<.075)&~terang; C[t_]=np.median(W0[terang&(np.abs(v[:,0]-I['ox'])<.05)&(np.abs(v[:,1]-I['ymu'])<.05)],0)*.92
+if k=='w4': C[(v[:,1]>I['ymu']+.0)&(C[:,2]>C[:,0]-6)&(C.sum(1)<260)]=[27,25,26] # rambut
+if k=='w2': # rambut panjang di belakang
+    xw=v[:,0]-I['ox']; hs=v[:,1]>I['ysh']-.03; bw=np.where(v[:,1]>I['ysh']+.045,.2,.132+.006*np.sin(v[:,1]*31)); zk=np.median(v[v[:,1]>I['ymu']+.03,2]); zb=np.median(v[(np.abs(v[:,1]-I['ysh']+.12)<.05)&(np.abs(xw)<.1),2])-.03; t_=(n[:,2]<.15)&(np.abs(xw)<bw)&(v[:,1]>wy(PG))&(v[:,1]<I['ymu']+.03)&(v[:,2]<np.where(v[:,1]>I['ysh']+.035,zk-.012,np.where(hs,zk-.045,zb))); C[t_]=[30,27,28]
 VC=C[KD(v).query(m.vertices)[1]]; w_={}
 if os.path.exists(f't_{k}.asal'): m=trimesh.Trimesh(np.load(f'c_{k}.asal.npy'),m.faces,process=False)
 for nm,a in (('b',180),('l',90),('r',-90),('f',0)):

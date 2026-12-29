@@ -6,10 +6,10 @@ def vol(n):
     d=np.load(n+'.vol.npz'); F=d['F'].astype(np.float32); h=float(d['h']); G=nd.gaussian_filter(np.clip(F,-12,12) if n[0]=='h' else np.clip(F,-5,5),.9 if n[0]=='h' else 1.); g=np.sqrt(sum(x*x for x in np.gradient(G,h))); return np.clip(G/np.maximum(g,np.percentile(g[np.abs(F)<3],10)),-.05,.05),d['o'],h
 def bb(f):
     a=np.array(Image.open(f).getchannel('A'))>127; y,x=np.where(a); return x.min(),y.min(),x.max()+1,y.max()+1
-b=trimesh.load(f'b_{k}.ply',process=False); c=trimesh.load(f'hb_{k}.ply',process=False); q=json.load(open(f'h_{k}.json')); J=np.array(json.load(open(f'g_{k}_j.json')))
+b=trimesh.load(f'b_{k}.ply',process=False); c=trimesh.load(f'hb_{k}.ply',process=False); q=json.load(open(f'h_{k}.json')); import os; cb=np.array(json.load(open(f'hb_{k}.had.json'))) if os.path.exists(f'hb_{k}.had.json') else c.bounds; J=np.array(json.load(open(f'g_{k}_j.json')))
 B=bb(f'g_{k}_a.png'); s=(b.bounds[1,1]-b.bounds[0,1])/(B[3]-B[1]); kx=lambda p:(p-(B[0]+B[2])/2)*s+(b.bounds[0,0]+b.bounds[1,0])/2; ky=lambda p:b.bounds[1,1]-(p-B[1])*s
-C=bb(f'hb_{k}_a.png'); f=(q[2]-q[0])/1024; sh=(c.bounds[1,1]-c.bounds[0,1])/((C[3]-C[1])*f)  # unit kepala setiap piksel gambar
-sc=s/sh; t=np.array([kx(q[0]+(C[0]+C[2])/2*f)-sc*(c.bounds[0,0]+c.bounds[1,0])/2,ky(q[1]+C[1]*f)-sc*c.bounds[1,1],0]); R=np.eye(3)
+C=bb(f'hb_{k}_a.png'); f=(q[2]-q[0])/1024; sh=(cb[1,1]-cb[0,1])/((C[3]-C[1])*f)  # unit kepala setiap piksel gambar
+sc=s/sh; t=np.array([kx(q[0]+(C[0]+C[2])/2*f)-sc*(cb[0,0]+cb[1,0])/2,ky(q[1]+C[1]*f)-sc*cb[1,1],0]); R=np.eye(3)
 ysh=ky(J[[11,12],1].mean()); ymu=ky(J[[9,10],1].mean()); vb,nb=b.vertices,b.vertex_normals; i=vb[:,1]>ysh+.3*(ymu-ysh); tb=KD(vb[i]); vb_,nb_=vb[i],nb[i]
 vc=c.vertices[::7]; nc=c.vertex_normals[::7]
 t[2]=np.median(vb_[:,2])-sc*np.median(vc[(sc*vc[:,1]+t[1])>ysh+.3*(ymu-ysh),2])
@@ -20,7 +20,9 @@ for it in range(60):
 print(k,'skala kepala %.4f'%sc,'pitch %.2f'%np.degrees(np.arctan2(R[2,1],R[1,1])),'ralat',np.abs(r).mean().round(5),t.round(4))
 Fb,ob,hb=vol(f'b_{k}'); Fc,oc,hc=vol(f'hb_{k}'); lo=b.bounds[0]-.02; hi=b.bounds[1]+np.array([.03,.10,.03]); ax=[np.arange(lo[i],hi[i],H) for i in range(3)]; G=np.meshgrid(*ax,indexing='ij'); sp=lambda F,P,o,h:nd.map_coordinates(F,[(P[i]-o[i])/h for i in range(3)],order=1,mode='nearest')
 D=sp(Fb,G,ob,hb).astype(np.float32); iy=np.searchsorted(ax[1],ysh); P=np.stack([g[:,iy:] for g in G],-1); Q=((P-t)@R)/sc; E=sp(Fc,np.moveaxis(Q,-1,0),oc,hc)*sc
-y=P[...,1]; w=np.clip((y-(ysh+.62*(ymu-ysh)))/(.18*(ymu-ysh)),0,1); w=w*w*(3-2*w); D[:,iy:]=D[:,iy:]*(1-w)+E*w
+y=P[...,1]; w=np.clip((y-(ysh+.62*(ymu-ysh)))/(.18*(ymu-ysh)),0,1); w=w*w*(3-2*w); D0=D[:,iy:].copy(); D[:,iy:]=D[:,iy:]*(1-w)+E*w
+if k=='w2': # rambut panjang: rambut badan (labuh) dicantum dengan rambut kepala, muka kekal daripada kepala terperinci
+    zf=np.median(P[...,2][(D0<0)&(y>ymu)]); g_=np.clip((zf+.012-P[...,2])/.02,0,1); wb=np.clip((y-(ymu-.005))/.075,0,1); wb=wb*wb*(3-2*wb); U=D0*(1-wb)+np.minimum(E,D0+.02)*wb; D[:,iy:]=D[:,iy:]*(1-g_)+U*g_
 # kain nipis (kelim, kaki seluar) dijadikan pejal: setiap hirisan mendatar ditutup dan diisi. pejal.json: {nama:[baris kelim, baris atas]} = baju labuh yang mesti padat keliling
 import os; from scipy.spatial import ConvexHull,Delaunay
 PJ=json.load(open('pejal.json')).get(k) if os.path.exists('pejal.json') else None; r_=lambda n:(np.hypot(*np.mgrid[-n:n+1,-n:n+1])<=n+.3)
@@ -66,7 +68,7 @@ for j in range(D.shape[1]):
         if c-a<2 or c-a>70: continue
         x0,x1=kx(a),kx(c); ii=(ax[0]>x0-.012)&(ax[0]<x1+.012); CL.append((j,x0,x1,bool((D[ii,j].min(1)>0).any())))
 buka=np.mean([c[3] for c in CL]) if CL else 1
-if buka<.85: # hanya jika bentuk asal melekatkan tangan pada badan
+if buka<(1. if k in ('w2','w4') else .85): # hanya jika bentuk asal melekatkan tangan pada badan
     ZJ={}
     for j,x0,x1,o_ in CL: # baris yang melekat dipotong nipis di tempat paling nipis supaya pinggul kekal bulat; hujung potongan disambung ke celah yang sudah terbuka
         i_=np.where((ax[0]>x0-.012)&(ax[0]<x1+.012))[0]; tb=(D[i_,j]<0).sum(1).astype(float); bb=np.where(tb<1)[0]
