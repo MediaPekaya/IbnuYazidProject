@@ -1,0 +1,11 @@
+A="Standing straight in a neutral symmetrical A-pose, facing forward, arms slightly away from the torso, open hands with five clearly separated fingers. "
+Z="Hyper-realistic 3D game asset, Unreal Engine 5 Metahuman quality, realistic PBR skin and fabric textures, symmetrical face, anatomically correct proportions. Entire body visible from head to shoes, empty margin around the figure. Isolated on a solid plain grey background, flat even studio lighting, no floor shadows, no background objects, only one person."
+P={
+'l1':"Single full-body 3D character model of a 28-year-old Southeast Asian man wearing a fitted polo shirt, chino pants, and casual sneakers. "+A+"Short neat hair. "+Z,
+'l2':"Full-body 3D character asset of a 20-year-old Southeast Asian young man wearing a zippered hoodie over a plain t-shirt, cargo pants, and athletic shoes. "+A+"Natural skin pores, detailed cloth wrinkles. "+Z,
+'l3':"Single full-body 3D character model of a 35-year-old Southeast Asian man in a fitted dark blue security guard uniform with tactical belt and boots. "+A+"Empty hands, no weapons. "+Z,
+'l4':"Full-body 3D character model of a 55-year-old Southeast Asian man wearing a short-sleeved collared shirt, dark trousers, and leather shoes. "+A+"Realistic aged skin texture, subtle wrinkles, short grey-streaked hair. "+Z,
+'w1':"Single full-body 3D character model of a 26-year-old Southeast Asian woman wearing a fitted casual blouse, straight-cut jeans, and flat sneakers. "+A+"Hair tied back neatly. "+Z,
+'w2':"Full-body 3D character asset of a 20-year-old Southeast Asian young woman wearing an oversized cropped jacket over a fitted t-shirt tucked into cargo pants, and sneakers. "+A+"Natural skin pores, detailed cloth wrinkles. "+Z,
+'w3':"Single full-body 3D character model of a 28-year-old Southeast Asian woman wearing a neatly tucked modern hijab, fitted long-sleeved tunic top, straight-cut trousers, and casual shoes. "+A+"Empty hands. "+Z,
+'w4':"Full-body 3D character model of a 55-year-old Southeast Asian woman wearing a modest short-sleeved cardigan over a blouse, comfortable long trousers, and flat shoes. "+A+"Realistic aged skin texture, subtle wrinkles, hair tied in a neat bun. "+Z}

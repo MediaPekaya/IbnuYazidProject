@@ -1,6 +1,6 @@
 // Halaman model manusia: lapan orang berangka, boleh dipusing 360 darjah dengan gerakan sebenar.
 import * as T from 'three'; import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'; import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'; import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-const ADA = ['l1', 'l2', 'l3'];
+const ADA = ['l1', 'l2', 'l3', 'l4', 'w1', 'w3'];
 const ORANG = [['l1', 'Lelaki dewasa', '28 tahun, baju polo'], ['l2', 'Lelaki muda', '20 tahun, hoodie'], ['l3', 'Pengawal keselamatan', '35 tahun, uniform biru'], ['l4', 'Pak cik', '55 tahun, kemeja'], ['w1', 'Wanita dewasa', '26 tahun, blaus'], ['w2', 'Wanita muda', '20 tahun, jaket pendek'], ['w3', 'Wanita berhijab', '28 tahun, tunik'], ['w4', 'Mak cik', '55 tahun, kardigan']].filter(q => ADA.includes(q[0])), GERAK = [['Asal', 'Asal'], ['Idle', 'Berdiri'], ['Walk', 'Berjalan'], ['Run', 'Berlari'], ['Talk', 'Bercakap'], ['Phone', 'Telefon']];
 const $ = s => document.querySelector(s), k = $('#k'), r = new T.WebGLRenderer({ canvas: k, antialias: true, powerPreference: 'high-performance' }); r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 1; r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap;
 const S = new T.Scene(); S.background = new T.Color(0x9b9d9f); S.fog = new T.Fog(0x9b9d9f, 9, 22); S.environment = new T.PMREMGenerator(r).fromScene(new RoomEnvironment(), .04).texture; S.environmentIntensity = .75;
