@@ -51,7 +51,7 @@ node pen-lancar.mjs 4 sw          # bingkai sesaat ketika menulis, sasaran jauh 
 ./semua.sh keselamatan peraturan2     # data pengguna tidak boleh dibaca orang lain
 ./statik.sh                           # kalendar muat satu skrin pada 12 saiz ke atas
 ./henti.sh
-node live6.mjs                        # laman sebenar, dengan akaun ujian yang dipadam sendiri
+node live6.mjs; node live7.mjs        # laman sebenar, dengan akaun ujian yang dipadam sendiri
 node live-push.mjs                    # laman sebenar: aplikasi mendaftar push (--hantar menghantar kepada semua pengguna)
 ```
 
@@ -67,7 +67,8 @@ node live-push.mjs                    # laman sebenar: aplikasi mendaftar push (
 - Kalendar pada tablet, laptop dan PC muat satu skrin tanpa scroll. Telefon boleh scroll.
 - Link produk untuk promosi dan QR: `https://geniusdigital.space/products/calendar-note`.
 
-## Keadaan semasa (29 Disember 2026)
-- Web versi `20261229154518`, APK 1.6 (`versionCode` 7), nota dengan mod Pen (dilicinkan, sasaran 120 bingkai sesaat), push makluman kemas kini, logo 3D "Calendar Note", carousel versi baharu dalam `promosi/baharu/` (yang lama dalam `promosi/`).
+## Keadaan semasa (31 Disember 2026)
+- Web versi `20261230173405`, APK 1.7 (`versionCode` 8), logo ungu emas, 36 templat nota, peti notifikasi, halaman Versi Pro "AKAN DATANG" (RM6.00 sebulan, RM30.00 setahun, potongan melalui kod promo sahaja) dan poster dalam `promosi/pro/`.
+- **Pembayaran (BCL Malaysia) ditahan atas arahan pemilik.** Jangan bina atau hidupkan sehingga diminta; rahsia API tidak boleh berada dalam kod pelayar.
 - Belum disahkan pada telefon sebenar: notifikasi di bar telefon semasa aplikasi ditutup, ikon APK, kalendar satu skrin pada tablet Huawei, kelajuan pen (M-Pencil, S Pen, Apple Pencil), dan push pada Android, iPhone serta Huawei tanpa perkhidmatan Google.
 - Cadangan pengerasan akaun: pemilik hidupkan pengesahan 2 langkah pada akaun Google admin.

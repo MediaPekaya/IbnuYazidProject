@@ -1,5 +1,31 @@
 [
   {
+    "id": 2,
+    "tarikh": "2026-12-31",
+    "ms": {
+      "tajuk": "Kemas kini baharu: Logo dan 36 templat nota",
+      "ringkas": "Calendar Note kini tampil dengan logo baharu, 36 templat nota dan peti notifikasi. Versi Pro akan hadir tidak lama lagi.",
+      "isi": [
+        "Logo dan ikon baharu pada semua peranti. Pengguna Android dan iPhone disarankan memasang semula aplikasi sekali sahaja untuk memaparkan ikon baharu.",
+        "36 templat nota baharu yang boleh digunakan untuk menaip dan menulis dengan pen. Nota sedia ada kekal dengan templat asalnya.",
+        "Peti Notifikasi dalam Tetapan menyimpan setiap makluman, siaran dan kod promo. Kod promo boleh disalin dengan satu sentuhan.",
+        "Penyelarasan perenggan (justify) serta pilihan fon baharu untuk tajuk, subtajuk dan isi disediakan dalam Versi Pro.",
+        "Versi Pro akan hadir tidak lama lagi pada harga RM6.00 sebulan atau RM30.00 setahun. Tiada bayaran dikenakan buat masa ini."
+      ]
+    },
+    "en": {
+      "tajuk": "New update: Logo and 36 note templates",
+      "ringkas": "Calendar Note now has a new logo, 36 note templates and a notification inbox. The Pro version is coming soon.",
+      "isi": [
+        "A new logo and icon on every device. Android and iPhone users are advised to reinstall the app once to display the new icon.",
+        "36 new note templates for both typing and handwriting with a pen. Existing notes keep their original template.",
+        "The notification inbox in Settings keeps every notice, announcement and promo code. Promo codes can be copied with a single tap.",
+        "Paragraph justification and a new selection of fonts for titles, subtitles and body text are part of the Pro version.",
+        "The Pro version is coming soon at RM6.00 per month or RM30.00 per year. No payment is charged at this time."
+      ]
+    }
+  },
+  {
     "id": 1,
     "tarikh": "2026-12-29",
     "ms": {

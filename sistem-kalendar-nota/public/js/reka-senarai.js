@@ -1,4 +1,6 @@
-/* Senarai reka bentuk: nama, kategori dan warna. Lukisannya dalam adegan.js, reka-seni.js dan reka-gambar.js. */
+/* Senarai reka bentuk: nama, kategori dan warna.
+   REKA      = reka asal. Masih digunakan sebagai latar kalendar dan oleh nota lama yang sudah memakainya; tidak ditawarkan untuk nota baharu.
+   REKA_NOTA = templat nota terkini (gambar dijana alat/templat/jana.mjs). ruang = jidar tulisan [atas, kanan, bawah, kiri] supaya tulisan tidak menindih hiasan. */
 import { _t } from './bahasa.js';
 export const REKA = [
   { id: 'kosong', nama: _t('Kosong Lembut'), kat: 'Kosong', aksen: '#d9578c', tinta: '#4a3550' },
@@ -31,4 +33,45 @@ export const REKA = [
   { id: 'laporan', nama: _t('Laporan & Carta'), kat: 'Kerja', aksen: '#3c62ab', tinta: '#2a3550' },
   { id: 'pejabat', nama: _t('Meja Pejabat'), kat: 'Kerja', aksen: '#2c6aa8', tinta: '#2c3a4c' },
 ];
-export const cariReka = (id) => REKA.find((r) => r.id === id) || REKA[0];
+export const REKA_NOTA = [
+  { id: 'p-botani', nama: 'Botanical Green', ik: 'daun', aksen: '#1f7a45', tinta: '#23402f', jalur: ['#0f5a34', '#3f9a5c'], ruang: [128, 82, 104, 54], fon: ['Kaushan Script', 'Montserrat', 'Montserrat'] },
+  { id: 'p-navy', nama: 'Premium Navy Gold', ik: 'mahkota', aksen: '#1c2f5e', tinta: '#27324d', jalur: ['#0d1c42', '#274583'], ruang: [146, 56, 142, 56], fon: ['Playfair Display', 'Playfair Display', 'Lora'] },
+  { id: 'p-lavender', nama: 'Pastel Lavender', ik: 'ranting', aksen: '#6d3fb2', tinta: '#3f2f63', jalur: ['#7a4cc4', '#b48ae6'], ruang: [104, 56, 112, 56], fon: ['Dancing Script', 'Poppins SemiBold', 'Poppins'] },
+  { id: 'p-kelabu', nama: 'Minimalist Grey', ik: 'lapis', aksen: '#3c4658', tinta: '#2f3541', jalur: ['#4c5666', '#8b95a5'], ruang: [128, 62, 92, 54], fon: ['Montserrat', 'Montserrat', 'Montserrat'] },
+  { id: 'p-pink', nama: 'Soft Pink', ik: 'hati', aksen: '#c93a72', tinta: '#59283f', jalur: ['#dd5487', '#f7a0be'], ruang: [124, 56, 140, 76], fon: ['Great Vibes', 'Playfair Display', 'Lora'] },
+  { id: 'p-laut', nama: 'Ocean Blue', ik: 'ombak', aksen: '#0f62a8', tinta: '#1f3d5c', jalur: ['#0b4f94', '#2f9bdc'], ruang: [108, 56, 122, 62], fon: ['Lobster Two', 'Montserrat', 'Montserrat'] },
+  { id: 'p-bumi', nama: 'Earth Tone', ik: 'daun', aksen: '#87531f', tinta: '#4c3420', jalur: ['#7a4a1c', '#c08a4e'], ruang: [106, 62, 112, 62], fon: ['Merienda', 'Lora Bold', 'Lora'] },
+  { id: 'p-hitam', nama: 'Modern Black', ik: 'permata', aksen: '#20262f', tinta: '#2a2e36', jalur: ['#14181f', '#454e5c'], ruang: [146, 56, 136, 56], fon: ['Playfair Display', 'Montserrat', 'Montserrat'] },
+  { id: 'p-ungu', nama: 'Royal Purple', ik: 'mahkota', aksen: '#5b1f99', tinta: '#3a2458', jalur: ['#3f1280', '#8a4bd0'], ruang: [94, 106, 190, 54], fon: ['Great Vibes', 'Playfair Display', 'Lora'] },
+  { id: 'p-zamrud', nama: 'Emerald Deco', ik: 'permata', aksen: '#0d6b4d', tinta: '#1f4237', jalur: ['#07503a', '#1c8f68'], ruang: [154, 56, 154, 56], fon: ['Playfair Display', 'Playfair Display', 'Montserrat'] },
+  { id: 'p-raya', nama: 'Bunga Raya', ik: 'bunga', aksen: '#cb3337', tinta: '#4d2b29', jalur: ['#c22f35', '#f0705f'], ruang: [118, 82, 126, 88], fon: ['Pacifico', 'Montserrat', 'Montserrat'] },
+  { id: 'p-langit', nama: 'Sky Dream', ik: 'awanawan', aksen: '#3672c8', tinta: '#2f4468', jalur: ['#3f86dd', '#a89cf0'], ruang: [118, 56, 120, 62], fon: ['Pacifico', 'Fredoka', 'Fredoka'] },
+  { id: 'p-sitrus', nama: 'Citrus Fresh', ik: 'sitrus', aksen: '#d0630c', tinta: '#4b3a1c', jalur: ['#dd6f12', '#f5b63c'], ruang: [128, 58, 152, 62], fon: ['Lobster Two', 'Fredoka', 'Fredoka'] },
+  { id: 'p-teal', nama: 'Teal Corporate', ik: 'beg', aksen: '#0b6f7d', tinta: '#20424a', jalur: ['#07515e', '#1e98a4'], ruang: [130, 56, 78, 56], fon: ['Montserrat', 'Montserrat', 'Poppins'] },
+  { id: 'p-matahari', nama: 'Sunflower Gold', ik: 'cincin', aksen: '#a96c06', tinta: '#4d3a16', jalur: ['#b9780a', '#f0b92f'], ruang: [150, 54, 174, 58], fon: ['Dancing Script', 'Merienda', 'Lora'] },
+  { id: 'p-batik', nama: 'Batik Nusantara', ik: 'bunga', aksen: '#8b1f33', tinta: '#4b2a2a', jalur: ['#6e1428', '#a93a4c'], ruang: [112, 56, 112, 56], fon: ['Merienda', 'Playfair Display', 'Lora'] },
+  /* buku spiral */
+  { id: 'p-s-hijau', nama: 'Fresh Green', ik: 'daun', aksen: '#2b7d1b', tinta: '#24401c', jalur: ['#1f6d14', '#8cc63a'], ruang: [154, 58, 127, 56], fon: ['Kaushan Script', 'Montserrat', 'Montserrat'] },
+  { id: 'p-s-navy', nama: 'Classic Navy', ik: 'permata', aksen: '#12355f', tinta: '#22314a', jalur: ['#08254a', '#2563a4'], ruang: [86, 58, 124, 60], fon: ['Playfair Display', 'Montserrat', 'Montserrat'] },
+  { id: 'p-s-ungu', nama: 'Violet Edge', ik: 'kilauan', aksen: '#6a1fa0', tinta: '#38244f', jalur: ['#5a158e', '#b566e4'], ruang: [122, 58, 125, 60], fon: ['Lobster Two', 'Poppins SemiBold', 'Poppins'] },
+  { id: 'p-s-biru', nama: 'Bright Blue', ik: 'ombak', aksen: '#0a55c8', tinta: '#1d3560', jalur: ['#0648b4', '#4a98f5'], ruang: [112, 58, 95, 56], fon: ['Montserrat', 'Montserrat', 'Montserrat'] },
+  { id: 'p-s-pasir', nama: 'Golden Sand', ik: 'matahari', aksen: '#a8722a', tinta: '#4a3a22', jalur: ['#b9853a', '#e8c07c'], ruang: [112, 58, 110, 56], fon: ['Playfair Display', 'Lora Bold', 'Lora'] },
+  { id: 'p-s-lavender', nama: 'Lavender Mist', ik: 'ranting', aksen: '#6f45c4', tinta: '#3b2f5c', jalur: ['#8a60d8', '#c3a5f4'], ruang: [107, 58, 84, 56], fon: ['Dancing Script', 'Poppins SemiBold', 'Poppins'] },
+  { id: 'p-s-pink', nama: 'Blossom Pink', ik: 'hati', aksen: '#d32f73', tinta: '#58263c', jalur: ['#e2417f', '#f8a9c8'], ruang: [116, 58, 167, 66], fon: ['Great Vibes', 'Playfair Display', 'Lora'] },
+  { id: 'p-s-kuning', nama: 'Sunny Yellow', ik: 'sitrus', aksen: '#a87600', tinta: '#4a3c14', jalur: ['#dfa000', '#fbd23f'], ruang: [112, 58, 101, 56], fon: ['Pacifico', 'Fredoka', 'Fredoka'] },
+  { id: 'p-s-teal', nama: 'Turquoise', ik: 'ombak', aksen: '#067a75', tinta: '#1c403f', jalur: ['#046a66', '#48c9c2'], ruang: [112, 58, 104, 56], fon: ['Lobster Two', 'Montserrat', 'Montserrat'] },
+  { id: 'p-s-magenta', nama: 'Magenta Ribbon', ik: 'bunga', aksen: '#a30a45', tinta: '#4b1f30', jalur: ['#7a042f', '#d02a68'], ruang: [111, 58, 154, 56], fon: ['Merienda', 'Montserrat', 'Montserrat'] },
+  { id: 'p-s-lengkung', nama: 'Golden Curve', ik: 'cincin', aksen: '#12355f', tinta: '#22314a', jalur: ['#08254a', '#c9922a'], ruang: [68, 58, 190, 60], fon: ['Playfair Display', 'Playfair Display', 'Lora'] },
+  { id: 'p-s-geometri', nama: 'Navy Geometric', ik: 'carta', aksen: '#0f3a68', tinta: '#22314a', jalur: ['#0a2a4e', '#2b669f'], ruang: [110, 58, 221, 56], fon: ['Montserrat', 'Montserrat', 'Montserrat'] },
+  { id: 'p-s-keluli', nama: 'Steel Blue', ik: 'lapis', aksen: '#334b6b', tinta: '#293446', jalur: ['#2f4766', '#7d95b6'], ruang: [94, 58, 135, 66], fon: ['Montserrat', 'Montserrat', 'Poppins'] },
+  { id: 'p-s-jingga', nama: 'Amber Navy', ik: 'matahari', aksen: '#c26c00', tinta: '#3a3424', jalur: ['#e08600', '#fdc046'], ruang: [98, 58, 106, 66], fon: ['Merienda', 'Montserrat', 'Montserrat'] },
+  { id: 'p-s-malam', nama: 'Navy Blade', ik: 'permata', aksen: '#0b2a4f', tinta: '#22314a', jalur: ['#07213f', '#2a5d94'], ruang: [113, 58, 149, 56], fon: ['Montserrat', 'Montserrat', 'Montserrat'] },
+  { id: 'p-s-merah', nama: 'Red Carbon', ik: 'kilauan', aksen: '#b10e19', tinta: '#322528', jalur: ['#8f0a14', '#ee2a34'], ruang: [114, 58, 109, 56], fon: ['Montserrat', 'Montserrat', 'Montserrat'] },
+  { id: 'p-s-karbon', nama: 'Carbon Orange', ik: 'lapis', aksen: '#c8480e', tinta: '#2a2b30', jalur: ['#15171c', '#4a4f5b'], ruang: [134, 58, 154, 56], fon: ['Montserrat', 'Montserrat', 'Montserrat'] },
+  { id: 'p-s-juara', nama: 'Champion Red', ik: 'mahkota', aksen: '#cf0a14', tinta: '#33262a', jalur: ['#c60710', '#ff4b53'], ruang: [108, 58, 149, 60], fon: ['Kaushan Script', 'Montserrat', 'Montserrat'] },
+  { id: 'p-s-emashitam', nama: 'Black Amber', ik: 'cincin', aksen: '#a96a05', tinta: '#2f2b24', jalur: ['#1c1e23', '#c98a1c'], ruang: [128, 58, 140, 66], fon: ['Montserrat', 'Montserrat', 'Montserrat'] },
+  { id: 'p-s-lime', nama: 'Lime Carbon', ik: 'sitrus', aksen: '#5e7a06', tinta: '#2b2f22', jalur: ['#23262c', '#9db814'], ruang: [115, 58, 202, 56], fon: ['Montserrat', 'Montserrat', 'Montserrat'] },
+];
+export const cariReka = (id) => REKA_NOTA.find((r) => r.id === id) || REKA.find((r) => r.id === id) || REKA[0];
+/** jidar tulisan sesuatu reka: { a, kn, b, kr }. Reka bergambar lama berhenti sebelum gambar di kaki halaman. */
+export const ruang = (id) => { const r = cariReka(id); if (r.ruang) { const [a, kn, b, kr] = r.ruang; return { a, kn, b, kr }; } return { a: 64, kn: 58, b: ['Lelaki', 'Kerja'].includes(r.kat) ? 236 : 74, kr: 58 }; };

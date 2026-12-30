@@ -1,11 +1,11 @@
-import {mula,ctx,hal,daftar,ok,G,U,masa} from './asas.mjs';import fs from 'fs';
-const b=await mula(),c=await ctx(b),p=await hal(c);await daftar(p,`n${Date.now()}@uji.my`);
+import {mula,ctx,hal,daftar,beriPro,ok,G,U,masa} from './asas.mjs';import fs from 'fs';
+const b=await mula(),c=await ctx(b),p=await hal(c);await daftar(p,`n${Date.now()}@uji.my`);await beriPro(p);
 // nota kalendar
 await p.click('.kad-hari header .btn');await p.waitForTimeout(600);await p.fill('#ev-tajuk','Mesyuarat guru');await masa(p,'09:30');await p.fill('#ev-butiran','Bilik gerakan');await p.screenshot({path:G+'borang.png'});await p.click('.borang button[type=submit]');await p.waitForTimeout(900);
 ok('nota muncul',(await p.textContent('#kad-hari')).includes('Mesyuarat guru'));ok('cip grid',await p.$eval('.sel.pilih',e=>e.textContent.includes('Mesyuarat')));
 // nota
 await p.click('[data-t=nota]');await p.waitForTimeout(700);await p.click('.kepala .btn.utama');await p.waitForTimeout(1700);await p.screenshot({path:G+'reka.png'});
-await p.click('[data-reka=jurnal]');await p.waitForSelector('.teks');await p.waitForTimeout(1200);
+await p.click('[data-reka=p-botani]');await p.waitForSelector('.teks');await p.waitForTimeout(1200);
 await p.keyboard.type('Resipi 2026 Mak');await p.keyboard.press('Enter');await p.keyboard.type('Bahan-bahan utama ada 12 jenis dan semuanya mudah didapati di pasar berdekatan, jadi tidak perlu risau untuk mencarinya. Sediakan lebih awal supaya kerja lancar.');
 await p.click('[data-k=justifyFull]');await p.keyboard.press('Enter');await p.selectOption('.gaya-teks','sub');await p.keyboard.type('Langkah 1');await p.keyboard.press('Enter');await p.click('[data-k=insertUnorderedList]');for(const t of ['Tepung 500 gram','Gula 2 cawan','Telur 3 biji']){await p.keyboard.type(t);await p.keyboard.press('Enter')}await p.keyboard.press('Enter');
 await p.click('[data-k=insertOrderedList]');for(const t of ['Gaul semua','Bakar 180 darjah']){await p.keyboard.type(t);await p.keyboard.press('Enter')}await p.keyboard.press('Enter');

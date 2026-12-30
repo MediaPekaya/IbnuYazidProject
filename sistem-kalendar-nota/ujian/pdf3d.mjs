@@ -1,5 +1,5 @@
-import {mula,ctx,hal,daftar,ok,G,U} from './asas.mjs';import fs from 'fs';
-const r=process.argv[2],b=await mula(),c=await ctx(b,{bahasa:null}),p=await hal(c);await daftar(p,`d${r}${Date.now()}@uji.my`);
+import {mula,ctx,hal,daftar,beriPro,ok,G,U} from './asas.mjs';import fs from 'fs';
+const r=process.argv[2],b=await mula(),c=await ctx(b,{bahasa:null}),p=await hal(c);await daftar(p,`d${r}${Date.now()}@uji.my`);await beriPro(p);
 await p.goto(U+'#nota');await p.waitForTimeout(700);await p.click('.kepala .btn.utama');await p.waitForSelector(`[data-reka=${r}]`);await p.waitForTimeout(700);await p.click(`[data-reka=${r}]`);await p.waitForSelector('.teks');await p.waitForTimeout(1200);
 await p.keyboard.type('Weekly Meeting Minutes');await p.keyboard.press('Enter');for(let i=0;i<13;i++){await p.keyboard.type(`Item ${i+1}. The team reviewed the schedule, the budget and the list of tasks for next month, then agreed on the person in charge of each one.`);await p.keyboard.press('Enter')}await p.waitForTimeout(1200);
 const hal1=await p.textContent('.bil-hal');

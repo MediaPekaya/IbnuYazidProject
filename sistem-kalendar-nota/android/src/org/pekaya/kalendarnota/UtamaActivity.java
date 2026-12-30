@@ -65,7 +65,7 @@ public class UtamaActivity extends Activity {
   /** ID klien web projek Firebase (awam, bukan rahsia): token Google dikeluarkan untuk klien ini. */
   static final String KLIEN_WEB = "635813719046-thjjhpv1pkpn3ep8co2ossm8lnk0gsbp.apps.googleusercontent.com";
   static volatile boolean dihadapan = false;
-  private WebView web; private ValueCallback<Uri[]> pilihFail; private String masukTunda; private boolean sedia = false, baharu = false; private GeolocationPermissions.Callback geo; private String geoAsal;
+  private WebView web; private ValueCallback<Uri[]> pilihFail; private String masukTunda; private boolean sedia = false, baharu = false, notis = false; private GeolocationPermissions.Callback geo; private String geoAsal;
   private final ConcurrentHashMap<String, Fail> fail = new ConcurrentHashMap<>();
   private static class Fail { String nama, jenis; File f; OutputStream o; }
 
@@ -116,8 +116,10 @@ public class UtamaActivity extends Activity {
     ScrollView sv = new ScrollView(this); sv.setBackgroundColor(0xFFFFF1F6); sv.setFillViewport(true); sv.addView(k); skrinPulih = sv; akar.addView(sv, new FrameLayout.LayoutParams(-1, -1));
   }
   @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); setIntent(i); terima(i); }
-  private void terima(Intent i) { if (i != null && "org.pekaya.kalendarnota.BAHARU".equals(i.getAction())) { baharu = true; i.setAction(Intent.ACTION_MAIN); hantarMasuk(); } Uri u = i == null ? null : i.getData(); if (u != null && "kalendarnota".equals(u.getScheme()) && u.getEncodedFragment() != null) { masukTunda = u.getEncodedFragment(); hantarMasuk(); } }
-  private void hantarMasuk() { if (sedia && baharu) { baharu = false; js("window.knBaharu&&window.knBaharu()"); } if (sedia && masukTunda != null) { js("window.knMasuk&&window.knMasuk(" + JSONObject.quote(masukTunda) + ")"); masukTunda = null; } }
+  private void terima(Intent i) { if (i != null && "org.pekaya.kalendarnota.BAHARU".equals(i.getAction())) { baharu = true; i.setAction(Intent.ACTION_MAIN); hantarMasuk(); }
+    if (i != null && Makluman.NOTIS.equals(i.getAction())) { notis = true; i.setAction(Intent.ACTION_MAIN); hantarMasuk(); }
+    Uri u = i == null ? null : i.getData(); if (u != null && "kalendarnota".equals(u.getScheme()) && u.getEncodedFragment() != null) { masukTunda = u.getEncodedFragment(); hantarMasuk(); } }
+  private void hantarMasuk() { if (sedia && baharu) { baharu = false; js("window.knBaharu&&window.knBaharu()"); } if (sedia && notis) { notis = false; js("window.knNotis&&window.knNotis()"); } if (sedia && masukTunda != null) { js("window.knMasuk&&window.knMasuk(" + JSONObject.quote(masukTunda) + ")"); masukTunda = null; } }
   private void js(String k) { runOnUiThread(() -> { if (web != null) web.evaluateJavascript(k, null); }); }
   @Override protected void onResume() { super.onResume(); dihadapan = true; tandaHadapan(true); if (web != null) { web.onResume(); web.resumeTimers(); mulaPengawas(); } }
   private void tandaHadapan(boolean y) { if (Build.VERSION.SDK_INT < 30) Aplikasi.rekod(this).edit().putBoolean("dihadapan", y).commit(); }
@@ -187,6 +189,7 @@ public class UtamaActivity extends Activity {
     @JavascriptInterface public void izinNotif() { runOnUiThread(() -> { if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED && (shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS) || !Penggera.simpanan(UtamaActivity.this).getBoolean("pernah", false))) { Penggera.simpanan(UtamaActivity.this).edit().putBoolean("pernah", true).apply(); requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 9); } else if (!statusNotif()) startActivity(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName())); }); }
     /** alamat push peranti ini → window.knTolak(token); kosong jika tiada perkhidmatan Google */
     @JavascriptInterface public void tolak() { Makluman.tolak(getApplicationContext(), t -> js("window.knTolak&&window.knTolak(" + JSONObject.quote(t) + ")")); }
+    @JavascriptInterface public void salin(String t) { runOnUiThread(() -> SalinReceiver.salin(UtamaActivity.this, t)); }
     @JavascriptInterface public void kkDilihat(int id) { Makluman.dilihat(getApplicationContext(), id); }
     @JavascriptInterface public void bukaLuar(String u) { runOnUiThread(() -> luar(Uri.parse(u))); }
     @JavascriptInterface public void failMula(String id, String nama, String jenis) { try { Fail f = new Fail(); f.nama = nama.replaceAll("[\\\\/:*?\"<>|\\n]", " "); f.jenis = jenis; f.f = File.createTempFile("kn", null, getCacheDir()); f.o = new FileOutputStream(f.f); fail.put(id, f); } catch (Exception e) { gagal(e); } }

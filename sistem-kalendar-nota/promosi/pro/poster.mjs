@@ -1,0 +1,19 @@
+/* Gabung set 3D dengan ciri, harga dan link. Guna: node poster.mjs <set.png> <keluar.jpg|png> [px=2160] */
+import { createRequire } from 'module'; import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url';
+const S = path.dirname(fileURLToPath(import.meta.url)), J = path.join(S, '../../public/js/'), { chromium } = createRequire(import.meta.url)('playwright'), [R, O, PX = '2160'] = process.argv.slice(2);
+/* bilangan dan harga diambil terus daripada aplikasi supaya poster sentiasa benar */
+const kira = (f, k) => fs.readFileSync(J + f, 'utf8').match(k), H = kira('konfig.js', /bulan: ([\d.]+), tahun: ([\d.]+)/), PELAN = { harga: { bulan: +H[1], tahun: +H[2] } }, NT = (fs.readFileSync(J + 'reka-senarai.js', 'utf8').match(/id: 'p-/g) || []).length, NF = +process.env.FON || 34;
+const rm = (n) => 'RM' + n.toFixed(2);
+const svg = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const ik = fs.readFileSync(J + 'ikon.js', 'utf8'), ambil = (n) => svg(ik.match(new RegExp(`\\b${n}: '([^']+)'`))[1]);
+const CIRI = [['reka', `${NT} templat nota`], ['fon', `${NF} fon cantik`], ['jpenuh', 'Perenggan justify'], ['pena', 'Taip atau pen'], ['pdf', 'PDF dan cetakan'], ['peranti', 'Semua peranti']];
+const u = (f, t) => `data:${t};base64,` + fs.readFileSync(f).toString('base64'), fon = (w) => `@font-face{font-family:P;font-weight:${w};src:url(${u(path.join(S, `../../public/aset/fon/Poppins-${w}.woff2`), 'font/woff2')})}`;
+const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1080, height: 1080 }, deviceScaleFactor: +PX / 1080 });
+await p.setContent(`<style>${fon(600)}${fon(700)}*{margin:0;box-sizing:border-box}body{width:1080px;height:1080px;position:relative;overflow:hidden;font-family:P;font-weight:600;color:#fff}img.l{position:absolute;inset:0;width:1080px;height:1080px}
+h2{position:absolute;left:0;right:0;top:194px;text-align:center;font-size:50px;line-height:1;font-weight:700;letter-spacing:.2px;text-shadow:0 3px 14px rgba(50,8,130,.5)}
+ul{position:absolute;left:50px;right:50px;top:754px;display:grid;grid-template-columns:1.12fr 1.16fr 1fr;gap:17px 18px;padding:0;list-style:none}li{display:flex;align-items:center;gap:14px;font-size:29px;line-height:1;white-space:nowrap;text-shadow:0 2px 8px rgba(50,8,130,.45)}li i{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;color:#4b17a8;background:linear-gradient(150deg,#fff3c4,#ffc83a);box-shadow:0 6px 16px rgba(45,5,120,.38)}li svg{width:31px;height:31px}
+.h{position:absolute;left:50px;right:50px;top:896px;display:grid;grid-template-columns:1fr 1fr;gap:20px}.h div{height:84px;border-radius:26px;background:#fff;color:#43128f;display:flex;align-items:baseline;justify-content:center;gap:12px;padding-top:17px;box-shadow:0 10px 26px rgba(45,5,120,.34)}.h b{font-size:47px;line-height:1;font-weight:700}.h span{font-size:28px;color:#5c4a80}
+a{position:absolute;left:0;right:0;bottom:33px;text-align:center;font-size:29px;line-height:1;text-shadow:0 2px 8px rgba(50,8,130,.5)}</style><img class=l src="${u(R, 'image/png')}"><h2>Calendar Note Versi Pro</h2><ul>${CIRI.map(([i, t]) => `<li><i>${ambil(i)}</i>${t}</li>`).join('')}</ul><div class=h><div><b>${rm(PELAN.harga.bulan)}</b><span>sebulan</span></div><div><b>${rm(PELAN.harga.tahun)}</b><span>setahun</span></div></div><a>geniusdigital.space/products/calendar-note</a>`);
+await p.evaluate(() => Promise.all([document.fonts.ready, ...[...document.images].map((i) => i.decode())]));
+console.log(await p.$$eval('h2,li,.h div,a', (L) => L.map((e) => { const r = e.getBoundingClientRect(); return [e.textContent.slice(0, 14), r.left | 0, r.right | 0, r.top | 0, r.bottom | 0, e.scrollWidth > e.clientWidth + 1 ? 'TERLEBIH' : ''].join(' '); }).join('\n')));
+await p.screenshot({ path: O, ...(O.endsWith('.jpg') ? { type: 'jpeg', quality: 95 } : {}) }); await b.close();

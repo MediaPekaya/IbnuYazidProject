@@ -1,6 +1,6 @@
 # Kalendar Nota
 
-Kalendar Malaysia/dunia, peringatan berbunyi, nota peribadi dengan 29 reka bentuk (termasuk kumpulan **Lelaki** dan **Kerja**), dua bahasa, dan panel admin.
+Kalendar Malaysia/dunia, peringatan berbunyi, nota peribadi dengan 36 templat (satu senarai tanpa bahagian), dua bahasa, dan panel admin.
 
 - **Laman/aplikasi:** https://kalendar-nota-bayu.firebaseapp.com
 - **APK Android (Huawei, Honor, dll.):** https://mediapekaya.github.io/IbnuYazidProject/kalendar-nota/KalendarNota.apk
@@ -81,5 +81,13 @@ MyCal (jadual cuti kabinet.gov.my & cuti sekolah KPM), waktusolat.app (JAKIM), a
 ## Logo "Calendar Note"
 Logo 3D dijana dengan Blender: `alat/render3d/fon_logo.py` (fon) → `logo.py penuh|objek 2048 keluar.png` → `ikon_logo.py logo-penuh.png logo-objek.png` (semua ikon web, PWA dan Android). Ikon PNG disimpan 30 hari dalam pelayar, jadi jika logo berubah lagi, **tukar nama fail ikon** (`aset/ikon/logo-*.png`) dan naikkan `versionCode` APK.
 
+## Templat nota, Versi Pro dan peti notifikasi
+- **Templat:** 36 templat baharu (`p-*` dalam `public/js/reka-senarai.js`), dilukis dengan kod dalam `alat/templat/` (`node alat/templat/jana.mjs`). Hanya hiasan ditiru daripada rujukan pemilik; cara menulis kekal milik aplikasi, sama untuk Taip dan Pen. 29 reka lama tidak lagi boleh dipilih untuk nota baharu, tetapi nota sedia ada dan latar kalendar masih menggunakannya: **jangan padam failnya**.
+- **Pelan (`umum/pelan`):** RM6.00 sebulan, RM30.00 setahun; percuma 4 templat dan 5 fon. Tiada harga langganan kali pertama, potongan hanya melalui kod promo. Admin boleh mengubahnya di Panel admin. Pembayaran **belum dibuka**: tiada butang bayar aktif.
+- **Kunci:** templat Pro ditolak oleh `firestore.rules` (nota sedia ada dibenarkan). Fon dan justify dikunci dalam aplikasi sahaja. `langganan/{uid}` hanya boleh ditulis oleh admin.
+- **Kod promo:** `node alat/promo.mjs` (cara guna di atas fail itu). Kod sebenar disimpan dalam Firestore sahaja, **jangan tulis dalam repo**. Kod biasa dihantar sebagai push dan masuk peti; kod akaun baharu masuk peti sahaja, tanpa pop-up.
+- **Peti notifikasi (`notis/`, `public/js/notis.js`):** dalam Tetapan, kekal sehingga admin memadamnya. Diisi oleh `maklum.mjs`, `promo.mjs` dan siaran admin.
+
 ## Promosi
+`promosi/pro/`: poster **AKAN DATANG** versi Pro (`calendar-note-pro.jpg`). Jana semula: `node halaman.mjs` (emulator ujian hidup), `python set3d.py 2160 set.png 34`, `node poster.mjs set.png calendar-note-pro.jpg`. Harga dan bilangan templat diambil daripada kod aplikasi.
 `promosi/baharu/`: **carousel terkini** (versi baharu, 11 gambar 3D 2160×2160, README di situ). `promosi/` selebihnya: carousel pelancaran lama 10 gambar segi empat sama (`node promosi/carousel.mjs`, hasil 2160×2160), logo PNG dan penerangan produk (`penerangan-produk.md`). Teks slaid sengaja pendek. Jalur bawah: `geniusdigital.space/products/calendar-note`; QR slaid akhir: pautan yang sama (`aset/qr.svg`). Peranti dan jilid dawai dirender dengan `alat/render3d/peranti.py` dan `jilid.py`.

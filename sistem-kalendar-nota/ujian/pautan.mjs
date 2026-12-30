@@ -1,6 +1,6 @@
 import {mula,ctx,hal,daftar,ok,G,U} from './asas.mjs';import fs from 'fs';
 const b=await mula(),c=await ctx(b),p=await hal(c);await daftar(p,`p${Date.now()}@uji.my`);
-await p.click('[data-t=nota]');await p.waitForTimeout(600);await p.click('.kepala .btn.utama');await p.waitForSelector('[data-reka=jurnal]');await p.waitForTimeout(600);await p.click('[data-reka=jurnal]');await p.waitForSelector('.teks');await p.waitForTimeout(1100);
+await p.click('[data-t=nota]');await p.waitForTimeout(600);await p.click('.kepala .btn.utama');await p.waitForSelector('[data-reka=p-botani]');await p.waitForTimeout(600);await p.click('[data-reka=p-botani]');await p.waitForSelector('.teks');await p.waitForTimeout(1100);
 await p.keyboard.type('Program Khas');await p.keyboard.press('Enter');await p.keyboard.type('Sila layari laman kami untuk maklumat lanjut');await p.waitForTimeout(500);
 const pilih=(sel,a,z)=>p.evaluate(([sel,a,z])=>{let n=document.querySelector(sel);while(n.firstChild)n=n.firstChild;const r=document.createRange();r.setStart(n,a);r.setEnd(n,z);const s=getSelection();s.removeAllRanges();s.addRange(r)},[sel,a,z]);
 await pilih('.teks div',5,11);await p.waitForSelector('.mini-alat:not([hidden])');ok('menu kecil keluar bila pilih teks',1);await p.waitForTimeout(400);await p.screenshot({path:G+'mini.png'});

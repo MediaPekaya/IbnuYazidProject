@@ -13,4 +13,8 @@ export const TEMA = [
 ];
 export const BUNYI = [['kotak_muzik', _t('Kotak Muzik')], ['kalimba', _t('Kalimba')], ['loceng_angin', _t('Loceng Angin')], ['burung_pagi', _t('Burung Pagi')], ['marimba_ceria', _t('Marimba Ceria')]];
 /* versi APK terkini (Aplikasi.VERSI); APK lebih lama ditawarkan butang kemas kini */
-export const VERSI_APK = 6;
+export const VERSI_APK = 7;
+/* Pelan asal; admin boleh mengubahnya di Panel admin (umum/pelan). Harga dalam RM; satu-satunya potongan harga ialah kod promo. */
+export const PELAN = { harga: { bulan: 6, tahun: 30 }, reka: ['p-botani', 'p-kelabu', 'p-pink', 'p-laut'], fon: ['Poppins', 'Poppins SemiBold', 'Lora', 'Fredoka', 'Patrick Hand'] };
+/* akaun yang didaftarkan mulai masa ini menerima notis aluan pengguna baharu (sepadan dengan medan "sejak" dalam notis_baharu/aluan) */
+export const BAHARU_SEJAK = Date.parse('2026-12-31T00:00:00+08:00');

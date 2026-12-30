@@ -16,6 +16,7 @@ import * as P from './peringatan.js';
 import { _t, KOD, tetapkan } from './bahasa.js';
 import { bukaPasang } from './pasang.js';
 import { bukaBaharu, mulaMakluman } from './makluman.js';
+import { bukaNotis, lencanaNotis } from './notis.js';
 const app = $('#app');
 /* ---------- latar ---------- */
 /* kalendar & log masuk: latar bergerak. Halaman lain: latar lembut pegun supaya menaip dan menatal kekal licin. */
@@ -25,7 +26,7 @@ function tema() { const t = TEMA.find((x) => x.id === (D.profil?.tema || localSt
 const TAB = [['kalendar', _t('Kalendar'), 'kalendar'], ['nota', _t('Nota'), 'nota'], ['tetapan', _t('Tetapan'), 'tetapan']]; let isi, bar, semasa = '';
 const laluan = () => { const [a, b] = location.hash.slice(1).split('/'); return ['kalendar', 'nota', 'tetapan', 'admin'].includes(a) ? [a, b] : ['kalendar']; };
 function rangka() { bar = h('nav.bar-tab.kaca', { 'aria-label': _t('Menu utama') }, h('i.penanda')); isi = h('main#isi'); app.replaceChildren(h('div.pita-siaran#siaran', { hidden: true }), isi, bar); tabs(); }
-function tabs() { if (!bar) return; const T = [...TAB, ...(D.admin ? [['admin', 'Admin', 'admin']] : [])]; bar.style.setProperty('--n', T.length); $$('a', bar).forEach((a) => a.remove()); bar.append(...T.map(([id, t, i]) => h('a', { href: '#' + id, 'data-t': id, html: ikon(i, 23) + `<span>${t}</span>` }))); tanda(); }
+function tabs() { if (!bar) return; const T = [...TAB, ...(D.admin ? [['admin', 'Admin', 'admin']] : [])]; bar.style.setProperty('--n', T.length); $$('a', bar).forEach((a) => a.remove()); bar.append(...T.map(([id, t, i]) => h('a', { href: '#' + id, 'data-t': id, html: ikon(i, 23) + `<span>${t}</span>` }))); lencanaNotis(); tanda(); }
 function tanda() { const L = $$('a', bar), i = L.findIndex((a) => a.dataset.t === laluan()[0]); L.forEach((a, j) => a.setAttribute('aria-current', i === j ? 'page' : 'false')); bar.style.setProperty('--i', Math.max(0, i)); }
 const susun = ['kalendar', 'nota', 'tetapan', 'admin'];
 function papar(paksa) {
@@ -50,7 +51,7 @@ W.A.onAuthStateChanged(W.auth, async (u) => {
   const n = ++masukKe; $('#pemula')?.classList.add('siap'); setTimeout(() => $('#pemula')?.remove(), 600); disekat = false;
   if (!u) { W.tutupData(); tutupAdmin(); isi = bar = null; semasa = ''; NT.editor?.keluar?.(); document.body.dataset.hal = 'masuk'; app.replaceChildren(paparMasuk()); sessionStorage.kn_skrin = 1; tema(); latarHalaman(); return; }
   if (!W.adaKata(u)) { if (!(await popupKata(u)) || n !== masukKe) return; }
-  await W.bukaData(u, ASAS); if (n !== masukKe) return; if (bahasaAkaun()) return; tema(); if (sessionStorage.kn_skrin || (history.state?.kn !== 1 && !location.hash)) history.replaceState({ kn: 1 }, '', '#kalendar'); rangka(); papar(true); if (sessionStorage.kn_skrin) { delete sessionStorage.kn_skrin; P.kesan('berjaya'); } mulaMakluman(); if (sessionStorage.kn_baharu) { delete sessionStorage.kn_baharu; setTimeout(bukaBaharu, 700); } L.segar(); L.autoGPS().then((t) => t && toast(_t('Lokasi dikemas kini: ') + t, { ik: 'lokasi' }));
+  await W.bukaData(u, ASAS); if (n !== masukKe) return; if (bahasaAkaun()) return; tema(); if (sessionStorage.kn_skrin || (history.state?.kn !== 1 && !location.hash)) history.replaceState({ kn: 1 }, '', '#kalendar'); rangka(); papar(true); if (sessionStorage.kn_skrin) { delete sessionStorage.kn_skrin; P.kesan('berjaya'); } mulaMakluman(); if (sessionStorage.kn_baharu) { delete sessionStorage.kn_baharu; setTimeout(bukaBaharu, 700); } if (sessionStorage.kn_bukaNotis != null) { const kod = sessionStorage.kn_bukaNotis; delete sessionStorage.kn_bukaNotis; setTimeout(() => bukaNotis(kod), 700); } L.segar(); L.autoGPS().then((t) => t && toast(_t('Lokasi dikemas kini: ') + t, { ik: 'lokasi' }));
   if (!u.emailVerified) { const c = setInterval(async () => { if (W.auth.currentUser !== u) return clearInterval(c); await u.reload().catch(() => {}); if (u.emailVerified) { clearInterval(c); await u.getIdToken(true); toast(_t('Email disahkan'), { ik: 'benar' }); W.siar('profil'); } }, 20000); }
 });
 W.hasilRedirect().catch((e) => { const m = W.ralat(e); if (m) { toast(m, { ik: 'amaran', ms: 6000 }); P.kesan('ralat'); } });
@@ -65,6 +66,9 @@ async function semakVersi() { try { const v = (await (await fetch('version.json?
 async function pasangVersi() { if (!baru || adaHelaian() || P.sedangDering() || NT.sedangEksport() || (!document.hidden && Date.now() - sentuhan < 7000) || !navigator.onLine) return; if (NT.adaSuntingan()) { NT.simpanSegera(); return; } const k = 'kn_muat', s = JSON.parse(sessionStorage[k] || '[]').filter((t) => Date.now() - t < 6e5); if (s.length >= 3) return; s.push(Date.now()); sessionStorage[k] = JSON.stringify(s); baru = false; sessionStorage.kn_baru = 1; try { await (await navigator.serviceWorker?.getRegistration())?.update(); } catch {} location.reload(); }
 delete sessionStorage.kn_baru; /* makluman kemas kini dipaparkan oleh makluman.js */
 semakVersi(); setInterval(() => { if (!document.hidden) semakVersi(); }, 30000); setInterval(pasangVersi, 2500); document.addEventListener('visibilitychange', () => { if (!document.hidden) semakVersi(); }); addEventListener('online', semakVersi);
-if ('serviceWorker' in navigator && (location.protocol === 'https:' || localStorage.sw === '1')) { navigator.serviceWorker.register('sw.js').catch(() => {}); navigator.serviceWorker.addEventListener('message', (e) => { if (e.data?.kk) { D.sedia ? bukaBaharu() : (sessionStorage.kn_baharu = 1); return; } if (e.data?.t) { location.hash = '#kalendar'; setTimeout(() => KL.adaKal() && KL.pergi(e.data.t), 300); } }); }
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || localStorage.sw === '1')) { navigator.serviceWorker.register('sw.js').catch(() => {}); navigator.serviceWorker.addEventListener('message', (e) => { if (e.data?.notis) return notisDari(e.data.kod); if (e.data?.kk) { D.sedia ? bukaBaharu() : (sessionStorage.kn_baharu = 1); return; } if (e.data?.t) { location.hash = '#kalendar'; setTimeout(() => KL.adaKal() && KL.pergi(e.data.t), 300); } }); }
+/* notifikasi kod promo ditekan: buka peti, dan salin kod jika butang "Salin kod" yang ditekan */
+const notisDari = (kod) => (D.sedia ? bukaNotis(kod) : (sessionStorage.kn_bukaNotis = kod || '')); window.knNotis = (kod) => notisDari(kod);
+if (/^#notis(\/|$)/.test(location.hash)) { const kod = decodeURIComponent(location.hash.slice(7)).replace(/[^A-Z0-9-]/g, ''); history.replaceState(null, '', '#kalendar'); sessionStorage.kn_bukaNotis = kod; }
 if (location.hash === '#baharu') { history.replaceState(null, '', '#kalendar'); sessionStorage.kn_baharu = 1; }
 if (location.hash === '#pasang') { history.replaceState(null, '', '#kalendar'); setTimeout(bukaPasang, 900); }

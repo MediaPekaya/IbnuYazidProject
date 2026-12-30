@@ -12,12 +12,14 @@ import { lakar } from './lakaran.js';
 import { bukaPasang, terpasang } from './pasang.js';
 import { _t, BAHASA, KOD, tetapkan } from './bahasa.js';
 import { simpanFail } from './fail.js';
+import { kadNotis } from './notis.js';
+import { kadPro } from './pro.js';
 let akar;
 export const avatar = (p, k = 96) => { const e = h('span.avatar', { style: { '--k': k + 'px' } }); if (p?.foto) e.append(h('img', { src: p.foto, alt: '', referrerPolicy: 'no-referrer', onerror: (x) => { x.target.replaceWith((p.nama || p.email || '?')[0].toUpperCase()); } })); else e.textContent = (p?.nama || p?.email || '?')[0].toUpperCase(); return e; };
 export function paparTetapan(ke) { akar = h('div.muka.tetapan', h('header.kepala', h('h1', _t('Tetapan'))), h('div.set-grid')); lukis(); if (ke) setTimeout(() => $('#set-' + ke, akar)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 260); return akar; }
 const kad = (id, ik, tajuk, ...isi) => h('section.set-kad.kaca#set-' + id, h('h2', { html: ikon(ik, 21) + esc(tajuk) }), ...isi);
 let menaip = false; dengar('profil', () => { if (akar?.isConnected && !menaip && !akar.contains(document.activeElement?.closest?.('input,select'))) lukis(); }); dengar('lokasi', () => { if (akar?.isConnected) $('#set-lokasi', akar)?.replaceWith(kadLokasi()); });
-function lukis() { $('.set-grid', akar).replaceChildren(kadProfil(), kadBahasa(), kadKata(), kadTema(), kadLatar(), kadJam(), kadLokasi(), kadBunyi(), kadPenting(), kadPasang(), kadAkaun()); }
+function lukis() { $('.set-grid', akar).replaceChildren(kadProfil(), kadNotis(), kadPro(), kadBahasa(), kadKata(), kadTema(), kadLatar(), kadJam(), kadLokasi(), kadBunyi(), kadPenting(), kadPasang(), kadAkaun()); }
 
 /* ---------- profil ---------- */
 function kadProfil() {

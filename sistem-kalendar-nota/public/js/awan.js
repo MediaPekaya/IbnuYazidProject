@@ -3,7 +3,7 @@ import { initializeApp } from '../aset/lib/firebase-app.js';
 import * as A from '../aset/lib/firebase-auth.js';
 import * as F from '../aset/lib/firebase-firestore.js';
 import { _t, KOD } from './bahasa.js';
-import { FIREBASE, ADMIN } from './konfig.js';
+import { FIREBASE, ADMIN, BAHARU_SEJAK } from './konfig.js';
 export const EMU = ['localhost', '127.0.0.1'].includes(location.hostname) && localStorage.emu === '1';
 const app = initializeApp(EMU ? { ...FIREBASE, authDomain: location.host } : FIREBASE);
 export const aplikasi = app;
@@ -68,11 +68,11 @@ export const peti = {
 };
 
 /* ---------- data ---------- */
-export const D = { uid: null, user: null, profil: null, events: new Map(), notes: new Map(), siaran: null, admin: false, sedia: false };
+export const D = { uid: null, user: null, profil: null, events: new Map(), notes: new Map(), notis: new Map(), aluan: null, siaran: null, pelan: null, langganan: null, admin: false, sedia: false };
 const pendengar = {}; export const dengar = (n, f) => { (pendengar[n] ||= new Set()).add(f); return () => pendengar[n].delete(f); }; export const siar = (n, ...a) => pendengar[n]?.forEach((f) => { try { f(...a); } catch (e) { console.error(e); } });
 let lepas = [];
 export const dok = (...p) => F.doc(db, ...p), kol = (...p) => F.collection(db, ...p);
-export function tutupData() { lepas.forEach((f) => f()); lepas = []; Object.assign(D, { uid: null, user: null, profil: null, siaran: null, admin: false, sedia: false }); D.events = new Map(); D.notes = new Map(); D.sedia_events = D.sedia_notes = false; imej.clear(); }
+export function tutupData() { lepas.forEach((f) => f()); lepas = []; Object.assign(D, { uid: null, user: null, profil: null, siaran: null, pelan: null, langganan: null, aluan: null, admin: false, sedia: false }); D.events = new Map(); D.notes = new Map(); D.notis = new Map(); D.sedia_events = D.sedia_notes = false; imej.clear(); }
 export async function bukaData(user, asas) {
   tutupData(); await siapDb.catch(() => {}); D.user = user; D.uid = user.uid; D.admin = user.uid === ADMIN; const rp = dok('users', user.uid); let s; try { s = await F.getDoc(rp); } catch { try { s = await F.getDocFromCache(rp); } catch { s = null; } }
   if (s && !s.exists() && !s.metadata?.fromCache) { D.profil = { ...asas, email: user.email, nama: user.displayName || user.email.split('@')[0], telefon: '', foto: user.photoURL || '', dicipta: Date.now(), aktif: Date.now(), cara: adaGoogle(user) ? 'google' : 'email' }; await F.setDoc(rp, D.profil); } else D.profil = { ...asas, email: user.email, nama: user.displayName || user.email.split('@')[0], ...(s?.data() || {}) };
@@ -80,13 +80,17 @@ export async function bukaData(user, asas) {
   lepas.push(F.onSnapshot(rp, (d) => { if (d.exists()) { D.profil = { ...asas, ...d.data() }; siar('profil'); } }, tapis));
   for (const [n, k] of [['events', 'events'], ['notes', 'notes']]) lepas.push(F.onSnapshot(kol('users', user.uid, k), (q) => { q.docChanges().forEach((c) => (c.type === 'removed' ? D[n].delete(c.doc.id) : D[n].set(c.doc.id, { id: c.doc.id, ...c.doc.data() }))); D['sedia_' + n] = true; siar(n); }, tapis));
   lepas.push(F.onSnapshot(dok('umum', 'siaran'), (d) => { D.siaran = d.exists() ? d.data() : null; siar('siaran'); }, () => {}));
+  lepas.push(F.onSnapshot(dok('umum', 'pelan'), (d) => { D.pelan = d.exists() ? d.data() : null; siar('pelan'); }, () => {}), F.onSnapshot(dok('langganan', user.uid), (d) => { D.langganan = d.exists() ? d.data() : null; siar('pelan'); }, () => {}));
+  /* peti notifikasi: dikongsi semua pengguna, hanya admin boleh menambah atau memadam */
+  lepas.push(F.onSnapshot(F.query(kol('notis'), F.orderBy('masa', 'desc'), F.limit(60)), (q) => { D.notis = new Map(q.docs.map((x) => [x.id, { id: x.id, ...x.data() }])); siar('notis'); }, () => {}));
+  if ((D.profil.dicipta || 0) >= BAHARU_SEJAK || EMU) lepas.push(F.onSnapshot(dok('notis_baharu', 'aluan'), (d) => { D.aluan = d.exists() ? { id: 'aluan', senyap: true, ...d.data() } : null; siar('notis'); }, () => {}));
   lepas.push(F.onSnapshot(dok('sekatan', user.uid), (d) => { if (d.exists()) siar('sekat'); else siar('taksekat'); }, () => {}));
   if (Date.now() - (D.profil.aktif || 0) > 6e5) simpanProfil({ aktif: Date.now() });
   D.sedia = true;
 }
 export const simpanProfil = (u) => { Object.assign(D.profil, u); siar('profil'); return F.setDoc(dok('users', D.uid), { email: D.user.email, ...u }, { merge: true }).catch((e) => console.warn(e.code)); };
 /* tulis serta-merta ke cache tempatan; penyegerakan ke awan berjalan sendiri walaupun baru pulih talian */
-export const simpan = (k, id, data, gabung = true) => F.setDoc(dok('users', D.uid, k, id), data, { merge: gabung }).catch((e) => { console.warn(e); siar('gagal', e); });
+export const simpan = (k, id, data, gabung = true) => F.setDoc(dok('users', D.uid, k, id), data, { merge: gabung }).catch((e) => { console.warn(e); siar('gagal', e, k, id, data); });
 export const buang = (k, id) => F.deleteDoc(dok('users', D.uid, k, id)).catch((e) => console.warn(e));
 const imej = new Map(); export async function media(id) { if (imej.has(id)) return imej.get(id); const p = (async () => { const r = dok('users', D.uid, 'media', id); let s = await F.getDocFromCache(r).catch(() => null); if (!s?.exists()) s = await F.getDoc(r).catch(() => null); return s?.exists() ? s.data() : null; })(); imej.set(id, p); const v = await p; if (!v) imej.delete(id); return v; }
 export function simpanMedia(id, d) { imej.set(id, Promise.resolve(d)); return simpan('media', id, d, false); }

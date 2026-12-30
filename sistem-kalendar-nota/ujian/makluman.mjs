@@ -8,7 +8,7 @@ ok('akaun baharu: tiada kad kemas kini',!(await p.$('.kad-makluman'))&&await p.e
 /* pengguna lama: belum melihat kemas kini terbaharu */
 await p.evaluate(async()=>{const W=await import('/js/awan.js');await W.F.setDoc(W.dok('users',W.D.uid),{email:W.D.user.email,aktif:Date.now()},{merge:true});W.D.profil.dicipta=1});
 await p.evaluate(()=>{localStorage.kn_kk='0'});await p.route('**/kemas-kini.json*',async r=>{const j=await(await r.fetch()).json();j[0].tarikh='2099-01-01';r.fulfill({json:j})});
-await p.evaluate(()=>{sessionStorage.uji_kk=1});const lamaUji=await p.evaluate(async()=>{const M=await import('/js/makluman.js'),W=await import('/js/awan.js');W.D.profil.dicipta=Date.now()-864e5;W.D.sedia=true;M.mulaMakluman();return 1});await p.waitForTimeout(2800);
+await p.evaluate(()=>{sessionStorage.uji_kk=1});const lamaUji=await p.evaluate(async()=>{const M=await import('/js/makluman.js'),W=await import('/js/awan.js');W.D.profil.dicipta=Date.now()-30*864e5;W.D.sedia=true;M.mulaMakluman();return 1});await p.waitForTimeout(2800);
 ok('pengguna lama: kad kemas kini keluar',await p.isVisible('.kad-makluman')||false);await p.screenshot({path:G+n+'mk-kad.png'});
 if(await p.$('.kad-makluman')){await p.click('.kad-makluman .btn.utama');await p.waitForTimeout(900)}ok('butiran terbuka',await p.isVisible('.apa-baharu .kk li'));await p.screenshot({path:G+n+'mk-butiran.png'});await p.click('.apa-baharu .btn.utama');await p.waitForTimeout(700);ok('ditutup dan tidak berulang',!(await p.$('.kad-makluman'))&&await p.evaluate(()=>+localStorage.kn_kk)>=1);
 await p.evaluate(()=>{location.hash='#tetapan'});await p.waitForTimeout(900);ok('ada dalam Tetapan',await p.isVisible('#set-pasang >> text=Apa yang baharu'));

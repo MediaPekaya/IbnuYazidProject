@@ -13,6 +13,17 @@ service cloud.firestore {
     function nombor(d, k) { return !(k in d) || d[k] == null || d[k] is number; }
     function suis(d, k) { return !(k in d) || d[k] == null || d[k] is bool; }
 
+    /* ---------- pelan Percuma / Pro ---------- */
+    // Pro hanya wujud melalui langganan/{uid} yang ditulis oleh admin. Tempoh ihsan 7 hari supaya nota yang ditulis luar talian masih dapat disimpan.
+    function langgananSah(d) { return d.sehingga == 0 || d.sehingga + 604800000 > request.time.toMillis(); }
+    function pro(uid) { return admin() || (exists(/databases/$(database)/documents/langganan/$(uid)) && langgananSah(get(/databases/$(database)/documents/langganan/$(uid)).data)); }
+    function rekaPercuma() { return exists(/databases/$(database)/documents/umum/pelan) ? get(/databases/$(database)/documents/umum/pelan).data.reka : ['p-botani', 'p-kelabu', 'p-pink', 'p-laut']; }
+    // reka lama (tanpa awalan p-) dan reka yang sudah digunakan oleh nota itu sentiasa dibenarkan
+    function rekaBoleh(uid) {
+      let r = request.resource.data.get('reka', 'kosong');
+      return !(r is string) || !r.matches('p-.*') || (resource != null && resource.data.get('reka', '') == r) || r in rekaPercuma() || pro(uid);
+    }
+
     /* ---------- profil ---------- */
     function medanProfil() { return ['email', 'nama', 'telefon', 'foto', 'crop', 'dicipta', 'aktif', 'cara', 'tema', 'latar', 'gerak', 'bunyi', 'kuat', 'lokasi', 'jam24', 'bahasa', 'penting', 'pentingMasa', 'pentingBunyi']; }
     function profilSah(d) {
@@ -55,7 +66,7 @@ service cloud.firestore {
         allow read, delete: if pemilik(uid);
         allow create, update: if pemilik(uid) && !disekat(uid) && idSah(id)
           && request.resource.data.keys().size() <= 40
-          && teks(request.resource.data, 'html', 900000) && teks(request.resource.data, 'reka', 30)
+          && teks(request.resource.data, 'html', 900000) && teks(request.resource.data, 'reka', 30) && rekaBoleh(uid)
           // lk = lakaran kecil tulisan tangan, dk = versi setiap halaman tulisan tangan
           && (!('lk' in request.resource.data) || (request.resource.data.lk is string && request.resource.data.lk.size() <= 90000 && request.resource.data.lk.matches('^data:image/(png|webp);base64,.*')))
           && (!('dk' in request.resource.data) || (request.resource.data.dk is map && request.resource.data.dk.size() <= 60));
@@ -96,6 +107,41 @@ service cloud.firestore {
       allow get: if masuk();
       allow delete: if admin();
       allow create, update: if admin() && request.resource.data.keys().hasOnly(['teks', 'masa']) && teks(request.resource.data, 'teks', 400);
+    }
+
+    /* ---------- pelan, langganan, kod promo & peti notifikasi: ditulis oleh admin sahaja ---------- */
+    match /umum/pelan {
+      allow get: if masuk();
+      allow delete: if admin();
+      allow create, update: if admin() && request.resource.data.keys().hasOnly(['harga', 'reka', 'fon', 'justify', 'masa'])
+        && request.resource.data.harga is map && request.resource.data.harga.size() <= 6
+        && request.resource.data.reka is list && request.resource.data.reka.size() >= 1 && request.resource.data.reka.size() <= 80
+        && request.resource.data.fon is list && request.resource.data.fon.size() >= 1 && request.resource.data.fon.size() <= 80
+        && request.resource.data.justify is bool;
+    }
+    match /langganan/{uid} {
+      allow get: if pemilik(uid) || admin();
+      allow list, delete: if admin();
+      allow create, update: if admin() && request.resource.data.keys().hasOnly(['pelan', 'sehingga', 'masa']) && request.resource.data.sehingga is number && teks(request.resource.data, 'pelan', 20);
+    }
+    // kod promo hanya dapat dibaca oleh orang yang mengetahui kodnya; senarai kod tidak boleh dibaca oleh pengguna
+    match /promo/{kod} {
+      allow get: if masuk() && !disekat(request.auth.uid);
+      allow list, delete: if admin();
+      allow create, update: if admin() && request.resource.data.keys().hasOnly(['bulan', 'tahun', 'aktif', 'tamat', 'sejak', 'masa'])
+        && request.resource.data.bulan is number && request.resource.data.tahun is number && suis(request.resource.data, 'aktif') && nombor(request.resource.data, 'tamat') && nombor(request.resource.data, 'sejak');
+    }
+    function notisSah(d) { return d.keys().hasOnly(['jenis', 'ms', 'en', 'kod', 'masa', 'sejak']) && d.masa is number && d.ms is map && d.en is map && teks(d.ms, 'tajuk', 120) && teks(d.ms, 'isi', 500) && teks(d.en, 'tajuk', 120) && teks(d.en, 'isi', 500) && teks(d, 'kod', 24) && teks(d, 'jenis', 12); }
+    match /notis/{id} {
+      allow read: if masuk();
+      allow delete: if admin();
+      allow create, update: if admin() && notisSah(request.resource.data);
+    }
+    // notis untuk akaun yang didaftarkan mulai tarikh "sejak" sahaja; akaun lama tidak dapat membacanya
+    match /notis_baharu/{id} {
+      allow get: if admin() || (masuk() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('dicipta', 0) >= resource.data.sejak);
+      allow list, delete: if admin();
+      allow create, update: if admin() && notisSah(request.resource.data) && request.resource.data.sejak is number;
     }
 
     // apa-apa laluan lain: tiada sesiapa

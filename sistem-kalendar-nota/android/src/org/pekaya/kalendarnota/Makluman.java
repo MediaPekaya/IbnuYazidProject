@@ -27,6 +27,7 @@ import org.json.JSONObject;
  */
 final class Makluman {
   static final String SALURAN = "kemas_kini", SENARAI = "https://" + UtamaActivity.HOS + "/kemas-kini.json";
+  static final String NOTIS = "org.pekaya.kalendarnota.NOTIS";
   private static final int KERJA = 41;
   static SharedPreferences simpanan(Context c) { return c.getSharedPreferences("makluman", Context.MODE_PRIVATE); }
 
@@ -50,11 +51,16 @@ final class Makluman {
   /** Pengguna sudah melihat kemas kini ini dalam aplikasi. */
   static synchronized void dilihat(Context c, int id) { SharedPreferences p = simpanan(c); if (id > p.getInt("id", 0)) p.edit().putInt("id", id).commit(); }
 
-  static synchronized void papar(Context c, int id, String tajuk, String isi) {
+  static synchronized void papar(Context c, int id, String tajuk, String isi) { papar(c, id, tajuk, isi, ""); }
+  /** Makluman kemas kini, atau kod promo (kod tidak kosong) dengan butang "Salin kod" terus dalam notifikasi. */
+  static synchronized void papar(Context c, int id, String tajuk, String isi, String kodMentah) {
+    String kod = kodMentah == null ? "" : kodMentah.replaceAll("[^A-Z0-9-]", ""); boolean promo = !kod.isEmpty();
     SharedPreferences p = simpanan(c); if (id <= 0 || id <= p.getInt("id", 0) || tajuk == null || tajuk.isEmpty()) return;
     NotificationManager nm = c.getSystemService(NotificationManager.class); if (!nm.areNotificationsEnabled()) return;
-    saluran(c); PendingIntent b = PendingIntent.getActivity(c, 41, new Intent(c, UtamaActivity.class).setAction("org.pekaya.kalendarnota.BAHARU").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-    nm.notify("kk", 1, new Notification.Builder(c, SALURAN).setShowWhen(true).setSmallIcon(R.drawable.loceng).setColor(0xFFD13A76).setContentTitle(tajuk).setContentText(isi).setStyle(new Notification.BigTextStyle().bigText(isi)).setVisibility(Notification.VISIBILITY_PUBLIC).setAutoCancel(true).setContentIntent(b).build());
+    saluran(c); PendingIntent b = PendingIntent.getActivity(c, promo ? 42 : 41, new Intent(c, UtamaActivity.class).setAction(promo ? NOTIS : "org.pekaya.kalendarnota.BAHARU").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+    Notification.Builder n = new Notification.Builder(c, SALURAN).setShowWhen(true).setSmallIcon(R.drawable.loceng).setColor(0xFFD13A76).setContentTitle(tajuk).setContentText(isi).setStyle(new Notification.BigTextStyle().bigText(isi)).setVisibility(Notification.VISIBILITY_PUBLIC).setAutoCancel(true).setContentIntent(b);
+    if (promo) n.addAction(new Notification.Action.Builder(null, Aplikasi.t(c, "Salin kod", "Copy code"), PendingIntent.getBroadcast(c, 43, new Intent(c, SalinReceiver.class).putExtra("kod", kod), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT)).build());
+    nm.notify(promo ? "promo" : "kk", 1, n.build());
     p.edit().putInt("id", id).commit();
   }
   /** Ambil senarai kemas kini dari laman. Pemasangan baharu bermula dari nombor semasa, tanpa makluman lama. */
