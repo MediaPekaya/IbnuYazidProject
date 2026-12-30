@@ -38,7 +38,7 @@ ujian/sah.sh <versi>                                                          # 
 NODE_USE_ENV_PROXY=1 node alat/maklum.mjs --uji                               # kira penerima, tiada yang dihantar
 NODE_USE_ENV_PROXY=1 node alat/maklum.mjs                                     # push makluman ke bar notifikasi semua peranti
 ```
-Kemudian commit dan push `main`. APK dibina dengan `android/bina.sh` (naikkan `versionCode` dahulu) hanya jika folder `android/` atau ikon APK berubah; push `main` akan menyalinnya ke GitHub Pages.
+Kemudian commit dan push `main`. **Jika APK berubah, push `main` sebelum deploy hosting** (README, *Kemas kini aplikasi Android*). APK dibina dengan `android/bina.sh` (naikkan `versionCode` dahulu) hanya jika folder `android/` atau ikon APK berubah; push `main` akan menyalinnya ke GitHub Pages.
 
 ## Uji sebelum terbit
 Ujian guna emulator dengan data palsu, bukan data pengguna. Perlu Node, Java 21, Python 3 dan Playwright.
@@ -63,12 +63,14 @@ node live-push.mjs                    # laman sebenar: aplikasi mendaftar push (
   2. APK Android: https://mediapekaya.github.io/IbnuYazidProject/kalendar-nota/KalendarNota.apk
   3. Pasang di iPhone, iPad, Mac dan PC: https://kalendar-nota-bayu.firebaseapp.com/#pasang
 - Bahasa asal Inggeris, boleh tukar ke Melayu. Setiap teks baharu ada dalam `public/js/kamus.js`.
+- Aplikasi Android mesti boleh dikemas kini dengan satu butang di atas versi lama: jangan sekali-kali suruh pengguna padam dan pasang semula.
+- API key (Sambungan AI) untuk akaun admin sahaja; jangan paparkan atau sebut kepada pengguna lain.
 - Jam asal 12 jam. Warna cerah sahaja. Gambar mesti tajam dan nampak 3D siap, bukan lukisan 2D. Animasi licin.
 - Kalendar pada tablet, laptop dan PC muat satu skrin tanpa scroll. Telefon boleh scroll.
 - Link produk untuk promosi dan QR: `https://geniusdigital.space/products/calendar-note`.
 
 ## Keadaan semasa (31 Disember 2026)
-- Web versi `20261230173405`, APK 1.7 (`versionCode` 8), logo ungu emas, 36 templat nota, peti notifikasi, halaman Versi Pro "AKAN DATANG" (RM6.00 sebulan, RM30.00 setahun, potongan melalui kod promo sahaja) dan poster dalam `promosi/pro/`.
+- APK 1.8 (`versionCode` 9) dengan pemasang kemas kini dalam aplikasi, Tetapan berbahagian, tukar akaun, lokasi automatik, Sambungan AI (admin sahaja), logo ungu emas, 36 templat nota (8 percuma), peti notifikasi, halaman Versi Pro "AKAN DATANG" (RM6.00 sebulan, RM30.00 setahun, potongan melalui kod promo sahaja) dan poster dalam `promosi/pro/`.
 - **Pembayaran (BCL Malaysia) ditahan atas arahan pemilik.** Jangan bina atau hidupkan sehingga diminta; rahsia API tidak boleh berada dalam kod pelayar.
 - Belum disahkan pada telefon sebenar: notifikasi di bar telefon semasa aplikasi ditutup, ikon APK, kalendar satu skrin pada tablet Huawei, kelajuan pen (M-Pencil, S Pen, Apple Pencil), dan push pada Android, iPhone serta Huawei tanpa perkhidmatan Google.
 - Cadangan pengerasan akaun: pemilik hidupkan pengesahan 2 langkah pada akaun Google admin.

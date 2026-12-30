@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="description" content="Calendar Note API: add dates and save notes from ChatGPT, Claude or any other app with an API key."><title>Calendar Note API</title><link rel="icon" href="/aset/ikon/logo-64.png?2"><link rel="stylesheet" href="/fon.css"><link rel="stylesheet" href="api.css"></head>
+<body>
+<main id="simpan" hidden><img src="/aset/ikon/logo-192.png?2" alt="" width="84" height="84"><h1 id="s-tajuk"></h1><p id="s-isi"></p><dl id="s-butir"></dl><a class="btn" id="s-buka" href="/#kalendar"></a></main>
+<main id="dok">
+<header><img src="/aset/ikon/logo-192.png?2" alt="" width="72" height="72"><h1>Calendar Note API</h1><p>Add dates to the calendar and save notes from ChatGPT, Claude or any other app. The API key can only add. It cannot read, change or delete anything.</p></header>
+<section><h2>Get an API key</h2><p>Only the Calendar Note administrator can create a key, in <b>Settings, AI connection</b>. The button <b>Copy instructions for AI</b> gives a message that is ready to paste into an AI chat.</p></section>
+<section><h2>Add a date</h2><pre>POST https://firestore.googleapis.com/v1/projects/kalendar-nota-bayu/databases/(default)/documents/api_masuk
+Content-Type: application/json
+
+{"fields":{
+  "key":   {"stringValue":"YOUR_API_KEY"},
+  "type":  {"stringValue":"event"},
+  "title": {"stringValue":"Meeting"},
+  "date":  {"stringValue":"2027-01-05"},
+  "time":  {"stringValue":"09:00"},
+  "text":  {"stringValue":"Room 2"}
+}}</pre></section>
+<section><h2>Save a note</h2><pre>POST https://firestore.googleapis.com/v1/projects/kalendar-nota-bayu/databases/(default)/documents/api_masuk
+Content-Type: application/json
+
+{"fields":{
+  "key":   {"stringValue":"YOUR_API_KEY"},
+  "type":  {"stringValue":"note"},
+  "title": {"stringValue":"Meeting summary"},
+  "text":  {"stringValue":"# Decisions\n- Item one\n- Item two"}
+}}</pre></section>
+<section><h2>Fields</h2><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody>
+<tr><td>key</td><td>Your API key. Required.</td></tr><tr><td>type</td><td><code>event</code> or <code>note</code>. Required.</td></tr><tr><td>title</td><td>1 to 300 characters. Required. The calendar shows the first 120.</td></tr><tr><td>date</td><td><code>YYYY-MM-DD</code>. Required for an event.</td></tr><tr><td>time</td><td>24-hour <code>HH:MM</code> in the user's local time. Optional.</td></tr><tr><td>text</td><td>Details. An event keeps the first 1,000 characters. A note can use <code>#</code>, <code>-</code>, <code>1.</code> and <code>**bold**</code>.</td></tr><tr><td>repeat</td><td><code>none</code>, <code>daily</code>, <code>weekly</code>, <code>monthly</code> or <code>yearly</code>. Optional.</td></tr><tr><td>remind</td><td>Minutes before the time, for example <code>{"integerValue":"15"}</code>. Use <code>-1</code> for no reminder. Optional.</td></tr></tbody></table>
+<p>HTTP 200 means the item was received. HTTP 403 means the key or a field is not valid. Do not send other fields. The item appears in the calendar as soon as the app is open.</p></section>
+<section><h2>If your AI cannot send HTTP requests</h2><p>Ask it for a link like this one. Tapping the link saves the item. Values must be URL-encoded.</p><pre>https://kalendar-nota-bayu.firebaseapp.com/api/#key=YOUR_API_KEY&amp;type=event&amp;title=Meeting&amp;date=2027-01-05&amp;time=09%3A00</pre></section>
+<section><h2>Custom GPT Actions</h2><p>Import the schema from <a href="openapi.json">openapi.json</a>. Choose no authentication and put the API key in the GPT's instructions.</p></section>
+<section><h2>Keep the key private</h2><p>Anyone with the key can add items to your calendar. Change or delete it in Settings at any time.</p></section>
+</main>
+<script type="module" src="api.js"></script></body></html>

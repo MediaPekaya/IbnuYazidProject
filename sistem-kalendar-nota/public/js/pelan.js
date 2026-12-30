@@ -3,11 +3,13 @@
 import { D, F, dok, siar } from './awan.js';
 import { PELAN } from './konfig.js';
 const no = (v, a) => (Number.isFinite(+v) && +v >= 0 ? +v : a);
-export function cfg() { const p = D.pelan || {}, g = p.harga || {}, a = PELAN.harga; return { reka: Array.isArray(p.reka) && p.reka.length ? p.reka : PELAN.reka, fon: Array.isArray(p.fon) && p.fon.length ? p.fon : PELAN.fon, justify: !!p.justify, harga: { bulan: no(g.bulan, a.bulan), tahun: no(g.tahun, a.tahun) } }; }
+export function cfg() { const p = D.pelan || {}, g = p.harga || {}, a = PELAN.harga; return { reka: Array.isArray(p.reka) && p.reka.length ? p.reka : PELAN.reka, fon: Array.isArray(p.fon) && p.fon.length ? p.fon : PELAN.fon, justify: !!p.justify, pautan: !!p.pautan, harga: { bulan: no(g.bulan, a.bulan), tahun: no(g.tahun, a.tahun) } }; }
 export const pro = () => D.admin || (!!D.langganan && (!D.langganan.sehingga || D.langganan.sehingga > Date.now()));
 export const bolehReka = (id) => !String(id).startsWith('p-') || pro() || cfg().reka.includes(id);
 export const bolehFon = (f) => !f || pro() || cfg().fon.includes(f);
 export const bolehJustify = () => pro() || cfg().justify;
+/* pautan pada teks dan gambar; pautan yang sudah ada dalam nota kekal dan boleh dibuka atau dibuang */
+export const bolehPautan = () => pro() || cfg().pautan;
 /** templat untuk salinan atau pemulihan nota apabila templat asalnya terkunci */
 export const rekaGanti = (id) => (bolehReka(id) ? id : cfg().reka[0]);
 export const ringgit = (n) => 'RM' + n.toFixed(2);

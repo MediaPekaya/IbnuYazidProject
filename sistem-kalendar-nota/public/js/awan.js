@@ -1,19 +1,35 @@
 /* Firebase: log masuk, simpanan awan masa nyata, luar talian. */
-import { initializeApp } from '../aset/lib/firebase-app.js';
+import { initializeApp, deleteApp } from '../aset/lib/firebase-app.js';
 import * as A from '../aset/lib/firebase-auth.js';
 import * as F from '../aset/lib/firebase-firestore.js';
 import { _t, KOD } from './bahasa.js';
 import { FIREBASE, ADMIN, BAHARU_SEJAK } from './konfig.js';
 export const EMU = ['localhost', '127.0.0.1'].includes(location.hostname) && localStorage.emu === '1';
-const app = initializeApp(EMU ? { ...FIREBASE, authDomain: location.host } : FIREBASE);
+const KONFIG = EMU ? { ...FIREBASE, authDomain: location.host } : FIREBASE;
+/* Beberapa akaun pada satu peranti: setiap akaun duduk dalam "slot" sendiri (sesi log masuk dan salinan luar talian berasingan),
+   jadi nota, tetapan dan pelan Pro tidak bercampur. Slot '' = akaun pertama (sesi sedia ada sebelum ciri ini). */
+const SLOT = /^a[a-z0-9]{8}$/, slotKini = () => (SLOT.test(localStorage.kn_akaun || '') ? localStorage.kn_akaun : '');
+export const slot = slotKini(), slotBaharu = () => 'a' + [...crypto.getRandomValues(new Uint8Array(8))].map((x) => (x % 36).toString(36)).join('');
+export const semuaAkaun = () => { try { return JSON.parse(localStorage.kn_senarai || '[]').filter((x) => x && typeof x.u === 'string' && typeof x.e === 'string' && (x.s === '' || SLOT.test(x.s))); } catch { return []; } };
+const tulisSenarai = (L) => { if (L.length) localStorage.kn_senarai = JSON.stringify(L); else delete localStorage.kn_senarai; };
+export const buangDaripadaSenarai = (s) => tulisSenarai(semuaAkaun().filter((x) => x.s !== s));
+export function catatAkaun(x) { const L = semuaAkaun(), i = L.findIndex((q) => q.s === slot), b = { s: slot, ...x }; if (i < 0) L.push(b); else L[i] = b; try { tulisSenarai(L); } catch { tulisSenarai(L.map((q) => ({ ...q, f: '' }))); } }
+/** guna slot lain: halaman dimuat semula dengan akaun itu */
+export function pakaiSlot(s) { if (s) localStorage.kn_akaun = s; else delete localStorage.kn_akaun; history.replaceState({ kn: 1 }, '', '#kalendar'); location.reload(); }
+addEventListener('storage', (e) => { if (e.key === 'kn_akaun' && slotKini() !== slot) location.reload(); });
+const app = initializeApp(KONFIG, slot || undefined);
 export const aplikasi = app;
 export const auth = A.initializeAuth(app, { persistence: [A.indexedDBLocalPersistence, A.browserLocalPersistence], popupRedirectResolver: A.browserPopupRedirectResolver });
 auth.languageCode = KOD;
 export let db; /* boleh diganti: selepas log keluar, salinan tempatan dibuang dan sambungan baharu dibuat */
 const bukaDb = () => { db = F.initializeFirestore(app, { ignoreUndefinedProperties: true, localCache: F.persistentLocalCache({ tabManager: F.persistentMultipleTabManager() }) }); if (EMU) F.connectFirestoreEmulator(db, '127.0.0.1', 8080); };
 if (EMU) A.connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true }); bukaDb();
-const buangSalinan = () => F.clearIndexedDbPersistence(db).then(() => { delete localStorage.kn_bersih; }).catch(() => { /* tab lain masih terbuka: dicuba semula pada permulaan seterusnya */ });
-let siapDb = localStorage.kn_bersih ? buangSalinan() : Promise.resolve();
+/* slot yang salinan tempatannya masih perlu dibuang (log keluar semasa tab lain terbuka); '1' = format lama */
+const perluBersih = () => { const v = localStorage.kn_bersih; if (!v) return []; if (v === '1') return ['']; try { return JSON.parse(v).filter((x) => x === '' || SLOT.test(x)); } catch { return ['']; } };
+const tulisBersih = (L) => { if (L.length) localStorage.kn_bersih = JSON.stringify([...new Set(L)]); else delete localStorage.kn_bersih; };
+const buangSalinan = () => F.clearIndexedDbPersistence(db).then(() => tulisBersih(perluBersih().filter((x) => x !== slot))).catch(() => { /* tab lain masih terbuka: dicuba semula pada permulaan seterusnya */ });
+let siapDb = perluBersih().includes(slot) ? buangSalinan() : Promise.resolve();
+for (const s of perluBersih()) if (s !== slot) { const r = indexedDB.deleteDatabase(`firestore/${s || '[DEFAULT]'}/${FIREBASE.projectId}/main`); r.onsuccess = () => tulisBersih(perluBersih().filter((x) => x !== s)); }
 export { A, F };
 
 const RALAT = { 'auth/invalid-credential': _t('Email atau kata laluan tidak betul.'), 'auth/wrong-password': _t('Kata laluan tidak betul.'), 'auth/user-not-found': _t('Akaun ini belum didaftarkan.'), 'auth/email-already-in-use': _t('Email ini sudah berdaftar. Sila log masuk.'), 'auth/weak-password': _t('Kata laluan mesti sekurang-kurangnya 6 aksara.'), 'auth/invalid-email': _t('Format email tidak betul.'), 'auth/too-many-requests': _t('Terlalu banyak cubaan. Cuba lagi sebentar.'), 'auth/network-request-failed': _t('Tiada sambungan internet.'), 'auth/operation-not-allowed': _t('Log masuk Google belum dihidupkan oleh pemilik sistem. Sila guna email dahulu.'), 'auth/popup-closed-by-user': '', 'auth/cancelled-popup-request': '', 'auth/user-disabled': _t('Akaun ini telah dinyahaktifkan.'), 'auth/requires-recent-login': _t('Sila sahkan semula log masuk anda.'), 'auth/popup-blocked': _t('Pelayar menyekat tetingkap Google.'), 'auth/user-mismatch': _t('Akaun Google itu berbeza daripada akaun semasa.'), 'permission-denied': _t('Anda tiada kebenaran untuk tindakan ini.') };
@@ -53,8 +69,18 @@ export const lupaKata = (email) => A.sendPasswordResetEmail(auth, email);
 export const belumSegerak = () => Promise.race([F.waitForPendingWrites(db).then(() => false, () => false), new Promise((r) => setTimeout(() => r(true), 3500))]);
 /* Log keluar: tiada nota, profil atau kata laluan ditinggalkan pada peranti (penting untuk komputer kongsi). */
 export async function keluar() {
-  const u = auth.currentUser?.uid; if (u) await peti.buang(u).catch(() => {}); tutupData(); localStorage.kn_bersih = '1'; for (const k of ['kn_dering', 'kn_mula', 'kn_kunciApp']) delete localStorage[k];
+  const u = auth.currentUser?.uid; if (u) await peti.buang(u).catch(() => {}); tutupData(); buangDaripadaSenarai(slot); tulisBersih([...perluBersih(), slot]); for (const k of ['kn_dering', 'kn_mula', 'kn_kunciApp']) delete localStorage[k];
   siapDb = (async () => { await A.signOut(auth); try { await F.terminate(db); await buangSalinan(); } finally { bukaDb(); } })(); await siapDb;
+}
+
+/** Keluarkan akaun yang tidak sedang digunakan daripada peranti ini. → false jika masih ada tulisan yang belum sampai ke awan. */
+export async function keluarkanAkaun(x) {
+  if (x.s === slot) return false; const a = initializeApp(KONFIG, x.s || undefined);
+  try {
+    const au = A.initializeAuth(a, { persistence: [A.indexedDBLocalPersistence, A.browserLocalPersistence] }); if (EMU) A.connectAuthEmulator(au, 'http://127.0.0.1:9099', { disableWarnings: true }); await au.authStateReady();
+    if (au.currentUser) { const d = F.initializeFirestore(a, { localCache: F.persistentLocalCache({ tabManager: F.persistentMultipleTabManager() }) }); if (EMU) F.connectFirestoreEmulator(d, '127.0.0.1', 8080); const beres = await Promise.race([F.waitForPendingWrites(d).then(() => true, () => false), new Promise((r) => setTimeout(r, 6000, false))]); await F.terminate(d); if (!beres) return false; tulisBersih([...perluBersih(), x.s]); await F.clearIndexedDbPersistence(d).then(() => tulisBersih(perluBersih().filter((q) => q !== x.s))).catch(() => {}); await A.signOut(au); }
+    await peti.buang(x.u).catch(() => {}); buangDaripadaSenarai(x.s); return true;
+  } finally { await deleteApp(a).catch(() => {}); }
 }
 
 /* Peti kata laluan: disulitkan dengan kunci peranti yang tidak boleh dieksport, simpan pada peranti ini SAHAJA (tidak dihantar ke awan). */
@@ -72,10 +98,10 @@ export const D = { uid: null, user: null, profil: null, events: new Map(), notes
 const pendengar = {}; export const dengar = (n, f) => { (pendengar[n] ||= new Set()).add(f); return () => pendengar[n].delete(f); }; export const siar = (n, ...a) => pendengar[n]?.forEach((f) => { try { f(...a); } catch (e) { console.error(e); } });
 let lepas = [];
 export const dok = (...p) => F.doc(db, ...p), kol = (...p) => F.collection(db, ...p);
-export function tutupData() { lepas.forEach((f) => f()); lepas = []; Object.assign(D, { uid: null, user: null, profil: null, siaran: null, pelan: null, langganan: null, aluan: null, admin: false, sedia: false }); D.events = new Map(); D.notes = new Map(); D.notis = new Map(); D.sedia_events = D.sedia_notes = false; imej.clear(); }
+export function tutupData() { siar('tutup'); lepas.forEach((f) => f()); lepas = []; Object.assign(D, { uid: null, user: null, profil: null, siaran: null, pelan: null, langganan: null, aluan: null, admin: false, sedia: false }); D.events = new Map(); D.notes = new Map(); D.notis = new Map(); D.sedia_events = D.sedia_notes = false; imej.clear(); }
 export async function bukaData(user, asas) {
   tutupData(); await siapDb.catch(() => {}); D.user = user; D.uid = user.uid; D.admin = user.uid === ADMIN; const rp = dok('users', user.uid); let s; try { s = await F.getDoc(rp); } catch { try { s = await F.getDocFromCache(rp); } catch { s = null; } }
-  if (s && !s.exists() && !s.metadata?.fromCache) { D.profil = { ...asas, email: user.email, nama: user.displayName || user.email.split('@')[0], telefon: '', foto: user.photoURL || '', dicipta: Date.now(), aktif: Date.now(), cara: adaGoogle(user) ? 'google' : 'email' }; await F.setDoc(rp, D.profil); } else D.profil = { ...asas, email: user.email, nama: user.displayName || user.email.split('@')[0], ...(s?.data() || {}) };
+  if (s && !s.exists() && !s.metadata?.fromCache) { D.profil = { ...asas, email: user.email, nama: user.displayName || user.email.split('@')[0], telefon: '', foto: user.photoURL || '', dicipta: Date.now(), aktif: Date.now(), cara: adaGoogle(user) ? 'google' : 'email', bahasa: KOD /* akaun baharu bermula dengan bahasa yang sedang dipaparkan */ }; await F.setDoc(rp, D.profil); } else D.profil = { ...asas, email: user.email, nama: user.displayName || user.email.split('@')[0], ...(s?.data() || {}) };
   const tapis = (e) => { console.warn(e.code); if (e.code === 'permission-denied') siar('sekat'); };
   lepas.push(F.onSnapshot(rp, (d) => { if (d.exists()) { D.profil = { ...asas, ...d.data() }; siar('profil'); } }, tapis));
   for (const [n, k] of [['events', 'events'], ['notes', 'notes']]) lepas.push(F.onSnapshot(kol('users', user.uid, k), (q) => { q.docChanges().forEach((c) => (c.type === 'removed' ? D[n].delete(c.doc.id) : D[n].set(c.doc.id, { id: c.doc.id, ...c.doc.data() }))); D['sedia_' + n] = true; siar(n); }, tapis));

@@ -1,11 +1,12 @@
 /* Pasang aplikasi: APK terus (Android/Huawei/Honor), pemasangan pelayar (PC/Mac), langkah iPhone/iPad. */
 import { h, ikon, butang, helaian, toast } from './ui.js';
 import { _t } from './bahasa.js';
-import { APK, HOS } from './konfig.js';
+import { HOS } from './konfig.js';
+import { linkApk } from './apk.js';
 let tanya = null; addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); tanya = e; }); addEventListener('appinstalled', () => { tanya = null; toast(_t('Aplikasi siap dipasang'), { ik: 'benar' }); });
 const ua = navigator.userAgent, android = /android|harmony|huawei|honor/i.test(ua) && !/windows/i.test(ua), ios = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 export const terpasang = () => !!window.KNApp || matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-const muatApk = () => { const a = h('a', { href: APK, download: 'KalendarNota.apk' }); document.body.append(a); a.click(); a.remove(); };
+const muatApk = async () => { const a = h('a', { href: await linkApk(), download: 'KalendarNota.apk' }); document.body.append(a); a.click(); a.remove(); };
 const langkah = (L) => h('ol.langkah', L.map((x) => h('li', { html: x })));
 export function bukaPasang() {
   if (android) { muatApk(); helaian({ tajuk: _t('Muat turun bermula'), lebar: 430, isi: [h('div.lencana', { html: ikon('muatturun', 34) }), langkah([_t('Buka fail <b>KalendarNota.apk</b> dari notifikasi muat turun.'), _t('Jika telefon bertanya, tekan <b>Benarkan daripada sumber ini</b>.'), _t('Tekan <b>Pasang</b>. Siap, tiada fail perlu diekstrak.')]), h('p.lembut', _t('Sesuai untuk semua Android termasuk Huawei, Honor, Xiaomi, Oppo dan Vivo, tanpa Play Store.')), butang('segar', _t('Muat turun sekali lagi'), muatApk, '.penuh')] }); return; }

@@ -11,7 +11,7 @@ await p.evaluate(()=>{localStorage.kn_kk='0'});await p.route('**/kemas-kini.json
 await p.evaluate(()=>{sessionStorage.uji_kk=1});const lamaUji=await p.evaluate(async()=>{const M=await import('/js/makluman.js'),W=await import('/js/awan.js');W.D.profil.dicipta=Date.now()-30*864e5;W.D.sedia=true;M.mulaMakluman();return 1});await p.waitForTimeout(2800);
 ok('pengguna lama: kad kemas kini keluar',await p.isVisible('.kad-makluman')||false);await p.screenshot({path:G+n+'mk-kad.png'});
 if(await p.$('.kad-makluman')){await p.click('.kad-makluman .btn.utama');await p.waitForTimeout(900)}ok('butiran terbuka',await p.isVisible('.apa-baharu .kk li'));await p.screenshot({path:G+n+'mk-butiran.png'});await p.click('.apa-baharu .btn.utama');await p.waitForTimeout(700);ok('ditutup dan tidak berulang',!(await p.$('.kad-makluman'))&&await p.evaluate(()=>+localStorage.kn_kk)>=1);
-await p.evaluate(()=>{location.hash='#tetapan'});await p.waitForTimeout(900);ok('ada dalam Tetapan',await p.isVisible('#set-pasang >> text=Apa yang baharu'));
+await p.evaluate(()=>{location.hash='#tetapan/pasang'});await p.waitForTimeout(900);ok('ada dalam Tetapan',await p.isVisible('#set-pasang >> text=Apa yang baharu'));
 /* push: tutup semua halaman aplikasi, kemudian hantar ke service worker */
 const reg=await p.evaluate(async()=>{const r=await navigator.serviceWorker.ready;return [r.scope,r.active?.state]});ok('service worker hidup',reg[1]==='activated',reg);
 /* pelayar tanpa skrin tiada bar notifikasi: rakam apa yang diminta oleh service worker */
@@ -22,7 +22,7 @@ await X.send('ServiceWorker.deliverPushMessage',{origin:new URL(U).origin,regist
 /* ketik notifikasi → butiran dibuka */
 await p.evaluate(()=>navigator.serviceWorker.dispatchEvent(new MessageEvent('message',{data:{kk:1}})));await p.waitForTimeout(900);ok('ketik notifikasi membuka butiran',await p.isVisible('.apa-baharu'));await p.click('.apa-baharu .btn.utama');await p.waitForTimeout(600);
 /* log keluar: alamat push akaun ini dibuang */
-const uid=await p.evaluate(async()=>(await import('/js/awan.js')).D.uid);await p.click('#set-akaun .bahaya');await p.waitForTimeout(500);await p.click('.helai .btn.bahaya, .helai .btn.utama');await p.waitForSelector('#m-email',{timeout:15000});
+const uid=await p.evaluate(async()=>(await import('/js/awan.js')).D.uid);await p.evaluate(()=>{location.hash='#tetapan/akaun'});await p.waitForSelector('#set-akaun .bahaya');await p.click('#set-akaun .bahaya');await p.waitForTimeout(500);await p.click('.helai .btn.bahaya, .helai .btn.utama');await p.waitForSelector('#m-email',{timeout:15000});
 const r=await fetch(`http://127.0.0.1:8080/v1/projects/kalendar-nota-bayu/databases/(default)/documents/users/${uid}/peranti`,{headers:{Authorization:'Bearer owner'}}).then(r=>r.json());ok('log keluar: alamat push dibuang',!(r.documents||[]).length,r);
 await p.goto(U+'#baharu').catch(()=>{});await p.reload();await p.waitForTimeout(1500);ok('pautan #baharu tidak rosak sebelum log masuk',await p.isVisible('#m-email'));
 console.log(p.ralat.filter(x=>!/readback|Google Maps/.test(x)).slice(0,6));await b.close();

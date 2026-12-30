@@ -1,7 +1,7 @@
 /* Panel admin: siapa berdaftar (email + telefon sebelah-menyebelah), statistik, sekat, siaran, CSV. Kandungan nota pengguna TIDAK boleh dibaca. */
 import { D, F, db, dok, ralat } from './awan.js';
 import { h, $, ikon, butang, bulatBtn, helaian, toast, sahkan, gerak } from './ui.js';
-import { avatar } from './tetapan.js';
+import { avatar } from './akaun.js';
 import { NEGERI, namaNegara } from './lokasi.js';
 import { _t, INGGERIS } from './bahasa.js';
 import { simpanFail } from './fail.js';
@@ -28,12 +28,13 @@ function beriPro(u) {
 }
 /* ---------- harga dan apa yang percuma ---------- */
 function aturPro() {
-  const c = cfg(), H = { ...c.harga }, R = new Set(c.reka), N = new Set(c.fon); let justify = c.justify;
+  const c = cfg(), H = { ...c.harga }, R = new Set(c.reka), N = new Set(c.fon); let justify = c.justify, pautan = c.pautan;
   const harga = (k, t) => { const i = h('input', { type: 'number', min: 0, max: 999, step: '0.01', inputMode: 'decimal', id: 'hg-' + k, value: H[k].toFixed(2), placeholder: ' ', oninput: (e) => { H[k] = +e.target.value; } }); return h('div.medan', i, h('label', { htmlFor: 'hg-' + k }, t)); };
   const pilih = (S2, L, gaya) => h('div.cip-baris', L.map(([v, t]) => h('button.cip-btn', { type: 'button', 'aria-pressed': S2.has(v), style: gaya?.(v) || {}, onclick: (e) => { S2.has(v) ? S2.delete(v) : S2.add(v); e.currentTarget.setAttribute('aria-pressed', S2.has(v)); } }, t)));
   const j = h('input', { type: 'checkbox', checked: justify, onchange: (e) => { justify = e.target.checked; } });
-  const s = helaian({ tajuk: _t('Tetapan Versi Pro'), lebar: 620, kelas: '.atur-pro', isi: [h('h3', _t('Harga (RM)')), h('div.dua', harga('bulan', _t('Langganan bulanan')), harga('tahun', _t('Langganan tahunan'))), h('h3', _t('Templat percuma')), pilih(R, REKA_NOTA.map((r) => [r.id, r.nama])), h('h3', _t('Fon percuma')), pilih(N, FON.map((f) => [f, f]), (f) => ({ 'font-family': `"${f}"` })), h('label.baris-suis', j, h('span', _t('Justify dibuka kepada semua pengguna'))), h('p.lembut', _t('Perubahan berkuat kuasa serta-merta dalam semua aplikasi. Nota sedia ada tidak berubah.')),
-    butang('semak', _t('Simpan'), async () => { if (!R.size || !N.size) return toast(_t('Pilih sekurang-kurangnya satu templat dan satu fon.'), { ik: 'amaran' }); if (Object.values(H).some((v) => !(v >= 0))) return toast(_t('Semak semula harga.'), { ik: 'amaran' }); try { await F.setDoc(dok('umum', 'pelan'), { harga: H, reka: [...R], fon: [...N], justify, masa: Date.now() }); toast(_t('Tetapan Versi Pro disimpan'), { ik: 'benar' }); s.tutup(); } catch (e) { toast(ralat(e), { ik: 'amaran' }); } }, '.penuh.utama')] });
+  const pt = h('input', { type: 'checkbox', checked: pautan, onchange: (e) => { pautan = e.target.checked; } });
+  const s = helaian({ tajuk: _t('Tetapan Versi Pro'), lebar: 620, kelas: '.atur-pro', isi: [h('h3', _t('Harga (RM)')), h('div.dua', harga('bulan', _t('Langganan bulanan')), harga('tahun', _t('Langganan tahunan'))), h('h3', _t('Templat percuma')), pilih(R, REKA_NOTA.map((r) => [r.id, r.nama])), h('h3', _t('Fon percuma')), pilih(N, FON.map((f) => [f, f]), (f) => ({ 'font-family': `"${f}"` })), h('label.baris-suis', j, h('span', _t('Justify dibuka kepada semua pengguna'))), h('label.baris-suis', pt, h('span', _t('Pautan dibuka kepada semua pengguna'))), h('p.lembut', _t('Perubahan berkuat kuasa serta-merta dalam semua aplikasi. Nota sedia ada tidak berubah.')),
+    butang('semak', _t('Simpan'), async () => { if (!R.size || !N.size) return toast(_t('Pilih sekurang-kurangnya satu templat dan satu fon.'), { ik: 'amaran' }); if (Object.values(H).some((v) => !(v >= 0))) return toast(_t('Semak semula harga.'), { ik: 'amaran' }); try { await F.setDoc(dok('umum', 'pelan'), { harga: H, reka: [...R], fon: [...N], justify, pautan, masa: Date.now() }); toast(_t('Tetapan Versi Pro disimpan'), { ik: 'benar' }); s.tutup(); } catch (e) { toast(ralat(e), { ik: 'amaran' }); } }, '.penuh.utama')] });
 }
 /* ---------- kod promo: hidup, mati, salin ---------- */
 function senaraiPromo() {

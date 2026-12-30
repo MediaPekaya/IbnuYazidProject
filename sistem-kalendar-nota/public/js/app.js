@@ -8,15 +8,18 @@ import { TEMA } from './konfig.js';
 import { paparMasuk, popupKata } from './masuk.js';
 import * as KL from './kalendar.js';
 import * as NT from './nota.js';
-import { paparTetapan } from './tetapan.js';
+import { paparTetapan, bukaBahagian } from './tetapan.js';
 /* panel admin dimuat hanya untuk admin; pengguna biasa tidak memuat turun kodnya */
 let AD = null; const tutupAdmin = () => AD?.tutupAdmin();
 import * as L from './lokasi.js';
 import * as P from './peringatan.js';
 import { _t, KOD, tetapkan } from './bahasa.js';
 import { bukaPasang } from './pasang.js';
-import { bukaBaharu, mulaMakluman } from './makluman.js';
+import { bukaBaharu, mulaMakluman, kad } from './makluman.js';
 import { bukaNotis, lencanaNotis } from './notis.js';
+import { akaunBerganda, sedangTukar, catatAkaunKini } from './akaun.js';
+import { cadangKemas, bukaKemas } from './kemas-apk.js';
+import { mulaSambungan } from './sambungan.js';
 const app = $('#app');
 /* ---------- latar ---------- */
 /* kalendar & log masuk: latar bergerak. Halaman lain: latar lembut pegun supaya menaip dan menatal kekal licin. */
@@ -32,7 +35,7 @@ const susun = ['kalendar', 'nota', 'tetapan', 'admin'];
 function papar(paksa) {
   if (!D.sedia || !isi) return; const [a, b] = laluan(), kunci = a + '/' + (b || ''); if (kunci === semasa && !paksa) return; if (a === 'admin' && !D.admin) { if (semasa !== '') location.hash = '#kalendar'; return; }
   if (a === 'admin' && !AD) { import('./admin.js').then((m) => { AD = m; papar(paksa); }); return; }
-  const [a0, b0] = semasa.split('/'); if (a === 'tetapan' && a0 === 'tetapan' && b) { semasa = kunci; $('#set-' + b)?.scrollIntoView({ behavior: 'smooth' }); return; }
+  const [a0, b0] = semasa.split('/'); if (a === 'tetapan' && a0 === 'tetapan' && $('.tetapan', isi)) { semasa = kunci; bukaBahagian(b); return; }
   NT.editor?.keluar(); if (a0 === 'admin') tutupAdmin(); const arah = b && !b0 && a === a0 ? 0 : Math.sign(susun.indexOf(a) - susun.indexOf(a0 || 'kalendar')); semasa = kunci;
   const el = a === 'nota' ? (b ? NT.paparEditor(b) : NT.paparNota()) : a === 'tetapan' ? paparTetapan(b) : a === 'admin' ? AD.paparAdmin() : KL.paparKalendar();
   const lama = isi.firstElementChild; isi.replaceChildren(el); scrollTo({ top: 0, behavior: 'instant' }); document.body.dataset.hal = a + (a === 'nota' && b ? '-edit' : ''); gerak(el, [{ opacity: 0, transform: arah ? `translateX(${arah * 38}px)` : 'scale(.965)' }, { opacity: 1, transform: 'none' }], lama ? 380 : 520, LICIN); tanda(); latarHalaman(); }
@@ -48,15 +51,19 @@ function bahasaAkaun() { const p = sessionStorage.kn_pilih_bahasa; if (p) { dele
 dengar('profil', () => { if (D.sedia && isi && !sessionStorage.kn_pilih_bahasa && D.profil.bahasa && D.profil.bahasa !== KOD) { NT.simpanSegera(); tetapkan(D.profil.bahasa); } });
 const ASAS = { tema: 'sakura', latar: 'pastel', bunyi: 'kotak_muzik', kuat: .9, lokasi: L.LALAI }; let masukKe = 0;
 W.A.onAuthStateChanged(W.auth, async (u) => {
-  const n = ++masukKe; $('#pemula')?.classList.add('siap'); setTimeout(() => $('#pemula')?.remove(), 600); disekat = false;
-  if (!u) { W.tutupData(); tutupAdmin(); isi = bar = null; semasa = ''; NT.editor?.keluar?.(); document.body.dataset.hal = 'masuk'; app.replaceChildren(paparMasuk()); sessionStorage.kn_skrin = 1; tema(); latarHalaman(); return; }
+  if (sedangTukar()) return; const n = ++masukKe; $('#pemula')?.classList.add('siap'); setTimeout(() => $('#pemula')?.remove(), 600); disekat = false;
+  if (!u) { W.buangDaripadaSenarai(W.slot); W.tutupData(); tutupAdmin(); isi = bar = null; semasa = ''; NT.editor?.keluar?.(); document.body.dataset.hal = 'masuk'; app.replaceChildren(paparMasuk()); sessionStorage.kn_skrin = 1; tema(); latarHalaman(); return; }
+  if (await akaunBerganda(u)) return;
   if (!W.adaKata(u)) { if (!(await popupKata(u)) || n !== masukKe) return; }
-  await W.bukaData(u, ASAS); if (n !== masukKe) return; if (bahasaAkaun()) return; tema(); if (sessionStorage.kn_skrin || (history.state?.kn !== 1 && !location.hash)) history.replaceState({ kn: 1 }, '', '#kalendar'); rangka(); papar(true); if (sessionStorage.kn_skrin) { delete sessionStorage.kn_skrin; P.kesan('berjaya'); } mulaMakluman(); if (sessionStorage.kn_baharu) { delete sessionStorage.kn_baharu; setTimeout(bukaBaharu, 700); } if (sessionStorage.kn_bukaNotis != null) { const kod = sessionStorage.kn_bukaNotis; delete sessionStorage.kn_bukaNotis; setTimeout(() => bukaNotis(kod), 700); } L.segar(); L.autoGPS().then((t) => t && toast(_t('Lokasi dikemas kini: ') + t, { ik: 'lokasi' }));
+  await W.bukaData(u, ASAS); if (n !== masukKe) return; catatAkaunKini(); if (bahasaAkaun()) return; tema(); if (sessionStorage.kn_skrin || (history.state?.kn !== 1 && !location.hash)) history.replaceState({ kn: 1 }, '', '#kalendar'); rangka(); papar(true); if (sessionStorage.kn_skrin) { delete sessionStorage.kn_skrin; P.kesan('berjaya'); } mulaMakluman(); if (sessionStorage.kn_baharu) { delete sessionStorage.kn_baharu; setTimeout(bukaBaharu, 700); } if (sessionStorage.kn_bukaNotis != null) { const kod = sessionStorage.kn_bukaNotis; delete sessionStorage.kn_bukaNotis; setTimeout(() => bukaNotis(kod), 700); } if (sessionStorage.kn_tukar) { delete sessionStorage.kn_tukar; toast(_t`Anda kini menggunakan ${u.email}`, { ik: 'orang' }); } cadangKemas(); mulaSambungan(); L.segar(); L.autoGPS().then((t) => { if (t) toast(_t('Lokasi dikemas kini: ') + t, { ik: 'lokasi' }); else cadangLokasi(); });
   if (!u.emailVerified) { const c = setInterval(async () => { if (W.auth.currentUser !== u) return clearInterval(c); await u.reload().catch(() => {}); if (u.emailVerified) { clearInterval(c); await u.getIdToken(true); toast(_t('Email disahkan'), { ik: 'benar' }); W.siar('profil'); } }, 20000); }
 });
 W.hasilRedirect().catch((e) => { const m = W.ralat(e); if (m) { toast(m, { ik: 'amaran', ms: 6000 }); P.kesan('ralat'); } });
 document.addEventListener('visibilitychange', () => { if (document.hidden) { NT.simpanSegera(); return; } if (D.sedia) { L.segar(); L.autoGPS(); } }); addEventListener('pagehide', () => NT.simpanSegera());
+/* lokasi telefon dimatikan atau belum dibenarkan: beritahu dengan butang, paling kerap seminggu sekali */
+function cadangLokasi() { const k = L.lokasiAkhir.sebab; if (!window.KNApp?.bukaLokasi || !['mati', 'izin'].includes(k) || !L.ikutPeranti() || $('.kad-makluman') || Date.now() - (+localStorage.kn_kadLokasi || 0) < 6048e5) return; kad({ ik: 'lokasi', tajuk: _t('Hidupkan lokasi'), isi: L.teksLokasi(), aksi: k === 'mati' ? _t('Hidupkan lokasi') : _t('Benarkan lokasi'), tekan: () => window.KNApp.bukaLokasi(), tutup: () => { localStorage.kn_kadLokasi = Date.now(); } }); }
 /* APK Android */
+window.knBukaKemas = () => (D.sedia ? bukaKemas() : setTimeout(bukaKemas, 1500));
 window.knMasuk = (m) => W.kembaliGoogle(m).catch((e) => { toast(W.ralat(e), { ik: 'amaran' }); P.kesan('ralat'); }); window.knBalik = () => { if (tutupAtas()) return true; if (adaHelaian()) return true; if (laluan()[1]) { location.hash = '#' + laluan()[0]; return true; } if (D.sedia && laluan()[0] !== 'kalendar') { location.hash = '#kalendar'; return true; } return false; }; window.knIzin = () => { W.siar('profil'); W.siar('events'); W.siar('izin'); }; window.knBaharu = () => (D.sedia ? bukaBaharu() : (sessionStorage.kn_baharu = 1)); window.KNApp?.sedia?.();
 /* ---------- riak sentuhan & bunyi klik visual ---------- */
 document.addEventListener('pointerdown', (e) => { const b = e.target.closest('.btn,.sel,.bar-tab a,.cip-btn,.kad-buka'); if (!b || matchMedia('(prefers-reduced-motion: reduce)').matches) return; const r = b.getBoundingClientRect(), s = Math.max(r.width, r.height) * 2.2, i = h('i.riak', { style: { left: e.clientX - r.left - s / 2 + 'px', top: e.clientY - r.top - s / 2 + 'px', width: s + 'px', height: s + 'px' } }); b.append(i); setTimeout(() => i.remove(), 650); }, { passive: true });

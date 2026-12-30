@@ -44,6 +44,8 @@ final class Makluman {
     JobScheduler js = c.getSystemService(JobScheduler.class); if (js.getPendingJob(KERJA) != null) return;
     js.schedule(new JobInfo.Builder(KERJA, new ComponentName(c, SemakJob.class)).setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY).setPeriodic(3600000L, 1200000L).setPersisted(true).build());
   }
+  /** Selepas push: semak versi baharu aplikasi dalam beberapa saat, tidak perlu menunggu semakan setiap jam. */
+  static void semakSegera(Context c) { c.getSystemService(JobScheduler.class).schedule(new JobInfo.Builder(KERJA + 1, new ComponentName(c, SemakJob.class)).setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY).setMinimumLatency(5000L).setOverrideDeadline(300000L).build()); }
   /** Alamat push peranti; kosong jika telefon tiada perkhidmatan Google. */
   static void tolak(Context c, Consumer<String> balas) {
     try { mula(c); FirebaseMessaging.getInstance().getToken().addOnCompleteListener(t -> balas.accept(t.isSuccessful() && t.getResult() != null ? t.getResult() : "")); } catch (Throwable e) { android.util.Log.w("KalendarNota", e); balas.accept(""); }

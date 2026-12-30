@@ -21,6 +21,10 @@ Kalendar Malaysia/dunia, peringatan berbunyi, nota peribadi dengan 36 templat (s
 | `public/js/peristiwa.js`, `data-peristiwa.js` | Tarikh Hijrah, hari penting Hijrah & Masihi, jadual notifikasinya |
 | `public/js/reka-gambar.js`, `public/aset/reka/` | 11 reka bentuk 3D (Lelaki, Kerja): gambar dirender dengan Blender, gerakan halus dilukis di atasnya. Sumber: `alat/render3d/` |
 | `public/js/bahasa.js`, `kamus.js` | Bahasa Inggeris (asal) / Melayu |
+| `public/js/akaun.js` | Tukar akaun: setiap akaun ada slot Firebase sendiri (`localStorage.kn_akaun`, `kn_senarai`), jadi nota dan pelan tidak bercampur; paling banyak 8 akaun |
+| `public/js/kemas-apk.js`, `apk.js`, `public/apk.json`, `alat/apk-json.mjs` | Butang Kemas kini aplikasi Android dan maklumat versi terkini |
+| `public/js/sambungan.js`, `public/api/` | Sambungan AI: URL + API key, akaun admin sahaja |
+| `public/js/menu-fon.js` | Menu fon dengan mahkota emas untuk fon Pro |
 | `public/js/tetapan.js`, `admin.js`, `masuk.js`, `pasang.js` | Tetapan/profil, admin, log masuk, pemasangan |
 | `firestore.rules` | Pemilik sahaja boleh baca nota; admin baca profil |
 | `public/js/pena.js`, `dakwat.js` | Mod Pen dalam nota: tangkapan pen laju, 10 berus, pemadam, laso, pembaris; enjin dakwat dan simpanan `users/{uid}/dakwat` |
@@ -33,6 +37,20 @@ Kalendar Malaysia/dunia, peringatan berbunyi, nota peribadi dengan 36 templat (s
 2. Deploy `hosting` (dan `firestore` jika rules berubah) ke `kalendar-nota-bayu`.
 
 Aplikasi yang terbuka semak `version.json` setiap 30 saat dan memuat versi baharu sendiri apabila pengguna tidak menyentuh skrin 7 saat. APK memuat laman yang sama, jadi APK hanya perlu dibina semula jika folder `android/` berubah (naikkan `versionCode` dalam `android/build.gradle`, guna kunci tandatangan yang sama; kunci TIDAK disimpan dalam repo).
+
+## Kemas kini aplikasi Android (APK 1.8+)
+Kandungan aplikasi berubah sendiri; fail APK hanya untuk ikon dan fungsi telefon. Apabila `VERSI_APK` lebih tinggi daripada APK pengguna, kad *Versi baharu aplikasi sedia* muncul (sekali sehari) dan butang *Kemas kini aplikasi* ada dalam Tetapan → Aplikasi. Satu tekan: `KemasKini.java` membaca `https://…/apk.json`, memuat turun, menyemak saiz, SHA-256 dan nama pakej, kemudian membuka pemasang Android **di atas versi lama** (nota dan log masuk kekal). Android 12 ke atas, selepas kebenaran sumber diberi sekali: `SemakJob` memasangnya sendiri di latar belakang; jika tidak, satu notifikasi setiap versi. APK 1.7 dan lebih lama tiada pemasang, jadi butang itu membuka muat turun dalam pelayar untuk kali terakhir.
+
+Keluaran APK: naikkan `Aplikasi.VERSI`, `VERSI_APK`, `versionCode`, `versionName` → `android/bina.sh` → salin ke `apk/` → `terbit.sh` (menjana `apk.json`) → **push `main` dahulu** → `NODE_USE_ENV_PROXY=1 node alat/apk-json.mjs --semak-main` → deploy hosting. Sumber pertama ialah fail di `main` (raw), kedua GitHub Pages, jadi kemas kini tidak bergantung pada GitHub Actions. Laman web memeriksa saiz fail di Pages dan menggunakan `main` jika Pages lapuk (`apk.js`).
+
+## Tetapan berbahagian
+`BAHAGIAN` dalam `tetapan.js`: Akaun saya, Notifikasi, Versi Pro, Paparan, Lokasi & zon, Aplikasi, dan untuk admin Sambungan AI serta Panel admin. Telefon dan tablet tegak: senarai, tekan untuk masuk. Skrin 900 px ke atas: senarai di kiri, isi di kanan. Alamat `#tetapan/<bahagian>` atau `#tetapan/<kad>` (contoh `#tetapan/bahasa`); kad baharu mesti didaftarkan dalam `BAHAGIAN` dan `RUMAH`.
+
+## Lokasi automatik
+Dikesan sendiri semasa aplikasi dibuka atau kembali ke hadapan; tiada butang Kesan. APK 1.8+: `Lokasi.java` terus daripada telefon (rangkaian dan GPS serentak, tanpa perkhidmatan Google, jadi Huawei dan Honor juga berfungsi), dibundarkan kira-kira 1 km. Memilih negeri atau zon sendiri mematikan mod automatik. Lokasi tidak pernah dianggar daripada alamat IP.
+
+## Sambungan AI (URL + API key)
+**Akaun admin sahaja, arahan pemilik**; pengguna lain tidak nampak bahagian ini dan `firestore.rules` menolaknya. Key `kn_<uid>_<32 aksara>` disimpan di `sambungan/{uid}` dan hanya boleh **menambah**: kiriman masuk ke `api_masuk` (Firestore REST, kerana pelan percuma tiada pelayan sendiri), aplikasi admin memindahkannya ke kalendar atau nota apabila dibuka, kemudian memadamnya dari situ. Dokumentasi untuk AI: `/api/` dan `/api/openapi.json`. Sembang AI biasa tidak boleh menghantar permintaan web, jadi arahan yang disalin menyuruhnya memberi link `/api/#key=…`; satu tekan menyimpan, tanpa log masuk, dan link yang ditekan dua kali tidak berganda. Jangan sebut ciri ini dalam makluman pengguna.
 
 ## Bahasa
 Asal **Inggeris**. Pengguna tukar di Tetapan → *App language* atau di skrin log masuk; pilihan disimpan dalam `users/{uid}.bahasa`, jadi ia ikut akaun ke semua peranti. Dalam kod, tulis teks dalam Bahasa Melayu dan balut `_t('…')` atau ``_t`… ${x} …` ``, kemudian tambah versi Inggeris dalam `kamus.js` (`{}` = pemboleh ubah). Aplikasi Android: `Aplikasi.t(c, "ms", "en")`. Kandungan nota pengguna tidak diterjemah.
@@ -83,7 +101,7 @@ Logo 3D dijana dengan Blender: `alat/render3d/fon_logo.py` (fon) → `logo.py pe
 
 ## Templat nota, Versi Pro dan peti notifikasi
 - **Templat:** 36 templat baharu (`p-*` dalam `public/js/reka-senarai.js`), dilukis dengan kod dalam `alat/templat/` (`node alat/templat/jana.mjs`). Hanya hiasan ditiru daripada rujukan pemilik; cara menulis kekal milik aplikasi, sama untuk Taip dan Pen. 29 reka lama tidak lagi boleh dipilih untuk nota baharu, tetapi nota sedia ada dan latar kalendar masih menggunakannya: **jangan padam failnya**.
-- **Pelan (`umum/pelan`):** RM6.00 sebulan, RM30.00 setahun; percuma 4 templat dan 5 fon. Tiada harga langganan kali pertama, potongan hanya melalui kod promo. Admin boleh mengubahnya di Panel admin. Pembayaran **belum dibuka**: tiada butang bayar aktif.
+- **Pelan (`umum/pelan`):** RM6.00 sebulan, RM30.00 setahun; percuma 8 templat dan 5 fon. Pautan pada teks dan gambar ialah ciri Pro (pautan sedia ada kekal). Ciri terkunci ditanda mahkota emas. Tiada harga langganan kali pertama, potongan hanya melalui kod promo. Admin boleh mengubahnya di Panel admin. Pembayaran **belum dibuka**: tiada butang bayar aktif.
 - **Kunci:** templat Pro ditolak oleh `firestore.rules` (nota sedia ada dibenarkan). Fon dan justify dikunci dalam aplikasi sahaja. `langganan/{uid}` hanya boleh ditulis oleh admin.
 - **Kod promo:** `node alat/promo.mjs` (cara guna di atas fail itu). Kod sebenar disimpan dalam Firestore sahaja, **jangan tulis dalam repo**. Kod biasa dihantar sebagai push dan masuk peti; kod akaun baharu masuk peti sahaja, tanpa pop-up.
 - **Peti notifikasi (`notis/`, `public/js/notis.js`):** dalam Tetapan, kekal sehingga admin memadamnya. Diisi oleh `maklum.mjs`, `promo.mjs` dan siaran admin.

@@ -1,0 +1,20 @@
+// Tetapan berbahagian: senarai di telefon, dua lajur di PC/tablet; setiap kad masih boleh dicapai. guna: node bahagian.mjs [pc|tablet|tel]
+import {mula,ctx,hal,daftar,masukAdmin,ok,G,U} from './asas.mjs';
+const m=process.argv[2]||'tel',sz={pc:{viewport:{width:1366,height:860}},tablet:{viewport:{width:800,height:1280},isMobile:true,hasTouch:true},tel:{viewport:{width:390,height:844},isMobile:true,hasTouch:true}}[m],b=await mula(),c=await ctx(b,sz),p=await hal(c),luas=m==='pc';
+if(process.argv[3]==='admin')await masukAdmin(p);else await daftar(p,`bh${m}${Date.now()}@uji.my`);
+const nampak=(s)=>p.$eval(s,e=>e.offsetParent!==null).catch(()=>false),kad=()=>p.$$eval('.set-grid>section',L=>L.map(x=>x.id.slice(4))),limpah=()=>p.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
+await p.click('[data-t=tetapan]');await p.waitForTimeout(700);await p.screenshot({path:G+`ss/bg-${m}-0.png`});ok('senarai bahagian kelihatan',await nampak('.set-nav'));ok(luas?'PC: isi Akaun terus di sebelah':'telefon: isi belum kelihatan',await nampak('.set-panel')===luas);
+const harap={akaun:['profil','akaun','kata'],notifikasi:['notis','bunyi','hari-penting'],pro:['pro'],paparan:['tema','latar','bahasa','jam'],lokasi:['lokasi'],aplikasi:['pasang']},semua=[];if(process.argv[3]==='admin')harap.sambungan=['sambungan'];
+ok('bilangan bahagian betul',JSON.stringify(await p.$$eval('.set-baris[data-b]',L=>L.map(x=>x.dataset.b)))===JSON.stringify(Object.keys(harap)));
+for(const [id,h] of Object.entries(harap)){await p.click(`.set-baris[data-b=${id}]`);await p.waitForTimeout(450);const k=await kad();semua.push(...k);ok('bahagian '+id,JSON.stringify(k)===JSON.stringify(h)&&await nampak('.set-panel')&&(await limpah())<=0&&await p.evaluate(()=>scrollY)===0,[k,await limpah()]);await p.screenshot({path:G+`ss/bg-${m}-${id}.png`,fullPage:true});
+ if(!luas){ok('  senarai tersembunyi, butang kembali ada',!await nampak('.set-nav')&&await nampak('.balik'));await p.click('.balik');await p.waitForTimeout(450);ok('  kembali ke senarai',await nampak('.set-nav')&&await p.evaluate(()=>location.hash)==='#tetapan',await p.evaluate(()=>location.hash))}}
+/* butang kembali telefon (sejarah), pautan terus, muat semula di dalam bahagian */
+if(!luas){await p.click('.set-baris[data-b=pro]');await p.waitForTimeout(400);await p.goBack();await p.waitForTimeout(450);ok('butang kembali peranti: ke senarai, bukan keluar',await nampak('.set-nav'))}
+await p.evaluate(()=>{location.hash='#kalendar'});await p.waitForTimeout(600);await p.evaluate(()=>{location.hash='#tetapan/kata'});await p.waitForTimeout(900);ok('alamat lama ke kad (#tetapan/kata) masih berfungsi',await nampak('#set-kata'));if(!luas){await p.click('.balik');await p.waitForTimeout(500);ok('kembali selepas pautan terus: ke senarai Tetapan',await nampak('.set-nav')&&!!await p.$('.tetapan'))}
+await p.goto(U+'#tetapan/paparan');await p.reload();await p.waitForSelector('#set-jam');await p.waitForTimeout(900);ok('muat semula kekal dalam bahagian',await nampak('#set-jam'));
+/* menukar tetapan tidak melompat keluar dari bahagian; tab bawah kembali ke senarai */
+await p.click('.jam-grid button:nth-child(2)');await p.waitForTimeout(500);await p.click('.tema-grid button:nth-child(3)');await p.waitForTimeout(900);ok('tukar tetapan: kekal di bahagian Paparan',await nampak('#set-tema')&&await nampak('#set-jam'));
+if(!luas){await p.click('[data-t=tetapan]');await p.waitForTimeout(500);ok('tekan tab Tetapan: kembali ke senarai',await nampak('.set-nav'))}
+await p.evaluate(()=>{location.hash='#tetapan/akaun'});await p.waitForTimeout(500);await p.fill('#pf-nama','Nur Aisyah');await p.waitForTimeout(1500);ok('nama disimpan dan senarai dikemas kini',(await p.textContent('.set-diri b'))==='Nur Aisyah',await p.textContent('.set-diri b'));
+if(process.argv[3]==='admin'){await p.evaluate(()=>{location.hash='#tetapan'});await p.waitForTimeout(400);await p.click('.set-baris[href="#admin"]');await p.waitForSelector('.admin');ok('Panel admin dibuka dari senarai',1)}
+console.log('ralat',p.ralat.filter(x=>!/readback|ERR_|Failed to load|Google Maps/.test(x)).slice(0,5));await b.close();

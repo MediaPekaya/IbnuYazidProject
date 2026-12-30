@@ -18,7 +18,7 @@ if(kes==='tablet'){
   console.log(p.ralat.filter(x=>!/readback/.test(x)).slice(0,5));
 }else if(kes==='lain'){
   const c=await ctx(b,{viewport:{width:1280,height:752}}),p=await hal(c);await daftar(p,`l${Date.now()}@uji.my`);
-  await p.evaluate(()=>{location.hash='#tetapan'});await p.waitForTimeout(800);await p.mouse.move(600,400);await p.mouse.wheel(0,500);await p.waitForTimeout(500);let y=await g(p);ok('tetapan masih boleh digulung',y[0]>0&&y[1]>0,y);
+  await p.evaluate(()=>{location.hash='#tetapan/paparan'});await p.waitForTimeout(800);await p.mouse.move(600,400);await p.mouse.wheel(0,500);await p.waitForTimeout(500);let y=await g(p);ok('tetapan masih boleh digulung',y[0]>0&&y[1]>0,y);
   await p.evaluate(()=>{location.hash='#kalendar'});await p.waitForTimeout(800);y=await g(p);ok('balik ke kalendar: di atas & statik',y[0]<=0&&y[1]===0,y);
   await p.evaluate(()=>{location.hash='#nota'});await p.waitForTimeout(800);ok('halaman nota terbuka',!!await p.$('.muka'));
   console.log(p.ralat.filter(x=>!/readback/.test(x)).slice(0,5));

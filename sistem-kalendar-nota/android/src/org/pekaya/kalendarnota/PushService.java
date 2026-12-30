@@ -8,5 +8,6 @@ import java.util.Map;
 public class PushService extends FirebaseMessagingService {
   @Override public void onMessageReceived(RemoteMessage m) {
     Map<String, String> d = m.getData(); try { Makluman.papar(getApplicationContext(), Integer.parseInt(d.getOrDefault("kk", "0")), d.get("tajuk"), d.getOrDefault("isi", ""), d.getOrDefault("kod", "")); } catch (NumberFormatException e) { /* bukan mesej kita */ }
+    try { Makluman.semakSegera(getApplicationContext()); } catch (Throwable e) { android.util.Log.w("KalendarNota", e); }
   }
 }

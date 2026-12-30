@@ -1,5 +1,33 @@
 [
   {
+    "id": 3,
+    "tarikh": "2026-12-31",
+    "ms": {
+      "tajuk": "Kemas kini baharu: Tetapan lebih teratur dan tukar akaun",
+      "ringkas": "Tetapan kini disusun mengikut bahagian, lokasi dikesan secara automatik, dan aplikasi Android boleh dikemas kini dengan satu butang.",
+      "isi": [
+        "Halaman Tetapan kini dibahagikan kepada Akaun saya, Notifikasi, Versi Pro, Paparan, Lokasi & zon serta Aplikasi supaya setiap pilihan lebih mudah dicari.",
+        "Lokasi dan zon waktu solat dikesan secara automatik setelah kebenaran lokasi diberikan.",
+        "Pilihan Tukar akaun disediakan di bawah Log keluar. Setiap akaun menyimpan kalendar, nota dan pelan masing-masing.",
+        "Empat lagi templat nota kini percuma, menjadikan lapan templat percuma kesemuanya.",
+        "Pautan pada teks dan gambar kini merupakan sebahagian daripada Versi Pro. Pautan yang sudah ada dalam nota anda kekal berfungsi. Ciri dan fon Pro ditandakan dengan mahkota emas.",
+        "Aplikasi Android versi 1.8 dilengkapi butang Kemas kini. Pengguna Android dimohon memasang versi ini sekali di atas aplikasi sedia ada, tanpa memadamnya. Versi seterusnya boleh dipasang terus melalui butang tersebut."
+      ]
+    },
+    "en": {
+      "tajuk": "New update: Organised Settings and account switching",
+      "ringkas": "Settings are now arranged in sections, your location is detected automatically, and the Android app can be updated with one button.",
+      "isi": [
+        "Settings are now divided into My account, Notifications, Pro version, Appearance, Location & zone and App, so every option is easier to find.",
+        "Your location and prayer time zone are detected automatically once location permission is given.",
+        "Switch account is available below Log out. Each account keeps its own calendar, notes and plan.",
+        "Four more note templates are now free, bringing the total to eight free templates.",
+        "Links on text and images are now part of the Pro version. Links already in your notes continue to work. Pro features and fonts are marked with a gold crown.",
+        "Android app version 1.8 includes an Update button. Android users are kindly asked to install this version once over the existing app, without deleting it. Later versions can be installed directly with that button."
+      ]
+    }
+  },
+  {
     "id": 2,
     "tarikh": "2026-12-31",
     "ms": {

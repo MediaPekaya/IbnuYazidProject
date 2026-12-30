@@ -3,7 +3,7 @@ import { NEGERI, CUTI_ASAS, SEKOLAH_ASAS, REHAT_DUNIA } from './data-lokasi.js';
 import { _t, cutiT, KOD, INGGERIS } from './bahasa.js';
 import { D, siar, simpanProfil } from './awan.js';
 export { NEGERI };
-export const LALAI = { negara: 'MY', negeri: 'kuala-lumpur', daerah: 'Kuala Lumpur', auto: false };
+export const LALAI = { negara: 'MY', negeri: 'kuala-lumpur', daerah: 'Kuala Lumpur' };
 const API = { cuti: 'https://mycal-api.huijun00100101.workers.dev/v1', solat: 'https://api.waktusolat.app', met: 'https://api.data.gov.my/weather/forecast/', dunia: 'https://date.nager.at/api/v3', geo: 'https://geocoding-api.open-meteo.com/v1/search', cuacaD: 'https://api.open-meteo.com/v1/forecast' };
 export const lok = () => ({ ...LALAI, ...(D.profil?.lokasi || {}) });
 export const my = () => lok().negara === 'MY';
@@ -77,16 +77,38 @@ const WMO = (c) => (c === 0 ? 'Cerah' : c < 3 ? 'Separa berawan' : c < 50 ? 'Ber
 export function segarCuaca(paksa) { const k = kc(); if (!paksa && sim.baca(k, 1)) return; if (!my() && lok().lat == null) return; return sekali(k, async () => { try { let d; if (my()) { const L = await ambil(`${API.met}?contains=${daerahKini()[2]}@location__location_id&limit=12`), t = hariIni(), h = L.find((x) => x.date === t) || L.sort((a, b) => a.date.localeCompare(b.date))[0]; d = h && { teks: h.summary_forecast, bila: h.summary_when, min: h.min_temp, maks: h.max_temp, sumber: 'MET Malaysia' }; } else { const r = await ambil(`${API.cuacaD}?latitude=${lok().lat}&longitude=${lok().lon}&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=1`); d = { teks: WMO(r.current.weather_code), kini: Math.round(r.current.temperature_2m), min: Math.round(r.daily.temperature_2m_min[0]), maks: Math.round(r.daily.temperature_2m_max[0]), sumber: 'Open-Meteo' }; } if (d) { sim.tulis(k, d); siar('lokasi'); } } catch (e) { console.warn('cuaca', e.message); } }); }
 
 /* ---------- GPS & carian bandar ---------- */
-export async function kesanGPS(senyap) {
-  if (!navigator.geolocation) throw new Error(_t('Peranti ini tiada GPS'));
-  const p = await new Promise((ok, x) => navigator.geolocation.getCurrentPosition(ok, (e) => x(new Error(e.code === 1 ? _t('Kebenaran lokasi ditolak. Benarkan lokasi dalam tetapan peranti.') : _t('Lokasi tidak dapat dikesan'))), { enableHighAccuracy: false, timeout: 20000, maximumAge: 6e5 })), la = p.coords.latitude.toFixed(2), lo = p.coords.longitude.toFixed(2); /* dibundarkan kira-kira 1 km: cukup untuk zon, tidak mendedahkan alamat rumah */
-  let r; try { r = await ambil(`${API.solat}/zones/${la}/${lo}`); } catch { r = null; } if (!r?.zone) { if (senyap) return false; throw new Error(_t('Lokasi di luar Malaysia atau zon tidak dijumpai. Pilih secara manual.')); }
-  const semua = NEGERI.flatMap((n) => n.daerah.filter((d) => d[1] === r.zone).map((d) => [n, d])), nm = (r.district || '').toLowerCase(); const [n, d] = semua.find(([, d]) => nm && (d[0].toLowerCase().includes(nm) || nm.includes(d[0].toLowerCase().split(' (')[0]))) || semua[0];
-  const l = lok(); if (l.negara === 'MY' && l.negeri === n.id && l.daerah === d[0]) return false; tukarLokasi({ negara: 'MY', negeri: n.id, daerah: d[0] }); return `${d[0]}, ${n.nama}`;
+const SEBAB_LOKASI = { izin: _t('Kebenaran lokasi belum diberi. Benarkan lokasi untuk aplikasi ini.'), mati: _t('Lokasi pada peranti ini dimatikan. Hidupkan lokasi supaya zon dikesan sendiri.'), gagal: _t('Isyarat lokasi belum diterima. Ia akan dicuba semula sendiri.'), luar: _t('Lokasi di luar Malaysia atau zon tidak dijumpai. Pilih secara manual.'), talian: _t('Tiada internet untuk mencari zon. Ia akan dicuba semula sendiri.') };
+const ralatLokasi = (k) => Object.assign(new Error(SEBAB_LOKASI[k] || SEBAB_LOKASI.gagal), { sebab: k in SEBAB_LOKASI ? k : 'gagal' });
+/* APK 1.8+: terus daripada telefon (rangkaian, GPS), tanpa perkhidmatan Google, jadi Huawei dan Honor juga berfungsi */
+const lokasiTelefon = (senyap) => new Promise((ok, x) => { const had = setTimeout(() => { window.knLokasi = null; x(ralatLokasi('gagal')); }, 60000); window.knLokasi = (la, lo, k) => { clearTimeout(had); window.knLokasi = null; k ? x(ralatLokasi(k)) : ok([la, lo]); }; window.KNApp.lokasi(!!senyap); });
+/* pelayar: rangkaian dahulu; jika belum menjawab dalam 4 saat, GPS dicuba serentak. Yang mula-mula berjaya digunakan. */
+async function lokasiPelayar(senyap) {
+  if (!navigator.geolocation) throw ralatLokasi('gagal'); if (senyap && (await navigator.permissions?.query({ name: 'geolocation' }).catch(() => null))?.state === 'denied') throw ralatLokasi('izin');
+  /* dua cara serentak: cepat (WiFi/menara), kemudian GPS jika yang pertama lambat atau gagal. Ditolak pengguna = berhenti terus. */
+  const cuba = (enableHighAccuracy, timeout) => new Promise((ok, x) => navigator.geolocation.getCurrentPosition(ok, x, { enableHighAccuracy, timeout, maximumAge: 3e5 }));
+  const p = await new Promise((ok, x) => { let siap = false, gagal = 0, gps = 0; const tamat = (f, v) => { if (!siap) { siap = true; clearTimeout(t); f(v); } }, jatuh = (e) => { if (e?.code === 1) return tamat(x, ralatLokasi('izin')); if (++gagal === 2) return tamat(x, ralatLokasi('gagal')); mulaGPS(); };
+    const mulaGPS = () => { if (siap || gps++) return; cuba(true, 40000).then((v) => tamat(ok, v), jatuh); }, t = setTimeout(mulaGPS, 4000); cuba(false, 20000).then((v) => tamat(ok, v), jatuh); });
+  return [p.coords.latitude, p.coords.longitude];
 }
+export const lokasiAkhir = { sebab: '', masa: 0, sedang: false }; const catatLokasi = (u) => { Object.assign(lokasiAkhir, u); siar('kesan'); };
+/** Kesan kedudukan dan tukar zon. → nama tempat jika bertukar, false jika sudah betul; melontar ralat dengan .sebab */
+let kesanKini = null; export const kesanGPS = (senyap) => (kesanKini ||= (async () => {
+  catatLokasi({ sedang: true });
+  try {
+    const [a, b] = await (window.KNApp?.lokasi ? lokasiTelefon(senyap) : lokasiPelayar(senyap)), la = a.toFixed(2), lo = b.toFixed(2); /* dibundarkan kira-kira 1 km: cukup untuk zon, tidak mendedahkan alamat rumah */
+    let r; try { r = await ambil(`${API.solat}/zones/${la}/${lo}`); } catch (e) { throw ralatLokasi(navigator.onLine ? 'luar' : 'talian'); } if (!r?.zone) throw ralatLokasi('luar');
+    const semua = NEGERI.flatMap((n) => n.daerah.filter((d) => d[1] === r.zone).map((d) => [n, d])), nm = (r.district || '').toLowerCase(), kena = semua.find(([, d]) => nm && (d[0].toLowerCase().includes(nm) || nm.includes(d[0].toLowerCase().split(' (')[0]))) || semua[0]; if (!kena) throw ralatLokasi('luar'); const [n, d] = kena;
+    catatLokasi({ sebab: '', masa: Date.now() }); const l = lok(); if (l.negara === 'MY' && l.negeri === n.id && l.daerah === d[0]) return false; tukarLokasi({ negara: 'MY', negeri: n.id, daerah: d[0] }); return `${d[0]}, ${n.nama}`;
+  } catch (e) { catatLokasi({ sebab: e.sebab || 'gagal' }); throw e; } finally { kesanKini = null; catatLokasi({ sedang: false }); }
+})());
+/** Lokasi mengikut peranti sendiri kecuali pengguna menutup suisnya atau memilih zon atau negara lain sendiri. */
+export const ikutPeranti = () => my() && lok().manual !== true;
+export const teksLokasi = () => (lokasiAkhir.sedang && !lokasiAkhir.masa ? _t('Sedang mengesan lokasi…') : lokasiAkhir.sebab ? SEBAB_LOKASI[lokasiAkhir.sebab] : lokasiAkhir.masa ? _t('Zon ini dikesan daripada lokasi peranti anda.') : _t('Negeri dan zon bertukar sendiri apabila anda berpindah tempat'));
 export const cariBandar = async (q) => (await ambil(`${API.geo}?name=${encodeURIComponent(q)}&count=8&language=en`)).results || [];
 export const senaraiNegara = async () => { let L = sim.baca('negara', 720); if (!L) try { L = (await ambil(`${API.dunia}/AvailableCountries`)).map((x) => x.countryCode); sim.tulis('negara', L); } catch { L = Object.keys(REHAT_DUNIA).concat(['SG', 'ID', 'TH', 'US', 'GB', 'AU', 'JP', 'KR', 'CN', 'TR', 'DE', 'FR', 'NZ', 'CA']); } L = [...new Set([...L, ...Object.keys(REHAT_DUNIA)])].filter((x) => x !== 'MY').map((c) => [c, namaNegara(c)]).sort((a, b) => a[1].localeCompare(b[1], KOD)); return [['MY', 'Malaysia'], ...L]; };
 export function tukarLokasi(u) { const l = { ...lok(), ...u }; simpanProfil({ lokasi: l }); siar('lokasi'); segar(true); }
 export function segar(paksa) { const [y, m] = hariIni().split('-').map(Number); segarCuti(y, paksa); segarCuti(y + 1); segarSekolah(y); segarSolat(y, m - 1); segarSolat(m === 12 ? y + 1 : y, m % 12); segarCuaca(paksa); }
 setInterval(() => { if (!document.hidden && D.sedia) segar(); }, 3e5);
-let gpsAkhir = 0; export async function autoGPS() { if (!lok().auto || Date.now() - gpsAkhir < 6e5) return; gpsAkhir = Date.now(); try { return await kesanGPS(true); } catch { return false; } }
+/* dipanggil setiap kali aplikasi dibuka atau dilihat semula; selepas gagal, dicuba lagi lebih cepat */
+let gpsAkhir = 0; export async function autoGPS() { if (!ikutPeranti() || Date.now() - gpsAkhir < (lokasiAkhir.sebab ? 3e3 : 6e5)) return; gpsAkhir = Date.now(); try { return await kesanGPS(true); } catch { return false; } }
+addEventListener('online', () => { if (D.sedia && lokasiAkhir.sebab === 'talian') autoGPS(); });

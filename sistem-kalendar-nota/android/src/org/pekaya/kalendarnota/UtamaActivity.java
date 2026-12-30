@@ -65,7 +65,7 @@ public class UtamaActivity extends Activity {
   /** ID klien web projek Firebase (awam, bukan rahsia): token Google dikeluarkan untuk klien ini. */
   static final String KLIEN_WEB = "635813719046-thjjhpv1pkpn3ep8co2ossm8lnk0gsbp.apps.googleusercontent.com";
   static volatile boolean dihadapan = false;
-  private WebView web; private ValueCallback<Uri[]> pilihFail; private String masukTunda; private boolean sedia = false, baharu = false, notis = false; private GeolocationPermissions.Callback geo; private String geoAsal;
+  private WebView web; private ValueCallback<Uri[]> pilihFail; private String masukTunda; private boolean sedia = false, baharu = false, notis = false, kemas = false; private GeolocationPermissions.Callback geo; private String geoAsal;
   private final ConcurrentHashMap<String, Fail> fail = new ConcurrentHashMap<>();
   private static class Fail { String nama, jenis; File f; OutputStream o; }
 
@@ -88,7 +88,7 @@ public class UtamaActivity extends Activity {
     try { pulih = hidup = false; skrinPulih = null; akar.removeAllViews(); if (web != null) web.destroy(); web = binaWeb(); akar.addView(web, new FrameLayout.LayoutParams(-1, -1)); web.loadUrl(LAMAN); mulaPengawas(); } catch (Throwable e) { web = null; android.util.Log.e("KalendarNota", "web", e); String j = android.util.Log.getStackTraceString(e); Aplikasi.rekod(this).edit().putString("akhir", j.substring(0, Math.min(3500, j.length()))).commit(); paparPulih(null); }
   }
   private WebView binaWeb() {
-    WebView web = new WebView(this); WebSettings w = web.getSettings(); w.setJavaScriptEnabled(true); w.setDomStorageEnabled(true); w.setDatabaseEnabled(true); w.setMediaPlaybackRequiresUserGesture(false); w.setAllowFileAccess(false); w.setAllowContentAccess(false); w.setGeolocationEnabled(true); w.setTextZoom(100); w.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW); w.setUserAgentString(w.getUserAgentString() + " KalendarNotaApp/6");
+    WebView web = new WebView(this); WebSettings w = web.getSettings(); w.setJavaScriptEnabled(true); w.setDomStorageEnabled(true); w.setDatabaseEnabled(true); w.setMediaPlaybackRequiresUserGesture(false); w.setAllowFileAccess(false); w.setAllowContentAccess(false); w.setGeolocationEnabled(true); w.setTextZoom(100); w.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW); w.setUserAgentString(w.getUserAgentString() + " KalendarNotaApp/8");
     web.setBackgroundColor(0xFFFFF1F6); lajuPen(web); web.setOverScrollMode(WebView.OVER_SCROLL_NEVER); web.addJavascriptInterface(new Jambatan(), "KNApp"); web.setWebViewClient(new Klien()); web.setWebChromeClient(new Krom());
     if (Aplikasi.tahap(this) >= 2) web.setLayerType(android.view.View.LAYER_TYPE_SOFTWARE, null); /* pemacu grafik telefon bermasalah: lukis tanpa GPU */
     return web;
@@ -112,14 +112,16 @@ public class UtamaActivity extends Activity {
     TextView n = new TextView(this); n.setText(t("Nota anda selamat. Tekan Buka semula. Jika masih terhenti, guna Buka dalam pelayar dan hantar gambar skrin ini kepada pembangun.", "Your notes are safe. Tap Open again. If it still stops, use Open in browser and send a screenshot of this page to the developer.")); n.setTextSize(15); n.setTextColor(0xFF5C5874); n.setGravity(android.view.Gravity.CENTER); n.setPadding(0, p / 2, 0, p / 2); k.addView(n);
     Button a = new Button(this); a.setText(t("Buka semula", "Open again")); a.setAllCaps(false); a.setOnClickListener(v -> mulaWeb()); k.addView(a);
     Button b = new Button(this); b.setText(t("Buka dalam pelayar", "Open in browser")); b.setAllCaps(false); b.setOnClickListener(v -> luar(Uri.parse("https://" + HOS + "/"))); k.addView(b);
+    Button m = new Button(this); m.setText(t("Kemas kini aplikasi", "Update the app")); m.setAllCaps(false); m.setOnClickListener(v -> kemasKini((hal, pc) -> m.setText(hal.equals("muat") ? pc + "%" : hal.equals("terkini") ? t("Aplikasi sudah terkini", "The app is up to date") : hal.equals("gagal") ? t("Tidak berjaya. Cuba lagi", "Did not work. Try again") : t("Kemas kini aplikasi", "Update the app")))); k.addView(m);
     TextView r = new TextView(this); r.setText((sebab == null ? "" : sebab + "\n") + Aplikasi.diagnos(this)); r.setTextSize(11); r.setTextColor(0xFF6B6785); r.setTextIsSelectable(true); r.setPadding(0, p, 0, 0); k.addView(r);
     ScrollView sv = new ScrollView(this); sv.setBackgroundColor(0xFFFFF1F6); sv.setFillViewport(true); sv.addView(k); skrinPulih = sv; akar.addView(sv, new FrameLayout.LayoutParams(-1, -1));
   }
   @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); setIntent(i); terima(i); }
   private void terima(Intent i) { if (i != null && "org.pekaya.kalendarnota.BAHARU".equals(i.getAction())) { baharu = true; i.setAction(Intent.ACTION_MAIN); hantarMasuk(); }
+    if (i != null && KemasKini.TINDAKAN.equals(i.getAction())) { kemas = true; i.setAction(Intent.ACTION_MAIN); hantarMasuk(); }
     if (i != null && Makluman.NOTIS.equals(i.getAction())) { notis = true; i.setAction(Intent.ACTION_MAIN); hantarMasuk(); }
     Uri u = i == null ? null : i.getData(); if (u != null && "kalendarnota".equals(u.getScheme()) && u.getEncodedFragment() != null) { masukTunda = u.getEncodedFragment(); hantarMasuk(); } }
-  private void hantarMasuk() { if (sedia && baharu) { baharu = false; js("window.knBaharu&&window.knBaharu()"); } if (sedia && notis) { notis = false; js("window.knNotis&&window.knNotis()"); } if (sedia && masukTunda != null) { js("window.knMasuk&&window.knMasuk(" + JSONObject.quote(masukTunda) + ")"); masukTunda = null; } }
+  private void hantarMasuk() { if (sedia && baharu) { baharu = false; js("window.knBaharu&&window.knBaharu()"); } if (sedia && notis) { notis = false; js("window.knNotis&&window.knNotis()"); } if (sedia && kemas) { kemas = false; js("window.knBukaKemas&&window.knBukaKemas()"); } if (sedia && masukTunda != null) { js("window.knMasuk&&window.knMasuk(" + JSONObject.quote(masukTunda) + ")"); masukTunda = null; } }
   private void js(String k) { runOnUiThread(() -> { if (web != null) web.evaluateJavascript(k, null); }); }
   @Override protected void onResume() { super.onResume(); dihadapan = true; tandaHadapan(true); if (web != null) { web.onResume(); web.resumeTimers(); mulaPengawas(); } }
   private void tandaHadapan(boolean y) { if (Build.VERSION.SDK_INT < 30) Aplikasi.rekod(this).edit().putBoolean("dihadapan", y).commit(); }
@@ -143,6 +145,36 @@ public class UtamaActivity extends Activity {
   }
   private void balasGoogle(String token, String sebab) { js("window.knGoogle&&window.knGoogle(" + (token == null ? "null" : JSONObject.quote(token)) + "," + JSONObject.quote(sebab) + ")"); }
 
+  /* ---------- kemas kini aplikasi dari dalam aplikasi ---------- */
+  interface Lapor { void apa(String hal, int n); }
+  private final java.util.concurrent.atomic.AtomicBoolean sedangKemas = new java.util.concurrent.atomic.AtomicBoolean(); private File apkSedia; private Lapor laporKemas;
+  /** muat turun → (sekali sahaja) benarkan sumber → pemasang Android. Hal: muat, izin, pasang, terkini, gagal. */
+  private void kemasKini(Lapor l) {
+    laporKemas = l; if (!sedangKemas.compareAndSet(false, true)) return;
+    new Thread(() -> {
+      try {
+        KemasKini.Info v = KemasKini.semak(); if (v == null) { lapor("terkini", 0); return; }
+        File f = KemasKini.ambil(this, v, n -> lapor("muat", n)); runOnUiThread(() -> pasang(f));
+      } catch (Throwable e) { android.util.Log.w("KalendarNota", "kemas", e); lapor("gagal", 0); } finally { sedangKemas.set(false); }
+    }).start();
+  }
+  private void lapor(String hal, int n) { runOnUiThread(() -> { if (laporKemas != null && !isDestroyed()) laporKemas.apa(hal, n); }); }
+  private void pasang(File f) {
+    apkSedia = f;
+    if (!getPackageManager().canRequestPackageInstalls()) try { lapor("izin", 0); startActivityForResult(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName())), 12); return; } catch (ActivityNotFoundException e) { /* telefon ini bertanya sendiri semasa memasang */ }
+    bukaPemasang();
+  }
+  private void bukaPemasang() { File f = apkSedia; apkSedia = null; if (f == null) return; try { KemasKini.bukaPemasang(this, f); lapor("pasang", 100); } catch (Throwable e) { android.util.Log.w("KalendarNota", "pasang", e); lapor("gagal", 0); } }
+
+  /* ---------- lokasi ---------- */
+  private void cariLokasi(boolean senyap) {
+    SharedPreferences r = Aplikasi.rekod(this);
+    if (Lokasi.boleh(this)) { Lokasi.cari(this, this::balasLokasi); return; }
+    if (senyap && r.getBoolean("lokasiTolak", false)) { balasLokasi(0, 0, "izin"); return; }
+    requestPermissions(new String[]{Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION}, 11);
+  }
+  private void balasLokasi(double la, double lo, String sebab) { js("window.knLokasi&&window.knLokasi(" + la + "," + lo + "," + JSONObject.quote(sebab) + ")"); }
+
   private String t(String ms, String en) { return Aplikasi.t(this, ms, en); }
   private void luar(Uri u) { String p = u.getScheme() == null ? "" : u.getScheme(); if (!p.matches("https|http|mailto|tel|geo")) return; try { startActivity(new Intent(Intent.ACTION_VIEW, u).addCategory(Intent.CATEGORY_BROWSABLE).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (ActivityNotFoundException e) { Toast.makeText(this, t("Tiada aplikasi untuk membuka pautan ini", "No app can open this link"), Toast.LENGTH_LONG).show(); } }
 
@@ -162,11 +194,12 @@ public class UtamaActivity extends Activity {
     @Override public void onGeolocationPermissionsShowPrompt(String asal, GeolocationPermissions.Callback cb) { if (checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED) { cb.invoke(asal, true, false); return; } geo = cb; geoAsal = asal; requestPermissions(new String[]{Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION}, 8); }
   }
   @Override protected void onActivityResult(int q, int r, Intent d) {
-    super.onActivityResult(q, r, d); if (q != 7 || pilihFail == null) return; Uri[] u = null;
+    super.onActivityResult(q, r, d); if (q == 12) { bukaPemasang(); return; } if (q != 7 || pilihFail == null) return; Uri[] u = null;
     if (r == RESULT_OK && d != null) { ClipData c = d.getClipData(); if (c != null) { u = new Uri[c.getItemCount()]; for (int i = 0; i < u.length; i++) u[i] = c.getItemAt(i).getUri(); } else if (d.getData() != null) u = new Uri[]{d.getData()}; }
     pilihFail.onReceiveValue(u); pilihFail = null;
   }
-  @Override public void onRequestPermissionsResult(int q, String[] p, int[] g) { super.onRequestPermissionsResult(q, p, g); boolean ok = false; for (int x : g) ok |= x == PackageManager.PERMISSION_GRANTED; if (q == 8 && geo != null) { geo.invoke(geoAsal, ok, false); geo = null; } if (q == 9) js("window.knIzin&&window.knIzin()"); }
+  @Override public void onRequestPermissionsResult(int q, String[] p, int[] g) { super.onRequestPermissionsResult(q, p, g); boolean ok = false; for (int x : g) ok |= x == PackageManager.PERMISSION_GRANTED; if (q == 8 && geo != null) { geo.invoke(geoAsal, ok, false); geo = null; } if (q == 9) js("window.knIzin&&window.knIzin()");
+    if (q == 11 && g.length > 0) { Aplikasi.rekod(this).edit().putBoolean("lokasiTolak", !ok).apply(); if (ok) Lokasi.cari(this, this::balasLokasi); else balasLokasi(0, 0, "izin"); } else if (q == 11) balasLokasi(0, 0, "tunda"); }
 
   private Uri keMuatTurun(Fail f) throws Exception {
     if (Build.VERSION.SDK_INT >= 29) { ContentValues v = new ContentValues(); v.put(MediaStore.MediaColumns.DISPLAY_NAME, f.nama); v.put(MediaStore.MediaColumns.MIME_TYPE, f.jenis); v.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/Kalendar Nota"); Uri u = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v); try (OutputStream o = getContentResolver().openOutputStream(u); InputStream i = new FileInputStream(f.f)) { salin(i, o); } return u; }
@@ -189,6 +222,12 @@ public class UtamaActivity extends Activity {
     @JavascriptInterface public void izinNotif() { runOnUiThread(() -> { if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED && (shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS) || !Penggera.simpanan(UtamaActivity.this).getBoolean("pernah", false))) { Penggera.simpanan(UtamaActivity.this).edit().putBoolean("pernah", true).apply(); requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 9); } else if (!statusNotif()) startActivity(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName())); }); }
     /** alamat push peranti ini → window.knTolak(token); kosong jika tiada perkhidmatan Google */
     @JavascriptInterface public void tolak() { Makluman.tolak(getApplicationContext(), t -> js("window.knTolak&&window.knTolak(" + JSONObject.quote(t) + ")")); }
+    /** butang Kemas kini → window.knKemas(hal, peratus) */
+    @JavascriptInterface public void kemasKini() { runOnUiThread(() -> UtamaActivity.this.kemasKini((hal, n) -> js("window.knKemas&&window.knKemas(" + JSONObject.quote(hal) + "," + n + ")"))); }
+    /** kedudukan telefon → window.knLokasi(lat, lon, sebab); senyap = jangan tanya lagi jika kebenaran pernah ditolak */
+    @JavascriptInterface public void lokasi(boolean senyap) { runOnUiThread(() -> cariLokasi(senyap)); }
+    /** buka tetapan yang betul: suis lokasi telefon, atau kebenaran aplikasi */
+    @JavascriptInterface public void bukaLokasi() { runOnUiThread(() -> { try { startActivity(Lokasi.boleh(UtamaActivity.this) ? new Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS) : new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName()))); } catch (ActivityNotFoundException e) { startActivity(new Intent(Settings.ACTION_SETTINGS)); } }); }
     @JavascriptInterface public void salin(String t) { runOnUiThread(() -> SalinReceiver.salin(UtamaActivity.this, t)); }
     @JavascriptInterface public void kkDilihat(int id) { Makluman.dilihat(getApplicationContext(), id); }
     @JavascriptInterface public void bukaLuar(String u) { runOnUiThread(() -> luar(Uri.parse(u))); }

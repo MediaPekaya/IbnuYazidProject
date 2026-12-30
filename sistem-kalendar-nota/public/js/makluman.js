@@ -4,7 +4,7 @@ import { D, F, dok, dengar, aplikasi, EMU } from './awan.js';
 import { h, $, ikon, butang, bulatBtn, helaian, gerak, LICIN } from './ui.js';
 import { _t, KOD, INGGERIS } from './bahasa.js';
 import { izin, mintaIzin, kkAsli } from './peringatan.js';
-import { APK, VERSI_APK } from './konfig.js';
+import { butangKemas } from './kemas-apk.js';
 /* ---------- senarai kemas kini ---------- */
 let senarai = null; export const ambil = async () => (senarai ||= await fetch('kemas-kini.json').then((r) => r.json()).then((L) => L.filter((x) => Number.isInteger(x.id) && x[KOD]?.tajuk)).catch(() => null)) || [];
 const tarikh = (t) => new Date(t + 'T12:00:00').toLocaleDateString(INGGERIS ? 'en-MY' : 'ms-MY', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -12,7 +12,7 @@ const dilihat = (id) => { localStorage.kn_kk = Math.max(+localStorage.kn_kk || 0
 /** helaian penuh: semua kemas kini, terbaharu di atas */
 export async function bukaBaharu() {
   const L = await ambil(); if (L[0]) dilihat(L[0].id); if ($('.apa-baharu')) return;
-  const s = helaian({ tajuk: _t('Apa yang baharu'), lebar: 520, kelas: '.apa-baharu', isi: [L.length ? L.slice(0, 12).map((x, i) => h('section.kk' + (i ? '' : '.terkini'), h('small', tarikh(x.tarikh)), h('h3', x[KOD].tajuk), h('ul', x[KOD].isi.map((t) => h('li', t))))) : h('p.lembut', _t('Senarai kemas kini tidak dapat dimuatkan. Sila cuba lagi apabila ada internet.')), window.KNApp && !(window.KNApp.versi?.() >= VERSI_APK) && h('div.kk-izin', h('p.lembut', _t('Sila pasang versi aplikasi terkini sekali sahaja supaya makluman diterima walaupun aplikasi ditutup. Nota anda kekal tersimpan.')), butang('muatturun', _t('Muat turun versi terkini'), () => window.KNApp.bukaLuar(APK), '.penuh')), izin() === 'default' && h('div.kk-izin', h('p.lembut', _t('Benarkan notifikasi supaya makluman dan peringatan sampai ke peranti ini.')), butang('loceng', _t('Hidupkan notifikasi'), async (e) => { const b = e.currentTarget.parentNode; await mintaIzin(); setTimeout(() => { if (izin() !== 'default') b.remove(); daftar(); }, 700); }, '.penuh')), butang('semak', _t('Selesai'), () => s.tutup(), '.penuh.utama')] });
+  const s = helaian({ tajuk: _t('Apa yang baharu'), lebar: 520, kelas: '.apa-baharu', isi: [L.length ? L.slice(0, 12).map((x, i) => h('section.kk' + (i ? '' : '.terkini'), h('small', tarikh(x.tarikh)), h('h3', x[KOD].tajuk), h('ul', x[KOD].isi.map((t) => h('li', t))))) : h('p.lembut', _t('Senarai kemas kini tidak dapat dimuatkan. Sila cuba lagi apabila ada internet.')), butangKemas('.penuh.utama'), izin() === 'default' && h('div.kk-izin', h('p.lembut', _t('Benarkan notifikasi supaya makluman dan peringatan sampai ke peranti ini.')), butang('loceng', _t('Hidupkan notifikasi'), async (e) => { const b = e.currentTarget.parentNode; await mintaIzin(); setTimeout(() => { if (izin() !== 'default') b.remove(); daftar(); }, 700); }, '.penuh')), butang('semak', _t('Selesai'), () => s.tutup(), '.penuh.utama')] });
 }
 /* ---------- kad di atas skrin (tidak menghalang kerja; ditutup dengan X atau leret ke atas) ---------- */
 export function kad({ ik, tajuk, isi, aksi, tekan, tutup }) {

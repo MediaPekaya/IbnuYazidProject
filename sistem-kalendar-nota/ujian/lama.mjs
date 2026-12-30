@@ -8,5 +8,5 @@ await p.click('.teks p:last-child');await p.keyboard.press('End');await p.keyboa
 await p.click('.kepala-editor .btn:has-text("Templat")');await p.waitForSelector('.templat');await p.waitForTimeout(900);ok('templat semasa ditunjukkan, reka lama lain tiada',await p.$$eval('.templat',L=>L.filter(e=>!e.dataset.reka.startsWith('p-')).map(e=>e.dataset.reka).join()==='sakura'));await p.screenshot({path:G+'lama-pilih.png'});
 await p.click('[data-reka=p-pink]');await p.waitForTimeout(1500);ok('boleh ditukar kepada templat baharu',await p.evaluate(()=>getComputedStyle(document.querySelector('.helaian i')).backgroundImage.includes('p-pink')));
 /* latar kalendar: 29 reka lama masih boleh dipilih */
-await p.evaluate(()=>{location.hash='#tetapan'});await p.waitForTimeout(900);await p.click('#set-latar .btn');await p.waitForSelector('.reka');await p.waitForTimeout(700);const n=await p.$$eval('.helai .reka',L=>L.length);ok('latar kalendar tidak berubah',n===29,n);
+await p.evaluate(()=>{location.hash='#tetapan/latar'});await p.waitForTimeout(900);await p.click('#set-latar .btn');await p.waitForSelector('.reka');await p.waitForTimeout(700);const n=await p.$$eval('.helai .reka',L=>L.length);ok('latar kalendar tidak berubah',n===29,n);
 console.log(p.ralat.filter(x=>!/readback/.test(x)).slice(0,5));await b.close();

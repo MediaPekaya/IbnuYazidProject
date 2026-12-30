@@ -17,7 +17,7 @@ service cloud.firestore {
     // Pro hanya wujud melalui langganan/{uid} yang ditulis oleh admin. Tempoh ihsan 7 hari supaya nota yang ditulis luar talian masih dapat disimpan.
     function langgananSah(d) { return d.sehingga == 0 || d.sehingga + 604800000 > request.time.toMillis(); }
     function pro(uid) { return admin() || (exists(/databases/$(database)/documents/langganan/$(uid)) && langgananSah(get(/databases/$(database)/documents/langganan/$(uid)).data)); }
-    function rekaPercuma() { return exists(/databases/$(database)/documents/umum/pelan) ? get(/databases/$(database)/documents/umum/pelan).data.reka : ['p-botani', 'p-kelabu', 'p-pink', 'p-laut']; }
+    function rekaPercuma() { return exists(/databases/$(database)/documents/umum/pelan) ? get(/databases/$(database)/documents/umum/pelan).data.reka : ['p-botani', 'p-kelabu', 'p-pink', 'p-laut', 'p-s-keluli', 'p-s-jingga', 'p-s-malam', 'p-s-merah']; }
     // reka lama (tanpa awalan p-) dan reka yang sudah digunakan oleh nota itu sentiasa dibenarkan
     function rekaBoleh(uid) {
       let r = request.resource.data.get('reka', 'kosong');
@@ -113,11 +113,11 @@ service cloud.firestore {
     match /umum/pelan {
       allow get: if masuk();
       allow delete: if admin();
-      allow create, update: if admin() && request.resource.data.keys().hasOnly(['harga', 'reka', 'fon', 'justify', 'masa'])
+      allow create, update: if admin() && request.resource.data.keys().hasOnly(['harga', 'reka', 'fon', 'justify', 'pautan', 'masa'])
         && request.resource.data.harga is map && request.resource.data.harga.size() <= 6
         && request.resource.data.reka is list && request.resource.data.reka.size() >= 1 && request.resource.data.reka.size() <= 80
         && request.resource.data.fon is list && request.resource.data.fon.size() >= 1 && request.resource.data.fon.size() <= 80
-        && request.resource.data.justify is bool;
+        && request.resource.data.justify is bool && request.resource.data.get('pautan', false) is bool;
     }
     match /langganan/{uid} {
       allow get: if pemilik(uid) || admin();
@@ -142,6 +142,30 @@ service cloud.firestore {
       allow get: if admin() || (masuk() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('dicipta', 0) >= resource.data.sejak);
       allow list, delete: if admin();
       allow create, update: if admin() && notisSah(request.resource.data) && request.resource.data.sejak is number;
+    }
+
+    /* ---------- sambungan AI & aplikasi lain (API key) ---------- */
+    // Untuk akaun ADMIN sahaja: satu key, kn_<uid>_<32 aksara rawak>. Akaun lain tidak boleh mencipta, melihat atau menggunakan key.
+    function keySah(k) { return k is string && k.size() <= 90 && k.matches('^kn_[A-Za-z0-9]{6,40}_[A-Za-z0-9]{32}$'); }
+    function keyAktif(k) { return get(/databases/$(database)/documents/sambungan/$(k.split('_')[1])).data.key == k; }
+    match /sambungan/{uid} {
+      allow get, delete: if admin() && pemilik(uid);
+      allow create, update: if admin() && pemilik(uid) && request.resource.data.keys().hasOnly(['key', 'masa']) && request.resource.data.masa is number
+        && keySah(request.resource.data.key) && request.resource.data.key.split('_')[1] == uid;
+    }
+    // Peti masuk. Pemegang key boleh MENAMBAH sahaja: tiada cara membaca, mengubah atau memadam kalendar dan nota dengan key.
+    // Aplikasi pemilik memindahkan setiap kiriman ke kalendar atau nota, kemudian memadamnya dari sini.
+    match /api_masuk/{id} {
+      allow read, delete: if admin() && resource.data.key == get(/databases/$(database)/documents/sambungan/$(request.auth.uid)).data.key;
+      allow create: if kirimanSah(request.resource.data) && keyAktif(request.resource.data.key);
+    }
+    function kirimanSah(d) {
+      return d.keys().hasOnly(['key', 'type', 'title', 'text', 'date', 'time', 'remind', 'repeat']) && keySah(d.key)
+        && d.title is string && d.title.size() >= 1 && d.title.size() <= 300
+        && (d.type == 'note' || (d.type == 'event' && d.date is string && d.date.matches('^20[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$')))
+        && teks(d, 'text', 100000) && teks(d, 'date', 10) && nombor(d, 'remind')
+        && (d.get('time', '') == '' || (d.time is string && d.time.matches('^([01][0-9]|2[0-3]):[0-5][0-9]$')))
+        && d.get('repeat', 'none') in ['none', 'daily', 'weekly', 'monthly', 'yearly'];
     }
 
     // apa-apa laluan lain: tiada sesiapa

@@ -1,0 +1,179 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "Calendar Note",
+  "version": "1.0.0",
+  "description": "Add dates and notes to the user's Calendar Note. The key can only add."
+ },
+ "servers": [
+  {
+   "url": "https://firestore.googleapis.com"
+  }
+ ],
+ "paths": {
+  "/v1/projects/kalendar-nota-bayu/databases/(default)/documents/api_masuk": {
+   "post": {
+    "operationId": "addToCalendarNote",
+    "summary": "Add a date to the calendar or save a note",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "fields"
+        ],
+        "properties": {
+         "fields": {
+          "type": "object",
+          "required": [
+           "key",
+           "type",
+           "title"
+          ],
+          "properties": {
+           "key": {
+            "type": "object",
+            "description": "The user's Calendar Note API key",
+            "required": [
+             "stringValue"
+            ],
+            "properties": {
+             "stringValue": {
+              "type": "string"
+             }
+            }
+           },
+           "type": {
+            "type": "object",
+            "description": "event for a calendar date, note for a saved note",
+            "required": [
+             "stringValue"
+            ],
+            "properties": {
+             "stringValue": {
+              "type": "string",
+              "enum": [
+               "event",
+               "note"
+              ]
+             }
+            }
+           },
+           "title": {
+            "type": "object",
+            "description": "Short title, 1 to 300 characters",
+            "required": [
+             "stringValue"
+            ],
+            "properties": {
+             "stringValue": {
+              "type": "string"
+             }
+            }
+           },
+           "text": {
+            "type": "object",
+            "description": "Details of the event, or the body of the note. Notes can use #, - and **bold**",
+            "required": [
+             "stringValue"
+            ],
+            "properties": {
+             "stringValue": {
+              "type": "string"
+             }
+            }
+           },
+           "date": {
+            "type": "object",
+            "description": "YYYY-MM-DD. Required for an event",
+            "required": [
+             "stringValue"
+            ],
+            "properties": {
+             "stringValue": {
+              "type": "string"
+             }
+            }
+           },
+           "time": {
+            "type": "object",
+            "description": "24-hour HH:MM in the user's local time. Leave the field out if there is no time",
+            "required": [
+             "stringValue"
+            ],
+            "properties": {
+             "stringValue": {
+              "type": "string"
+             }
+            }
+           },
+           "repeat": {
+            "type": "object",
+            "description": "How often the event repeats",
+            "required": [
+             "stringValue"
+            ],
+            "properties": {
+             "stringValue": {
+              "type": "string",
+              "enum": [
+               "none",
+               "daily",
+               "weekly",
+               "monthly",
+               "yearly"
+              ]
+             }
+            }
+           },
+           "remind": {
+            "type": "object",
+            "description": "Minutes before the time to remind the user. -1 for no reminder",
+            "required": [
+             "integerValue"
+            ],
+            "properties": {
+             "integerValue": {
+              "type": "string"
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Saved",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "name": {
+           "type": "string"
+          },
+          "createTime": {
+           "type": "string"
+          }
+         }
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "The key or a field is not valid"
+     }
+    }
+   }
+  }
+ },
+ "components": {
+  "schemas": {}
+ }
+}

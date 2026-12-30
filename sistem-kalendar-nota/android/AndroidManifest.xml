@@ -10,6 +10,9 @@
   <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
   <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
   <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28"/>
+  <!-- butang Kemas kini dalam aplikasi: pasang versi baharu aplikasi ini sahaja -->
+  <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
+  <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION"/>
   <uses-feature android:name="android.hardware.location" android:required="false"/>
   <uses-feature android:name="android.hardware.location.gps" android:required="false"/>
   <uses-feature android:name="android.hardware.touchscreen" android:required="false"/>
@@ -21,6 +24,8 @@
     </activity>
     <receiver android:name=".PenggeraReceiver" android:exported="false"/>
     <receiver android:name=".SalinReceiver" android:exported="false"/>
+    <receiver android:name=".KemasReceiver" android:exported="false"/>
+    <provider android:name="androidx.core.content.FileProvider" android:authorities="${applicationId}.kemas" android:exported="false" android:grantUriPermissions="true"><meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/kemas"/></provider>
     <service android:name=".PushService" android:exported="false"><intent-filter><action android:name="com.google.firebase.MESSAGING_EVENT"/></intent-filter></service>
     <service android:name=".SemakJob" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE"/>
     <!-- Firebase dimulakan sendiri dalam Aplikasi (tiada google-services.json); tiada pengumpulan data penggunaan -->
