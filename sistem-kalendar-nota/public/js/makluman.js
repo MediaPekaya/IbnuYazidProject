@@ -8,11 +8,11 @@ import { butangKemas } from './kemas-apk.js';
 /* ---------- senarai kemas kini ---------- */
 let senarai = null; export const ambil = async () => (senarai ||= await fetch('kemas-kini.json').then((r) => r.json()).then((L) => L.filter((x) => Number.isInteger(x.id) && x[KOD]?.tajuk)).catch(() => null)) || [];
 const tarikh = (t) => new Date(t + 'T12:00:00').toLocaleDateString(INGGERIS ? 'en-MY' : 'ms-MY', { day: 'numeric', month: 'long', year: 'numeric' });
-const dilihat = (id) => { localStorage.kn_kk = Math.max(+localStorage.kn_kk || 0, id); $('.kad-makluman')?.remove(); };
+export const dilihat = (id) => { localStorage.kn_kk = Math.max(+localStorage.kn_kk || 0, id); $('.kad-makluman')?.remove(); };
 /** helaian penuh: semua kemas kini, terbaharu di atas */
 export async function bukaBaharu() {
   const L = await ambil(); if (L[0]) dilihat(L[0].id); if ($('.apa-baharu')) return;
-  const s = helaian({ tajuk: _t('Apa yang baharu'), lebar: 520, kelas: '.apa-baharu', isi: [L.length ? L.slice(0, 12).map((x, i) => h('section.kk' + (i ? '' : '.terkini'), h('small', tarikh(x.tarikh)), h('h3', x[KOD].tajuk), h('ul', x[KOD].isi.map((t) => h('li', t))))) : h('p.lembut', _t('Senarai kemas kini tidak dapat dimuatkan. Sila cuba lagi apabila ada internet.')), butangKemas('.penuh.utama'), izin() === 'default' && h('div.kk-izin', h('p.lembut', _t('Benarkan notifikasi supaya makluman dan peringatan sampai ke peranti ini.')), butang('loceng', _t('Hidupkan notifikasi'), async (e) => { const b = e.currentTarget.parentNode; await mintaIzin(); setTimeout(() => { if (izin() !== 'default') b.remove(); daftar(); }, 700); }, '.penuh')), butang('semak', _t('Selesai'), () => s.tutup(), '.penuh.utama')] });
+  const s = helaian({ tajuk: _t('Apa yang baharu'), lebar: 520, kelas: '.apa-baharu', isi: [L.length ? L.filter((x) => !x.ucapan).slice(0, 12).map((x, i) => h('section.kk' + (i ? '' : '.terkini'), h('small', tarikh(x.tarikh)), h('h3', x[KOD].tajuk), h('ul', x[KOD].isi.map((t) => h('li', t))))) : h('p.lembut', _t('Senarai kemas kini tidak dapat dimuatkan. Sila cuba lagi apabila ada internet.')), butangKemas('.penuh.utama'), izin() === 'default' && h('div.kk-izin', h('p.lembut', _t('Benarkan notifikasi supaya makluman dan peringatan sampai ke peranti ini.')), butang('loceng', _t('Hidupkan notifikasi'), async (e) => { const b = e.currentTarget.parentNode; await mintaIzin(); setTimeout(() => { if (izin() !== 'default') b.remove(); daftar(); }, 700); }, '.penuh')), butang('semak', _t('Selesai'), () => s.tutup(), '.penuh.utama')] });
 }
 /* ---------- kad di atas skrin (tidak menghalang kerja; ditutup dengan X atau leret ke atas) ---------- */
 export function kad({ ik, tajuk, isi, aksi, tekan, tutup }) {
@@ -22,8 +22,10 @@ export function kad({ ik, tajuk, isi, aksi, tekan, tutup }) {
   document.body.append(e); gerak(e, [{ transform: 'translate(-50%,-130%)', opacity: 0 }, { transform: 'translate(-50%,0)', opacity: 1 }], 620); return e;
 }
 async function semak() {
-  const L = await ambil(), x = L[0]; if (!x || !D.sedia) return; const lama = +localStorage.kn_kk || 0;
-  if (x.id > lama) { /* akaun yang baru didaftarkan tidak perlu diberitahu tentang perkara yang sudah ada */ const d = D.profil.dicipta || Date.now(); if (!lama && (d > Date.parse(x.tarikh + 'T23:59:59') || Date.now() - d < 6e5)) dilihat(x.id); else { const t = x[KOD]; kad({ ik: 'kilauan', tajuk: t.tajuk, isi: t.ringkas, aksi: _t('Lihat butiran'), tekan: bukaBaharu, tutup: () => dilihat(x.id) }); window.KNApp?.kkDilihat?.(x.id); if (+localStorage.kn_kkn !== x.id) { localStorage.kn_kkn = x.id; barNotifikasi(x.id, t); } return; } }
+  const L = await ambil(), x = L.find((q) => !q.ucapan), u = L[0]?.ucapan ? L[0] : null; if (!x || !D.sedia) return; const lama = +localStorage.kn_kk || 0, d = D.profil.dicipta || Date.now(), baru = (q) => !lama && (d > Date.parse(q.tarikh + 'T23:59:59') || Date.now() - d < 6e5);
+  /* kad ucapan dipaparkan oleh ucapan.js; di sini hanya bar notifikasi */
+  if (u && u.id > lama && +localStorage.kn_kku !== u.id) { localStorage.kn_kku = u.id; if (!baru(u)) { window.KNApp?.kkDilihat?.(u.id); barNotifikasi(u.id, u[KOD]); } }
+  if (x.id > lama) { /* akaun yang baru didaftarkan tidak perlu diberitahu tentang perkara yang sudah ada */ if (baru(x)) dilihat(x.id); else { const t = x[KOD]; kad({ ik: 'kilauan', tajuk: t.tajuk, isi: t.ringkas, aksi: _t('Lihat butiran'), tekan: bukaBaharu, tutup: () => dilihat(x.id) }); window.KNApp?.kkDilihat?.(x.id); if (+localStorage.kn_kkn !== x.id) { localStorage.kn_kkn = x.id; barNotifikasi(x.id, t); } return; } }
   if (izin() === 'default' && !localStorage.kn_tanya && D.profil.dicipta) kad({ ik: 'loceng', tajuk: _t('Hidupkan notifikasi'), isi: _t('Terima peringatan nota, hari penting dan makluman kemas kini pada peranti ini.'), aksi: _t('Benarkan'), tekan: async () => { await mintaIzin(); setTimeout(daftar, 1200); }, tutup: () => { localStorage.kn_tanya = '1'; } });
 }
 /* peranti yang belum menerima push (contoh APK lama): notifikasi dikeluarkan sendiri sebaik versi baharu dimuat */

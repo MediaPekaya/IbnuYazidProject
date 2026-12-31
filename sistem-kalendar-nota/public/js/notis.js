@@ -6,7 +6,8 @@ import { _t, KOD, INGGERIS } from './bahasa.js';
 import { salinTeks } from './pelan.js';
 import { bukaBaharu, kad } from './makluman.js';
 import { bukaPro } from './pro.js';
-const IK = { kemaskini: 'kilauan', siaran: 'siaran', promo: 'kod', pro: 'mahkota', aluan: 'hadiah' };
+import { adaGambar, bukaUcapan, gambarUcapan } from './ucapan.js';
+const IK = { kemaskini: 'kilauan', siaran: 'siaran', promo: 'kod', pro: 'mahkota', aluan: 'hadiah', ucapan: 'hadiah' };
 export const senaraiNotis = () => [...D.notis.values(), ...(D.aluan ? [D.aluan] : [])].filter((x) => x[KOD]?.tajuk || x.ms?.tajuk).sort((a, b) => (b.masa || 0) - (a.masa || 0));
 const teks = (x) => x[KOD] || x.ms || x.en;
 /* notis lama sebelum akaun didaftarkan tidak dikira sebagai belum dibaca */
@@ -18,7 +19,7 @@ export async function salinKod(kod) { const v = await salinTeks(kod); toast(v ? 
 async function padam(x) { if (!(await sahkan(_t('Notifikasi ini akan hilang daripada peti semua pengguna.'), { tajuk: _t('Padam notifikasi?'), ya: _t('Padam'), bahaya: true }))) return; try { await F.deleteDoc(x.id === 'aluan' ? dok('notis_baharu', 'aluan') : dok('notis', x.id)); toast(_t('Notifikasi dipadam'), { ik: 'padam' }); } catch (e) { toast(ralat(e), { ik: 'amaran' }); } }
 export function barisNotis(x, { ringkas = false } = {}) {
   const t = teks(x), baharu = !x.senyap && x.masa > dibaca();
-  return h('article.notis' + (baharu ? '.baharu' : ''), { 'data-n': x.id }, h('div.lencana-k', { html: ikon(IK[x.jenis] || 'loceng', 21) }), h('div.badan-n', h('small', masa(x.masa)), h('b', t.tajuk), t.isi && h('p', t.isi), x.kod && h('button.kod-promo', { type: 'button', 'aria-label': _t`Salin kod ${x.kod}`, onclick: () => salinKod(x.kod) }, h('code', x.kod), h('span', { html: ikon('salin', 16) + _t('Salin') })), !ringkas && x.jenis === 'kemaskini' && h('button.pautan', { type: 'button', onclick: bukaBaharu }, _t('Lihat butiran')), !ringkas && x.jenis === 'pro' && h('button.pautan', { type: 'button', onclick: () => bukaPro() }, _t('Lihat Versi Pro'))), D.admin && !ringkas && bulatBtn('padam', _t('Padam untuk semua pengguna'), () => padam(x), '.kecil.bahaya'));
+  return h('article.notis' + (baharu ? '.baharu' : ''), { 'data-n': x.id }, h('div.lencana-k', { html: ikon(IK[x.jenis] || 'loceng', 21) }), h('div.badan-n', h('small', masa(x.masa)), h('b', t.tajuk), t.isi && h('p', t.isi), adaGambar(x) && (ringkas ? h('button.pautan', { type: 'button', onclick: () => bukaUcapan(x) }, _t('Lihat kad ucapan')) : gambarUcapan(x, () => bukaUcapan(x))), x.kod && h('button.kod-promo', { type: 'button', 'aria-label': _t`Salin kod ${x.kod}`, onclick: () => salinKod(x.kod) }, h('code', x.kod), h('span', { html: ikon('salin', 16) + _t('Salin') })), !ringkas && x.jenis === 'kemaskini' && h('button.pautan', { type: 'button', onclick: bukaBaharu }, _t('Lihat butiran')), !ringkas && x.jenis === 'pro' && h('button.pautan', { type: 'button', onclick: () => bukaPro() }, _t('Lihat Versi Pro'))), D.admin && !ringkas && bulatBtn('padam', _t('Padam untuk semua pengguna'), () => padam(x), '.kecil.bahaya'));
 }
 let helai = null, isiH = null;
 const lukisH = () => { if (!isiH) return; const L = senaraiNotis(); isiH.replaceChildren(...(L.length ? L.map((x) => barisNotis(x)) : [h('div.kosong', h('div', { html: ikon('peti', 40) }), h('p', _t('Belum ada notifikasi.')))])); };

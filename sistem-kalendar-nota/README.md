@@ -53,6 +53,9 @@ Aplikasi **tidak pernah menunggu internet untuk dibuka**. Diukur pada tablet sim
 - **Lama tidak bersambung:** notifikasi pada peranti sendiri 14 hari selepas semakan terakhir (penggera Android, tiada internet diperlukan) dan kad dalam aplikasi. Push disimpan 28 hari oleh pelayan dan sampai sebaik peranti bersambung; peranti yang langsung tiada internet tidak boleh menerima push.
 - Perlu internet: daftar, log masuk kali pertama, reset kata laluan, kod promo, cuaca, kesan zon baharu.
 
+## Kad ucapan bergambar
+Entri `public/kemas-kini.json` dengan `"ucapan": true` (kapsyen `tajuk` dan `ringkas`, dua bahasa, berbeza daripada ayat pada gambar) dihantar sebagai push seperti kemas kini biasa. Terbit dan deploy dahulu, kemudian `node alat/maklum.mjs --gambar kad.webp` (WebP 16:9, paling besar 640 KB). Kad keluar sekali apabila aplikasi dibuka, dalam tempoh 10 hari, dan kekal dalam peti notifikasi (`js/ucapan.js`). Pengguna tidak boleh memuat turunnya (arahan user): gambar disimpan dalam dokumen `notis` untuk pengguna yang log masuk sahaja dan dilukis sebagai latar; jangan letak gambar siap dalam `public/` atau repo ini kerana kedua-duanya awam. Tangkapan skrin tidak dapat disekat. Contoh: `promosi/tahun-baru/`. Ujian: `ujian/ucapan.mjs`.
+
 ## Tetapan berbahagian
 `BAHAGIAN` dalam `tetapan.js`: Akaun saya, Notifikasi, Versi Pro, Paparan, Lokasi & zon, Aplikasi, dan untuk admin Sambungan AI serta Panel admin. Telefon dan tablet tegak: senarai, tekan untuk masuk. Skrin 900 px ke atas: senarai di kiri, isi di kanan. Alamat `#tetapan/<bahagian>` atau `#tetapan/<kad>` (contoh `#tetapan/bahasa`); kad baharu mesti didaftarkan dalam `BAHAGIAN` dan `RUMAH`.
 

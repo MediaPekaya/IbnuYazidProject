@@ -1,5 +1,24 @@
 [
   {
+    "id": 5,
+    "tarikh": "2027-01-01",
+    "ucapan": true,
+    "ms": {
+      "tajuk": "2027 membuka lembaran baharu",
+      "ringkas": "Semoga hari-hari anda lebih teratur, tenang dan diberkati. Salam hormat daripada kami.",
+      "isi": [
+        "Kad ucapan tersedia dalam Tetapan, bahagian Notifikasi."
+      ]
+    },
+    "en": {
+      "tajuk": "2027 opens a new chapter",
+      "ringkas": "May your days ahead be calm, well planned and blessed. Warm wishes from all of us.",
+      "isi": [
+        "The greeting card is in Settings, under Notifications."
+      ]
+    }
+  },
+  {
     "id": 4,
     "tarikh": "2026-12-31",
     "ms": {
