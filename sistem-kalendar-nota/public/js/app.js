@@ -20,6 +20,7 @@ import { bukaNotis, lencanaNotis } from './notis.js';
 import { akaunBerganda, sedangTukar, catatAkaunKini } from './akaun.js';
 import { cadangKemas, bukaKemas } from './kemas-apk.js';
 import { mulaSambungan } from './sambungan.js';
+import { mulaLuar } from './luar.js';
 const app = $('#app');
 /* ---------- latar ---------- */
 /* kalendar & log masuk: latar bergerak. Halaman lain: latar lembut pegun supaya menaip dan menatal kekal licin. */
@@ -52,6 +53,7 @@ dengar('profil', () => { if (D.sedia && isi && !sessionStorage.kn_pilih_bahasa &
 const ASAS = { tema: 'sakura', latar: 'pastel', bunyi: 'kotak_muzik', kuat: .9, lokasi: L.LALAI }; let masukKe = 0;
 W.A.onAuthStateChanged(W.auth, async (u) => {
   if (sedangTukar()) return; const n = ++masukKe; $('#pemula')?.classList.add('siap'); setTimeout(() => $('#pemula')?.remove(), 600); disekat = false;
+  if (!u && W.kenal) { /* baru log keluar: muat semula supaya skrin log masuk menyediakan pop-up Google */ W.buangDaripadaSenarai(W.slot); W.tutupData(); await W.tungguDb(); sessionStorage.kn_skrin = 1; return location.reload(); }
   if (!u) { W.buangDaripadaSenarai(W.slot); W.tutupData(); tutupAdmin(); isi = bar = null; semasa = ''; NT.editor?.keluar?.(); document.body.dataset.hal = 'masuk'; app.replaceChildren(paparMasuk()); sessionStorage.kn_skrin = 1; tema(); latarHalaman(); return; }
   if (await akaunBerganda(u)) return;
   if (!W.adaKata(u)) { if (!(await popupKata(u)) || n !== masukKe) return; }
@@ -68,12 +70,9 @@ window.knMasuk = (m) => W.kembaliGoogle(m).catch((e) => { toast(W.ralat(e), { ik
 /* ---------- riak sentuhan & bunyi klik visual ---------- */
 document.addEventListener('pointerdown', (e) => { const b = e.target.closest('.btn,.sel,.bar-tab a,.cip-btn,.kad-buka'); if (!b || matchMedia('(prefers-reduced-motion: reduce)').matches) return; const r = b.getBoundingClientRect(), s = Math.max(r.width, r.height) * 2.2, i = h('i.riak', { style: { left: e.clientX - r.left - s / 2 + 'px', top: e.clientY - r.top - s / 2 + 'px', width: s + 'px', height: s + 'px' } }); b.append(i); setTimeout(() => i.remove(), 650); }, { passive: true });
 /* ---------- auto-kemas kini: versi baharu masuk sendiri tanpa butang atau refresh ---------- */
-let versi = null, baru = false, sentuhan = Date.now(); for (const n of ['pointerdown', 'keydown', 'input', 'wheel', 'touchmove']) addEventListener(n, () => { sentuhan = Date.now(); }, { passive: true, capture: true });
-async function semakVersi() { try { const v = (await (await fetch('version.json?' + Date.now(), { cache: 'no-store' })).json()).v; if (versi === null) { versi = document.documentElement.dataset.v || v; } if (v && v !== versi) { baru = true; pasangVersi(); } } catch {} }
-async function pasangVersi() { if (!baru || adaHelaian() || P.sedangDering() || NT.sedangEksport() || (!document.hidden && Date.now() - sentuhan < 7000) || !navigator.onLine) return; if (NT.adaSuntingan()) { NT.simpanSegera(); return; } const k = 'kn_muat', s = JSON.parse(sessionStorage[k] || '[]').filter((t) => Date.now() - t < 6e5); if (s.length >= 3) return; s.push(Date.now()); sessionStorage[k] = JSON.stringify(s); baru = false; sessionStorage.kn_baru = 1; try { await (await navigator.serviceWorker?.getRegistration())?.update(); } catch {} location.reload(); }
-delete sessionStorage.kn_baru; /* makluman kemas kini dipaparkan oleh makluman.js */
-semakVersi(); setInterval(() => { if (!document.hidden) semakVersi(); }, 30000); setInterval(pasangVersi, 2500); document.addEventListener('visibilitychange', () => { if (!document.hidden) semakVersi(); }); addEventListener('online', semakVersi);
-if ('serviceWorker' in navigator && (location.protocol === 'https:' || localStorage.sw === '1')) { navigator.serviceWorker.register('sw.js').catch(() => {}); navigator.serviceWorker.addEventListener('message', (e) => { if (e.data?.notis) return notisDari(e.data.kod); if (e.data?.kk) { D.sedia ? bukaBaharu() : (sessionStorage.kn_baharu = 1); return; } if (e.data?.t) { location.hash = '#kalendar'; setTimeout(() => KL.adaKal() && KL.pergi(e.data.t), 300); } }); }
+let sentuhan = Date.now(); for (const n of ['pointerdown', 'keydown', 'input', 'wheel', 'touchmove']) addEventListener(n, () => { sentuhan = Date.now(); }, { passive: true, capture: true });
+mulaLuar(() => { if (adaHelaian() || P.sedangDering() || NT.sedangEksport() || (!document.hidden && Date.now() - sentuhan < 7000)) return false; if (NT.adaSuntingan()) { NT.simpanSegera(); return false; } return true; });
+navigator.serviceWorker?.addEventListener('message', (e) => { if (e.data?.notis) return notisDari(e.data.kod); if (e.data?.kk) { D.sedia ? bukaBaharu() : (sessionStorage.kn_baharu = 1); return; } if (e.data?.t) { location.hash = '#kalendar'; setTimeout(() => KL.adaKal() && KL.pergi(e.data.t), 300); } });
 /* notifikasi kod promo ditekan: buka peti, dan salin kod jika butang "Salin kod" yang ditekan */
 const notisDari = (kod) => (D.sedia ? bukaNotis(kod) : (sessionStorage.kn_bukaNotis = kod || '')); window.knNotis = (kod) => notisDari(kod);
 if (/^#notis(\/|$)/.test(location.hash)) { const kod = decodeURIComponent(location.hash.slice(7)).replace(/[^A-Z0-9-]/g, ''); history.replaceState(null, '', '#kalendar'); sessionStorage.kn_bukaNotis = kod; }

@@ -1,5 +1,33 @@
 [
   {
+    "id": 4,
+    "tarikh": "2026-12-31",
+    "ms": {
+      "tajuk": "Kemas kini baharu: aplikasi boleh digunakan tanpa internet",
+      "ringkas": "Kalendar Nota kini dibuka terus daripada peranti anda, lebih pantas, dan nota disegerakkan sendiri apabila internet tersedia.",
+      "isi": [
+        "Kalendar, nota, templat, peringatan dan simpanan PDF kini berfungsi tanpa internet.",
+        "Aplikasi dibuka dengan lebih pantas, termasuk semasa talian internet lemah.",
+        "Nota yang ditulis tanpa internet disimpan pada peranti dan dihantar ke akaun anda sebaik sahaja internet tersedia.",
+        "Waktu solat bagi setahun akan datang disimpan lebih awal mengikut zon anda.",
+        "Kemas kini dimuat turun di latar belakang. Peringatan akan dipaparkan sekiranya peranti sudah lama tidak bersambung.",
+        "Sila buka aplikasi sekali semasa internet tersedia supaya semua kandungan disimpan. Status simpanan boleh disemak di Tetapan, bahagian Aplikasi."
+      ]
+    },
+    "en": {
+      "tajuk": "New update: the app now works without internet",
+      "ringkas": "Kalendar Nota now opens straight from your device, faster, and your notes sync by themselves when internet is available.",
+      "isi": [
+        "The calendar, notes, templates, reminders and PDF export now work without internet.",
+        "The app opens faster, including on a weak connection.",
+        "Notes written without internet are kept on the device and sent to your account as soon as internet is available.",
+        "Prayer times for the coming year are stored in advance for your zone.",
+        "Updates download in the background. A reminder appears if the device has not been online for a long time.",
+        "Please open the app once while internet is available so that all content is stored. The status is shown in Settings, under App."
+      ]
+    }
+  },
+  {
     "id": 3,
     "tarikh": "2026-12-31",
     "ms": {

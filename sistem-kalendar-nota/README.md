@@ -24,6 +24,7 @@ Kalendar Malaysia/dunia, peringatan berbunyi, nota peribadi dengan 36 templat (s
 | `public/js/akaun.js` | Tukar akaun: setiap akaun ada slot Firebase sendiri (`localStorage.kn_akaun`, `kn_senarai`), jadi nota dan pelan tidak bercampur; paling banyak 8 akaun |
 | `public/js/kemas-apk.js`, `apk.js`, `public/apk.json`, `alat/apk-json.mjs` | Butang Kemas kini aplikasi Android dan maklumat versi terkini |
 | `public/js/sambungan.js`, `public/api/` | Sambungan AI: URL + API key, akaun admin sahaja |
+| `public/sw.js`, `public/js/luar.js`, `alat/fail-json.mjs` | Guna tanpa internet, simpanan peranti dan kemas kini atom |
 | `public/js/menu-fon.js` | Menu fon dengan mahkota emas untuk fon Pro |
 | `public/js/tetapan.js`, `admin.js`, `masuk.js`, `pasang.js` | Tetapan/profil, admin, log masuk, pemasangan |
 | `firestore.rules` | Pemilik sahaja boleh baca nota; admin baca profil |
@@ -42,6 +43,15 @@ Aplikasi yang terbuka semak `version.json` setiap 30 saat dan memuat versi bahar
 Kandungan aplikasi berubah sendiri; fail APK hanya untuk ikon dan fungsi telefon. Apabila `VERSI_APK` lebih tinggi daripada APK pengguna, kad *Versi baharu aplikasi sedia* muncul (sekali sehari) dan butang *Kemas kini aplikasi* ada dalam Tetapan → Aplikasi. Satu tekan: `KemasKini.java` membaca `https://…/apk.json`, memuat turun, menyemak saiz, SHA-256 dan nama pakej, kemudian membuka pemasang Android **di atas versi lama** (nota dan log masuk kekal). Android 12 ke atas, selepas kebenaran sumber diberi sekali: `SemakJob` memasangnya sendiri di latar belakang; jika tidak, satu notifikasi setiap versi. APK 1.7 dan lebih lama tiada pemasang, jadi butang itu membuka muat turun dalam pelayar untuk kali terakhir.
 
 Keluaran APK: naikkan `Aplikasi.VERSI`, `VERSI_APK`, `versionCode`, `versionName` → `android/bina.sh` → salin ke `apk/` → `terbit.sh` (menjana `apk.json`) → **push `main` dahulu** → `NODE_USE_ENV_PROXY=1 node alat/apk-json.mjs --semak-main` → deploy hosting. Sumber pertama ialah fail di `main` (raw), kedua GitHub Pages, jadi kemas kini tidak bergantung pada GitHub Actions. Laman web memeriksa saiz fail di Pages dan menggunakan `main` jika Pages lapuk (`apk.js`).
+
+## Tanpa internet (simpanan peranti dahulu)
+Aplikasi **tidak pernah menunggu internet untuk dibuka**. Diukur pada tablet simulasi: talian lemah 20 saat → 0.3 saat.
+- `alat/fail-json.mjs` (dipanggil `terbit.sh`) menulis `public/fail.json`: setiap fail dengan cincang SHA-256. `public/sw.js` menyimpan semuanya (kira-kira 15 MB) dalam cache `kn-isi` mengikut cincang, dan menjawab daripada simpanan dahulu. Hanya `sw.js`, `version.json`, `apk.json`, `fail.json` dan `/api/` terus ke pelayan.
+- **Kemas kini atom:** `terbit.sh` mengecop versi dalam `index.html`, `version.json` dan `sw.js`. Apabila versi berubah, `sw.js` baharu memuat turun fail yang berubah sahaja, mengesahkan cincangnya, dan versi itu mula digunakan serentak pada pembukaan seterusnya (`luar.js` memuat semula halaman apabila pengguna tidak sedang menulis). Terputus di tengah jalan = versi lama terus digunakan dan disambung kemudian. Jika laman rosak, pelayar tetap mengesan `sw.js` keluaran berikutnya. **Jangan sunting `public/` tanpa menjalankan `terbit.sh`**, kerana cincang tidak akan sepadan.
+- **Log masuk:** `kenal` dalam `awan.js`: akaun yang sudah pernah dibuka terus dibuka daripada peranti. Bingkai Google (`popupRedirectResolver`) hanya dimuat pada skrin log masuk, dan pengesahan akaun dengan pelayan dibuat selepas aplikasi keluar. Peraturan Firestore tetap menjaga data.
+- **Data:** Firestore menulis ke peranti dahulu dan menyegerak sendiri. Gambar dan dakwat setiap nota, waktu solat 12 bulan dan cuti tahun hadapan disediakan lebih awal (`sediakan` dalam `luar.js`, `sediaTahun` dalam `lokasi.js`).
+- **Lama tidak bersambung:** notifikasi pada peranti sendiri 14 hari selepas semakan terakhir (penggera Android, tiada internet diperlukan) dan kad dalam aplikasi. Push disimpan 28 hari oleh pelayan dan sampai sebaik peranti bersambung; peranti yang langsung tiada internet tidak boleh menerima push.
+- Perlu internet: daftar, log masuk kali pertama, reset kata laluan, kod promo, cuaca, kesan zon baharu.
 
 ## Tetapan berbahagian
 `BAHAGIAN` dalam `tetapan.js`: Akaun saya, Notifikasi, Versi Pro, Paparan, Lokasi & zon, Aplikasi, dan untuk admin Sambungan AI serta Panel admin. Telefon dan tablet tegak: senarai, tekan untuk masuk. Skrin 900 px ke atas: senarai di kiri, isi di kanan. Alamat `#tetapan/<bahagian>` atau `#tetapan/<kad>` (contoh `#tetapan/bahasa`); kad baharu mesti didaftarkan dalam `BAHAGIAN` dan `RUMAH`.

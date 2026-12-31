@@ -65,6 +65,7 @@ node live-push.mjs                    # laman sebenar: aplikasi mendaftar push (
 - Bahasa asal Inggeris, boleh tukar ke Melayu. Setiap teks baharu ada dalam `public/js/kamus.js`.
 - Aplikasi Android mesti boleh dikemas kini dengan satu butang di atas versi lama: jangan sekali-kali suruh pengguna padam dan pasang semula.
 - API key (Sambungan AI) untuk akaun admin sahaja; jangan paparkan atau sebut kepada pengguna lain.
+- Aplikasi mesti boleh digunakan tanpa internet dan tidak menunggu internet untuk dibuka (README, *Tanpa internet*). Uji dengan `ujian/luar.mjs asas` dan `ujian/luar.mjs kemas` setiap kali `sw.js`, `luar.js` atau `awan.js` diubah.
 - Jam asal 12 jam. Warna cerah sahaja. Gambar mesti tajam dan nampak 3D siap, bukan lukisan 2D. Animasi licin.
 - Kalendar pada tablet, laptop dan PC muat satu skrin tanpa scroll. Telefon boleh scroll.
 - Link produk untuk promosi dan QR: `https://geniusdigital.space/products/calendar-note`.

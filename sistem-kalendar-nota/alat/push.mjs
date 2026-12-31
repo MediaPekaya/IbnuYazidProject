@@ -33,7 +33,7 @@ export async function kirim({ id, jenis, ayat, kod = '', uji = false }) {
   console.log(`Makluman ${id} "${ayat.ms.tajuk}": ${unik.length} peranti berdaftar (${unik.filter((p) => p.j === 'apk').length} APK, ${unik.filter((p) => p.j !== 'apk').length} web), ${sasar.length} belum menerima`);
   const kira = { siap: 0, mati: 0, gagal: 0 }, ralat = {}; let i = 0;
   const hantar = async (p) => {
-    const m = { token: p.t, data: { kk: String(id), tajuk: ayat[p.b].tajuk, isi: ayat[p.b].isi, b: p.b, ...(kod ? { kod } : {}) }, android: { priority: 'HIGH', ttl: '604800s', collapse_key: kod ? 'promo' : 'kemas_kini' }, webpush: { headers: { Urgency: 'high', TTL: '604800' } } };
+    const m = { token: p.t, data: { kk: String(id), tajuk: ayat[p.b].tajuk, isi: ayat[p.b].isi, b: p.b, ...(kod ? { kod } : {}) }, android: { priority: 'HIGH', ttl: '2419200s', collapse_key: kod ? 'promo' : 'kemas_kini' }, webpush: { headers: { Urgency: 'high', TTL: '2419200' } } };
     for (let k = 0; k < 3; k++) { const [s, j] = await panggil(`https://fcm.googleapis.com/v1/projects/${PROJEK}/messages:send`, { method: 'POST', body: JSON.stringify({ message: m, validate_only: uji }) }).catch(() => [0, {}]); if (s === 200) { kira.siap++; sudah.add(p.id); return; } const e = j.error?.details?.find((d) => d.errorCode)?.errorCode || j.error?.status || String(s); if (e === 'UNREGISTERED') { kira.mati++; if (!uji) await panggil(`https://firestore.googleapis.com/v1/${p.nama}`, { method: 'DELETE' }); return; } if (s && s < 500 && s !== 429 || k === 2) { kira.gagal++; ralat[e] = (ralat[e] || 0) + 1; return; } await new Promise((z) => setTimeout(z, 1500 * 2 ** k)); }
   };
   await Promise.all(Array.from({ length: 20 }, async () => { while (i < sasar.length) await hantar(sasar[i++]); }));

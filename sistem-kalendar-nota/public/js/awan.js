@@ -19,15 +19,23 @@ export function pakaiSlot(s) { if (s) localStorage.kn_akaun = s; else delete loc
 addEventListener('storage', (e) => { if (e.key === 'kn_akaun' && slotKini() !== slot) location.reload(); });
 const app = initializeApp(KONFIG, slot || undefined);
 export const aplikasi = app;
-export const auth = A.initializeAuth(app, { persistence: [A.indexedDBLocalPersistence, A.browserLocalPersistence], popupRedirectResolver: A.browserPopupRedirectResolver });
+/* Akaun yang sudah pernah dibuka di sini terus dibuka daripada peranti. Secara lalai Firebase memuat bingkai Google dan bertanya kepada pelayan
+   dahulu sebelum aplikasi keluar, jadi talian yang lemah membuat aplikasi tersekat berpuluh saat. Kini bingkai itu hanya dimuat pada skrin
+   log masuk, dan pertanyaan pertama ditangguhkan: akaun disahkan di latar belakang sejurus selepas aplikasi keluar. */
+export const kenal = !/masuk-app/.test(location.pathname) && semuaAkaun().some((x) => x.s === slot); const POPUP = A.browserPopupRedirectResolver;
+export const auth = A.initializeAuth(app, { persistence: [A.indexedDBLocalPersistence, A.browserLocalPersistence], ...(kenal ? {} : { popupRedirectResolver: POPUP }) });
+if (kenal) { const asal = window.fetch, pulih = () => { window.fetch = asal; }; window.fetch = (u, o) => { if (!/accounts:lookup|securetoken\.googleapis\.com/.test(String(u?.url || u))) return asal.call(window, u, o); pulih(); return Promise.reject(new TypeError('ditangguhkan')); }; auth.authStateReady().finally(() => { pulih(); setTimeout(() => auth.currentUser?.reload().catch(() => {}), 1500); }); }
 auth.languageCode = KOD;
 export let db; /* boleh diganti: selepas log keluar, salinan tempatan dibuang dan sambungan baharu dibuat */
-const bukaDb = () => { db = F.initializeFirestore(app, { ignoreUndefinedProperties: true, localCache: F.persistentLocalCache({ tabManager: F.persistentMultipleTabManager() }) }); if (EMU) F.connectFirestoreEmulator(db, '127.0.0.1', 8080); };
+const bukaDb = () => { db = F.initializeFirestore(app, { ignoreUndefinedProperties: true, localCache: F.persistentLocalCache({ cacheSizeBytes: F.CACHE_SIZE_UNLIMITED /* nota yang disimpan pada peranti tidak dibuang sendiri */, tabManager: F.persistentMultipleTabManager() }) }); if (EMU) F.connectFirestoreEmulator(db, '127.0.0.1', 8080); };
 if (EMU) A.connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true }); bukaDb();
 /* slot yang salinan tempatannya masih perlu dibuang (log keluar semasa tab lain terbuka); '1' = format lama */
 const perluBersih = () => { const v = localStorage.kn_bersih; if (!v) return []; if (v === '1') return ['']; try { return JSON.parse(v).filter((x) => x === '' || SLOT.test(x)); } catch { return ['']; } };
 const tulisBersih = (L) => { if (L.length) localStorage.kn_bersih = JSON.stringify([...new Set(L)]); else delete localStorage.kn_bersih; };
-const buangSalinan = () => F.clearIndexedDbPersistence(db).then(() => tulisBersih(perluBersih().filter((x) => x !== slot))).catch(() => { /* tab lain masih terbuka: dicuba semula pada permulaan seterusnya */ });
+const buangSalinan = () => (lupaSedia(), F.clearIndexedDbPersistence(db)).then(() => tulisBersih(perluBersih().filter((x) => x !== slot))).catch(() => { /* tab lain masih terbuka: dicuba semula pada permulaan seterusnya */ });
+/* gambar dan dakwat yang sudah ada pada peranti (untuk dibuka tanpa internet), setiap akaun */
+export function tandaSedia(uid, S) { let o; try { o = JSON.parse(localStorage.kn_sedia || '{}'); } catch { o = {}; } if (!S) return new Set(o[uid]); o[uid] = [...S]; try { localStorage.kn_sedia = JSON.stringify(o); } catch { delete localStorage.kn_sedia; } }
+function lupaSedia() { delete localStorage.kn_sedia; }
 let siapDb = perluBersih().includes(slot) ? buangSalinan() : Promise.resolve();
 for (const s of perluBersih()) if (s !== slot) { const r = indexedDB.deleteDatabase(`firestore/${s || '[DEFAULT]'}/${FIREBASE.projectId}/main`); r.onsuccess = () => tulisBersih(perluBersih().filter((x) => x !== s)); }
 export { A, F };
@@ -39,9 +47,9 @@ const google = () => { const p = new A.GoogleAuthProvider(); p.setCustomParamete
 export async function masukGoogle() {
   if (window.KNApp?.google) return googleTelefon();
   if (window.KNApp?.bukaLuar) return googleMelaluiPelayar();
-  try { return (await A.signInWithPopup(auth, google())).user; } catch (e) { if (['auth/popup-blocked', 'auth/operation-not-supported-in-this-environment'].includes(e.code)) { await A.signInWithRedirect(auth, google()); return null; } throw e; }
+  try { return (await A.signInWithPopup(auth, google(), POPUP)).user; } catch (e) { if (['auth/popup-blocked', 'auth/operation-not-supported-in-this-environment'].includes(e.code)) { await A.signInWithRedirect(auth, google(), POPUP); return null; } throw e; }
 }
-export const hasilRedirect = () => A.getRedirectResult(auth).catch((e) => { throw e; });
+export const hasilRedirect = () => A.getRedirectResult(auth, POPUP).catch((e) => { throw e; });
 /* APK 1.1+: pop-up asli yang menyenaraikan akaun Google dalam telefon. Tiada perkhidmatan Google (cth Huawei baharu) → guna pelayar. */
 const googleTelefon = () => new Promise((ok, gagal) => {
   window.knGoogle = async (token, sebab) => { window.knGoogle = null; if (sebab === 'batal') return ok(null); if (!token) return ok(googleMelaluiPelayar()); try { ok((await A.signInWithCredential(auth, A.GoogleAuthProvider.credential(token))).user); } catch (e) { gagal(e); } };
@@ -60,11 +68,12 @@ export async function masuk(email, kata) { const { user } = await A.signInWithEm
 export async function pautKata(user, kata) { try { await A.linkWithCredential(user, A.EmailAuthProvider.credential(user.email, kata)); } catch (e) { if (e.code !== 'auth/email-already-in-use') throw e; await A.updatePassword(user, kata); await user.reload(); } await peti.simpan(user.uid, kata); }
 export async function tukarKata(user, baru, lama) {
   const cuba = () => A.updatePassword(user, baru);
-  try { if (lama) await A.reauthenticateWithCredential(user, A.EmailAuthProvider.credential(user.email, lama)); await cuba(); } catch (e) { if (e.code === 'auth/requires-recent-login' && adaGoogle(user) && !window.KNApp) { await A.reauthenticateWithPopup(user, google()); await cuba(); } else throw e; }
+  try { if (lama) await A.reauthenticateWithCredential(user, A.EmailAuthProvider.credential(user.email, lama)); await cuba(); } catch (e) { if (e.code === 'auth/requires-recent-login' && adaGoogle(user) && !window.KNApp) { await A.reauthenticateWithPopup(user, google(), POPUP); await cuba(); } else throw e; }
   await peti.simpan(user.uid, baru);
 }
 export const sahKata = async (user, kata) => { await A.reauthenticateWithCredential(user, A.EmailAuthProvider.credential(user.email, kata)); await peti.simpan(user.uid, kata); };
 export const lupaKata = (email) => A.sendPasswordResetEmail(auth, email);
+export const tungguDb = () => siapDb.catch(() => {});
 /** ada tulisan yang belum sampai ke awan (cth tiada internet)? */
 export const belumSegerak = () => Promise.race([F.waitForPendingWrites(db).then(() => false, () => false), new Promise((r) => setTimeout(() => r(true), 3500))]);
 /* Log keluar: tiada nota, profil atau kata laluan ditinggalkan pada peranti (penting untuk komputer kongsi). */
@@ -100,7 +109,7 @@ let lepas = [];
 export const dok = (...p) => F.doc(db, ...p), kol = (...p) => F.collection(db, ...p);
 export function tutupData() { siar('tutup'); lepas.forEach((f) => f()); lepas = []; Object.assign(D, { uid: null, user: null, profil: null, siaran: null, pelan: null, langganan: null, aluan: null, admin: false, sedia: false }); D.events = new Map(); D.notes = new Map(); D.notis = new Map(); D.sedia_events = D.sedia_notes = false; imej.clear(); }
 export async function bukaData(user, asas) {
-  tutupData(); await siapDb.catch(() => {}); D.user = user; D.uid = user.uid; D.admin = user.uid === ADMIN; const rp = dok('users', user.uid); let s; try { s = await F.getDoc(rp); } catch { try { s = await F.getDocFromCache(rp); } catch { s = null; } }
+  tutupData(); await siapDb.catch(() => {}); D.user = user; D.uid = user.uid; D.admin = user.uid === ADMIN; const rp = dok('users', user.uid); /* salinan peranti dahulu; perubahan daripada pelayan tiba melalui pendengar di bawah */ let s = await F.getDocFromCache(rp).catch(() => null); if (!s?.exists()) s = await F.getDoc(rp).catch(() => null);
   if (s && !s.exists() && !s.metadata?.fromCache) { D.profil = { ...asas, email: user.email, nama: user.displayName || user.email.split('@')[0], telefon: '', foto: user.photoURL || '', dicipta: Date.now(), aktif: Date.now(), cara: adaGoogle(user) ? 'google' : 'email', bahasa: KOD /* akaun baharu bermula dengan bahasa yang sedang dipaparkan */ }; await F.setDoc(rp, D.profil); } else D.profil = { ...asas, email: user.email, nama: user.displayName || user.email.split('@')[0], ...(s?.data() || {}) };
   const tapis = (e) => { console.warn(e.code); if (e.code === 'permission-denied') siar('sekat'); };
   lepas.push(F.onSnapshot(rp, (d) => { if (d.exists()) { D.profil = { ...asas, ...d.data() }; siar('profil'); } }, tapis));

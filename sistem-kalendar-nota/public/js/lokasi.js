@@ -36,7 +36,7 @@ export function hariMula(tarikh = hariIni()) { const r = new Set(rehat(tarikh));
 const ingatan = new Map(); let versiSim = 0; addEventListener('storage', (e) => { if (!e.key || e.key.startsWith('kn_')) { ingatan.clear(); versiSim++; } });
 /** berubah setiap kali data luar atau lokasi berubah */
 export const versiData = () => `${versiSim}|${lok().negara}|${lok().negeri}|${lok().daerah}`;
-const sim = { baca(k, jam) { let o = ingatan.get(k); if (o === undefined) { try { o = JSON.parse(localStorage['kn_' + k]); } catch { o = null; } ingatan.set(k, o); } return o && (!jam || Date.now() - o.t < jam * 36e5) ? o.d : null; }, tulis(k, d) { ingatan.set(k, { t: Date.now(), d }); versiSim++; try { localStorage['kn_' + k] = JSON.stringify({ t: Date.now(), d }); } catch { for (const x of Object.keys(localStorage)) if (/^kn_(cuti|solat|cuaca|sek)/.test(x)) localStorage.removeItem(x); } } };
+const sim = { baca(k, jam) { let o = ingatan.get(k); if (o === undefined) { try { o = JSON.parse(localStorage['kn_' + k]); } catch { o = null; } ingatan.set(k, o); } return o && (!jam || Date.now() - o.t < jam * 36e5) ? o.d : null; }, tulis(k, d, senyap) { ingatan.set(k, { t: Date.now(), d }); if (!senyap) versiSim++; try { localStorage['kn_' + k] = JSON.stringify({ t: Date.now(), d }); } catch { for (const x of Object.keys(localStorage)) if (/^kn_(cuti|solat|cuaca|sek)/.test(x)) localStorage.removeItem(x); } } };
 const ambil = async (u) => { const c = new AbortController(), t = setTimeout(() => c.abort(), 15000); try { const r = await fetch(u, { signal: c.signal }); if (!r.ok) throw new Error(r.status); return r.status === 204 ? [] : await r.json(); } finally { clearTimeout(t); } };
 const sedang = new Map(), sekali = (k, f) => { if (!sedang.has(k)) sedang.set(k, f().finally(() => sedang.delete(k))); return sedang.get(k); };
 
@@ -60,7 +60,7 @@ export const cutiSekolah = (t) => { if (!my()) return null; const y = +t.slice(0
 
 /* ---------- waktu solat JAKIM + hijri ---------- */
 export function solat(y, m) { return my() ? sim.baca(`solat_${daerahKini()[1]}_${y}_${m}`) : null; }
-export function segarSolat(y, m) { if (!my()) return; const z = daerahKini()[1], k = `solat_${z}_${y}_${m}`; if (sim.baca(k, 24)) return; return sekali(k, async () => { try { const d = await ambil(`${API.solat}/v2/solat/${z}?year=${y}&month=${m + 1}`); if (d.year !== y || d.month_number !== m + 1) return; sim.tulis(k, Object.fromEntries(d.prayers.map((p) => [p.day, { h: p.hijri, w: [p.fajr, p.syuruk, p.dhuhr, p.asr, p.maghrib, p.isha] }]))); siar('lokasi'); } catch (e) { console.warn('solat', e.message); } }); }
+export function segarSolat(y, m, jam = 24) { if (!my()) return; const z = daerahKini()[1], k = `solat_${z}_${y}_${m}`; if (sim.baca(k, jam)) return; return sekali(k, async () => { try { const d = await ambil(`${API.solat}/v2/solat/${z}?year=${y}&month=${m + 1}`); if (d.year !== y || d.month_number !== m + 1) return; sim.tulis(k, Object.fromEntries(d.prayers.map((p) => [p.day, { h: p.hijri, w: [p.fajr, p.syuruk, p.dhuhr, p.asr, p.maghrib, p.isha] }]))); siar('lokasi'); } catch (e) { console.warn('solat', e.message); } }); }
 export const NAMA_SOLAT = [_t('Subuh'), _t('Syuruk'), _t('Zohor'), _t('Asar'), _t('Maghrib'), _t('Isyak')];
 /* Paparan masa: 12 jam (lalai) atau 24 jam, ikut pilihan pengguna dalam Tetapan. Data tetap disimpan sebagai HH:MM 24 jam. */
 export const jam24 = () => D.profil?.jam24 === true;
@@ -108,6 +108,12 @@ export const cariBandar = async (q) => (await ambil(`${API.geo}?name=${encodeURI
 export const senaraiNegara = async () => { let L = sim.baca('negara', 720); if (!L) try { L = (await ambil(`${API.dunia}/AvailableCountries`)).map((x) => x.countryCode); sim.tulis('negara', L); } catch { L = Object.keys(REHAT_DUNIA).concat(['SG', 'ID', 'TH', 'US', 'GB', 'AU', 'JP', 'KR', 'CN', 'TR', 'DE', 'FR', 'NZ', 'CA']); } L = [...new Set([...L, ...Object.keys(REHAT_DUNIA)])].filter((x) => x !== 'MY').map((c) => [c, namaNegara(c)]).sort((a, b) => a[1].localeCompare(b[1], KOD)); return [['MY', 'Malaysia'], ...L]; };
 export function tukarLokasi(u) { const l = { ...lok(), ...u }; simpanProfil({ lokasi: l }); siar('lokasi'); segar(true); }
 export function segar(paksa) { const [y, m] = hariIni().split('-').map(Number); segarCuti(y, paksa); segarCuti(y + 1); segarSekolah(y); segarSolat(y, m - 1); segarSolat(m === 12 ? y + 1 : y, m % 12); segarCuaca(paksa); }
+/** waktu solat 12 bulan akan datang dan cuti tahun hadapan bagi zon ini, dimuat perlahan-lahan supaya semuanya ada tanpa internet */
+export async function sediaTahun() {
+  const [y, m] = hariIni().split('-').map(Number), dulu = y * 12 + m - 3; for (const k of Object.keys(localStorage)) { const x = k.match(/^kn_solat_.+_(\d{4})_(\d+)$/); if (x && +x[1] * 12 + +x[2] < dulu) delete localStorage[k]; }
+  if (!my()) return; const z = daerahKini()[1]; segarSekolah(y + 1);
+  for (let i = 0; i < 12; i++) { const a = y + Math.floor((m - 1 + i) / 12), b = (m - 1 + i) % 12, k = `solat_${z}_${a}_${b}`; if (sim.baca(k, 720)) continue; if (!navigator.onLine || document.hidden || daerahKini()[1] !== z) return; await segarSolat(a, b, 720); if (!sim.baca(k)) return; await new Promise((r) => setTimeout(r, 700)); }
+}
 setInterval(() => { if (!document.hidden && D.sedia) segar(); }, 3e5);
 /* dipanggil setiap kali aplikasi dibuka atau dilihat semula; selepas gagal, dicuba lagi lebih cepat */
 let gpsAkhir = 0; export async function autoGPS() { if (!ikutPeranti() || Date.now() - gpsAkhir < (lokasiAkhir.sebab ? 3e3 : 6e5)) return; gpsAkhir = Date.now(); try { return await kesanGPS(true); } catch { return false; } }
