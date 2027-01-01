@@ -27,3 +27,5 @@ let peta; export const petaPulau = () => peta ??= (() => { const [x1, z1, w, h] 
 export const pada = P => { const J = [0]; for (let i = 1; i < P.length; i++) J.push(J[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1])); return { L: J[J.length - 1], di(s) { let i = 1; while (i < P.length - 1 && J[i] < s) i++; const a = P[i - 1], b = P[i], l = J[i] - J[i - 1] || 1, t = (s - J[i - 1]) / l; return { x: a[0] + (b[0] - a[0]) * t, z: a[1] + (b[1] - a[1]) * t, ux: (b[0] - a[0]) / l, uz: (b[1] - a[1]) / l, i: i - 1 + t }; } }; };
 // pangkalan drone air: dua tapak terapung di luar benteng marina
 export const YAIR = 1.2, PANGKAL = [{ x: 322, z: 858 }, { x: 358, z: 852 }];
+// garis tengah jalan di lingkaran luar: 14 m dari tepi air sebelah laguna
+export const JALANL = LINGKAR.map(l => l.P.map((p, i, P) => { const a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)], h = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, w = l.w(i) - 14; return [p[0] - (b[1] - a[1]) / h * w, p[1] + (b[0] - a[0]) / h * w]; }).slice(4, -4));
