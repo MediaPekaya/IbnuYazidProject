@@ -5,6 +5,8 @@ import { batu } from './gaya.js';
 import { rumputTx } from './tapak.js';
 import { LP, lapisTetap } from './nyata.js';
 import { kabusJauh } from './suasana.js';
+import { binaKeretaLuas } from './keretaluas.js';
+import { pilihModel, pilihWarna } from './kumpulankereta.js';
 import { XG, ZG, SJ } from './pelankota.js';
 import { kit, kitMenara, reka, menara, gabung, rn } from './kotabina.js';
 const PI = Math.PI, TN = -.07, YK = TN + .17, LK = 2.3, U = 60, Y3 = new T.Vector3(0, 1, 0), mtk = (x, y, z, ry, s = 1) => new T.Matrix4().compose(new T.Vector3(x, y, z), new T.Quaternion().setFromAxisAngle(Y3, ry), new T.Vector3(s, s, s));
@@ -50,7 +52,7 @@ export function binaKotaLuas(kota, { ringan = 0 } = {}) {
   const T9 = ['teres', 'banglo', 'teres', 'taman', 'teres', 'banglo', 'pangsa', 'kedai', 'banglo', 'sekolah', 'teres', 'surau', 'minyak'], DS = ['kampung', 'sawah', 'kampung', 'kampung', 'sawah', 'surau', 'taman'];
   for (let j = 0; j < GZ.length - 1; j++) for (let i = 0; i < GX.length - 1; i++) { const x1 = GX[i], x2 = GX[i + 1], z1 = GZ[j], z2 = GZ[j + 1], x = (x1 + x2) / 2, z = (z1 + z2) / 2; if (x > PINGGIR.x1 && x < PINGGIR.x2 && z > PINGGIR.z1) continue; if (Math.hypot(x, z) > HAD) continue;
     const s = rn(i * 7.3 + j * 13.7), d = Math.min(...PUSAT.map(p => Math.hypot(x - p[0], z - p[1]))), desa = Math.sin(x / 520 + 1.3) * Math.cos(z / 610 - .4); let k; if (x < PINGGIR.x1 && z1 === 400) k = 'sungai'; else if (d < 190) k = s < .72 ? 'pejabat' : 'mall'; else if (d < 330) k = ['kedai', 'pangsa', 'pejabat', 'kedai', 'taman'][s * 5 | 0]; else k = desa > .42 ? DS[s * 7 | 0] : T9[s * 13 | 0];
-    SM.push({ x, z, sx: (x2 - x1) / 120, sz: (z2 - z1) / 120, k: k + (k === 'pejabat' ? s * 97 % 3 | 0 : ['teres', 'banglo', 'kampung', 'sawah'].includes(k) ? s * 61 % 2 | 0 : 0), r: k === 'sungai' ? 0 : (s * 1009 | 0) % 4, h: k === 'pejabat' ? 160 : k === 'pangsa' ? 50 : 18, n: 0 }); }
+    SM.push({ x, z, sx: (x2 - x1) / 120, sz: (z2 - z1) / 120, i, j, k: k + (k === 'pejabat' ? s * 97 % 3 | 0 : ['teres', 'banglo', 'kampung', 'sawah'].includes(k) ? s * 61 % 2 | 0 : 0), r: k === 'sungai' ? 0 : (s * 1009 | 0) % 4, h: k === 'pejabat' ? 160 : k === 'pangsa' ? 50 : 18, n: 0 }); }
   // ---- bina satu jenis: rupa penuh (dekat) dan rupa jauh
   const MENARA_N = [['silinder', 'undur'], ['hotel', 'serong'], ['jalur', 'kondo']], JENIS = {}, a0 = U - SJ;
   const blokMaya = (jenis, v) => ({ no: 200 + v * 7 + jenis.length * 3, x1: -a0, x2: a0, z1: -a0, z2: a0, cx: 0, cz: 0, jenis, isi: jenis === 'pejabat' ? MENARA_N[v] : null, r: .5 });
@@ -62,18 +64,20 @@ export function binaKotaLuas(kota, { ringan = 0 } = {}) {
     const I = new T.Matrix4(), dekat = [[bn.siap().ringkas, I]], jauh = [[bf.siap().ringkas, I]], wS = new T.Color('#ffb9d2'), POKJ = new Set(['pokok', 'tua', 'sakura', 'cemara', 'palma']); let q = 0;
     S.r.forEach(([k, x, y, z, ry], i) => { const M = mtk(x, y, z, ry); dekat.push([kota.sumber(k).ringkas, M]); const j = jenisRupa(k); if (j) jauh.push([rupa(j, i + v * 2), M]); });
     for (const [j, x, y, z, s] of S.pokok) if (POKJ.has(j)) { dekat.push([reka(j === 'palma' ? 'palmaJ' : 'pokokJ').penuh, mtk(x, y, z, x, s * 1.05), j === 'sakura' ? wS : null]); if (S.pokok.length < 60 || q++ % 2) jauh.push([pokokJauh(j), mtk(x, y, z, x, s * 1.05)]); }
-    for (const [x, z, r, i] of S.kereta) dekat.push([reka('keretaJ').penuh, mtk(x, YK, z, r), new T.Color(['#ffffff', '#c9ccd1', '#23262d', '#b3202a', '#1f4f9a', '#8d9299'][i % 6])]);
-    const o = { nama, D: [[gabung(dekat), kota.mK]], J: [[gabung(jauh), kota.mK]] };
+    const o = { nama, kereta: S.kereta, D: [[gabung(dekat), kota.mK]], J: [[gabung(jauh), kota.mK]] };
     S.menara.forEach(([k, x, z, ry, y = 0], i) => { const m = menara(k), M = mtk(x, YK + y, z, ry); o.D.push([m.kaca.clone().applyMatrix4(M), kota.mM], [m.padu.clone().applyMatrix4(M), kota.mK]); const e = menaraJauh((i + v * 2) % 5); o.J.push([e.kaca.clone().applyMatrix4(M), kota.mM], [e.padu.clone().applyMatrix4(M), kota.mK]); }); return o; };
   const pasang = o => { const A = SM.filter(b => b.k === o.nama); for (const L of ['D', 'J']) o[L] = o[L].map(([G, m]) => { const im = new T.InstancedMesh(G, m, L === 'D' ? Math.min(A.length, 90) : A.length); im.count = 0; im.frustumCulled = false; im.receiveShadow = false; im.castShadow = false; im.visible = false; g.add(im); return im; }); for (const b of A) { b.M = new T.Matrix4().makeScale(b.sx, 1, b.sz).multiply(new T.Matrix4().makeRotationY(b.r * PI / 2)).setPosition(b.x, 0, b.z); b.o = o; } JENIS[o.nama] = o; };
   // ---- pilih blok dalam pandangan setiap kali kamera bergerak sedikit
   const F = new T.Frustum(), M4 = new T.Matrix4(), P0 = new T.Vector3(1e9, 0, 0), A0 = new T.Vector3(), a1 = new T.Vector3(), S3 = new T.Sphere(); let fov0 = 0, baru = 0;
-  return { g, SM, JENIS, siap: false,
+  // kereta di dalam blok yang dekat, dan kereta yang bergerak di jalan
+  const DK = [], ADA = new Set(SM.map(b => b.i + ',' + b.j)), luarT = (i, j) => ADA.has(i + ',' + j) && (GX[i + 1] < PINGGIR.x1 || GX[i] > PINGGIR.x2 || GZ[j + 1] < PINGGIR.z1); const E3 = new T.Vector3(), Q4 = new T.Quaternion(), U3 = new T.Vector3(1, 1, 1);
+  for (const b of SM) b.kereta = () => b.KP ??= b.o.kereta.map(([x, z, r, i], e) => { const s = (i + e * 7 + b.i * 13 + b.j * 29) % 997, n = pilihModel(s); E3.set(x, YK, z).applyMatrix4(b.M); return { n, w: new T.Color(pilihWarna(n, s)), x: E3.x, y: YK, z: E3.z, m: new T.Matrix4().compose(E3, Q4.setFromAxisAngle(Y3, r + b.r * PI / 2), U3) }; });
+  return { g, SM, JENIS, siap: false, kend: binaKeretaLuas(GX, GZ, luarT, () => DK),
     *bina() { for (const n of new Set(SM.map(b => b.k))) { pasang(binaJenis(n)); baru = 1; yield; } this.siap = true; },
     lukis(cam) {
       cam.getWorldDirection(a1); const c = cam.position; if (!baru && c.distanceToSquared(P0) < 36 && a1.dot(A0) > .9994 && Math.abs(cam.fov - fov0) < .5) return; baru = 0; P0.copy(c); A0.copy(a1); fov0 = cam.fov; F.setFromProjectionMatrix(M4.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
-      const R = (ringan ? 230 : 420) * Math.min(1.5, 30 / cam.fov); for (const k in JENIS) JENIS[k].nD = JENIS[k].nJ = 0;
-      for (const b of SM) { const o = b.o; if (!o) continue; const d = Math.hypot(b.x - c.x, b.z - c.z, c.y * .8); S3.center.set(b.x, b.h * .4, b.z); S3.radius = 88 + b.h * .5 + 8 + d * .045; if (!F.intersectsSphere(S3)) continue; const dkt = d - 60 < R * (b.n ? 1.08 : 1) && o.nD < o.D[0].instanceMatrix.count; b.n = dkt; if (dkt) { for (const m of o.D) m.setMatrixAt(o.nD, b.M); o.nD++; } else { for (const m of o.J) m.setMatrixAt(o.nJ, b.M); o.nJ++; } }
+      const R = (ringan ? 230 : 420) * Math.min(1.5, 30 / cam.fov); DK.length = 0; for (const k in JENIS) JENIS[k].nD = JENIS[k].nJ = 0;
+      for (const b of SM) { const o = b.o; if (!o) continue; const d = Math.hypot(b.x - c.x, b.z - c.z, c.y * .8); S3.center.set(b.x, b.h * .4, b.z); S3.radius = 88 + b.h * .5 + 8 + d * .045; if (!F.intersectsSphere(S3)) continue; const dkt = d - 60 < R * (b.n ? 1.08 : 1) && o.nD < o.D[0].instanceMatrix.count; b.n = dkt; if (dkt) { if (b.o.kereta.length) DK.push(b); for (const m of o.D) m.setMatrixAt(o.nD, b.M); o.nD++; } else { for (const m of o.J) m.setMatrixAt(o.nJ, b.M); o.nJ++; } }
       for (const k in JENIS) { const o = JENIS[k]; for (const [L, n] of [[o.D, o.nD], [o.J, o.nJ]]) for (const m of L) { m.count = n; m.visible = n > 0; if (n) { m.instanceMatrix.clearUpdateRanges(); m.instanceMatrix.addUpdateRange(0, n * 16); m.instanceMatrix.needsUpdate = true; } } }
     } };
 }
