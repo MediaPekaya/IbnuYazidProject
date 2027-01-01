@@ -1,3 +1,4 @@
+// aset/bulan.jpg: peta Bulan LRO, NASA Scientific Visualization Studio (domain awam).
 // Latar bertema. Hanya bahagian ini berubah mengikut ayat; gaya teks, kamera, sinar dan zarah kekal.
 // warna = [gelap, tengah, terang] dalam hex. Semua latar mesti cukup gelap untuk teks putih.
 export const TEMA = {
@@ -11,12 +12,47 @@ export const TEMA = {
   'taman':        {id:7, warna:['#03140b','#0d4a2b','#7fc46a'], untuk:'syurga, kebun, buah-buahan, tumbuhan, nikmat'},
   'hujan':        {id:8, warna:['#070b10','#1d2c3a','#6f8ca3'], untuk:'hujan, ribut, kesedihan, ujian, taubat'},
   'fajar':        {id:9, warna:['#0a1030','#6a3550','#ffb067'], untuk:'subuh, harapan, kesenangan selepas kesusahan, dhuha'},
+  'bulan-belah':  {id:10, warna:['#03030a','#1a1020','#d9b48a'], aset:'aset/bulan.jpg', teks:[-.66,.33], untuk:'hari kiamat sudah dekat (54:1, dirujuk Ibn Kathir pada 33:63)'},
 };
 export const GLSL = `
+uniform float KL;uniform sampler2D G;
 float h1(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+1.),f.x),f.y);}
 float fb(vec2 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*ns(p);p=mat2(1.6,1.2,-1.2,1.6)*p+7.;a*=.5;}return s;}
 vec3 tiga(float x){return x<.5?mix(W0,W1,x*2.):mix(W1,W2,x*2.-1.);}
+// Babak bulan terbelah. kl = saat sejak blok terakhir babak ini mula dibaca: retak menjalar sebelumnya, belah selepasnya.
+float garis(float y){return .020*sin(y*31.)+.030*(ns(vec2(y*17.,3.))-.5)+.016*(ns(vec2(y*61.,8.))-.5)+y*.16;}
+vec3 bulan(vec2 v,float a,float t){
+  float kl=KL, buka=smoothstep(0.,6.2,kl), retak=smoothstep(-6.5,-.2,kl);
+  vec2 C=a<1.?vec2(.5,.795):vec2(.5,.74); float sk=a<1.?1.:a*.62; vec2 q=(v-C)*vec2(a,1.)/a*sk; float R=.205; // unit = lebar skrin
+  vec2 p=vec2(v.x*a,v.y)/a*.9;
+  float n=fb(p*2.2+vec2(t*.010,1.)),m=fb(p*4.3+n*2.-vec2(0.,t*.014));
+  vec3 c=mix(vec3(.012,.012,.030),vec3(.10,.030,.045),smoothstep(.95,-.05,v.y)); c+=vec3(.26,.075,.050)*pow(smoothstep(.34,.95,m),1.4)*(.30+.9*smoothstep(.75,.0,v.y)+.5*buka);
+  c+=vec3(.55,.13,.05)*exp(-v.y*6.5)*(.35+.45*buka); // ufuk merah
+  for(int k=0;k<3;k++){float s=30.+float(k)*34.;vec2 g=p*s,i=floor(g);float h=h1(i+float(k)*9.);vec2 o=vec2(h1(i+3.),h1(i+8.))*.6+.2;
+    c+=step(.84,h)*smoothstep(.095,.0,length(fract(g)-o))*(.3+.7*h1(i+5.))*(.65+.35*sin(t*(1.+h*2.)+h*40.))*vec3(1.,.93,.86)*smoothstep(.02,.35,v.y);}
+  for(int k=0;k<7;k++){float f=float(k),T=3.2+1.6*h1(vec2(f,2.)),x=t/T+h1(vec2(f,4.)),i=floor(x),u=fract(x);float h=h1(vec2(f*3.1,i)); // bintang gugur
+    vec2 d=normalize(vec2(-.55-.2*h,-1.)),s0=vec2(.15+1.2*h1(vec2(i,f+1.)),1.15),w=vec2(v.x,(v.y)/a*.9)-vec2(s0.x,s0.y/a*.9)-d*u*3.4;
+    float l=dot(w,-d),b=abs(dot(w,vec2(-d.y,d.x)));c+=vec3(1.,.72,.46)*step(0.,l)*exp(-l*9.)*smoothstep(.0035,.0,b)*(.10+.75*buka);}
+  float r0=length(q); c+=vec3(.95,.62,.42)*(.22*exp(-max(r0-R,0.)*11.)+.10*exp(-max(r0-R,0.)*3.2))*(1.-.35*buka);
+  float cel=exp(-abs(q.x-garis(q.y)*.5)*26.)*smoothstep(R*2.1,0.,abs(q.y));c+=vec3(1.,.36,.10)*cel*buka*1.25; // cahaya dari celah
+  float gp=.068*buka+.0016*retak,sd=.24*buka;
+  for(int k=0;k<2;k++){float s=k==0?-1.:1.,an=s*.10*buka;vec2 w=q-vec2(s*gp,-.010*buka*s);w=mat2(cos(an),-sin(an),sin(an),cos(an))*w;
+    float e=R*R-dot(w,w),tepi=s*(w.x-garis(w.y)),lk=sqrt(max(1.-w.y*w.y/(R*R),0.));
+    float dlm=sd*R*lk; if(e<0.&&tepi>0.)continue; if(tepi<-dlm)continue;
+    if(tepi>0.){vec3 N=vec3(w,sqrt(e))/R;float lo=atan(N.x,N.z),la=asin(clamp(N.y,-1.,1.));vec2 uv=vec2(.5+lo/6.2832,.5+la/3.14159);
+      vec3 x=textureLod(G,uv,0.).rgb;vec2 px1=vec2(1./1280.,1./640.)*1.3;float hx=textureLod(G,uv+vec2(px1.x,0.),0.).r-textureLod(G,uv-vec2(px1.x,0.),0.).r,hy=textureLod(G,uv+vec2(0.,px1.y),0.).r-textureLod(G,uv-vec2(0.,px1.y),0.).r;
+      N=normalize(N+vec3(-hx,-hy,0.)*.9);float li=clamp(dot(N,normalize(vec3(-.55,.42,.66))),0.,1.);
+      vec3 b=pow(x,vec3(1.25))*1.55*vec3(1.04,.95,.84)*(li*1.12+.035); b+=vec3(1.,.30,.07)*exp(-tepi*(buka>.0?34.:80.))*(.9*buka+.0);
+      float aa=smoothstep(0.,.0022,sqrt(max(e,0.))*.12); float jl=(1.-retak)*2.*R-R; // retak menjalar dari atas
+      b=mix(b,vec3(.02,.008,.006),smoothstep(.0030,.0008,tepi)*step(jl,w.y)*retak); b+=vec3(1.,.42,.12)*smoothstep(.010,.0,tepi)*step(jl,w.y)*retak*.55;
+      c=mix(c,b,clamp(aa,0.,1.));
+    }else{float j=-tepi/max(dlm,1e-4),y=w.y/R;float n2=fb(w*46.+s*7.);vec3 b=mix(vec3(.10,.07,.065),vec3(.30,.22,.19),n2);float pusat=exp(-dot(vec2(j*.9,y*1.15),vec2(j*.9,y*1.15))*3.2);
+      b+=vec3(1.45,.46,.09)*pusat*(.55+1.1*pow(n2,1.5))+vec3(1.3,1.,.55)*pow(pusat,4.)*.7;c=mix(c,b,smoothstep(0.,.0015,(1.-j)*dlm));}}
+  for(int k=0;k<34;k++){float f=float(k),h=h1(vec2(f,11.)),y=(h1(vec2(f,12.))-.5)*2.;vec2 o=vec2(garis(y*R)+(h-.5)*.02,y*R*.92),d=vec2((h-.5)*.50,(y*.35-.10)+.10*h1(vec2(f,13.)));
+    float u=max(kl-.4-h1(vec2(f,14.))*2.5,0.);o+=d*(1.-exp(-u*.16))*.75;float s=(.0016+.0075*pow(h1(vec2(f,15.)),3.));vec2 w=q-o;float an=u*(h-.5)*2.;w=mat2(cos(an),-sin(an),sin(an),cos(an))*w;
+    float g=max(abs(w.x)*.9+abs(w.y)*.45,abs(w.y)*.95)-s*(.8+.5*ns(w*420.+f));vec3 b=mix(vec3(.75,.33,.14),vec3(.40,.33,.29),h)*(.35+.65*clamp(.5+(w.y-w.x)/s*.6,0.,1.)); c=mix(c,b,smoothstep(.0009,-.0006,g)*step(.001,u));}
+  return c;}
 // v: 0..1 (y ke atas), a: nisbah lebar/tinggi, t: saat
 vec3 latar(vec2 v,float a,float t){
   vec2 p=vec2(v.x*a,v.y);
@@ -56,6 +92,7 @@ vec3 latar(vec2 v,float a,float t){
   if(TM==8){ vec3 c=mix(W1,W0,smoothstep(1.,.0,v.y)); c=mix(c,W2,.34*smoothstep(.45,.9,fb(p*1.7+vec2(t*.03,0.)))*v.y);
     for(int k=0;k<3;k++){float f=float(k);vec2 g=vec2((p.x+p.y*.10)*(38.+f*26.),p.y*(2.2+f)+t*(5.2-f));vec2 i=floor(g);float r=h1(i+f*7.);vec2 u=fract(g);
       c+=step(.80,r)*smoothstep(.16,.0,abs(u.x-.5))*smoothstep(.0,.3,u.y)*smoothstep(.75,.3,u.y)*W2*(.34-.08*f);} return c; }
+  if(TM==10) return bulan(v,a,t);
   float y=v.y+.03*(fb(p*3.+t*.02)-.5); vec3 c=mix(W2,W1,smoothstep(.10,.42,y)); c=mix(c,W0,smoothstep(.34,1.,y));
   float aw=smoothstep(.5,.8,fb(vec2(p.x*1.3+t*.012,v.y*5.5))); c=mix(c,W2,aw*.28*smoothstep(.85,.25,v.y));
   c+=W2*.30*exp(-length((v-vec2(.5,.14))*vec2(a*.9,2.2))*3.); c*=mix(.52,.85,smoothstep(.2,.9,v.y)); return mix(W0*.55,c,smoothstep(.06,.12,v.y+.05*fb(vec2(p.x*2.2,1.)))); 

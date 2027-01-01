@@ -37,12 +37,18 @@ Gaya subtitle biru `#38BDF8` dalam `video-subtitle-style` **tidak** dipakai di s
    python3 alat/ayat.py 26:87-89 --maksud maksud.json --tema gradien --audio rakaman.mp3 --keluar <folder>/projek.json
    ```
    Teks Arab diambil daripada Tanzil Uthmani. **Jangan salin Arab daripada PDF dan jangan taip sendiri.** Jika Arab dalam PDF berbeza ayat daripada nombor yang tertulis, beritahu user.
-4. **Masa bacaan.** `pip install faster-whisper scipy` dalam venv, kemudian `python3 alat/masa.py <folder>/projek.json`. Ia mengesan ayat yang diulang. Baris `<- SEMAK` dan amaran ayat tiada mesti disemak dengan tangan. Banding setiap masa `mula` dengan rehat nafas dalam gelombang bunyi. Betulkan terus dalam `bacaan`. Isti'azah dan Basmalah di awal tidak perlu blok; nama surah kekal di skrin waktu itu.
+4. **Masa bacaan.** `pip install faster-whisper scipy` dalam venv, kemudian `python3 alat/masa.py <folder>/projek.json`. Ia mengesan ayat yang diulang. Baris `<- SEMAK` dan amaran ayat tiada mesti disemak dengan tangan. Banding setiap masa `mula` dengan rehat nafas dalam gelombang bunyi. Betulkan terus dalam `bacaan`. Jika rakaman bergema, model kecil kerap silap dengar: dengar setiap rangkai kata berasingan, dan cari permulaannya pada spektrogram (`showspectrumpic`). Isti'azah dan Basmalah di awal tidak perlu blok; nama surah kekal di skrin waktu itu.
 5. **Ayat panjang.** Lebih daripada kira-kira 12 perkataan Arab: pecahkan kepada beberapa blok ikut tempat waqaf, `ayat` sama, maksud dipecah selari, `tanda` hanya pada blok terakhir (yang lain `""`). Selepas itu jalankan semula `masa.py` dan `python3 alat/ayat.py --semak <folder>/projek.json`. Ia mesti keluar SAMA untuk semua ayat.
 6. **Pilih latar** (jadual di bawah).
+   Setiap ayat boleh ada latar sendiri. Latar bertukar semasa kamera menyapu:
+   ```json
+   "latar":[{"tema":"bulan-belah","blok":[0,2]},{"fail":"api64.mp4","blok":[3,3],"masuk":"naik","terang":0.8,"gelap":0.5}]
+   ```
+   `blok` ialah julat indeks blok. `masuk:"naik"` = latar baharu membakar naik dari bawah. `gelap` = gelapkan belakang teks. `teks:[bawah,atas]` (-1 hingga 1) = ruang teks menegak jika ada grafik di atas.
 7. **Uji bingkai dulu:** `node render.mjs <folder>/projek.json --frame 45,110,240,400`. Lihat gambarnya. "frame terpotong" mesti 0, teks mesti jelas, maksud tidak bertindih dengan ayat.
-8. **Jana:** `node render.mjs <folder>/projek.json` (1920×1080, 30 fps). Lain-lain: `--saiz 3840x2160`, `--saiz 1080x1920` untuk TikTok menegak, `--dari 5 --hingga 9` untuk sebahagian. Jana di latar belakang; selepas bingkai siap ia masih mengekod seketika. Tunggu baris `siap`.
-9. **Semak sebelum hantar:** tonton helaian bingkai (`fps=1,tile`), pastikan setiap ayat muncul ketika dibaca, bunyi sekitar -14 LUFS. Hantar dengan `SendUserFile`.
+8. **Pratonton dahulu.** Hantar pratonton bergerak (`--saiz 720x1280`) bagi satu dua ayat pertama. Jana penuh hanya selepas user setuju.
+9. **Jana:** `node render.mjs <folder>/projek.json`. Saiz untuk TikTok: `"saiz":"1080x1920"`. Lain-lain: `--saiz 3840x2160`, `--saiz 1920x1080`, `--dari 5 --hingga 9` untuk sebahagian. Jana di latar belakang; selepas bingkai siap ia masih mengekod seketika. Tunggu baris `siap`.
+10. **Semak sebelum hantar:** tonton helaian bingkai (`fps=1,tile`), pastikan setiap ayat muncul ketika dibaca, bunyi sekitar -14 LUFS. Hantar dengan `SendUserFile`.
 
 ## Pilih latar ikut tema ayat
 
@@ -60,7 +66,11 @@ Baca maksud ayat, pilih satu tema yang paling dekat dengan isi utamanya, dan ter
 | `taman` | syurga, kebun, tumbuhan, nikmat |
 | `hujan` | hujan, ribut, kesedihan, ujian, taubat |
 | `fajar` | subuh, harapan, kesenangan selepas kesusahan, dhuha |
+| `bulan-belah` | kiamat sudah dekat (54:1, dirujuk Ibn Kathir pada 33:63). Bulan retak, kemudian terbelah ketika blok terakhir babak dibaca |
 
+**Grafik mesti ada sandaran tafsir (arahan user).** Sebelum memilih grafik, baca tafsir ayat itu: Ibn Kathir (`https://api.quran.com/api/v4/tafsirs/169/by_ayah/33:63`), al-Muyassar dan al-Jalalayn (`https://api.alquran.cloud/v1/ayah/33:63/ar.muyassar`, `ar.jalalayn`). Beritahu user sandarannya dalam satu ayat.
+
+- Api neraka sebenar: `bash alat/api.sh <folder>/api.mp4 12` (rakaman percuma Mixkit). Jangan cermin klip kiri kanan, ia nampak seperti muka.
 - Warna lain: `"latar":{"tema":"laut","warna":["#gelap","#tengah","#terang"]}`.
 - Gambar atau video sendiri: `"latar":{"fail":"latar.mp4","terang":0.6}`. Video diulang sampai habis. Utamakan stok percuma tanpa manusia, haiwan atau muzik. Turunkan `terang` jika teks kurang jelas.
 - Jangan gambarkan nabi, malaikat atau rupa Allah. Kurangkan gambar sebenar untuk ayat azab.
