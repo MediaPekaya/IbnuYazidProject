@@ -2,7 +2,7 @@
 import * as T from 'three';
 import { JAUH, KENDADA, bahanKend, muatKend, lukisSatu, aturHalus } from './kend.js';
 // kereta yang biasa dilihat di jalan raya Malaysia; nombor = kekerapan
-const RAMAI = Object.entries({ bandar: 4, avanza: 3, civic: 3, hilux: 3, sylphy: 3, hatch: 2, suv: 2, van: 2, elektrik: 1, cruiser: 1, sedan: 1, rangers: 1 }).flatMap(([n, k]) => Array(k).fill(n));
+const RAMAI = Object.entries({ myvi: 5, bezza: 4, saga: 3, alza: 3, x50: 3, myvilama: 3, hilux: 3, avanza: 2, van: 2, sylphy: 2, hatch: 1, suv: 1, elektrik: 1, cruiser: 1 }).flatMap(([n, k]) => Array(k).fill(n));
 const MEWAH = [['rangers', '#f4f4f2'], ['lambo', '#f2b21b'], ['sedan', '#17161f'], ['gtr', '#f4f5f8'], ['elektrik', '#eceef2'], ['cruiser', '#17171a'], ['suv', '#c9ccd4'], ['lambo', '#f3f4f6'], ['gtr', '#1f4fa8'], ['sedan', '#5a6270'], ['rangers', '#5a1f2c'], ['konsep', '#d9dce2']];
 const WARNA = ['#f2f3f5', '#c4c8ce', '#2b2d33', '#8f1626', '#f2f3f5', '#1c3f78', '#121317', '#7b8087', '#d9d4c8', '#f2f3f5', '#4a4f57', '#5c1420', '#0f4d5c', '#aeb3ba', '#121317', '#c4c8ce'], WV = ['#f2f3f5', '#e4e6e9', '#c4c8ce'];
 const rn = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };

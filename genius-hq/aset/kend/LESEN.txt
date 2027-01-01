@@ -9,9 +9,7 @@ kabrio.glb: "2019 BMW i8 Roadster" oleh Anders.Chin, https://sketchfab.com/3d-mo
 cruiser.glb: "Toyota Land Cruiser J200 2017" oleh David_Holiday, https://sketchfab.com/3d-models/374e85a6e18743429f6d9c0e7bbffb3c
 hilux.glb: "Toyota Hilux Revo" oleh David_Holiday, https://sketchfab.com/3d-models/37c57ebdccbb448e96050f9a75dd0477
 rangers.glb: "Range Rover" oleh tosbin, https://sketchfab.com/3d-models/a85ccd028acb406793603ae8b2a5e696
-bandar.glb: "Honda City RS" oleh howtodrwcars, https://sketchfab.com/3d-models/1d5a7dc0b3674e779bf88afdd2f4fd46
 avanza.glb: "Toyota Avanza Car 3d" oleh Purple0972, https://sketchfab.com/3d-models/ddf3743fdca84acc9d295a3005586c42
-civic.glb: "Honda Civic EX Sedan" oleh boombasslord, https://sketchfab.com/3d-models/d4ece2ac855b40d3823f053b49301fa6
 elektrik.glb: "Tesla M3 model" oleh wintrez, https://sketchfab.com/3d-models/3a602469d7874d1397efa67182198705
 van.glb: "Mercedes Benz Sprinter 2006" oleh Max-5532, https://sketchfab.com/3d-models/f69de1315bb049c8946d57f6006acd73
 sylphy.glb: "Nissan Sylphy ev 2018" oleh a0930582398, https://sketchfab.com/3d-models/26b14a10024e4a3ca5f27af75b0d6d88
@@ -20,3 +18,9 @@ suv.glb: "Range Rover Evoque" oleh minghau, https://sketchfab.com/3d-models/e0bb
 sukan.glb: "Motorcycle" oleh Silas6, https://sketchfab.com/3d-models/693e83d86e1e4e5b95e4314dbdd95d40
 klasik.glb: "Honda CB500f Scrambler (Custom)" oleh Denis_M, https://sketchfab.com/3d-models/a50d882468854f05bd559fe878914d54
 jauh.glb: bentuk jauh semua kenderaan di atas.
+myvi.glb: "2005 Perodua Myvi" oleh zairiqzairiqpixarcarsbfdi, https://sketchfab.com/3d-models/d43201cddbfb4ea79cfb8f6945d726be
+myvilama.glb: "Myvi" oleh zairiq-123, https://sketchfab.com/3d-models/5db90eb7351a4c1c8a493e0aa158afad
+bezza.glb: "Bezza Perodua Sedan" oleh sofeaaas27, https://sketchfab.com/3d-models/fa38fcdd8b9f488588e96d4347bb99ac
+saga.glb: "Proton Saga Iswara" oleh zairiq-123, https://sketchfab.com/3d-models/e805f7cb8d8a4c08b504a1c304186037
+alza.glb: "perodua alza" oleh ChosenGoose614, https://sketchfab.com/3d-models/257183cace39423ab265d36a4432a405
+x50.glb: "PROTON X50 ARLETALINK" oleh crack122001, https://sketchfab.com/3d-models/77d780d5f22e49239ccb15b49d269025
