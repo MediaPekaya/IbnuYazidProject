@@ -66,3 +66,5 @@ nav,#senarai,header{transition:opacity .3s}body.zum nav,body.zum .sn,body.zum #s
 #bangunan .isi button.terbang{background:#143477;color:#fff;text-align:center;border-radius:11px;margin:6px 0}
 body.dron nav,body.dron .sn,body.dron #senarai,body.dron header,body.dron #bangunan,body.dron #kad{opacity:0;pointer-events:none;visibility:hidden}body.dron header *{pointer-events:none}
 body.dron #nota{top:calc(18px + env(safe-area-inset-top));bottom:auto}
+/* telefon melintang: nama pejabat jadi logo sahaja supaya butang atas tidak bertindih */
+@media(max-height:480px) and (min-width:761px) and (max-width:1180px){header h1{font-size:0;gap:0;padding:4px}header h1 img{width:36px;height:36px}#status{font-size:12px;padding:5px 9px;max-width:150px}#status span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}nav button{min-width:52px;padding-left:8px;padding-right:8px}}

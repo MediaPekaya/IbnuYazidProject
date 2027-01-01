@@ -2,7 +2,7 @@
 // Setiap blok ada dua peringkat: satu jalinan ringkas untuk pandangan jauh, dan perincian penuh yang dibina bila kamera menghampirinya.
 import { tambahHalang, lapisan, badanRumah } from './halangkota.js';
 import * as T from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { mergeGeometries } from './satugeo.js';
 import { batu, licin } from './gaya.js';
 import { bahan as bahanTapak, rumputTx } from './tapak.js';
 import { lorek } from './geo2d.js';

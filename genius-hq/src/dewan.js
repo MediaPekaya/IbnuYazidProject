@@ -2,7 +2,7 @@
 import { pintuSiang } from './pintusiang.js';
 import { aset } from './aset.js';
 import * as T from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { mergeGeometries } from './satugeo.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { toon } from './pejabat.js';
 import { zonBaru, lantai, kanvas, rn, bintang, ktk, sld, bla, limasG, kulitLengkung, warnai, mesh, genting } from './zon.js';

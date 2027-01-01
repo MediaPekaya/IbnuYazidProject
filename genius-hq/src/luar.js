@@ -1,6 +1,6 @@
 // Pandangan luar rumah: bumbung dan dinding hadapan banglo. Hanya turun bila pandangan "Luar rumah" dipilih.
 import * as T from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { mergeGeometries } from './satugeo.js';
 import { toon } from './pejabat.js';
 import { DS, XK, XP } from './sayap.js';
 import { genting } from './zon.js';

@@ -1,6 +1,6 @@
 // Pantai dan laut di selatan bandar: garis pantai berliku, pasir, laluan pejalan kaki, dan ombak yang memecah.
 import * as T from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { mergeGeometries } from './satugeo.js';
 import { batu, licin } from './gaya.js';
 import { kabusJauh } from './suasana.js';
 import { LampuMalam, kanvas } from './zon.js';

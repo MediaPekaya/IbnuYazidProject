@@ -1,14 +1,15 @@
 // Sayap depan: laluan galeri, studio media, bilik mesyuarat, lobi berakuarium, perpustakaan, gim, dan wakaf dengan kolam ikan di laman kanan.
 import { aset } from './aset.js';
+import { kanvasT } from './kanvas.js';
 import * as T from 'three';
 import { licin } from './gaya.js';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { mergeGeometries } from './satugeo.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { toon, W, D } from './pejabat.js';
 const PI = Math.PI, TW = 3.5;
 export const DS = 17.6, ZG = 10, XK = -20.2, XM1 = -4.8, XL2 = 2.8, XG = 7.3, XP = -1, ZT = 9.1; // depan sayap, dinding bilik, kiri studio, kanan bilik mesyuarat, kanan lobi, dinding gim, pintu depan, pintu studio
 export const TAMAN = { x: XP, z: 22.6 }, WAKAF = { x: -12.6, z: 22.6 }; // air pancut dan wakaf
-const kanvas = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t; };
+const kanvas = (w, h, f) => kanvasT(w, h, f, 8);
 const rn = n => { const x = Math.sin(n * 91.7 + 2) * 43758.5; return x - Math.floor(x); };
 const bintang = (c, x, y, R, f, q = .765, a0 = PI / 8) => { c.fillStyle = f; c.beginPath(); for (let i = 0; i < 16; i++) { const p = i % 2 ? R * q : R, a = i / 8 * PI + a0; c.lineTo(x + Math.cos(a) * p, y + Math.sin(a) * p); } c.closePath(); c.fill(); };
 

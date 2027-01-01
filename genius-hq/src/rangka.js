@@ -6,6 +6,7 @@ import { MeshoptDecoder } from 'meshoptimizer/decoder';
 import { MeshoptDecoder as DekodJS } from '../node_modules/meshoptimizer/meshopt_decoder_reference.js';
 import { VRMLoaderPlugin, VRMUtils } from '@pixiv/three-vrm';
 import { GELAP, gelapkan } from './pejabat.js';
+import { kecilkan } from './kanvas.js';
 import { bergerak } from './nyata.js';
 
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), Q = () => new T.Quaternion();
@@ -76,9 +77,6 @@ function hiasKain(m, kibar, stokin, warna, pinggang, labuh, selimut, nama) {
   const n = m.name;
   if (/Tops|Onepiece|Bottoms|Body|Shoes|Aksesori|Abaya|Bisht/.test(n)) { // bawah selimut: kain tidak tertembus keluar
     m.uniforms.uSelimut = selimut; m.uniforms.uSelP = selimut.paksi; m.vertexShader = m.vertexShader.replace('void main() {', 'varying float vWx; uniform vec2 uSelP;\nvoid main() {').replace('#include <project_vertex>', 'vWx = dot((modelMatrix * vec4(transformed, 1.)).xz, uSelP);\n vYb = position.y;\n#include <project_vertex>').replace('varying float vWx;', 'varying float vWx, vYb;'); m.fragmentShader = m.fragmentShader.replace('void main() {', 'varying float vWx, vYb; uniform float uSelimut;\nvoid main() {\n if (vWx > uSelimut) discard;');
-    // warna baju pilihan: kain bahagian atas sahaja, lipatan kekal, kulit tidak disentuh
-    if (cat) s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
- { vec3 c0 = diffuseColor.rgb; float kulit = step(c0.g * 1.45, c0.r) * step(c0.b * 1.12, c0.g) * step(.13, c0.r); vec3 w = pow(vec3(${cat.r.toFixed(3)}, ${cat.g.toFixed(3)}, ${cat.b.toFixed(3)}), vec3(3.)); diffuseColor.rgb = mix(c0, w * (.25 + 1.5 * sqrt(dot(c0, vec3(.33)))), .85 * (1. - kulit) * step(${CATBAJU[nama] === 2 ? '0.' : '.93'}, vYb)); }`);
   }
   if (/Tops|Onepiece|Bottoms|Abaya|Bisht/.test(n)) {
     m.uniforms.uT = kedut; m.uniforms.uKibar = kibar;
@@ -113,7 +111,7 @@ export class Watak {
   static async cipta(url, op = {}) {
     op = { ...op, nama: url.split('/').pop().split('.')[0] };
     muatDulu(url); await dekod;
-    const g = await muat.parseAsync((await fail[url]).slice(0), url); kongsiBentuk(url, g.userData.vrm.scene);
+    const g = await muat.parseAsync((await fail[url]).slice(0), url); kongsiBentuk(url, g.userData.vrm.scene); await kecilkan(g.userData.vrm.scene, 768);
     return new Watak(g.userData.vrm, op);
   }
   constructor(vrm, op) {

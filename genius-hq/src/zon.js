@@ -1,9 +1,10 @@
 // Alat untuk kawasan baharu: setiap zon ialah pejabat kecil dengan kumpulan, halangan dan senarai tempat sendiri.
 import * as T from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { kanvasT } from './kanvas.js';
+import { mergeGeometries } from './satugeo.js';
 import { toon, kotakG } from './gaya.js';
 const PI = Math.PI;
-export const kanvas = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t; };
+export const kanvas = (w, h, f) => kanvasT(w, h, f, 8);
 export const rn = n => { const x = Math.sin(n * 91.7 + 2) * 43758.5; return x - Math.floor(x); };
 export const bintang = (c, x, y, R, f, q = .765, a0 = PI / 8, n = 8) => { c.fillStyle = f; c.beginPath(); for (let i = 0; i < n * 2; i++) { const p = i % 2 ? R * q : R, a = i / n * PI + a0; c.lineTo(x + Math.cos(a) * p, y + Math.sin(a) * p); } c.closePath(); c.fill(); };
 // zon baharu mewarisi semua alat binaan pejabat, tapi menyimpan perabot, halangan dan tempat duduknya sendiri

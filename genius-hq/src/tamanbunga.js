@@ -2,7 +2,7 @@
 // Taman: bebendul marmar bergaris emas, pagar pokok, hidrangea putih, laluan berbentuk kelopak, bintang lapan, bunga ungu, empat sakura dan tanglung.
 // Bangsal: pentas marmar lapan segi, bumbung kanopi putih berusuk emas, sofa melengkung, meja bulat dan tanglung besar.
 import * as T from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { mergeGeometries } from './satugeo.js';
 import { batu } from './gaya.js';
 import { warnai, ktk, sld, bla, kulitLengkung } from './zon.js';
 import { alatTapak, rumputTx } from './tapak.js';
