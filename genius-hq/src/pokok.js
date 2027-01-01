@@ -1,6 +1,6 @@
 // Tumbuhan berdaun lebat untuk seluruh kawasan: pokok, sakura, palma, semak berbunga, topiari. Semua guna satu tekstur daun dan dilukis berkumpulan supaya ringan.
 import * as T from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { mergeGeometries } from './satugeo.js';
 import { gelapkan } from './pejabat.js';
 import { aset } from './aset.js';
 import { LP, lapisTetap } from './nyata.js';

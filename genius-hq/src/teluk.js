@@ -1,7 +1,7 @@
 // Teluk Genius Digital: menara layar di pulaunya sendiri, marina kapal mewah dan pangkalan drone air, hotel ombak di tepi pantai,
 // serta pulau berbentuk pokok palma dengan vila mewah, rumah kampung, monorel dan resort gerbang di lingkaran luar.
 import * as T from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { mergeGeometries } from './satugeo.js';
 import { batu, licin } from './gaya.js';
 import { bahanKota } from './kotabina.js';
 import { kabusJauh } from './suasana.js';

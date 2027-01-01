@@ -2,7 +2,7 @@
 // eskalator di hadapan (timur) dan belakang (barat). Taman, gerbang luar, kolam dan parkir: tamanmasjid.js. Ruang dalam: dalammasjid.js.
 import { daftar } from './suasana.js';
 import * as T from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { mergeGeometries } from './satugeo.js';
 import { zonBaru, tanam, kanvas, rn, bintang, ktk, sld, bla, warnai, kulitLengkung, mesh } from './zon.js';
 import { toon } from './gaya.js';
 import { tumbuh } from './pokok.js';

@@ -1,7 +1,7 @@
 // Asrama staf: satu bangunan lelaki, satu bangunan perempuan, seorang satu bilik lengkap (katil, almari, sofa, TV, dapur kecil, bilik air).
 // Perabot setiap bilik dibina sekali sahaja kemudian disalin (InstancedMesh). Koordinat dunia; hadapan bangunan menghadap jalan raya (-z).
 import * as T from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { mergeGeometries } from './satugeo.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { toon, licin } from './gaya.js';
 import { zonBaru, lantai, kanvas, rn, bintang, ktk, sld, bla, mesh, genting } from './zon.js';

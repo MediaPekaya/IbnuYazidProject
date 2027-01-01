@@ -9,7 +9,7 @@ import * as T from 'three';
 import { Lukis } from './gaya.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { muatGerak, Watak, detikKain, muatDulu } from './rangka.js';
-import { Pejabat, TEMBUS } from './pejabat.js';
+import { Pejabat, TEMBUS, lukisTangguh } from './pejabat.js';
 import * as M from './masa.js';
 import { waktuKini, waktuDepan, kini, teksJam } from './masa.js';
 import { tetapBos, simpanBos, anakBos, tinggiUmur, binaTempatAnak } from './keluarga.js';
@@ -46,6 +46,7 @@ import { pintuDunia, BATAS, ARAS } from './laluan.js';
 import { Belon, pilih } from './dialog.js';
 import * as Segerak from './segerak.js';
 import { Skrin } from './skrin.js';
+import { lepasGambar } from './kanvas.js';
 import { Bayang, Jimat, Taburan, pasangMatriks } from './jimat.js';
 import { panaskan, siapShader, shaderBelakang, sasarKecil, PanasLatar } from './pudar.js';
 import { Sambungan, ASAL, LS, SS, kekalkan, duaKali, diPC } from './data.js';
@@ -76,7 +77,7 @@ const kv = $('#kanvas'), pr = new T.WebGLRenderer({ canvas: kv, antialias: LS('i
 const TAHAP = [['4K', 3840], ['2K', 2560], ['1080p', 1920], ['Ringan', 1920]]; if (!LS('imejAsal')) { if (LS('imej') == null || LS('imej') === 'auto') SS('imej', 0); SS('imejAsal', 1); }
 let mod = LS('imej') ?? 0, tahap = mod === 'auto' ? 1 : mod, had = 1;
 const kiraHad = () => Math.min(3, matchMedia('(pointer:coarse)').matches ? devicePixelRatio || 1 : 3, Math.max(.75, TAHAP[tahap][1] / Math.max(innerWidth, innerHeight)) * (tahap === 3 ? .8 : 1));
-pr.shadowMap.enabled = true; pr.shadowMap.type = T.PCFShadowMap; const lk = new Lukis(pr);
+pr.shadowMap.enabled = true; pr.shadowMap.type = T.PCFShadowMap; const lk = new Lukis(pr); lk.ringan = ringan;
 const sc = new T.Scene(), cam = new T.PerspectiveCamera(30, 1, .1, 7600), kw = new OrbitControls(cam, kv);
 Object.assign(kw, { enableDamping: true, dampingFactor: .07, minDistance: 2.6, maxDistance: 900, minPolarAngle: .05, maxPolarAngle: 1.46, minAzimuthAngle: -Infinity, maxAzimuthAngle: Infinity, screenSpacePanning: false, rotateSpeed: .55, panSpeed: .9 });
 const PENUH = () => { const s = innerWidth / innerHeight, j = Math.max(1.07, 1.84 / s); return s < .8 ? [[-1.4, 24, 40], [-2.4, .2, 5]] : [[5.6, 37 * j, 57 * j + 3], [5.6, .7, 4.4]]; };
@@ -343,7 +344,7 @@ document.querySelectorAll('#imej button').forEach(b => b.onclick = () => { mod =
 function ukur() {
   if (mod !== 'auto') { setTahap(mod); return; } const ingat = LS('tahap'); if (ingat != null) { setTahap(ingat); return; }
   const g = pr.getContext(), px = new Uint8Array(4), lukis = () => { const t = performance.now(); maju(1 / 60); lk.lukis(sc, cam); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, px); return performance.now() - t; };
-  for (let t = ringan ? 1 : 0; t < 4; t++) { setTahap(t); lukis(); if (lukis() > 45) { if (t === 3) break; if (t < 2) t = 1; continue; } const m = [0, 0, 0, 0, 0].map(lukis).sort((a, b) => a - b)[2]; if (m < 12.5 || t === 3) break; }
+  const akhirT = ringan ? 2 : 3; for (let t = ringan ? 1 : 0; t <= akhirT; t++) { setTahap(t); lukis(); if (lukis() > 45) { if (t === akhirT) break; if (t < 2) t = 1; continue; } const m = [0, 0, 0, 0, 0].map(lukis).sort((a, b) => a - b)[2]; if (m < 12.5 || t === 3) break; }
 }
 // rumah drone: tertutup sentiasa. Buka bila menara itu diklik, tutup balik bila pop-up dipangkah atau kamera beredar
 let klikMenara = -1, tMenara = 0;
@@ -357,20 +358,24 @@ function bingkai(t) {
   maju(dt); const naikDrone = W.dron?.masuk; if (naikDrone) { TEMBUS.uPtg.value = 0; TEMBUS.uKam.value.copy(cam.position); TEMBUS.uFok.value.copy(W.dron.pusat); } else { kamera(dt); aturNear(); } { const f = naikDrone ? W.dron.pusat : W.kejar ? sasarR : kw.target; W.pj.ikutBayang(f, naikDrone ? Math.max(190, cam.position.y * 2.2) : cam.position.distanceTo(f), LC.diam > 120 ? 1 : 0); /* bayang bandar kekal penuh semasa terbang */ W.pj.paparZon(cam, f, dt, W.kejar ? 1 : 0); } aturTV(dt); aturBunyi(dt); PB?.maju(dt); W.dron ? W.dron.lukis() : lukisSemua(); if (W.keadaan === 'live' && diPC) lapor(dt, W, pr, sc, jawatan); W.belon.maju(dt, papar); kd += dt; if (kd > .4) { kd = 0; isiKad(); }
   bilFps++; masaFps += ms; if (masaFps > 1000) { $('#fps').textContent = Math.round(bilFps * 1000 / masaFps) + ' fps'; bilFps = masaFps = 0; }
   aturLicin(ms, naikDrone);
-  if (PL.langkah(ringan ? 3 : 4)) kira = 0; if (ms < 200 && !sedangMuat && !latar && !W.dron?.d) { purata += (ms - purata) * .03; if (++kira > 240 && purata > 18.6 && mod === 'auto' && tahap < 3) { setTahap(tahap + 1); SS('tahap', tahap); } }
+  if (PL.langkah(ringan ? 3 : 4)) kira = 0; if (ms < 200 && !sedangMuat && !latar && !W.dron?.d) { purata += (ms - purata) * .03; if (++kira > 240 && purata > 18.6 && mod === 'auto' && tahap < (ringan ? 2 : 3)) { setTahap(tahap + 1); SS('tahap', tahap); } }
 }
 // Kelancaran semasa kamera bergerak: jika kad grafik tak sempat, imej dilukis kecil sedikit HANYA ketika kamera bergerak, dan tajam penuh semula sebaik kamera berhenti.
 // Pilihan imej user (4K) tidak berubah. Bayang dari jauh dikira jarang sahaja kerana tidak kelihatan bergerak.
-const LC = { k: 1, pu: 16.7, n: 0, diam: 0, asas: 0, rehat: 0, p: new T.Vector3(), q: new T.Quaternion(), kg: +(sessionStorage.hqLaju || 0) || 0 };
+const LC = { k: 1, pu: 16.7, n: 0, diam: 0, asas: 0, rehat: 0, p: new T.Vector3(), q: new T.Quaternion(), kg: +(sessionStorage.hqLaju || 0) || 0, kd: 1, nd: 0, gerak: 0 };
+// had paling kecil di tablet dan telefon: tidak pernah kurang daripada 1.5 piksel setiap titik skrin, kemudian ditajamkan, jadi gambar tidak pecah
+const lantaiK = () => Math.min(.85, Math.max(.6, 1.5 / had));
 // Semasa bergerak imej tidak dilukis lebih padat daripada skrin itu sendiri, dan tahap yang didapati lancar diingat, jadi bingkai pertama zoom pun terus licin.
 function aturLicin(ms, drone) {
-  const g = LC.p.distanceToSquared(cam.position) > 1e-7 || LC.q.angleTo(cam.quaternion) > 1e-5, asli = Math.min(1, (devicePixelRatio || 1) / had), had1 = Math.max(.4, asli * .58); LC.p.copy(cam.position); LC.q.copy(cam.quaternion); LC.diam = g ? 0 : LC.diam + ms;
-  if (LC.diam > 260 || !lk.ao) { LC.k = lk.k = 1; LC.n = 0; LC.pu = 16.7; return; } if (!LC.kg || LC.kg > asli) LC.kg = asli; if (LC.k === 1 && g) { LC.k = LC.kg; LC.n = 0; } lk.k = LC.k; if (!g || ms > 160) return; LC.pu += (ms - LC.pu) * .16; LC.n++;
+  const g = LC.p.distanceToSquared(cam.position) > 1e-7 || LC.q.angleTo(cam.quaternion) > 1e-5, asli = Math.min(1, (devicePixelRatio || 1) / had), had1 = ringan ? lantaiK() : Math.max(.4, asli * .58); LC.p.copy(cam.position); LC.q.copy(cam.quaternion); LC.diam = g ? 0 : LC.diam + ms;
+  if (LC.diam > 260 || !lk.ao) { // kamera diam: tajam penuh. Peranti ringan yang tidak sempat langsung turun sedikit sahaja, supaya sentuhan seterusnya terus dijawab
+    if (ringan && lk.ao) { if (LC.diam > 700 && ms < 400) { LC.pd = (LC.pd || 30) + (ms - (LC.pd || 30)) * .06; if (LC.pd > 40 && ++LC.nd > 24 && LC.kd > had1) { LC.kd = Math.max(had1, LC.kd * .9); LC.nd = 0; } } LC.k = lk.k = LC.kd; } else LC.k = lk.k = 1; LC.n = 0; LC.gerak = 0; LC.pu = 16.7; return; }
+  if (!LC.kg || LC.kg > asli) LC.kg = ringan ? Math.max(had1, Math.min(1, Math.sqrt(2.4e6 / (pr.domElement.width * pr.domElement.height)))) : asli; if (!LC.gerak && g) { LC.gerak = 1; LC.k = LC.kg; LC.n = 0; } lk.k = LC.k; if (!g || ms > 160) return; LC.pu += (ms - LC.pu) * .16; LC.n++;
   if (LC.rehat > 0) { LC.rehat -= ms; return; } const L0 = LC.k; if (LC.pu > 19.5 && LC.n > 9 && LC.k > had1) { LC.lama = LC.pu; LC.k = Math.max(had1, LC.k * Math.max(.78, Math.min(.94, Math.sqrt(16.7 / LC.pu)))); } else if (LC.pu > 19.5 && LC.k <= had1 && LC.n > 90 && LC.asas && LC.pu > LC.asas * .92) { LC.k = asli; LC.rehat = 30000; } else if (LC.pu < 17.3 && LC.n > 150 && LC.k < asli) LC.k = Math.min(asli, LC.k * 1.06); if (LC.k !== L0) { if (L0 === asli) LC.asas = LC.pu; LC.n = 0; LC.kg = lk.k = LC.k; try { sessionStorage.hqLaju = LC.k.toFixed(3); } catch { } }
 }
 // enjin lukisan jimat (jimat.js): bayang tersimpan, benda berulang digabung, bentuk ringan untuk yang jauh
 function pasangJimat() {
-  const pj = W.pj, by = pj.bayang = new Bayang(pr, pj.matahari, { ringan, segera: uji ? 1 : 0 }); by.arah.copy(pj.arahS); const j = W.jm = new Jimat(sc, { ringan }); j.segera = uji ? 1 : 0; lk.sebelum = c => { j.kota = pj.bandar.kota?.g; j.lukis(c, innerHeight); };
+  const pj = W.pj, by = pj.bayang = new Bayang(pr, pj.matahari, { ringan, segera: uji ? 1 : 0 }); by.arah.copy(pj.arahS); const j = W.jm = new Jimat(sc, { ringan }); j.segera = uji ? 1 : 0; j.zon = Object.values(pj.zon); lk.sebelum = c => { j.kota = pj.bandar.kota?.g; j.lukis(c, innerHeight); };
   for (const q of pj.tumbuhan.userData.jenis.values()) j.tabur(new Taburan(pj.tumbuhan, q, { kecil: ringan ? 750 : 1100, dekat: ringan ? 60 : 110 })); for (const z of Object.values(pj.zon)) j.dalam.push({ ...z.ruang, y: z.kotakZ.y }); j.dalam.push({ x1: -20.6, x2: 19.4, z1: -8.4, z2: 17.8, y: 4.2 }); if (!uji || /matriks/.test(location.search)) pasangMatriks(sc);
 }
 let sedia = false;
@@ -407,6 +412,8 @@ let pasang; addEventListener('beforeinstallprompt', e => { e.preventDefault(); p
 const sendiri = matchMedia('(display-mode: standalone)').matches || navigator.standalone; if (!sendiri) $('#bPasang').hidden = false;
 $('#bPasang').onclick = async () => { if (pasang) { pasang.prompt(); await pasang.userChoice; pasang = null; } else buka('panelPasang'); };
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });
+// telefon/tablet yang kehabisan memori grafik: buka semula terus di tempat yang sama, paling banyak tiga kali dalam lima minit
+kv.addEventListener('webglcontextlost', e => { e.preventDefault(); const L = (LS('hilang') || []).filter(t => Date.now() - t < 3e5); if (L.length >= 3) return nota('Memori peranti penuh. Tutup aplikasi lain, kemudian buka semula.', 20000); SS('hilang', [...L, Date.now()]); setTimeout(() => location.reload(), document.hidden ? 0 : 400); });
 let versi; const semak = async () => { try { const v = (await (await fetch('version.json?' + Date.now(), { cache: 'no-store' })).json()).v; if (versi === 0) return; if (versi && v !== versi) { if (document.activeElement?.matches('input') || !$('#set').hidden || W.dron?.d) return; versi = 0; setTimeout(() => { SS('tahap', null); location.reload(); }, 9000); } versi = v; } catch { } }; semak(); setInterval(semak, 60000); document.addEventListener('visibilitychange', () => { if (!document.hidden) { akhir = performance.now(); semak(); } });
 
 // ---- segerak: apa yang berubah di peranti lain dipakai terus, tanpa muat semula
@@ -441,7 +448,7 @@ const tampak = kota => { cam.updateMatrixWorld(); frA.setFromProjectionMatrix(mA
   if (uji) { await muatDalam(); if (!/tanpakota/.test(location.search)) await bandarLuas(); await staf(); await dron(); await luar(); setTahap(2); if (/[?&]panas/.test(location.search)) await panaskan(pr, sc, cam, sc.children.filter(o => !o.isLight && !o.userData.sama)); } else { ukur(); tanda('ukur'); }
   bar(100); sedia = true; akhir = performance.now(); $('#muat').classList.add('siap'); data.mula(); if (tunggak.length) { const K = tunggak; tunggak = []; terapAwan(K); }
   // selebihnya masuk di belakang, seorang demi seorang, semasa office dah boleh digunakan
-  if (!uji) { latar = 1; orang.then(async () => { tanda('orang'); const habis = async g => { for (const x of g) { if (x?.isObject3D) PL.tambah(x); await rehat(); } }; await habis(lukisTangguh()); PL.tambah(sc); muatDalam(); const dr = dron(), lr = luar(); await shaderBelakang(pr, sc, cam, rehat); await Promise.all([dr, lr]); await staf(); await W.jm.binaLod(rehat, g => PL.g.push(g)); await habis(W.pj.bandar.kota?.siapDekat() || []); await W.dron?.sediaAwal?.(rehat); }).catch(e => console.warn(e)).finally(() => { latar = 0; window.penuh = true; tanda('penuh'); }); }
+  if (!uji) { latar = 1; orang.then(async () => { tanda('orang'); const habis = async g => { for (const x of g) { if (x?.isObject3D) PL.tambah(x); await rehat(); } }; await habis(lukisTangguh()); const lod = () => W.jm.binaLod(rehat, g => PL.g.push(g)).catch(e => console.warn('lod', e)), awal = ringan ? lod() : null; PL.tambah(sc); muatDalam(); const dr = dron(), lr = luar(); await shaderBelakang(pr, sc, cam, rehat); await Promise.all([dr, lr]); await staf(); await awal; await habis(W.pj.bandar.kota?.siapDekat() || []); W.jm.imbas(performance.now()); await lod(); await W.dron?.sediaAwal?.(rehat); }).catch(e => console.warn(e)).finally(() => { latar = 0; window.penuh = true; tanda('penuh'); const lg = () => setTimeout(() => PL.g.length || PL.x.length ? lg() : window.lepas = lepasGambar(pr, sc), 9000); lg(); }); }
   window.masaBuka = W.masaBuka;
   setInterval(() => { if (W.live) SS('ahli', W.agents.filter(a => !a.rumah && !a.laman).map(({ id, nama, tugas }) => ({ id, nama, tugas }))); }, 15000);
   if (!waktuPejabat()) nota((hariKerja() ? 'Luar waktu pejabat' : 'Hari cuti') + '. Staf semua di asrama. Nak panggil kerja, hidupkan suis dalam Tetapan > Hari kerja.', 9000);

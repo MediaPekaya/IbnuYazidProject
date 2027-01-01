@@ -1,11 +1,12 @@
 // Ruang pejabat GENIUS DIGITAL HQ: lantai, dinding, perabot, cahaya ikut waktu sebenar.
 import { aset } from './aset.js';
+import { kanvasT, kanvasC, ingatLukis } from './kanvas.js';
 import * as T from 'three';
 import { Pengadun, keadaan, ambilCuaca, arahCahaya, adunNilai, adunWarna } from './suasana.js';
 const st = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }, KELABU = new T.Color('#e6ebf4'), MENDUNG = new T.Color('#9aa5b8');
 import { toon, bahanPintar, kotakSerong, petaLangit, PAPAR } from './gaya.js';
 import { tanamSemua, suasanaTumbuhan, jam as jamAngin } from './pokok.js';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { mergeGeometries } from './satugeo.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 import { Bandar } from './bandar.js';
@@ -37,8 +38,8 @@ export const W = 12, D = 8;
 const TW = 3.5, PI = Math.PI;
 // gambar yang belum perlu dilihat dilukis kemudian, semasa skrin tidak bergerak; gambar yang sama dikongsi
 const KONGSI = new Map(); export const TANGGUH = []; export function* lukisTangguh() { while (TANGGUH.length) { TANGGUH.shift()(); yield; } }
-const gambarTangguh = (k, warna, nanti, w, h, f) => { let t = KONGSI.get(k); if (t) { if (!nanti) t.userData.kini?.(); return t; } const c = document.createElement('canvas'); c.width = c.height = 4; const x = c.getContext('2d'); x.fillStyle = warna; x.fillRect(0, 0, 4, 4); t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 16; const lukis = () => { if (!t.userData.kini) return; t.userData.kini = null; const q = document.createElement('canvas'); q.width = w; q.height = h; f(q.getContext('2d', { willReadFrequently: true }), w, h); t.dispose(); t.image = q; t.needsUpdate = true; }; t.userData.kini = lukis; if (nanti) TANGGUH.push(lukis); else lukis(); KONGSI.set(k, t); return t; };
-const kanvas = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t; };
+const gambarTangguh = (k, warna, nanti, w, h, f) => { let t = KONGSI.get(k); if (t) { if (!nanti) t.userData.kini?.(); return t; } const c = document.createElement('canvas'); c.width = c.height = 4; const x = c.getContext('2d'); x.fillStyle = warna; x.fillRect(0, 0, 4, 4); t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 16; const lukis = () => { if (!t.userData.kini) return; t.userData.kini = null; const [q, x2] = kanvasC(w, h); ingatLukis(q, w, h, f); f(x2, w, h); t.dispose(); t.image = q; t.needsUpdate = true; }; t.userData.kini = lukis; if (nanti) TANGGUH.push(lukis); else lukis(); KONGSI.set(k, t); return t; };
+const kanvas = (w, h, f) => kanvasT(w, h, f, 4);
 // Gelap setempat: bila lampu bilik bos padam, semua benda dalam bilik itu (dinding, katil, orang) jadi gelap berona cahaya bulan. uGl 0 = lampu hidup.
 export const GELAP = { uGl: { value: 0 }, uGm: { value: 0 } }; // uGm = bilik air bos
 export const gelapkan = s => { if (!s.vertexShader.includes('#include <project_vertex>') || !s.fragmentShader.includes('#include <colorspace_fragment>')) return; Object.assign(s.uniforms, GELAP); bahanPintar(s);
@@ -88,7 +89,7 @@ export class Pejabat {
   gabung() { this.s.add(this.siap(this.g)); this.g = []; }
   tapak(x, z, w, d, k = .32) { // bayang lembut bawah perabot
     this._tb ??= kanvas(128, 128, (c, w) => { const g = c.createRadialGradient(64, 64, 8, 64, 64, 64); g.addColorStop(0, 'rgba(38,22,60,1)'); g.addColorStop(.55, 'rgba(38,22,60,.55)'); g.addColorStop(1, 'rgba(38,22,60,0)'); c.fillStyle = g; c.fillRect(0, 0, w, w); });
-    const m = new T.Mesh(new T.PlaneGeometry(w * 1.35, d * 1.45), new T.MeshBasicMaterial({ map: this._tb, transparent: true, opacity: k, depthWrite: false })); m.rotation.x = -PI / 2; m.position.set(x, .012, z); m.renderOrder = 1; this.s.add(m); return m;
+    const m = new T.Mesh(new T.PlaneGeometry(w * 1.35, d * 1.45), (Pejabat.mTapak ??= new Map()).get(k) || Pejabat.mTapak.set(k, new T.MeshBasicMaterial({ map: this._tb, transparent: true, opacity: k, depthWrite: false })).get(k)); m.userData.satu = 1; m.rotation.x = -PI / 2; m.position.set(x, .012, z); m.renderOrder = 1; this.s.add(m); return m;
   }
   blok(x, z, w, d) { this.halang.push([x - w / 2, x + w / 2, z - d / 2, z + d / 2]); }
 

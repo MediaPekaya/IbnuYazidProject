@@ -1,7 +1,8 @@
 // Aircon dinding: badan putih, paparan suhu, bilah bergerak perlahan dan hembusan angin sejuk.
 import * as T from 'three';
+import { kanvasT } from './kanvas.js';
 import { toon, tembus } from './pejabat.js';
-const kanvas = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t; };
+const kanvas = (w, h, f) => kanvasT(w, h, f, 1);
 export function pasangAircon(pj, x, y, z, suhu, emas) {
   const a = pj.aras, w = 1.24, h = .28, d = .25, zc = z + d / 2; pj.aras = .4;
   pj.kotak(w, h, d, x, y - h / 2, zc, '#ffffff', .07); pj.kotak(w - .1, .012, .012, x, y - .035, z + d + .001, emas ? '#d9a94a' : '#c9d6ea', .004); pj.kotak(w - .16, .03, .15, x, y - h / 2 - .004, zc + .03, '#3a4256', .01); // celah angin gelap

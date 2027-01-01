@@ -1,7 +1,7 @@
 // Kawasan luar: satu pagar utama mengelilingi seluruh kompleks dengan satu gerbang utama, jalan awam bergelung di luarnya,
 // rumah jiran, pokok dan kereta Malaysia yang lalu-lalang. Tiada jalan mati: setiap jalan bersambung semula.
 import * as T from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { mergeGeometries } from './satugeo.js';
 import { batu } from './gaya.js';
 import { tumbuh } from './pokok.js';
 import { lorek } from './geo2d.js';

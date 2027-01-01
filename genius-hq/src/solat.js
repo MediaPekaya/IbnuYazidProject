@@ -1,13 +1,14 @@
 // Solat: TV waktu solat, wuduk, telekung dan pergerakan solat penuh. Bangunannya di masjid.js dan dalammasjid.js.
 // Hanya watak Muslim (perempuan bertudung, lelaki berkopiah) yang solat.
 import * as T from 'three';
+import { kanvasT } from './kanvas.js';
 import { toon } from './pejabat.js';
 import { waktuSolat, waktuKini, waktuDepan, kini, teksJam, teksTarikh, teksHijrah, lokasi, jamDinding } from './masa.js';
 const PI = Math.PI, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), r = (a, b) => a + Math.random() * (b - a), licin = T.MathUtils.smoothstep;
 
 export const RAKAAT = { Subuh: 2, Zohor: 4, Asar: 4, Maghrib: 3, Isyak: 4 };
 
-const kanvas = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t; };
+const kanvas = (w, h, f) => kanvasT(w, h, f, 8);
 const bintang = (c, x, y, R, f, q = .765, a0 = PI / 8, n = 8) => { c.fillStyle = f; c.beginPath(); for (let i = 0; i < n * 2; i++) { const p = i % 2 ? R * q : R, a = i / n * PI + a0; c.lineTo(x + Math.cos(a) * p, y + Math.sin(a) * p); } c.closePath(); c.fill(); };
 // data solat dan kanvas TV yang dikongsi semua skrin Smart Solat
 export function siapSolat(pj) { const S = pj.solat = { taps: [], tapsW: [], telekung: [], tempat: {}, waktu: null, dx: 0, dy: 0, dz: 0 }; S.cv = document.createElement('canvas'); S.cv.width = 1280; S.cv.height = 720; S.tek = new T.CanvasTexture(S.cv); S.tek.colorSpace = T.SRGBColorSpace; S.tek.anisotropy = 8; papanWaktu(pj); return S; }
