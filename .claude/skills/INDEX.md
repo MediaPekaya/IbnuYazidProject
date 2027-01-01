@@ -39,6 +39,7 @@ Video templates live in `.claude/templates/video/` (storyboard, shot-list, short
 | `video-remotion-builder` | Bina video guna templat Remotion di `templates/video/remotion/` |
 | `video-sound-and-captions` | SFX, muzik, kapsyen BM |
 | `video-auto-pipeline` | Pipeline gabungan tanpa default: auto-pilih Higgsfield MCP / Hyperframes / Remotion / Canva ikut keperluan |
+| `izzul-edit-1` | Gaya "Izzul Edit 1": video ayat al-Quran sahaja (mp3 bacaan + ayat + maksud), latar ikut tema ayat. Enjin: `templates/izzul-edit-1/` |
 
 Templat tambahan: `templates/video/` (dokumen skrip/storyboard/senarai semak dan komponen Remotion).
 
