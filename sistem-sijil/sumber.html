@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sijil SUKYA Ke-13</title>
+<!--WEB-->
 <style>
 @font-face{font-family:Caladea;font-weight:700;src:url(data:font/ttf;base64,/*FON*/)}
 :root{--arang:#26262a;--dakwat:#05061a;--emas:#d9a520;--emas-tua:#8a5f00;--garis:#d9d9de;--latar:#ededf0;--kertas:#fff;--malap:#5b5b66}
@@ -29,6 +30,12 @@ button.utama{background:var(--arang);color:#fff}
 button:hover:not(:disabled){border-color:var(--emas-tua);box-shadow:0 0 0 1px var(--emas-tua)}
 button:disabled{opacity:.45;cursor:not-allowed}
 .muat{display:grid;gap:10px}
+.nota{color:var(--malap);font-size:14px;margin:8px 0 0}
+.pautan{min-height:44px;border:0;background:none;padding:0;color:#1f55b5;text-decoration:underline;font-weight:400;font-size:15px}
+button.pautan:hover:not(:disabled){box-shadow:none;color:#123a80}
+[hidden]{display:none!important}
+.kosong main{grid-template-columns:minmax(0,520px);justify-content:center}
+.kosong .langkah,.kosong .kanan{display:none}
 #status{min-height:24px;margin-top:10px;font-size:15px}
 #amaran{color:#8c2400;font-size:14px;margin:8px 0 0;white-space:pre-line}
 .kanan{position:sticky;top:20px}
@@ -43,19 +50,29 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:960/639.75;background:#
 <header><h1>Sijil Penyertaan SUKYA Ke-13</h1></header>
 <main>
 <div>
-  <section>
+  <section id="asal" hidden>
+    <div id="minta">
+      <h2>Masukkan PDF sijil asal dahulu</h2>
+      <label class="letak"><b>Pilih PDF sijil asal</b><span>Sijil kosong yang belum ada nama. Sekali sahaja untuk peranti ini.</span>
+        <input type="file" id="failAsal" accept="application/pdf"></label>
+      <p class="nota">Sijil, tanda tangan dan nama disimpan dalam peranti ini sahaja, tidak dihantar ke internet.</p>
+      <div id="statusAsal" role="status"></div>
+    </div>
+    <div id="ada" class="baris" hidden><span>Sijil asal sudah ada dalam peranti ini.</span><button class="pautan" id="buang">Buang</button></div>
+  </section>
+  <section class="langkah">
     <h2>1. Masukkan senarai nama</h2>
     <label class="letak" id="letak"><b>Pilih PDF senarai nama</b><span>Boleh pilih banyak fail. Gambar senarai pun boleh.</span>
       <input type="file" id="fail" accept="application/pdf,image/*" multiple></label>
     <div id="status" role="status"></div>
   </section>
-  <section>
+  <section class="langkah">
     <div class="baris"><h2><label for="senarai">2. Semak ejaan nama</label></h2><span id="kira">0 nama</span></div>
     <textarea id="senarai" spellcheck="false" placeholder="Satu baris, satu nama"></textarea>
     <p id="amaran"></p>
     <label>Huruf nama: <select id="huruf"><option value="besar">HURUF BESAR</option><option value="asal">Ikut ejaan dalam senarai</option></select></label>
   </section>
-  <section>
+  <section class="langkah">
     <h2>3. Muat turun sijil</h2>
     <div class="muat">
       <button class="utama" id="gabung" disabled>Satu PDF, semua sijil</button>
@@ -81,9 +98,9 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:960/639.75;background:#
   'use strict';
   const $ = (i) => document.getElementById(i);
   const bait = (i) => Uint8Array.from(atob($(i).textContent.trim()), (c) => c.charCodeAt(0));
-  const TEMPLAT = bait('d-templat'), FON = bait('d-fon');
+  let TEMPLAT = bait('d-templat'); const WEB = !TEMPLAT.length, FON = bait('d-fon');
   const TAJUK = 'Sijil Penyertaan SUKYA Ke-13 2026';
-  pdfjsLib.GlobalWorkerOptions.workerSrc = URL.createObjectURL(new Blob([bait('d-pekerja')], { type: 'text/javascript' }));
+  pdfjsLib.GlobalWorkerOptions.workerSrc = $('d-pekerja').textContent.trim() ? URL.createObjectURL(new Blob([bait('d-pekerja')], { type: 'text/javascript' })) : new URL('lib/pdf.worker.min.js', location.href).href;
   const buka = (data) => pdfjsLib.getDocument({ data: data.slice(), isEvalSupported: false }).promise;
   let templat, kini = 0, sibuk = false;
   const bina = async (n, t) => Sijil.bina(PDFLib, fontkit, templat || (templat = await PDFLib.PDFDocument.load(TEMPLAT, { updateMetadata: false })), FON, n, t);
@@ -147,7 +164,7 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:960/639.75;background:#
   function papar() {
     const g = ++giliran;
     lukis = lukis.then(async () => {
-      if (g !== giliran) return;
+      if (g !== giliran || !TEMPLAT.length) return;
       const n = senarai()[kini];
       const d = await buka(n ? await bina([n]) : TEMPLAT), p = await d.getPage(1);
       const v = p.getViewport({ scale: 1600 / 960 }), k = document.createElement('canvas'); k.width = v.width; k.height = v.height;
@@ -191,7 +208,43 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:960/639.75;background:#
 
   $('fail').onchange = (e) => terima([...e.target.files]);
   const l = $('letak');
-  for (const t of ['dragover', 'dragleave', 'drop']) document.addEventListener(t, (e) => { e.preventDefault(); l.classList.toggle('atas', t === 'dragover'); if (t === 'drop') terima([...e.dataTransfer.files]); });
+
+  // ---- Versi web: sijil asal dimasukkan user sekali, disimpan dalam peranti (IndexedDB) ----
+  const stor = (mod, kerja) => new Promise((ya, tak) => {
+    const b = indexedDB.open('sijil-sukya', 1);
+    b.onupgradeneeded = () => b.result.createObjectStore('fail');
+    b.onerror = () => tak(b.error);
+    b.onsuccess = () => { const t = b.result.transaction('fail', mod), q = kerja(t.objectStore('fail')); t.oncomplete = () => { b.result.close(); ya(q.result); }; t.onerror = t.onabort = () => { b.result.close(); tak(t.error); }; };
+  });
+  function pasang(data) {
+    TEMPLAT = data || new Uint8Array(); templat = null;
+    document.body.classList.toggle('kosong', !TEMPLAT.length);
+    $('minta').hidden = !!TEMPLAT.length; $('ada').hidden = !TEMPLAT.length;
+    ubah();
+  }
+  async function terimaAsal(f) {
+    if (!f) return;
+    $('statusAsal').textContent = 'Membuka sijil…';
+    try {
+      const data = new Uint8Array(await f.arrayBuffer()), d = await buka(data), p = await d.getPage(1), v = p.getViewport({ scale: 1 });
+      const t = (await p.getTextContent()).items.map((i) => i.str).join(' ');
+      const muka = d.numPages; d.destroy();
+      // kedudukan nama dikira untuk sijil ini sahaja, jadi PDF lain ditolak
+      if (muka !== 1 || Math.abs(v.width - 960) > 1 || Math.abs(v.height - 639.75) > 1 || !/SUKYA\s+KE-13/i.test(t)) throw new Error('PDF ini bukan sijil asal SUKYA Ke-13. Pilih PDF sijil kosong yang asal.');
+      await PDFLib.PDFDocument.load(data, { updateMetadata: false });
+      let pesan = '';
+      try { await stor('readwrite', (s) => s.put(data, 'asal')); navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(() => {}); } catch (e) { pesan = 'Pelayar ini tak benarkan simpanan. Sijil asal perlu dimasukkan semula bila laman dibuka lagi.'; }
+      $('statusAsal').textContent = ''; pasang(data); $('status').textContent = pesan;
+    } catch (e) { $('statusAsal').textContent = /SUKYA/.test(e.message) ? e.message : 'Fail ini tak dapat dibuka sebagai PDF.'; }
+    $('failAsal').value = '';
+  }
+  if (WEB) {
+    $('asal').hidden = false; pasang(null);
+    stor('readonly', (s) => s.get('asal')).then((d) => { if (d && !TEMPLAT.length) pasang(new Uint8Array(d)); }).catch(() => {});
+    $('failAsal').onchange = (e) => terimaAsal(e.target.files[0]);
+    $('buang').onclick = async () => { try { await stor('readwrite', (s) => s.delete('asal')); pasang(null); } catch (e) { $('status').textContent = 'Sijil asal tak dapat dibuang: ' + e.message; } };
+  }
+  for (const t of ['dragover', 'dragleave', 'drop']) document.addEventListener(t, (e) => { e.preventDefault(); l.classList.toggle('atas', t === 'dragover'); if (t === 'drop') { if (TEMPLAT.length) terima([...e.dataTransfer.files]); else terimaAsal(e.dataTransfer.files[0]); } });
   $('senarai').oninput = ubah; $('huruf').onchange = ubah;
   const ikutKursor = () => { const a = $('senarai'), n = a.value.slice(0, a.selectionStart).split('\n'), k = n.filter((t, i) => t.trim() || i === n.length - 1).length - 1; if (k !== kini) { kini = k; ubah(); } };
   $('senarai').onclick = ikutKursor; $('senarai').onkeyup = (e) => { if (/Arrow|Enter/.test(e.key)) ikutKursor(); };

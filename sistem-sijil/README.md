@@ -14,6 +14,14 @@ cd sistem-sijil && npm install && node bina.mjs <sijil-asal.pdf> <keluar>/SijilS
 
 Hasilnya satu fail HTML yang jalan tanpa internet. Senarai berbentuk gambar sahaja perlu internet, sebab pembaca tulisan (Tesseract) dimuat dari CDN. Nama tidak dihantar ke mana-mana.
 
+## Versi web
+
+Live: https://mediapekaya.github.io/IbnuYazidProject/sijil-sukya/
+
+Laman ini awam, jadi sijil asal tiada di dalamnya. User memasukkan PDF sijil asal sekali pada setiap peranti dan ia disimpan dalam IndexedDB. CSP laman menghalang data dihantar ke tempat lain (pengecualian: jsDelivr, untuk memuat pembaca tulisan).
+
+Selepas ubah `sumber.html` atau `teras.js`, jalankan `node bina.mjs --web`, commit `web/` dan merge ke `main`. Workflow `iftar-camar-web.yml` menyalinnya ke GitHub Pages.
+
 ## Jana dari terminal
 
 ```bash
