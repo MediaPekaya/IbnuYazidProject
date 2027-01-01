@@ -47,6 +47,7 @@ import { Belon, pilih } from './dialog.js';
 import * as Segerak from './segerak.js';
 import { Skrin } from './skrin.js';
 import { lepasGambar } from './kanvas.js';
+import { HelaiRumput } from './helairumput.js';
 import { Bayang, Jimat, Taburan, pasangMatriks } from './jimat.js';
 import { panaskan, siapShader, shaderBelakang, sasarKecil, PanasLatar } from './pudar.js';
 import { Sambungan, ASAL, LS, SS, kekalkan, duaKali, diPC } from './data.js';
@@ -375,7 +376,7 @@ function aturLicin(ms, drone) {
 }
 // enjin lukisan jimat (jimat.js): bayang tersimpan, benda berulang digabung, bentuk ringan untuk yang jauh
 function pasangJimat() {
-  const pj = W.pj, by = pj.bayang = new Bayang(pr, pj.matahari, { ringan, segera: uji ? 1 : 0 }); by.arah.copy(pj.arahS); const j = W.jm = new Jimat(sc, { ringan }); j.segera = uji ? 1 : 0; j.zon = Object.values(pj.zon); lk.sebelum = c => { j.kota = pj.bandar.kota?.g; j.lukis(c, innerHeight); };
+  const pj = W.pj, by = pj.bayang = new Bayang(pr, pj.matahari, { ringan, segera: uji ? 1 : 0 }); by.arah.copy(pj.arahS); const j = W.jm = new Jimat(sc, { ringan }); j.segera = uji ? 1 : 0; j.zon = Object.values(pj.zon); W.helai = new HelaiRumput(sc, { ringan }); lk.sebelum = c => { W.helai.maju(pr, c, tahap < 3 && (uji || sedia && window.penuh && !tunggang() || W.helai.m.visible));  j.kota = pj.bandar.kota?.g; j.lukis(c, innerHeight); };
   for (const q of pj.tumbuhan.userData.jenis.values()) j.tabur(new Taburan(pj.tumbuhan, q, { kecil: ringan ? 750 : 1100, dekat: ringan ? 60 : 110 })); for (const z of Object.values(pj.zon)) j.dalam.push({ ...z.ruang, y: z.kotakZ.y }); j.dalam.push({ x1: -20.6, x2: 19.4, z1: -8.4, z2: 17.8, y: 4.2 }); if (!uji || /matriks/.test(location.search)) pasangMatriks(sc);
 }
 let sedia = false;
@@ -448,7 +449,7 @@ const tampak = kota => { cam.updateMatrixWorld(); frA.setFromProjectionMatrix(mA
   if (uji) { await muatDalam(); if (!/tanpakota/.test(location.search)) await bandarLuas(); await staf(); await dron(); await luar(); setTahap(2); if (/[?&]panas/.test(location.search)) await panaskan(pr, sc, cam, sc.children.filter(o => !o.isLight && !o.userData.sama)); } else { ukur(); tanda('ukur'); }
   bar(100); sedia = true; akhir = performance.now(); $('#muat').classList.add('siap'); data.mula(); if (tunggak.length) { const K = tunggak; tunggak = []; terapAwan(K); }
   // selebihnya masuk di belakang, seorang demi seorang, semasa office dah boleh digunakan
-  if (!uji) { latar = 1; orang.then(async () => { tanda('orang'); const habis = async g => { for (const x of g) { if (x?.isObject3D) PL.tambah(x); await rehat(); } }; await habis(lukisTangguh()); const lod = () => W.jm.binaLod(rehat, g => PL.g.push(g)).catch(e => console.warn('lod', e)), awal = ringan ? lod() : null; PL.tambah(sc); muatDalam(); const dr = dron(), lr = luar(); await shaderBelakang(pr, sc, cam, rehat); await Promise.all([dr, lr]); await staf(); await awal; await habis(W.pj.bandar.kota?.siapDekat() || []); W.jm.imbas(performance.now()); await lod(); await W.dron?.sediaAwal?.(rehat); }).catch(e => console.warn(e)).finally(() => { latar = 0; window.penuh = true; tanda('penuh'); const lg = () => setTimeout(() => PL.g.length || PL.x.length ? lg() : window.lepas = lepasGambar(pr, sc), 9000); lg(); }); }
+  if (!uji) { latar = 1; orang.then(async () => { tanda('orang'); const habis = async g => { for (const x of g) { if (x?.isObject3D) PL.tambah(x); await rehat(); } }; await habis(lukisTangguh()); const lod = () => W.jm.binaLod(rehat, g => PL.g.push(g)).catch(e => console.warn('lod', e)), awal = ringan ? lod() : null; PL.tambah(sc); muatDalam(); const dr = dron(), lr = luar(); await shaderBelakang(pr, sc, cam, rehat); await Promise.all([dr, lr]); await staf(); await awal; await habis(W.pj.bandar.kota?.siapDekat() || []); W.jm.imbas(performance.now()); await lod(); await W.dron?.sediaAwal?.(rehat); await W.siapkan(W.helai.m); W.helai.m.visible = false; }).catch(e => console.warn(e)).finally(() => { latar = 0; window.penuh = true; tanda('penuh'); const lg = () => setTimeout(() => PL.g.length || PL.x.length ? lg() : window.lepas = lepasGambar(pr, sc), 9000); lg(); }); }
   window.masaBuka = W.masaBuka;
   setInterval(() => { if (W.live) SS('ahli', W.agents.filter(a => !a.rumah && !a.laman).map(({ id, nama, tugas }) => ({ id, nama, tugas }))); }, 15000);
   if (!waktuPejabat()) nota((hariKerja() ? 'Luar waktu pejabat' : 'Hari cuti') + '. Staf semua di asrama. Nak panggil kerja, hidupkan suis dalam Tetapan > Hari kerja.', 9000);
