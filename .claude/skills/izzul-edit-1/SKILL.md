@@ -48,6 +48,7 @@ Gaya subtitle biru `#38BDF8` dalam `video-subtitle-style` **tidak** dipakai di s
 7. **Uji bingkai dulu:** `node render.mjs <folder>/projek.json --frame 45,110,240,400`. Lihat gambarnya. "frame terpotong" mesti 0, teks mesti jelas, maksud tidak bertindih dengan ayat.
 8. **Pratonton dahulu.** Hantar pratonton bergerak (`--saiz 720x1280 --crf 20`): satu dua ayat pertama, kemudian pratonton penuh. Jana versi akhir 1080x1920 hanya selepas user setuju.
 9. **Jana:** `node render.mjs <folder>/projek.json`. Saiz untuk TikTok: `"saiz":"1080x1920"`. Lain-lain: `--saiz 3840x2160`, `--saiz 1920x1080`, `--dari 5 --hingga 9` untuk sebahagian. Jana di latar belakang; selepas bingkai siap ia masih mengekod seketika. Tunggu baris `siap`.
+   **120fps (permintaan user):** `--fps 120`. Rakaman latar mesti dijadikan 120fps dahulu supaya ia tidak tersekat: `python3 alat/licin.py b65.mp4 l/b65.mp4 --saat 22`. Jana berperingkat ikut babak (`--dari`, `--hingga`), kemudian sambung dengan `ffmpeg -f concat -c copy` dan satu trek audio penuh.
 10. **Semak sebelum hantar:** tonton helaian bingkai (`fps=1,tile`), pastikan setiap ayat muncul ketika dibaca, bunyi sekitar -14 LUFS. Hantar dengan `SendUserFile`.
 
 ## Pilih latar ikut tema ayat
