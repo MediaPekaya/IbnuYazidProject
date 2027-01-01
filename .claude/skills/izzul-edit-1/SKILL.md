@@ -47,7 +47,7 @@ Gaya subtitle biru `#38BDF8` dalam `video-subtitle-style` **tidak** dipakai di s
    `blok` ialah julat indeks blok. `masuk:"naik"` = latar baharu membakar naik dari bawah. `gelap` = gelapkan belakang teks. `teks:[bawah,atas]` (-1 hingga 1) = ruang teks menegak jika ada grafik di atas.
 7. **Uji bingkai dulu:** `node render.mjs <folder>/projek.json --frame 45,110,240,400`. Lihat gambarnya. "frame terpotong" mesti 0, teks mesti jelas, maksud tidak bertindih dengan ayat.
 8. **Pratonton dahulu.** Hantar pratonton bergerak (`--saiz 720x1280 --crf 20`): satu dua ayat pertama, kemudian pratonton penuh. Jana versi akhir 1080x1920 hanya selepas user setuju.
-9. **Jana:** `node render.mjs <folder>/projek.json`. Saiz untuk TikTok: `"saiz":"1080x1920"`. Lain-lain: `--saiz 3840x2160`, `--saiz 1920x1080`, `--dari 5 --hingga 9` untuk sebahagian. Jana di latar belakang; selepas bingkai siap ia masih mengekod seketika. Tunggu baris `siap`.
+9. **Jana:** `node render.mjs <folder>/projek.json`. Saiz untuk TikTok: `"saiz":"1080x1920"`. Lain-lain: `--saiz 3840x2160`, `--saiz 1920x1080`, `--dari 5 --hingga 9` untuk sebahagian. Jana di latar belakang (1080×1920 120fps: kira-kira 3 hingga 5 bingkai sesaat, guna `setsid nohup` supaya tidak diputuskan had masa); selepas bingkai siap ia masih mengekod seketika. Tunggu baris `siap`.
    **120fps (permintaan user):** `--fps 120`. Rakaman latar mesti dijadikan 120fps dahulu supaya ia tidak tersekat: `python3 alat/licin.py b65.mp4 l/b65.mp4 --saat 22`. Jana berperingkat ikut babak (`--dari`, `--hingga`), kemudian sambung dengan `ffmpeg -f concat -c copy` dan satu trek audio penuh.
 10. **Semak sebelum hantar:** tonton helaian bingkai (`fps=1,tile`), pastikan setiap ayat muncul ketika dibaca, bunyi sekitar -14 LUFS. Hantar dengan `SendUserFile`.
 
@@ -84,7 +84,7 @@ Baca maksud ayat, pilih satu tema yang paling dekat dengan isi utamanya, dan ter
 | `kabus` | jalan perlahan-lahan ditelan gelap | jalan lurus menegak (4310) | 33:67 disesatkan dari jalan |
 | `suria` | jalan lurus menuju cahaya | jalan lurus menegak (4310) | 33:70 perkataan yang tepat |
 
-- Rakaman lain yang sesuai: 4113 cahaya menembusi awan (33:69), 8624 hutan hijau bercahaya (33:71), 34744 langit berbintang dan gunung (33:72), 9704 awan gelap dan 30976 matahari terbit (33:73). Ambil dari `https://assets.mixkit.co/videos/<id>/<id>-1080.mp4` atau `-720.mp4`. Kuning yang digelapkan nampak kehijauan: betulkan dengan `selectivecolor=yellows=0 .30 -.30 0`.
+- Rakaman lain yang sesuai: 4113 cahaya menembusi awan (33:69), 8624 hutan hijau bercahaya (33:71), 34744 langit berbintang dan gunung (33:72), 9704 awan gelap dan 30976 matahari terbit (33:73). Ambil dari `https://assets.mixkit.co/videos/<id>/<id>-1080.mp4` atau `-720.mp4`. Matahari terbit 30976: putih dan kuning yang digelapkan enjin jadi kelabu, biru atau hijau. Guna `format=gbrp,colorchannelmixer=gg=.74:gb=.23:bb=.84`, kemudian `colorchannelmixer=gg=.77:bb=.42`, dengan `"terang":0.9,"gelap":0.26` (jangan guna `selectivecolor`, matahari jadi kelabu). Sebelum jana penuh, semak bingkai pada saat matahari sudah naik di belakang ayat.
 - Tema baharu ditambah dalam `latar.js` (`TEMA` dan fungsi GLSL).
 
 ## Adab dan ketepatan
