@@ -1,4 +1,5 @@
 // Sayap depan: laluan galeri, studio media, bilik mesyuarat, lobi berakuarium, perpustakaan, gim, dan wakaf dengan kolam ikan di laman kanan.
+import { batuAlam } from './alam.js';
 import { aset } from './aset.js';
 import { kanvasT } from './kanvas.js';
 import * as T from 'three';
@@ -121,7 +122,7 @@ function wakaf(pj, lantai) {
   // bangku panjang menghadap depan dan satu di kanan
   pj.pasang(pj.binaSofa(2.5, '#8a5433', '#f3dfb6', 3), x, z - 1.15, 0); pj.blok(x, z - 1.2, 3, .85); for (const q of [-.83, 0, .83]) pj.wakaf.push({ jenis: 'sofa', x: x + q, z: z - 1.03, yaw: 0, tolak: 0, guna: null }); pj.silinder(.42, .42, .04, x, .32, z + .42, '#8a5433', undefined, 32); pj.silinder(.06, .16, .32, x, 0, z + .42, '#6e3f26'); pj.silinder(.09, .07, .12, x - .1, .36, z + .4, '#ffffff'); pj.silinder(.04, .034, .06, x + .16, .36, z + .5, '#8fd3ff'); pj.silinder(.04, .034, .06, x + .1, .36, z + .26, '#ff8fb3'); pj.blok(x, z + .42, .75, .75); pj.tapak(x, z, 5, 5);
   // kolam koi: tepi batu bulat, air berkilau, teratai
-  const kx = -19.3, kz = 22.6, a = 2.5, b = 1.85; for (let i = 0; i < 30; i++) { const t = i / 30 * 2 * PI, q = .24 + rn(i) * .1, G = new T.IcosahedronGeometry(q, 1); G.scale(1.25, .62, 1); G.rotateY(rn(i + 3) * 3); pj.tambah(G, ['#b9b3a6', '#a49e94', '#cdc6b6'][i % 3], kx + Math.cos(t) * (a + .12), .02, kz + Math.sin(t) * (b + .12)); }
+  const kx = -19.3, kz = 22.6, a = 2.5, b = 1.85; for (let i = 0; i < 30; i++) { const t = i / 30 * 2 * PI, q = .24 + rn(i) * .1, G = batuAlam(q, i, 2); G.scale(1.02, .75, 1); G.rotateY(rn(i + 3) * 3); pj.tambah(G, ['#b9b3a6', '#a49e94', '#cdc6b6'][i % 3], kx + Math.cos(t) * (a + .12), .02, kz + Math.sin(t) * (b + .12)); }
   const g = new T.CircleGeometry(1, 48); g.rotateX(-PI / 2); g.scale(a, 1, b); const dasar = new T.Mesh(g, toon({ color: '#2f8fae' })); dasar.position.set(kx, -.045, kz); s.add(dasar); const muka = pj.airKoi = new T.Mesh(g.clone(), licin({ color: '#7fdcf0', specular: '#ffffff', shininess: 90, transparent: true, opacity: .42, depthWrite: false })); muka.position.set(kx, .035, kz); muka.renderOrder = 3; s.add(muka);
   for (let i = 0; i < 6; i++) { const t = i * 1.05 + .4, u = kx + Math.cos(t) * a * .68, v = kz + Math.sin(t) * b * .66, G = new T.CylinderGeometry(.19 + rn(i) * .08, .19, .012, 18, 1, false, .3, 5.7); pj.tambah(G, i % 2 ? '#4fae6b' : '#66c07c', u, .05, v, i); if (i % 2) for (let k = 0; k < 7; k++) { const H = new T.SphereGeometry(.05, 8, 6); H.scale(.5, 1.2, .3); H.translate(0, .05, .035); H.rotateY(k * .9); pj.tambah(H, k % 2 ? '#ff9fc6' : '#ffd0e2', u, .06, v); } }
   pj.blok(kx, kz, a * 2 + .3, b * 2 + .3); const im = pj.koi = new T.InstancedMesh(pj.ikanG, new T.MeshBasicMaterial({ vertexColors: true }), 7); for (let i = 0; i < 7; i++) im.setColorAt(i, new T.Color(['#ff7a3d', '#ffffff', '#ffb03f', '#ff5a4a'][i % 4])); im.frustumCulled = false; s.add(im); pj.koiAsal = [kx, kz]; pj.aras = undefined;
