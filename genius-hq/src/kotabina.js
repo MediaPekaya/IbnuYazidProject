@@ -2,10 +2,11 @@
 // Setiap bentuk ada dua peringkat: penuh (dekat) dan ringkas (jauh, tanpa bahagian bertanda d). Hadapan bangunan ialah +z, sempadan hadapan z = 0.
 // Kod dalam alfa warna bucu: 1 padu, .72 genting, .2 hingga .4 kaca (sebahagian menyala malam), 0 lampu.
 import { daftar } from './suasana.js';
+import { NY } from './nyata.js';
 import * as T from 'three';
 import { batu } from './gaya.js';
 const PI = Math.PI, C = new T.Color(); export const rn = n => { const x = Math.sin(n * 91.7 + 2) * 43758.5; return x - Math.floor(x); };
-export const MALAM = daftar({ value: 0 });
+export const MALAM = daftar({ value: 0 }); NY.uKm = MALAM;
 let nk = 0; const kacaA = () => .2 + rn(++nk) * .2;
 // ---- padatkan: posisi + normal 8 bit + warna 8 bit
 export const padat = L => { let n = 0; for (const q of L) n += q.P.length / 3; const P = new Float32Array(n * 3), N = new Int8Array(n * 4), W = new Uint8Array(n * 4); let o = 0; for (const q of L) { const m = q.P.length / 3; P.set(q.P, o * 3); for (let i = 0; i < m; i++) { const j = (o + i) * 4; N[j] = q.N[i * 3] * 127; N[j + 1] = q.N[i * 3 + 1] * 127; N[j + 2] = q.N[i * 3 + 2] * 127; W[j] = q.W[0]; W[j + 1] = q.W[1]; W[j + 2] = q.W[2]; W[j + 3] = q.W[3]; } o += m; } const G = new T.BufferGeometry(); G.setAttribute('position', new T.BufferAttribute(P, 3)); G.setAttribute('normal', new T.BufferAttribute(N, 4, true)); G.setAttribute('color', new T.BufferAttribute(W, 4, true)); return G; };
