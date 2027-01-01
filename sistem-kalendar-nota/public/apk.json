@@ -1,8 +1,8 @@
 {
- "versi": 8,
- "nama": "1.8",
- "saiz": 3229055,
- "sha256": "5cae0a7b75670f8f6f024facf89d6853e3f2051bb4db53c447a833e45c487aa6",
+ "versi": 9,
+ "nama": "1.9",
+ "saiz": 3231351,
+ "sha256": "28c29e113e6100d3aa157ebbfd8842ff23698cf10be1737dfab3bd462192b872",
  "url": [
   "https://raw.githubusercontent.com/MediaPekaya/IbnuYazidProject/main/sistem-kalendar-nota/apk/KalendarNota.apk",
   "https://mediapekaya.github.io/IbnuYazidProject/kalendar-nota/KalendarNota.apk"
