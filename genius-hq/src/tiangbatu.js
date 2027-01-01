@@ -2,7 +2,7 @@
 // batang beralur yang mengecil ke atas, kepala berdaun emas dan tapak bulat tempat rumah drone. Saiz tapak ikut saiz drone (lengkap dalam menara.js).
 import { daftar } from './suasana.js';
 import * as T from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { mergeGeometries } from './satugeo.js';
 import { ktk, sld, bla, warnai, kanvas } from './zon.js';
 import { marmar } from './masjid.js';
 import { DU } from './pelantepi.js';

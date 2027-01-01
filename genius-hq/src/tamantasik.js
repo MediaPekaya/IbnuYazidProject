@@ -1,7 +1,7 @@
 // Taman Tasik Genius Digital: tasik bebendul marmar dengan pulau bangsal di tengah, dua jambatan melengkung, pancutan, teratai dan angsa,
 // laluan keliling berlampu, taman bunga di utara dan selatan, deretan sakura dan palma. Koordinat dunia; pusat tasik (TX, TZ).
 import * as T from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { mergeGeometries } from './satugeo.js';
 import { alatTapak } from './tapak.js';
 import { tumbuh } from './pokok.js';
 import { ktk, sld, bla, warnai, mesh, rn } from './zon.js';

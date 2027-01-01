@@ -1,5 +1,6 @@
 // Sayap bos: bilik tidur besar berkatil raja, ruang duduk, bilik air, serambi, kolam dan tempat letak kenderaan.
 import * as T from 'three';
+import { kanvasT } from './kanvas.js';
 import { batu } from './gaya.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { toon, tembus, TEMBUS, GELAP } from './pejabat.js';
@@ -9,7 +10,7 @@ export const IDX = 92.1, IDZ = 102.05, IDY = .9, IDR = -Math.PI / 2; // anjakan 
 export const X0 = 12.25, X1 = 22.6, Z1 = -2.3, ZPB = -3.6, XM = 18.8, ZPM = -3.45; // dinding kiri, kanan, depan; pintu bilik bos; sekatan & pintu bilik air
 const TERANG = new T.Color('#fffbe8'), PI = Math.PI, D = 8, TW = 3.5, EM = '#d9a94a', KY = '#7a4a2a';
 export const KOLAM = [13.6, 18.4, 1.7, 5.7];
-const kanvas = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t; };
+const kanvas = (w, h, f) => kanvasT(w, h, f, 8);
 const rn = n => { const x = Math.sin(n * 127.1 + 3) * 43758.5; return x - Math.floor(x); };
 
 export function binaRumahBos(pj) {

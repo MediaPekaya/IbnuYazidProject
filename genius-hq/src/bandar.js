@@ -1,6 +1,7 @@
 // Rumput, bandar dan bukit di kejauhan, langit dan awan. Pagar utama, jalan awam, rumah jiran dan kereta: pagarutama.js.
 import * as T from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { kanvasT } from './kanvas.js';
+import { mergeGeometries } from './satugeo.js';
 import { binaIstana } from './istana.js';
 import { batu } from './gaya.js';
 import { tumbuh } from './pokok.js';
@@ -9,7 +10,7 @@ import { LP, lapisTetap } from './nyata.js';
 import { XG, ZG, SJ } from './pelankota.js';
 import { binaLangit } from './suasana.js';
 const rng = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-const kanvas = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t; };
+const kanvas = (w, h, f) => kanvasT(w, h, f, 8);
 const PI = Math.PI; export const TN = -.07, JR = -21; // aras rumput, garis tengah jalan raya
 const kabus = new T.Color('#c4dcee');
 const cat = (G, c, d = 0) => { if (G.index) G = G.toNonIndexed(); G.deleteAttribute('uv'); const k = new T.Color(c).lerp(kabus, Math.min(.74, Math.max(0, (d - 40) / 130))), n = G.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set([k.r, k.g, k.b], i * 3); G.setAttribute('color', new T.BufferAttribute(a, 3)); return G; };

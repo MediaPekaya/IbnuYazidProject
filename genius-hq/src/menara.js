@@ -2,7 +2,7 @@
 // yang menyimpan satu drone HELANG X, dengan piring satelit, antena dan lampu merah di puncak. Model drone dimuat selepas office dibuka.
 import { bergerak } from './nyata.js';
 import * as T from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { mergeGeometries } from './satugeo.js';
 import { ktk, sld, bla, warnai, kanvas } from './zon.js';
 import { batu } from './gaya.js';
 import { tumbuh } from './pokok.js';

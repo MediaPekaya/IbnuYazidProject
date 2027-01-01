@@ -10,6 +10,7 @@ Live: https://genius-digital-hq.web.app
 - Imej: 4K, 2K atau 1080p. Auto uji kad grafik dan pilih yang paling tajam yang masih muat 60 fps.
 - Bilik: butang Bilik bawa kamera ke semua ruang (`BILIK` dalam `src/main.js`). Dinding antara kamera dan watak lut sendiri (`tembus` dalam `src/pejabat.js`).
 - Watak: `PILIHAN` dalam `src/main.js`, pengguna tukar pada kad agent. Enam watak muslimah dibina oleh `alat/muslimah.py` (Blender; `muslimah-salwani` khas untuk isteri bos) dan ada mesh `Rambut`, `Tudung`, `Telekung`. Lima watak lelaki (serban, kafiyeh, jubah, ridak, langit) dibina oleh `alat/muslimin.py`, penutup kepala dalam mesh `Kopiah`, pelitup muka dalam `Pelitup` (dibuka masa makan minum). Adam dan Hakim guna model asas + `binaKopiah`.
+- Baju kerja: `python3 alat/kot.py masuk.vrm badan.vrm keluar.vrm gaya` (fail dibuka dengan `node alat/padat.mjs --buka`, dimampat semula dengan `node alat/padat.mjs`) menambah kot, kemeja, tali leher dan slacks pada watak anime. Nod `BajuRehat` dan `BajuKerja` ditukar oleh `Watak.pakaiBaju` / `tukarBaju`: kot waktu kerja, baju labuh waktu rehat, malam dan solat.
 - Muslim = watak bertudung atau berkopiah (`Agent.muslim`). Hanya mereka solat, dan hanya bila masuk waktu (dalam 20 minit pertama, `TEMPOH` dalam `src/main.js`): `aturSolat` memanggil semua serentak (`a.seru`), yang tidur bangun, yang sibuk habiskan dulu (`Agent.desak`), kemudian satu jemaah. Waktu datang daripada Smart Solat TV pengguna sahaja. Gerak solat dalam `src/solat.js`.
 - Ruang solat sedalam bilik tidur. Menghadap kiblat: lelaki kanan, wanita kiri. Saf depan penuh lelaki, ruang wanita bermula saf kedua (`SAF` dalam `src/solat.js`). Pengadang mesti sekurang-kurangnya 1.3 m di depan saf supaya kepala tidak terlanggar masa sujud.
 - Jadual bos sekeluarga (`jadualTidur` dalam `src/keluarga.js`): tidur 10 malam hingga 5 pagi, qailullah 12 tengah hari hingga masuk Zohor (1 petang kalau waktu solat belum disambung). Suami isteri tidur dan jaga bersama.
@@ -60,3 +61,11 @@ Punca: cip grafik tablet kurang tepat membezakan jarak. `aturNear()` dalam `main
 - Bangsal rehat istana: `src/bangsal.js`, dunia `bangsal`, tingkah laku `bangsalRehat` dalam `src/keluarga.js`.
 - Pagar utama, jalan awam, rumah jiran dan trafik: `src/pagarutama.js`, `src/rumahjiran.js`, `src/keretamy.js`.
 - Orang awam: `src/pelawat.js` (lapan pelawat berpasangan, empat pada peranti ringan; bukan ahli `W.agents`). Gerbang utama buka 7 pagi hingga 6 petang; pelawat masuk dari 8 pagi, mula balik 5.25 petang dan semua sudah keluar sebelum 6. Tempat melawat dalam `TEMPAT`; tempahan di ruang tetamu dilayan staf pejabat utama yang sedang lapang (`layanTetamu`), gerak sahaja tanpa mesej rekaan.
+
+## Prestasi telefon, tablet dan iPad
+
+- `src/satugeo.js` menggantikan `mergeGeometries` three.js: hasil padat (arah muka 8 bit, warna 16 bit) dan serpihan asal terus dilepaskan. Bentuk yang sudah digabung tidak boleh dipakai lagi.
+- `aset/kerja.js` (pekerja latar) dan `satukan` dalam `src/jimat.js` menggabungkan benda diam dan membina bentuk ringan ikut jarak (`tahap`). Benda yang bergerak dikeluarkan sendiri; tanda `userData.gerak`, `userData.orang` atau `userData.tunggal` jika tidak patut digabung, `userData.satu` jika bergambar dan boleh digabung.
+- `src/kanvas.js`: lukis gambar melalui `kanvasT`/`kanvasC` supaya saiznya dikecilkan di peranti sentuh. Salinan dalam memori utama dilepaskan oleh `lepasGambar` selepas semuanya siap dimuat.
+- Kerja latar selepas skrin terbuka (`window.penuh` dalam `src/main.js`) mesti habis tanpa amaran. Uji aplikasi tanpa `?uji=1` juga, kerana kerja itu tidak berjalan dalam mod ujian.
+- Jika telefon kehabisan memori grafik, aplikasi membuka semula dirinya (paling banyak tiga kali dalam lima minit).

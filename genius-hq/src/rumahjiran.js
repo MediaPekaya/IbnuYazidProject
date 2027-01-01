@@ -1,7 +1,7 @@
 // Rumah jiran di sekeliling kompleks: lima rekaan banglo dua tingkat (tropika moden, Melayu moden, klasik bertiang, bumbung condong, Mediterranean).
 // Setiap rekaan dibina sekali, kemudian dilukis berkumpulan mengikut sisi kompleks. Hadapan rumah ialah +z, pagar hadapan pada z = 0, tapak 20 x 22 m.
 import * as T from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { mergeGeometries } from './satugeo.js';
 import { batu } from './gaya.js';
 import { tumbuh } from './pokok.js';
 const PI = Math.PI, dua = f => { f(1); f(-1); };

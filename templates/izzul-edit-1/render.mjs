@@ -1,0 +1,27 @@
+#!/usr/bin/env node
+// Izzul Edit 1: node render.mjs projek.json [--keluar video.mp4] [--frame 0,60,120] [--saiz 3840x2160] [--dari 0 --hingga 10]
+import http from 'node:http';import fs from 'node:fs';import path from 'node:path';import os from 'node:os';import{spawn,spawnSync}from'node:child_process';import{createRequire}from'node:module';import{fileURLToPath}from'node:url';
+const q=createRequire(import.meta.url),{chromium}=q('playwright');const SINI=path.dirname(fileURLToPath(import.meta.url));
+const a=process.argv.slice(2),fail=path.resolve(a[0]),op=n=>{const i=a.indexOf('--'+n);return i<0?null:a[i+1]};const DIR=path.dirname(fail);
+const P=JSON.parse(fs.readFileSync(fail,'utf8'));const jalan=(c,x)=>{const r=spawnSync(c,x,{encoding:'utf8',maxBuffer:1e8});if(r.status)throw Error(c+': '+r.stderr.slice(-1500));return r.stdout};
+if(!P.disahkan)console.warn('AMARAN: teks ayat belum disahkan. Jalankan alat/ayat.py dahulu (lihat SKILL.md).');
+const fps=P.fps||30,saiz=(op('saiz')||P.saiz||'1920x1080').split('x').map(Number),intro=P.intro??1.6,akhir=P.akhir??2;
+const audio=P.audio?path.resolve(DIR,P.audio):null;const lama=audio?+jalan('ffprobe',['-v','error','-show_entries','format=duration','-of','csv=p=0',audio]):Math.max(...P.bacaan.map(b=>b.tamat));
+const potong=P.potong||[0,lama],tutup=Math.max(...P.bacaan.map(b=>b.tamat))-potong[0]+intro,tamat=Math.min(Math.max(tutup+akhir,0),potong[1]-potong[0]+intro+akhir);
+const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'izzul-edit-'));const latar={...(P.latar||{tema:'gradien'})};
+if(latar.fail){const s=path.resolve(DIR,latar.fail);fs.mkdirSync(tmp+'/bg');if(/\.(mp4|mov|webm|mkv)$/i.test(s)){jalan('ffmpeg',['-v','error','-i',s,'-vf',`fps=${fps},scale=${Math.min(1920,saiz[0])}:-2`,'-q:v','3',tmp+'/bg/%05d.jpg']);latar.video=fs.readdirSync(tmp+'/bg').length;latar.fail='/bg/%05d.jpg'}else{const n='g'+path.extname(s);fs.copyFileSync(s,tmp+'/bg/'+n);latar.fail='/bg/'+n}}
+const K={saiz,fps,tamat,tajuk:P.tajuk,latar,blok:P.blok,bacaan:P.bacaan.map(b=>({blok:b.blok,mula:b.mula-potong[0]+intro,tamat:b.tamat-potong[0]+intro}))};
+const J={'.html':'text/html','.js':'text/javascript','.woff2':'font/woff2','.ttf':'font/ttf','.jpg':'image/jpeg','.jpeg':'image/jpeg','.png':'image/png','.webp':'image/webp'};
+const sv=http.createServer((r,s)=>{const u=decodeURIComponent(r.url.split('?')[0]),d=u.startsWith('/bg/')?tmp:SINI,f=path.normalize(path.join(d,u));if(!f.startsWith(d)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){s.writeHead(404);return s.end()}s.writeHead(200,{'content-type':J[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(s)}).listen(0,'127.0.0.1');await new Promise(r=>sv.once('listening',r));
+const buka=async()=>{const b=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']}),p=await b.newPage({viewport:{width:800,height:450}});p.on('pageerror',e=>console.error('RALAT',e.message));p.on('console',m=>m.type()=='error'&&console.error(m.text()));await p.goto(`http://127.0.0.1:${sv.address().port}/enjin.html`);await p.waitForFunction(()=>window.IE);const info=await p.evaluate(k=>IE.sedia(k),K);return{b,p,info}};
+try{
+ const jum=Math.round(tamat*fps),pilih=op('frame');
+ if(pilih){const{b,p,info}=await buka();console.log(JSON.stringify(info));console.log('frame terpotong semasa singgah:',(await p.evaluate(()=>IE.semakPotong())).length);const d=op('keluar')||path.join(DIR,'bingkai');fs.mkdirSync(d,{recursive:true});for(const f of pilih.split(',').map(Number).filter(f=>f<jum)){const m=Date.now();fs.writeFileSync(`${d}/${String(f).padStart(5,'0')}.jpg`,Buffer.from(await p.evaluate(f=>IE.jpg(f),f),'base64'));console.log(f,Date.now()-m,'ms')}await b.close()}
+ else{const dari=Math.round((+op('dari')||0)*fps),hingga=Math.min(jum,Math.round((+op('hingga')||1e9)*fps));const out=path.resolve(op('keluar')||path.join(DIR,(P.nama||'video')+'.mp4'));fs.mkdirSync(tmp+'/f');
+  let n=dari,siap=0;const m=Date.now(),W=Math.max(1,Math.min(+op('pekerja')||os.cpus().length,8));
+  await Promise.all([...Array(W)].map(async(_,i)=>{const{b,p}=await buka();if(!i){const x=await p.evaluate(()=>IE.semakPotong());if(x.length)console.warn('AMARAN: ayat terpotong pada frame',x[0],'hingga',x.at(-1))}
+   while(n<hingga){const f=n++;fs.writeFileSync(`${tmp}/f/${String(f-dari).padStart(6,'0')}.jpg`,Buffer.from(await p.evaluate(f=>IE.jpg(f),f),'base64'));if(++siap%60==0)console.log(`${siap}/${hingga-dari} frame, ${((Date.now()-m)/1000).toFixed(0)} saat`)}await b.close()}));
+  const L=(hingga-dari)/fps,x=['-v','error','-y','-framerate',fps,'-i',tmp+'/f/%06d.jpg'];
+  if(audio){const tr=potong[1]-potong[0];x.push('-i',audio,'-filter_complex',`[1:a]atrim=${potong[0]}:${potong[1]},asetpts=PTS-STARTPTS,afade=t=in:d=${P.audioMasuk??.25},afade=t=out:st=${Math.max(0,tr-1)}:d=1,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000,adelay=${Math.round(intro*1000)}:all=1,asetpts=N/SR/TB,apad,atrim=${dari/fps}:${hingga/fps},asetpts=PTS-STARTPTS[a]`,'-map','0:v','-map','[a]','-c:a','aac','-b:a','256k')}
+  x.push('-t',L,'-vf','scale=out_color_matrix=bt709:out_range=tv,format=yuv420p','-c:v','libx264','-crf',op('crf')||'16','-preset','medium','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-movflags','+faststart',out);jalan('ffmpeg',x.map(String));console.log('siap',out,L.toFixed(2)+'s',((Date.now()-m)/1000).toFixed(0)+' saat')}
+}finally{sv.close();fs.rmSync(tmp,{recursive:true,force:true})}

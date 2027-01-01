@@ -9,7 +9,7 @@ import { GERAK } from './solat.js';
 import { TAMAN } from './sayap.js';
 import { Peta, jalurDunia, pintuDunia, KELAJUAN, STAF_ELAK } from './laluan.js';
 import { BOS, waktuTidur } from './keluarga.js';
-import { STAF, ASRAMA, LARANGAN } from './waktukerja.js';
+import { STAF, ASRAMA, LARANGAN, waktuPejabat } from './waktukerja.js';
 import { KEMASJID } from './kemasjid.js';
 import { kakiTangga } from './pelanistana.js';
 export { Peta };
@@ -228,10 +228,12 @@ export class Agent {
   *keluar() { this.sibuk = true; if (this.w !== this.w.asas) { this.pergi = true; return; } this.buat = 'Balik'; yield* this.lambai(1.6); if (this.kend) yield* this.keluarJalan(); if (!this.pergi) { yield* this.jalan({ x: W - .8, z: -1.3 }, 1.57); this.pergi = true; } }
   // ---- otak: pilih apa nak buat ikut keperluan
   *fikirSeterusnya() {
-    if (this.seru) { yield* this.solat(this.seru); return; } if (!this.arah && this.patutDi && this.patutDi !== this.w.nama) { const n = this.patutDi; this.buat = n === 'istana' ? 'Dipanggil ke istana' : ASRAMA(n) ? 'Balik ke asrama' : 'Pergi ke pejabat'; yield* this.keDunia(n); }
+    if (this.seru) { yield* this.solat(this.seru); return; } { const ke = this.bajuPatut; if (ke && ke !== this.badan.baju) yield* this.salin(ke); if (this.seru) return; } if (!this.arah && this.patutDi && this.patutDi !== this.w.nama) { const n = this.patutDi; this.buat = n === 'istana' ? 'Dipanggil ke istana' : ASRAMA(n) ? 'Balik ke asrama' : 'Pergi ke pejabat'; yield* this.keDunia(n); }
     const m = this.w.asas.mula-- > 0; yield* this.tunggu(m ? r(0, 1) : r(.2, 1)); if (this.arah) { const a = this.arah; this.arah = null; yield* a.call(this); return; } if (this.rumah) { yield* this.hidupRumah(); return; } if (this.diAsrama) { yield* this.hidupAsrama(); return; } if (LARANGAN(this.w.nama)) { yield* this.mengadap(); return; }
     const malam = this.w.pj.malam; const s = [['kerja', (this.mejaKu?.ketua ? 1.6 : 1.35) + this.tenaga * .5], ['tidurlah', (1 - this.tenaga) * (malam ? 2.6 : 1.9) - .25], ['makan', (1 - this.lapar) * 1.9 - .15], ['minum', (1 - this.haus) * 1.5 - .1], ['santai', .7 + (1 - this.tenaga) * .5], ['jalanJalan', .5], ['regang', .42], ['papanIdea', .5], ['keluarJalan', malam ? .12 : .46], ['jumpaKetua', this.mejaKu?.ketua ? -9 : .52], ['pustaka', .5], ['senaman', .48], ['studio', /media|video|marketing/i.test(this.nama) ? .85 : .42], ['akuarium', .36], ['wakaf', malam ? .08 : .4], ['taman', malam ? .06 : .36]].filter(x => (!this.laman || DI_WEB.has(x[0])) && !((x[0] === 'makan' || x[0] === 'minum') && this.w.pj.sinki?.baris?.length > 1)); if (this.akhir) for (const x of s) if (x[0] === this.akhir) x[1] *= .3; let b = null, bs = -1; for (const [n, v] of s) { const q = v * r(.55, 1.25); if (q > bs) { bs = q; b = n; } } this.akhir = b; yield* this[b]();
   }
+  // baju yang patut dipakai sekarang; kosong = kekalkan yang sedang dipakai. Kerja = kot dan slacks; rehat, malam dan solat = jubah dan tudung labuh
+  get bajuPatut() { const b = this.badan; if (!b.adaKerja || this.anak) return ''; const n = this.w.nama; if (this.rumah) { const k = waktuPejabat() && !waktuTidur(this); return n === 'istana' || n === 'istana-atas' ? k ? 'kerja' : 'rehat' : ''; } const p = this.patutDi; return p === this.pejabatKu ? 'kerja' : p === n && this.diAsrama ? 'rehat' : ''; }
   get muslim() { return this.badan.bolehTanggal; }
   // seru: dah masuk waktu solat, dia sedang dipanggil berjemaah. desak: habiskan apa yang dibuat, sebab waktu solat atau waktu tidur dah masuk
   get desak() { return !this.solatKini && !!(this.seru || (this.rumah ? !this.tidurKini && waktuTidur(this) : (this.diAsrama || LARANGAN(this.w.nama)) && this.patutDi !== this.w.nama)); }

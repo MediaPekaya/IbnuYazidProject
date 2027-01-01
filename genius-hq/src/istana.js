@@ -3,7 +3,8 @@
 import { majuGapura } from './gapura.js';
 import { aset } from './aset.js';
 import * as T from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { mergeGeometries } from './satugeo.js';
+import { kanvasC } from './kanvas.js';
 import { binaKawasan } from './kawasan.js';
 import { LampuMalam } from './zon.js';
 import { toon, batu as bahanBatu, licin, kotakG } from './gaya.js';
@@ -32,7 +33,7 @@ export function binaIstana(bandar) {
     for (let i = 0; i < n; i++) { const a = L * i / n + .25, q = L / n - .5, m = Math.round(q / .36); for (let k = 1; k < m; k++) { const d = a + q * k / m, x = x1 + dx * d, z = z1 + dz * d, tg = 1.62 + .22 * Math.sin(PI * k / m); ktk(B, .065, tg - .5, .065, x, TN + .52, z, BESI, ry); const G = new T.ConeGeometry(.065, .2, 4); G.translate(x, TN + tg + .12, z); beri(E, G, EMAS); } const c = a + q / 2, R = new T.TorusGeometry(.2, .032, 6, 20); R.rotateY(ry + PI / 2); R.translate(x1 + dx * c, TN + 1.09, z1 + dz * c); beri(E, R, EMAS); }
   };
   // ---- pintu gerbang: dua menara berkubah, lengkung runcing, papan nama, daun pintu besi
-  const papanB = nama => { const c = document.createElement('canvas'); c.width = 2048; c.height = 400; const x = c.getContext('2d'), t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; const lukis = lg => { const q = x.createLinearGradient(0, 0, 0, 400); q.addColorStop(0, '#1c3f8c'); q.addColorStop(1, '#0d2458'); x.fillStyle = q; x.fillRect(0, 0, 2048, 400); x.strokeStyle = '#f0c64f'; x.lineWidth = 16; x.strokeRect(20, 20, 2008, 360); x.lineWidth = 4; x.strokeRect(44, 44, 1960, 312); if (lg) x.drawImage(lg, 84, 62, 276, 276); x.fillStyle = '#fff3cf'; x.textBaseline = 'middle'; x.letterSpacing = '6px'; x.font = '800 140px Montserrat'; x.fillText(nama, 404, 208, 1570); t.needsUpdate = true; }; lukis(); const i = new Image(); i.onload = () => lukis(i); i.src = aset('logo.webp'); const m = new T.MeshBasicMaterial({ map: t }); mP.push(m); return m; }, mP = [], daun = [];
+  const papanB = nama => { const [c, x] = kanvasC(2048, 400), t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; const lukis = lg => { const q = x.createLinearGradient(0, 0, 0, 400); q.addColorStop(0, '#1c3f8c'); q.addColorStop(1, '#0d2458'); x.fillStyle = q; x.fillRect(0, 0, 2048, 400); x.strokeStyle = '#f0c64f'; x.lineWidth = 16; x.strokeRect(20, 20, 2008, 360); x.lineWidth = 4; x.strokeRect(44, 44, 1960, 312); if (lg) x.drawImage(lg, 84, 62, 276, 276); x.fillStyle = '#fff3cf'; x.textBaseline = 'middle'; x.letterSpacing = '6px'; x.font = '800 140px Montserrat'; x.fillText(nama, 404, 208, 1570); t.needsUpdate = true; }; lukis(); const i = new Image(); i.onload = () => lukis(i); i.src = aset('logo.webp'); const m = new T.MeshBasicMaterial({ map: t }); mP.push(m); return m; }, mP = [], daun = [];
   const gerbang = ({ x, z, w }, k, buka, nama = 'GENIUS DIGITAL HQ') => { const mPapan = papanB(nama);
     const hs = 2.55 * k, ht = 4.2 * k, H = 4.65 * k, HT = 6 * k, d = .9 * k, tw = 1.5 * k, X = x, tx = w / 2 + tw / 2 + .1 * k;
     for (const s of [-1, 1]) { const a = X + s * tx; ktk(S, tw + .4 * k, .55 * k, tw + .4 * k, a, TN, z, BATU2); ktk(E, tw + .16 * k, .09 * k, tw + .16 * k, a, TN + .55 * k, z, EMAS); ktk(S, tw, 4.35 * k, tw, a, TN + .6 * k, z, BATU);

@@ -4,7 +4,8 @@ import * as T from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { aset } from './aset.js';
-const SIMPAN = new Map(); let pemuat; const muat = f => (pemuat ??= new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)).loadAsync(aset(f));
+import { kecilkan } from './kanvas.js';
+const SIMPAN = new Map(); let pemuat; const muat = f => (pemuat ??= new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)).loadAsync(aset(f)).then(async g => (await kecilkan(g.scene, 512), g));
 export const KENDADA = new Map(); // bentuk dekat yang dah siap dimuat: nama -> { G: { a, b, ra, rb }, roda, sisi, l, w, h }
 export const JAUH = new Map(); // bentuk jauh semua kenderaan (satu fail kecil), dimuat semasa pembukaan: nama -> { G, roda, sisi, l, w, h }
 const buka = m => { const g = m.geometry, s = m.scale.x * (m.parent?.scale.x ?? 1), P = g.attributes.position, A = new Float32Array(P.count * 3); for (let i = 0; i < P.count; i++) { A[i * 3] = P.getX(i) * s; A[i * 3 + 1] = P.getY(i) * s; A[i * 3 + 2] = P.getZ(i) * s; } g.setAttribute('position', new T.BufferAttribute(A, 3)); g.boundingBox = null; g.computeBoundingSphere(); return g; };
