@@ -1,7 +1,7 @@
 /* Simpanan peranti dahulu: aplikasi dibuka terus daripada peranti dan tidak pernah menunggu internet.
    fail.json menyenaraikan setiap fail versi ini dengan cincangnya. Kemas kini hanya memuat turun fail yang berubah, disahkan satu demi satu,
    dan digunakan serentak pada pembukaan seterusnya selepas semuanya lengkap; jika internet terputus, versi sekarang terus digunakan. */
-const V = '20261231225917'; /* dicop oleh terbit.sh: pelayar mengesan versi baharu daripada fail ini walaupun laman gagal dibuka */
+const V = '20270101083233'; /* dicop oleh terbit.sh: pelayar mengesan versi baharu daripada fail ini walaupun laman gagal dibuka */
 const ISI = 'kn-isi', META = 'kn-meta', LANGKAU = /^\/(__\/|api(\/|$)|sw\.js$|robots\.txt$|(version|apk|fail)\.json$)/, BERAT = /\.(webp|woff2|mp3|png)$|\/(html2canvas-pro|jspdf)/;
 const kunci = (p, m) => `/isi/${m.f[p]}${/\.(js|html)$/.test(p) ? m.k : ''}.${p.split('.').pop()}`;
 const baca = async (n) => (await (await caches.open(META)).match('/' + n))?.json() ?? null, tulis = async (n, o) => (await caches.open(META)).put('/' + n, new Response(JSON.stringify(o))), padam = async (n) => (await caches.open(META)).delete('/' + n);

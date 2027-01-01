@@ -1,2 +1,2 @@
 <?xml version="1.0" encoding="utf-8"?>
-<paths><cache-path name="kemas" path="kemas/"/></paths>
+<paths><cache-path name="kemas" path="kemas/"/><external-path name="download" path="Download/"/></paths>

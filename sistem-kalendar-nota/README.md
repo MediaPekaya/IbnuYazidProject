@@ -44,6 +44,9 @@ Kandungan aplikasi berubah sendiri; fail APK hanya untuk ikon dan fungsi telefon
 
 Keluaran APK: naikkan `Aplikasi.VERSI`, `VERSI_APK`, `versionCode`, `versionName` → `android/bina.sh` → salin ke `apk/` → `terbit.sh` (menjana `apk.json`) → **push `main` dahulu** → `NODE_USE_ENV_PROXY=1 node alat/apk-json.mjs --semak-main` → deploy hosting. Sumber pertama ialah fail di `main` (raw), kedua GitHub Pages, jadi kemas kini tidak bergantung pada GitHub Actions. Laman web memeriksa saiz fail di Pages dan menggunakan `main` jika Pages lapuk (`apk.js`).
 
+## Simpan PDF dan fail lain
+`js/fail.js` → APK 1.9+: `SimpanFail.java` menulis terus ke folder Download (bukan subfolder, arahan user), menyemak saiznya, memberi notifikasi yang boleh ditekan, kemudian memanggil `window.knFail(id, berjaya, nama)`; jangan paparkan "disimpan" sebelum itu. APK 1.0 hingga 1.8 tidak pernah menyimpan atau mencetak fail (`createTempFile("kn")` ditolak kerana awalan kurang 3 huruf, sedangkan laman tetap menulis "siap disimpan"), jadi `perluKemas()` menawarkan kemas kini satu butang. Jambatan Android mesti diuji sendiri pada simulasi: WebView tidak hidup di situ, jadi panggil `new Jambatan()` terus daripada binaan ujian. iPhone/iPad: helaian kongsi Apple perlu satu tekanan baharu selepas PDF siap dijana. Ujian: `ujian/simpan-fail.mjs`.
+
 ## Tanpa internet (simpanan peranti dahulu)
 Aplikasi **tidak pernah menunggu internet untuk dibuka**. Diukur pada tablet simulasi: talian lemah 20 saat → 0.3 saat.
 - `alat/fail-json.mjs` (dipanggil `terbit.sh`) menulis `public/fail.json`: setiap fail dengan cincang SHA-256. `public/sw.js` menyimpan semuanya (kira-kira 15 MB) dalam cache `kn-isi` mengikut cincang, dan menjawab daripada simpanan dahulu. Hanya `sw.js`, `version.json`, `apk.json`, `fail.json` dan `/api/` terus ke pelayan.

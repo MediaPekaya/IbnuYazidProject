@@ -5,7 +5,6 @@ import android.app.Activity;
 import android.app.NotificationManager;
 import android.content.ActivityNotFoundException;
 import android.content.ClipData;
-import android.content.ContentValues;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
@@ -14,14 +13,12 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.CancellationSignal;
-import android.os.Environment;
 import android.os.ParcelFileDescriptor;
 import android.print.PageRange;
 import android.print.PrintAttributes;
 import android.print.PrintDocumentAdapter;
 import android.print.PrintDocumentInfo;
 import android.print.PrintManager;
-import android.provider.MediaStore;
 import android.provider.Settings;
 import android.util.Base64;
 import android.view.WindowInsets;
@@ -198,15 +195,19 @@ public class UtamaActivity extends Activity {
     if (r == RESULT_OK && d != null) { ClipData c = d.getClipData(); if (c != null) { u = new Uri[c.getItemCount()]; for (int i = 0; i < u.length; i++) u[i] = c.getItemAt(i).getUri(); } else if (d.getData() != null) u = new Uri[]{d.getData()}; }
     pilihFail.onReceiveValue(u); pilihFail = null;
   }
-  @Override public void onRequestPermissionsResult(int q, String[] p, int[] g) { super.onRequestPermissionsResult(q, p, g); boolean ok = false; for (int x : g) ok |= x == PackageManager.PERMISSION_GRANTED; if (q == 8 && geo != null) { geo.invoke(geoAsal, ok, false); geo = null; } if (q == 9) js("window.knIzin&&window.knIzin()");
+  @Override public void onRequestPermissionsResult(int q, String[] p, int[] g) { super.onRequestPermissionsResult(q, p, g); boolean ok = false; for (int x : g) ok |= x == PackageManager.PERMISSION_GRANTED; if (q == 8 && geo != null) { geo.invoke(geoAsal, ok, false); geo = null; } if (q == 9) js("window.knIzin&&window.knIzin()"); if (q == 10 && failTunda != null) { String id = failTunda; failTunda = null; if (ok) new Thread(() -> simpanFail(id)).start(); else { Fail f = fail.remove(id); if (f != null) f.f.delete(); balasFail(id, false, "izin"); } }
     if (q == 11 && g.length > 0) { Aplikasi.rekod(this).edit().putBoolean("lokasiTolak", !ok).apply(); if (ok) Lokasi.cari(this, this::balasLokasi); else balasLokasi(0, 0, "izin"); } else if (q == 11) balasLokasi(0, 0, "tunda"); }
 
-  private Uri keMuatTurun(Fail f) throws Exception {
-    if (Build.VERSION.SDK_INT >= 29) { ContentValues v = new ContentValues(); v.put(MediaStore.MediaColumns.DISPLAY_NAME, f.nama); v.put(MediaStore.MediaColumns.MIME_TYPE, f.jenis); v.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/Kalendar Nota"); Uri u = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v); try (OutputStream o = getContentResolver().openOutputStream(u); InputStream i = new FileInputStream(f.f)) { salin(i, o); } return u; }
-    if (checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) { requestPermissions(new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE}, 10); throw new Exception(t("Benarkan simpanan, kemudian cuba sekali lagi", "Allow storage, then try again")); }
-    File d = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "Kalendar Nota"); d.mkdirs(); File k = new File(d, f.nama); try (OutputStream o = new FileOutputStream(k); InputStream i = new FileInputStream(f.f)) { salin(i, o); } android.media.MediaScannerConnection.scanFile(this, new String[]{k.getPath()}, new String[]{f.jenis}, null); return null;
+  /** fail yang sudah disimpan, mengikut id laman → untuk butang Buka */
+  private final ConcurrentHashMap<String, SimpanFail.Hasil> disimpan = new ConcurrentHashMap<>(); private volatile String failTunda;
+  /** Simpan ke folder Download, kemudian beritahu laman: window.knFail(id, berjaya, nama). Android 8 dan 9 meminta kebenaran dahulu, dan fail disimpan sebaik dibenarkan. */
+  private void simpanFail(String id) {
+    Fail f = fail.get(id); if (f == null) return;
+    if (Build.VERSION.SDK_INT < 29 && checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) { failTunda = id; runOnUiThread(() -> requestPermissions(new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE}, 10)); return; }
+    fail.remove(id); try { SimpanFail.Hasil h = SimpanFail.simpan(getApplicationContext(), f.f, f.nama, f.jenis); disimpan.put(id, h); balasFail(id, true, h.nama); } catch (Throwable e) { android.util.Log.w("KalendarNota", e); balasFail(id, false, String.valueOf(e.getMessage())); } finally { f.f.delete(); }
   }
-  private static void salin(InputStream i, OutputStream o) throws Exception { byte[] b = new byte[65536]; int n; while ((n = i.read(b)) > 0) o.write(b, 0, n); }
+  private void balasFail(String id, boolean ok, String nama) { js("window.knFail&&window.knFail(" + JSONObject.quote(id) + "," + ok + "," + JSONObject.quote(nama) + ")"); }
+  private void bukaFail(SimpanFail.Hasil h) { runOnUiThread(() -> { try { startActivity(SimpanFail.buka(h)); } catch (Exception e) { Toast.makeText(this, t("Tiada aplikasi untuk membuka fail ini. Fail anda ada dalam folder Download.", "No app can open this file. It is in your Download folder."), Toast.LENGTH_LONG).show(); } }); }
 
   /** Fungsi yang boleh dipanggil oleh laman (hanya laman sendiri dimuatkan dalam WebView ini). */
   private class Jambatan {
@@ -231,16 +232,21 @@ public class UtamaActivity extends Activity {
     @JavascriptInterface public void salin(String t) { runOnUiThread(() -> SalinReceiver.salin(UtamaActivity.this, t)); }
     @JavascriptInterface public void kkDilihat(int id) { Makluman.dilihat(getApplicationContext(), id); }
     @JavascriptInterface public void bukaLuar(String u) { runOnUiThread(() -> luar(Uri.parse(u))); }
-    @JavascriptInterface public void failMula(String id, String nama, String jenis) { try { Fail f = new Fail(); f.nama = nama.replaceAll("[\\\\/:*?\"<>|\\n]", " "); f.jenis = jenis; f.f = File.createTempFile("kn", null, getCacheDir()); f.o = new FileOutputStream(f.f); fail.put(id, f); } catch (Exception e) { gagal(e); } }
+    @JavascriptInterface public void failMula(String id, String nama, String jenis) { try { Fail f = new Fail(); f.nama = SimpanFail.namaBersih(nama); f.jenis = jenis; f.f = File.createTempFile("fail", null, getCacheDir()) /* awalan mesti sekurang-kurangnya 3 huruf; "kn" dalam APK 1.0–1.8 membuat semua simpanan PDF dan cetakan gagal */; f.o = new FileOutputStream(f.f); fail.put(id, f); } catch (Exception e) { gagal(e); } }
     @JavascriptInterface public void failIsi(String id, String b64) { try { fail.get(id).o.write(Base64.decode(b64, Base64.DEFAULT)); } catch (Exception e) { gagal(e); } }
-    @JavascriptInterface public void failTamat(String id) { Fail f = fail.remove(id); try { f.o.close(); Uri u = keMuatTurun(f); f.f.delete(); runOnUiThread(() -> { Toast.makeText(UtamaActivity.this, t("Disimpan dalam Muat Turun / Kalendar Nota", "Saved in Downloads / Kalendar Nota"), Toast.LENGTH_LONG).show(); if (u != null) try { startActivity(new Intent(Intent.ACTION_VIEW).setDataAndType(u, f.jenis).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)); } catch (ActivityNotFoundException e) { /* tiada pembuka fail: fail tetap tersimpan */ } }); } catch (Exception e) { gagal(e); } }
+    @JavascriptInterface public void failTamat(String id) { Fail f = fail.remove(id); try { f.o.close(); fail.put(id, f); UtamaActivity.this.simpanFail(id); } catch (Exception e) { gagal(e); } }
+    /** simpan ke Download → window.knFail(id, berjaya, nama) */
+    @JavascriptInterface public void failSimpan(String id) { Fail f = fail.get(id); if (f == null) { balasFail(id, false, "id"); return; } try { f.o.close(); UtamaActivity.this.simpanFail(id); } catch (Exception e) { fail.remove(id); balasFail(id, false, String.valueOf(e.getMessage())); } }
+    @JavascriptInterface public void failBuka(String id) { SimpanFail.Hasil h = disimpan.get(id); if (h != null) bukaFail(h); }
+    /** buka senarai Muat Turun telefon */
+    @JavascriptInterface public void bukaDownload() { runOnUiThread(() -> { try { startActivity(new Intent(android.app.DownloadManager.ACTION_VIEW_DOWNLOADS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Exception e) { Toast.makeText(UtamaActivity.this, t("Buka aplikasi Fail, kemudian folder Download.", "Open the Files app, then the Download folder."), Toast.LENGTH_LONG).show(); } }); }
     @JavascriptInterface public void failCetak(String id) { Fail f = fail.remove(id); try { f.o.close(); runOnUiThread(() -> getSystemService(PrintManager.class).print(f.nama, new CetakPdf(f), new PrintAttributes.Builder().setMediaSize(PrintAttributes.MediaSize.ISO_A4).setMinMargins(PrintAttributes.Margins.NO_MARGINS).build())); } catch (Exception e) { gagal(e); } }
     private void gagal(Exception e) { runOnUiThread(() -> Toast.makeText(UtamaActivity.this, e.getMessage() == null ? t("Fail tidak dapat disimpan", "The file could not be saved") : e.getMessage(), Toast.LENGTH_LONG).show()); }
   }
   private static class CetakPdf extends PrintDocumentAdapter {
     final Fail f; CetakPdf(Fail f) { this.f = f; }
     @Override public void onLayout(PrintAttributes a, PrintAttributes b, CancellationSignal s, LayoutResultCallback cb, Bundle x) { if (s.isCanceled()) { cb.onLayoutCancelled(); return; } cb.onLayoutFinished(new PrintDocumentInfo.Builder(f.nama).setContentType(PrintDocumentInfo.CONTENT_TYPE_DOCUMENT).build(), !b.equals(a)); }
-    @Override public void onWrite(PageRange[] p, ParcelFileDescriptor d, CancellationSignal s, WriteResultCallback cb) { try (InputStream i = new FileInputStream(f.f); OutputStream o = new FileOutputStream(d.getFileDescriptor())) { salin(i, o); cb.onWriteFinished(new PageRange[]{PageRange.ALL_PAGES}); } catch (Exception e) { cb.onWriteFailed(e.getMessage()); } }
+    @Override public void onWrite(PageRange[] p, ParcelFileDescriptor d, CancellationSignal s, WriteResultCallback cb) { try (InputStream i = new FileInputStream(f.f); OutputStream o = new FileOutputStream(d.getFileDescriptor())) { SimpanFail.salin(i, o); cb.onWriteFinished(new PageRange[]{PageRange.ALL_PAGES}); } catch (Exception e) { cb.onWriteFailed(e.getMessage()); } }
     @Override public void onFinish() { f.f.delete(); }
   }
 }

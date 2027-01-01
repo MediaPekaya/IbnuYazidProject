@@ -1,5 +1,33 @@
 [
   {
+    "id": 6,
+    "tarikh": "2027-01-01",
+    "ms": {
+      "tajuk": "Kemas kini: simpanan PDF telah dibaiki",
+      "ringkas": "PDF nota kini disimpan terus dalam folder Download. Sila tekan Kemas kini aplikasi sekali pada peranti Android anda.",
+      "isi": [
+        "Dibaiki: pada aplikasi Android, fail PDF tidak masuk ke folder Download. Kini fail disimpan terus di situ.",
+        "Dibaiki: cetakan nota pada aplikasi Android.",
+        "Ditambah: notifikasi dipaparkan selepas fail disimpan, dan boleh ditekan untuk membukanya.",
+        "Ditambah baik: nama fail dan lokasinya dipaparkan selepas disimpan, berserta butang Buka.",
+        "Ditambah baik: pada iPhone dan iPad, butang Simpan membuka pilihan Simpan ke Fail.",
+        "Kami memohon maaf atas kesulitan ini. Semua nota anda kekal, dan PDF boleh disimpan semula selepas aplikasi dikemas kini."
+      ]
+    },
+    "en": {
+      "tajuk": "Update: saving PDFs has been fixed",
+      "ringkas": "Note PDFs now save straight to your Download folder. Please tap Update the app once on your Android device.",
+      "isi": [
+        "Fixed: in the Android app, PDF files did not reach the Download folder. They are now saved there directly.",
+        "Fixed: printing notes in the Android app.",
+        "Added: a notification appears once a file is saved. Tap it to open the file.",
+        "Improved: the file name and its location are shown after saving, with an Open button.",
+        "Improved: on iPhone and iPad, the Save button opens the Save to Files option.",
+        "We apologise for the inconvenience. All your notes are safe, and you can save the PDF again after updating the app."
+      ]
+    }
+  },
+  {
     "id": 5,
     "tarikh": "2027-01-01",
     "ucapan": true,

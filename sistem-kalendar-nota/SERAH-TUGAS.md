@@ -71,7 +71,7 @@ node live-push.mjs                    # laman sebenar: aplikasi mendaftar push (
 - Link produk untuk promosi dan QR: `https://geniusdigital.space/products/calendar-note`.
 
 ## Keadaan semasa (31 Disember 2026)
-- APK 1.8 (`versionCode` 9) dengan pemasang kemas kini dalam aplikasi, Tetapan berbahagian, tukar akaun, lokasi automatik, Sambungan AI (admin sahaja), logo ungu emas, 36 templat nota (8 percuma), peti notifikasi, halaman Versi Pro "AKAN DATANG" (RM6.00 sebulan, RM30.00 setahun, potongan melalui kod promo sahaja) dan poster dalam `promosi/pro/`.
+- APK 1.9 (`versionCode` 10): PDF terus ke folder Download. Ia juga mengandungi pemasang kemas kini dalam aplikasi, Tetapan berbahagian, tukar akaun, lokasi automatik, Sambungan AI (admin sahaja), logo ungu emas, 36 templat nota (8 percuma), peti notifikasi, halaman Versi Pro "AKAN DATANG" (RM6.00 sebulan, RM30.00 setahun, potongan melalui kod promo sahaja) dan poster dalam `promosi/pro/`.
 - **Pembayaran (BCL Malaysia) ditahan atas arahan pemilik.** Jangan bina atau hidupkan sehingga diminta; rahsia API tidak boleh berada dalam kod pelayar.
 - Belum disahkan pada telefon sebenar: notifikasi di bar telefon semasa aplikasi ditutup, ikon APK, kalendar satu skrin pada tablet Huawei, kelajuan pen (M-Pencil, S Pen, Apple Pencil), dan push pada Android, iPhone serta Huawei tanpa perkhidmatan Google.
 - Cadangan pengerasan akaun: pemilik hidupkan pengesahan 2 langkah pada akaun Google admin.

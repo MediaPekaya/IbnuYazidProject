@@ -5,7 +5,7 @@ import { h, $$, muatImej, gerak } from './ui.js';
 import { media } from './awan.js';
 import { ambilDakwat, adaDakwat, lukisSemua } from './dakwat.js';
 import { _t } from './bahasa.js';
-import { simpanFail } from './fail.js';
+import { keApk } from './fail.js';
 export const KW = 640, KH = 905, JURANG = 26, TEPI = 58, PT = KW / 595.28;
 import { FON } from './fon-senarai.js';
 export { FON };
@@ -69,9 +69,9 @@ export async function halamanImej(n, kemajuan) {
   } finally { pentas.remove(); }
 }
 export async function keBlobPdf(L, kemajuan) { await skrip('aset/lib/jspdf.umd.min.js'); const P = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4', compress: true }); let a = 0; for (const n of L) for (const c of await halamanImej(n, kemajuan)) { if (a++) P.addPage(); P.addImage(c.toDataURL('image/jpeg', .94), 'JPEG', 0, 0, 210, 297, undefined, 'FAST'); for (const p of c.pautan) P.link(p.x * 210 / KW, p.y * 297 / KH, p.w * 210 / KW, p.h * 297 / KH, { url: p.u }); c.width = 1; } P.setProperties({ title: tajukNota(L[0]), creator: 'Kalendar Nota' }); return P.output('blob'); }
-export async function simpanPdf(L, kemajuan) { const b = await keBlobPdf(L, kemajuan); await simpanFail((L.length > 1 ? _t`${L.length} nota` : tajukNota(L[0]).slice(0, 60)) + '.pdf', b); return b; }
+export const namaPdf = (L) => (L.length > 1 ? _t`${L.length} nota` : [...tajukNota(L[0])].slice(0, 60).join('').trim()) + '.pdf';
 export async function cetak(L, kemajuan) {
-  if (window.KNApp?.failCetak) { const b = await keBlobPdf(L, kemajuan), id = 'c' + Date.now(), u = await new Promise((ok) => { const r = new FileReader(); r.onload = () => ok(r.result.split(',')[1]); r.readAsDataURL(b); }); window.KNApp.failMula(id, tajukNota(L[0]).slice(0, 60) + '.pdf', 'application/pdf'); for (let i = 0; i < u.length; i += 4e5) window.KNApp.failIsi(id, u.slice(i, i + 4e5)); window.KNApp.failCetak(id); return; }
+  if (window.KNApp?.failCetak) { const b = await keBlobPdf(L, kemajuan), id = 'c' + Date.now(); await keApk(id, namaPdf(L), b); window.KNApp.failCetak(id); return; }
   const imej = []; for (const n of L) for (const c of await halamanImej(n, kemajuan)) imej.push(c.toDataURL('image/jpeg', .94)); document.getElementById('cetak')?.remove(); const d = h('div#cetak', imej.map((s) => h('img', { src: s, alt: '' }))); document.body.append(d); await Promise.all($$('img', d).map((i) => i.decode().catch(() => {}))); const tj = document.title; document.title = tajukNota(L[0]); addEventListener('afterprint', () => { document.title = tj; setTimeout(() => d.remove(), 500); }, { once: true }); window.print();
 }
 export { REKA, REKA_NOTA, cariReka, ruang };

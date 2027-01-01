@@ -3,6 +3,7 @@ import { D, dengar, simpan, buang, simpanMedia, media } from './awan.js';
 import { h, $, $$, ikon, butang, bulatBtn, helaian, toast, gerak, medan, sahkan, tunda, idBaru, esc, mampat, pilihFail, LICIN, LENTUR } from './ui.js';
 import { _t, INGGERIS } from './bahasa.js';
 import * as K from './dokumen.js';
+import { simpanFail, perluKemas } from './fail.js';
 import { lakar } from './lakaran.js';
 import { adaDakwat, buangDakwat, salinDakwat, lakaranSah } from './dakwat.js';
 import { pasangPena } from './pena.js';
@@ -33,7 +34,7 @@ function padamNota(L) { const s = L.map(({ ...n }) => n); s.forEach((n) => buang
 async function padamPilihan() { if (!pilihan.size) return; const L = [...pilihan].map((i) => D.notes.get(i)); if (await sahkan(_t`Padam ${L.length} nota yang dipilih?`, { tajuk: _t('Padam nota'), ya: _t('Padam'), bahaya: true })) { pilihan = null; padamNota(L); } }
 function menu(n) { const b = (i, t, f, k = '') => butang(i, t, () => { s.tutup(); f(); }, '.penuh' + k); const s = helaian({ tajuk: K.tajukNota(n), lebar: 380, isi: h('div.menu', b('edit', _t('Buka & edit'), () => { location.hash = '#nota/' + n.id; }), b('pdf', _t('Simpan PDF'), () => eksport([n], 'pdf')), b('cetak', _t('Cetak'), () => eksport([n], 'cetak')), b('bintang', n.sem ? _t('Buang semat') : _t('Semat di atas'), () => simpan('notes', n.id, { sem: !n.sem })), b('salin', _t('Buat salinan'), () => { const { id, ...x } = n, id2 = idBaru(); (adaDakwat(n) ? salinDakwat(n, id2) : Promise.resolve(null)).then((dk) => { if (dk) x.dk = dk; simpan('notes', id2, { ...x, reka: rekaGanti(n.reka), dicipta: Date.now(), dikemas: Date.now() }, false); toast(_t('Salinan dibuat'), { ik: 'salin' }); }); }), b('padam', _t('Padam'), () => padamNota([n]), '.bahaya')) }); }
 let sibuk = false; export const sedangEksport = () => sibuk;
-async function eksport(L, cara) { if (sibuk || !L.length) return; sibuk = true; const lbl = h('p.lembut', _t('Menyediakan…')), s = helaian({ lebar: 320, wajib: true, isi: h('div.tunggu', h('div.putar'), lbl) }); try { await new Promise((r) => setTimeout(r, 380)); await (cara === 'pdf' ? K.simpanPdf : K.cetak)(L, (a, b) => { lbl.textContent = _t`Halaman ${a} daripada ${b}`; }); if (cara === 'pdf') toast(_t('PDF siap disimpan'), { ik: 'pdf' }); } catch (e) { console.error(e); toast(_t('PDF tidak dapat dibuat: ') + e.message, { ik: 'amaran' }); } finally { sibuk = false; s.tutup(); } }
+async function eksport(L, cara) { if (sibuk || !L.length || perluKemas()) return; sibuk = true; const lbl = h('p.lembut', _t('Menyediakan…')), s = helaian({ lebar: 320, wajib: true, isi: h('div.tunggu', h('div.putar'), lbl) }); try { await new Promise((r) => setTimeout(r, 380)); const maju = (a, b) => { lbl.textContent = _t`Halaman ${a} daripada ${b}`; }; if (cara !== 'pdf') await K.cetak(L, maju); else { const b = await K.keBlobPdf(L, maju); s.tutup(); try { await simpanFail(K.namaPdf(L), b); } catch (e) { console.error(e); toast(e.message, { ik: 'amaran', ms: 7000 }); } } } catch (e) { console.error(e); toast(_t('PDF tidak dapat dibuat: ') + e.message, { ik: 'amaran' }); } finally { sibuk = false; s.tutup(); } }
 
 /* ================= pilih reka ================= */
 export function pilihReka(tajuk, semasa, siap, mod = 'kertas') { return mod === 'latar' ? pilihLatar(tajuk, semasa, siap) : pilihTemplat(tajuk, semasa, siap); }
