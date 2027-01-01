@@ -37,7 +37,7 @@ export function pasangMatriks(sc) {
 // ---- bayang
 export class Bayang {
   constructor(pr, m, { ringan = 0, segera = 0 } = {}) {
-    this.pr = pr; this.m = m; this.segera = segera; this.ringan = ringan; this.n = ringan ? 2048 : 3072; m.shadow.mapSize.set(this.n, this.n); m.shadow.radius *= this.n / 4096; m.shadow.normalBias *= ringan ? 1.5 : 1.15; const buat = () => { const t = new T.WebGLRenderTarget(this.n, this.n, { minFilter: T.NearestFilter, magFilter: T.NearestFilter }); t.texture.name = 'bayang'; return t; };
+    this.pr = pr; this.m = m; this.segera = segera; this.ringan = ringan; this.n = ringan ? 2048 : 3072; m.shadow.mapSize.set(this.n, this.n); m.shadow.radius *= this.n / 4096; this.nb = m.shadow.normalBias * (ringan ? 1.5 : 1.15); const buat = () => { const t = new T.WebGLRenderTarget(this.n, this.n, { minFilter: T.NearestFilter, magFilter: T.NearestFilter }); t.texture.name = 'bayang'; return t; };
     this.S = [buat(), buat()]; this.D = buat(); this.depan = null; this.bina = null; this.mahu = null; this.rekod = new Map(); this.gerak = new Set(); this.kotor = 0; this.akhirBina = 0; this.tImbas = -1e9; this.tGerak = 0; this.jarak = 60; this.diam = 1; this.arah = m.position.clone().normalize(); this.F = new T.Frustum(); this.b = new T.Sphere(); this.bil = 0;
     const s = pr.shadowMap; this.asal = s.render; s.render = (L, sc, cam) => this.jalan(L, sc, cam);
   }
@@ -47,7 +47,7 @@ export class Bayang {
     const R = q.find(x => x >= ideal * (diam ? 1 : 1.25)) || 150, g = R * 2 / 4096 * 16; if (p && p.R === R && d < R * .16) return; this.mahu = { a: this.arah.clone(), x: Math.round(f.x / g) * g, z: Math.round(f.z / g) * g, R, d };
   }
   matahari(a) { this.arah.copy(a); const p = this.mahu || this.bina?.p || this.depan?.p; if (p) this.mahu = { ...p, a: a.clone(), d: 0 }; }
-  letak(p) { const { m } = this, c = m.shadow.camera; if (c.right !== p.R) { c.left = c.bottom = -p.R; c.right = c.top = p.R; c.updateProjectionMatrix(); } m.target.position.set(p.x, 0, p.z); m.position.copy(m.target.position).addScaledVector(p.a, 130); m.updateMatrixWorld(); m.target.updateMatrixWorld(); m.shadow.updateMatrices(m); }
+  letak(p) { const { m } = this, c = m.shadow.camera; if (c.right !== p.R) { c.left = c.bottom = -p.R; c.right = c.top = p.R; c.updateProjectionMatrix(); } m.target.position.set(p.x, 0, p.z); m.position.copy(m.target.position).addScaledVector(p.a, 130); m.shadow.normalBias = Math.max(this.nb, p.R * 2 / this.n * 1.9); m.updateMatrixWorld(); m.target.updateMatrixWorld(); m.shadow.updateMatrices(m); }
   imbas(sc, t) {
     this.tImbas = t; const R = this.rekod; for (const r of R.values()) r.ada = 0;
     sc.traverse(o => { if (!o.isMesh || !o.castShadow && !o.userData.bayangAsal || !o.geometry?.attributes.position) return; let r = R.get(o); if (!r) { R.set(o, r = { o, e: new Float32Array(7), kali: 0, t: -1e9, nampak: 0, dalam: 0 }); this.tanda(r); if (o.isSkinnedMesh || o.userData.gerak) this.gerak.add(r); else this.kotor = 1; } r.ada = 1; });

@@ -4,7 +4,7 @@ import * as T from 'three';
 import { aset } from './aset.js';
 export const LP = { plaster: 0, marmar: 1, konkrit: 2, tar: 3, rumput: 4, daun: 5, pasir: 6, genting: 7, kayu: 8, turap: 9, batu: 10, kain: 11, bata: 12 }; const NL = 13;
 const kosong = (r, g, b, a) => { const t = new T.DataArrayTexture(new Uint8Array(NL * 4).map((_, i) => [r, g, b, a][i % 4]), 1, 1, NL); t.needsUpdate = true; return t; };
-export const NY = { uNW: { value: kosong(156, 156, 156, 128) }, uNB: { value: kosong(128, 128, 128, 255) }, uNh: { value: 1 } }; // uNh 0 = peranti ringan (tanpa normal dan tanpa kotoran halus)
+export const NY = { uNW: { value: kosong(156, 156, 156, 128) }, uNB: { value: kosong(128, 128, 128, 255) }, uNh: { value: 1 }, uKm: { value: 0 } }; // uNh 0 = peranti ringan (tanpa normal dan tanpa kotoran halus)
 NY.uNW.value.colorSpace = T.SRGBColorSpace;
 export const tetapHalus = v => { NY.uNh.value = v; };
 const gambar = f => new Promise((r, j) => { const i = new Image(); i.decoding = 'async'; i.onload = () => r(i); i.onerror = j; i.src = aset(f); });
@@ -20,7 +20,15 @@ export async function muatTekstur(ringan) {
 export const lapisTetap = (m, l, skala = 0) => { m.defines = { ...m.defines, NYATA: l, ...(skala ? { NYATA_S: skala.toFixed(4) } : {}) }; return m; };
 export const bergerak = m => { m.defines = { ...m.defines, NYATA_GERAK: '' }; return m; };
 
-const KEPALA = `precision highp sampler2DArray; uniform sampler2DArray uNW, uNB; uniform float uNh; vec3 nyT = vec3(0.); float nyK = 0.;
+// kaca tingkap: gelap di dalam, langsir berlipat pada sesetengah bilik, memantul langit dan tanah ikut arah pandang (dipakai juga oleh kaca.js)
+export const kacaGLSL = malam => `{ vec3 gN = normalize(transpose(mat3(viewMatrix)) * normal), vK = normalize(vGl - cameraPosition); if (dot(gN, vK) > 0.) gN = -gN;
+ vec2 tg = normalize(vec2(-gN.z, gN.x) + 1e-5); float u = dot(vGl.xz, tg), fw = fwidth(u * 6.); vec2 sl = floor(vec2(u / 2.3 + .2, vGl.y / 3.75)); float h = fract(sin(dot(sl, vec2(12.9898, 78.233))) * 43758.5453), lp = mix(.5 + .32 * sin(u * 38.) + .18 * sin(u * 61. + 1.3), .5, smoothstep(.25, 1.2, fw)), ls = step(.42, h) * step(abs(gN.y), .4);
+ vec3 dalam = mix(vec3(.012, .016, .021), vec3(.15, .125, .095) * (.45 + .75 * lp), ls * (.45 + .4 * h));
+ vec3 rf = reflect(vK, normalize(gN + vec3(sin(vGl.y * 2.1 + h * 9.), sin(u * 1.7 + h * 20.) * .7, sin(u * 2.3)) * .022)); float fr = .13 + .87 * pow(1. - abs(dot(gN, vK)), 5.);
+ vec3 lg = mix(vec3(.62, .74, .86), vec3(.17, .36, .68), smoothstep(.0, .55, rf.y)); lg = mix(lg, vec3(.95), .55 * smoothstep(.35, .75, .5 + .5 * sin(rf.x * 7. + sin(rf.y * 11.)) * sin(rf.z * 5. + 2.))); lg = mix(vec3(.11, .125, .085), lg, smoothstep(-.1, .04, rf.y));
+ ${malam}
+ diffuseColor.rgb = dalam; roughnessFactor = .07; metalnessFactor = 0.; totalEmissiveRadiance *= (.4 + .75 * h) * mix(.95, .55 + .75 * lp, ls); totalEmissiveRadiance += lg * fr * (1. - .93 * mlm) * .95; }`;
+const KEPALA = `precision highp sampler2DArray; uniform sampler2DArray uNW, uNB; uniform float uNh, uKm; vec3 nyT = vec3(0.); float nyK = 0., nyKc = 0.;
 #if defined(NYATA) || (!defined(USE_MAP) && !defined(NYATA_GERAK))
 #define NYATA_ADA
 #endif
@@ -33,7 +41,7 @@ const WARNA = `#include <metalnessmap_fragment>
  roughnessFactor = mix(roughnessFactor, .32, em); metalnessFactor = mix(metalnessFactor, .7, em); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1., .6, .19) * (.6 + .5 * mx), em);
  float bi = step(c.r, c.b) * step(c.g, c.b) * smoothstep(.5, .62, sa) * (1. - smoothstep(.62, .8, c.g)); roughnessFactor = mix(roughnessFactor, .34, bi);
  // kaca tingkap: biru langit cerah menjadi kaca gelap yang memantul langit
- float kc = step(c.r, c.g) * step(c.g, c.b) * smoothstep(.45, .55, sa) * smoothstep(.62, .72, c.b) * smoothstep(.36, .46, c.g) * (1. - smoothstep(.6, .8, q.y)); roughnessFactor = mix(roughnessFactor, .06, kc); metalnessFactor = mix(metalnessFactor, .9, kc); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.42, .5, .55), kc);
+ float kc = step(c.r, c.g) * step(c.g, c.b) * smoothstep(.45, .55, sa) * smoothstep(.62, .72, c.b) * smoothstep(.36, .46, c.g) * (1. - smoothstep(.6, .8, q.y)); nyKc = kc;
  dn = step(c.r, c.g) * step(c.b, c.g) * smoothstep(.22, .36, sa) * (1. - smoothstep(.3, .42, (c.b - c.r) / max(d, .01)));
  // warna cat sebenar tidak sepekat warna skrin
  { float l = dot(diffuseColor.rgb, vec3(.3, .59, .11)); diffuseColor.rgb = mix(vec3(l), diffuseColor.rgb, mix(c.r > c.b ? .93 : .78, 1., max(em, kc))); diffuseColor.rgb = min(diffuseColor.rgb, vec3(.82)); }
@@ -74,7 +82,7 @@ const WARNA = `#include <metalnessmap_fragment>
 #endif`;
 export const pasangNyata = s => {
   if (!s.fragmentShader.includes('#define STANDARD')) return; Object.assign(s.uniforms, NY);
-  s.fragmentShader = KEPALA + s.fragmentShader.replace('#include <metalnessmap_fragment>', WARNA).replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n if (nyK > 0.) normal = normalize(normal + (viewMatrix * vec4(nyT, 0.)).xyz);');
+  s.fragmentShader = KEPALA + s.fragmentShader.replace('#include <metalnessmap_fragment>', WARNA).replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n if (nyK > 0.) normal = normalize(normal + (viewMatrix * vec4(nyT, 0.)).xyz);').replace('#include <lights_physical_fragment>', '#if !defined(MANUSIA) && !defined(USE_MAP) && !defined(KACA_T)\n if (nyKc > .5) ' + kacaGLSL('float mlm = uKm; if (h > .5) totalEmissiveRadiance += vec3(1., .74, .42) * uKm * .5;') + '\n#endif\n#include <lights_physical_fragment>');
 };
 
 // ---- langit: foto langit sebenar (cerah berawan, mendung, senja). Matahari dalam foto diputar ikut arah matahari sebenar

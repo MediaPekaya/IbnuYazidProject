@@ -1,5 +1,6 @@
 // Bumbung Istana Genius Digital: teres marmar bertatah bintang lapan, cerun jubin biru berbingkai emas, kubah agung di atas dram bertingkat,
 // dua kubah sisi dan empat balai kecil berkubah di penjuru.
+import { kacaTingkap } from './kaca.js';
 import * as T from 'three';
 import { toon, licin } from './gaya.js';
 import { ktk, sld, bla, warnai, mesh, kanvas } from './zon.js';
@@ -52,6 +53,6 @@ export function binaAtapIstana(G, yr, anjung) {
   for (const s of [-1, 1]) { const x = s * 9.75, z = pv; sld(L, 2.32, 2.4, .34, x, yl, z, PUTIH, 48); cincin(E, 2.32, .06, x, yl + .36, z, EMAS, 48); dram(1.92, x, yl + .34, z, 1.15, 12); teratai(1.95, x, yl + 1.46, z, 18, .5, .62); kubahEmas(L, 1.86, x, yl + 1.5, z, NILA, 14, 1.02); }
   // ======== empat balai kecil: lapan tiang, bidai lengkung, kubah
   for (const [x, z] of [[-9.6, 6.1], [9.6, 6.1], [-9.6, -7.1], [9.6, -7.1]]) { sld(L, 1.42, 1.5, .28, x, yl, z, PUTIH, 8); sld(E, 1.44, 1.44, .05, x, yl + .28, z, EMAS, 8); for (let i = 0; i < 8; i++) { const a = i / 8 * 2 * PI + PI / 8, px = x + Math.sin(a) * 1.16, pz = z + Math.cos(a) * 1.16; sld(E, .13, .15, .1, px, yl + .32, pz, EMAS, 12); sld(L, .08, .1, 1.16, px, yl + .42, pz, PUTIH, 12); sld(E, .15, .1, .12, px, yl + 1.56, pz, EMAS, 12); const g = new T.Shape(); g.moveTo(-.45, 0); g.lineTo(-.45, .42); g.lineTo(.45, .42); g.lineTo(.45, 0); g.quadraticCurveTo(.36, .3, 0, .33); g.quadraticCurveTo(-.36, .3, -.45, 0); const q = new T.ExtrudeGeometry(g, { depth: .08, bevelEnabled: false, curveSegments: 8 }); q.translate(0, yl + 1.45, 1.04); q.rotateY(i / 8 * 2 * PI); q.translate(x, 0, z); warnai(q, PUTIH, L); } { const c = new T.CylinderGeometry(1.2, 1.72, .22, 8); c.rotateY(PI / 8); c.translate(x, yl + 1.98, z); warnai(c.toNonIndexed(), NILA, L); const d = new T.CylinderGeometry(1.72, 1.72, .05, 8); d.rotateY(PI / 8); d.translate(x, yl + 1.86, z); warnai(d.toNonIndexed(), EMAS, E); } sld(L, 1.1, 1.14, .24, x, yl + 2.06, z, PUTIH, 28); teratai(1.08, x, yl + 2.26, z, 12, .3, .5); kubahEmas(L, 1.04, x, yl + 2.28, z, NILA, 10, 1.05); bla(K, .16, x, yl + 1.5, z, '#fff2c8'); }
-  const kc = mesh(K, licin({ vertexColors: true, roughness: .07, metalness: .3, emissive: '#1d86d6', emissiveIntensity: .25 }), false); G.add(mesh(L, limpahIstana(licin({ vertexColors: true, roughness: .36 }), .8)), mesh(E, limpahIstana(licin({ vertexColors: true, metalness: .6, roughness: .27 }), .85)), kc);
-  return s => { kc.material.emissive.set(s === 'siang' ? '#1d86d6' : '#ffcf86'); kc.material.emissiveIntensity = { siang: .25, senja: .6, malam: 1.05 }[s]; };
+  const kc = mesh(K, kacaTingkap(licin({ vertexColors: true, emissive: '#000000', emissiveIntensity: 0 })), false); G.add(mesh(L, limpahIstana(licin({ vertexColors: true, roughness: .36 }), .8)), mesh(E, limpahIstana(licin({ vertexColors: true, metalness: .6, roughness: .27 }), .85)), kc);
+  return s => { kc.material.emissive.set(s === 'siang' ? '#000000' : '#ffcf86'); kc.material.emissiveIntensity = { siang: 0, senja: .6, malam: 1.05 }[s]; };
 }

@@ -11,6 +11,7 @@ import { binaDalamIstana } from './dalamistana.js';
 import { tumbuh } from './pokok.js';
 import { gapura } from './gapura.js';
 import { binaAtapIstana } from './atapistana.js';
+import { kacaTingkap } from './kaca.js';
 import { limpahIstana, suasanaIstana } from './limpah.js';
 const PI = Math.PI;
 export const IST = { x: DU(ISTD.d, 0)[0], z: ZI, ry: -PI / 2, a: 15.2, b: 11.5, IB: .9, F: 3.9, HA: 3.7 }; // pusat, separuh lebar dan dalam, aras lantai bawah, tinggi setiap tingkat
@@ -62,8 +63,8 @@ export function binaIstanaDigital(pj, malam) {
     const t2 = kanvas(512, 512, c => lencana(c, 256, 256, 250)), m = new T.Mesh(new T.CircleGeometry(.62, 40), toon({ map: t2, roughness: .35 })); m.position.set(0, yb + 1.0, b - .35 + d + .16); const cc = new T.CylinderGeometry(.7, .7, .1, 40); cc.rotateX(PI / 2); cc.translate(0, yb + 1.0, b - .35 + d + .09); warnai(cc, EMAS, L); const pl = new T.Mesh(new T.PlaneGeometry(9.6, .82), toon({ map: papanIstana(2048, 175), roughness: .45, emissive: '#ffffff', emissiveIntensity: 0 })); pl.material.emissiveMap = pl.material.map; pl.position.set(0, yk + .56, zf + .62); z.papanNamaI = pl; G.add(m, pl); }
   // pasu topiari di kiri kanan pintu dan sepanjang muka
   z.topi = []; for (const s of [-1, 1]) for (const x of [6.7, 12.3]) { const v = b + 1.5; sld(L, .42, .3, .55, s * x, .02, v, PUTIH, 20); cincin(L, .42, .05, s * x, .56, v, EMAS, 24); z.topi.push([s * x, .5, v]); }
-  const badan = mesh(L, limpahIstana(toon({ vertexColors: true, roughness: .5 }), 1)), kc = mesh(K, licin({ vertexColors: true, roughness: .07, metalness: .3, emissive: '#1d86d6', emissiveIntensity: .25 })); G.add(badan, kc); const cahayaAtap = binaAtapIstana(G, yr, { w: W2 + .15, hp: 2.45, y: yk + 1.33, z1: b - .6, z2: zf + 1.05 }); G.position.set(IST.x, 0, IST.z); G.rotation.y = IST.ry; z.s.add(G);
-  z.ikutSuasana = s => { suasanaIstana(s); kc.material.emissive.set(s === 'siang' ? '#1d86d6' : '#ffcf86'); kc.material.emissiveIntensity = { siang: .25, senja: .45, malam: .7 }[s]; z.papanNamaI.material.emissiveIntensity = { siang: 0, senja: .25, malam: .7 }[s]; cahayaAtap(s); z.suasanaDalam?.(s); };
+  const badan = mesh(L, limpahIstana(toon({ vertexColors: true, roughness: .5 }), 1)), kc = mesh(K, kacaTingkap(licin({ vertexColors: true, emissive: '#000000', emissiveIntensity: 0 }))); G.add(badan, kc); const cahayaAtap = binaAtapIstana(G, yr, { w: W2 + .15, hp: 2.45, y: yk + 1.33, z1: b - .6, z2: zf + 1.05 }); G.position.set(IST.x, 0, IST.z); G.rotation.y = IST.ry; z.s.add(G);
+  z.ikutSuasana = s => { suasanaIstana(s); kc.material.emissive.set(s === 'siang' ? '#000000' : '#ffcf86'); kc.material.emissiveIntensity = { siang: 0, senja: .5, malam: .95 }[s]; z.papanNamaI.material.emissiveIntensity = { siang: 0, senja: .25, malam: .7 }[s]; cahayaAtap(s); z.suasanaDalam?.(s); };
   const lampuI = (x, y, v, o) => { const q = dunia(x, v); malam.tambah(q[0], y, q[1], o); }; for (const [x, y, v] of z.topi) { const q = dunia(x, v); tumbuh('bola', q[0], y, q[1], 1.05); }
   for (const s of [-1, 1]) { for (const x of [2.75, 4.55]) lampuI(s * x, 2.6, zf + .5, { besar: 3, tanah: IB + .02, halo: .9 }); for (const x of [6.4, 9, 12.4]) lampuI(s * x, .5, b + .7, { besar: 2.6, tanah: .05, halo: .7 }); for (const v of [-8, -3, 2, 7]) lampuI(s * (a + .8), .5, v, { besar: 2.6, tanah: .05, halo: .6 }); }
   return z;
