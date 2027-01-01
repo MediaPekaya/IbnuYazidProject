@@ -1,0 +1,9 @@
+# Repo ini public: tanda tangan, templat dan nama peserta jangan masuk git
+*.pdf
+*.zip
+*.png
+*.jpg
+SijilSUKYA.html
+node_modules/
+package-lock.json
+hasil/

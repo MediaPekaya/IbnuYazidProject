@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sijil SUKYA Ke-13</title>
+<style>
+@font-face{font-family:Caladea;font-weight:700;src:url(data:font/ttf;base64,/*FON*/)}
+:root{--arang:#26262a;--dakwat:#05061a;--emas:#d9a520;--emas-tua:#8a5f00;--garis:#d9d9de;--latar:#ededf0;--kertas:#fff;--malap:#5b5b66}
+*{box-sizing:border-box}
+body{margin:0;background:var(--latar);color:var(--dakwat);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:var(--arang);color:#fff;border-bottom:4px solid var(--emas);padding:18px 24px}
+h1{font:700 24px/1.2 Caladea,Georgia,serif;margin:0}
+main{max-width:1240px;margin:0 auto;padding:24px;display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:28px;align-items:start}
+section+section{margin-top:24px}
+h2{font-size:16px;margin:0 0 8px}
+.letak{display:block;border:2px dashed #a9a9b4;border-radius:10px;background:var(--kertas);padding:22px 18px;text-align:center;cursor:pointer}
+.letak:hover,.letak.atas{border-color:var(--emas-tua);background:#fffaf0}
+.letak b{display:block;font-size:17px}
+.letak span{color:var(--malap);font-size:14px}
+.letak input{position:absolute;opacity:0;width:1px;height:1px}
+.letak:focus-within,button:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #2f6fdb;outline-offset:2px}
+textarea{width:100%;height:300px;resize:vertical;border:1px solid #a9a9b4;border-radius:10px;padding:12px;font:15px/1.7 system-ui,sans-serif;color:inherit;background:var(--kertas);white-space:pre;overflow:auto}
+.baris{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+#kira{font-variant-numeric:tabular-nums;color:var(--malap);font-size:14px}
+select{font:inherit;padding:8px 10px;border-radius:8px;border:1px solid #a9a9b4;background:var(--kertas);color:inherit;min-height:44px}
+button{font:600 16px/1.2 system-ui,sans-serif;min-height:48px;border-radius:10px;border:1px solid var(--arang);padding:10px 18px;cursor:pointer;background:var(--kertas);color:var(--dakwat)}
+button.utama{background:var(--arang);color:#fff}
+button:hover:not(:disabled){border-color:var(--emas-tua);box-shadow:0 0 0 1px var(--emas-tua)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.muat{display:grid;gap:10px}
+#status{min-height:24px;margin-top:10px;font-size:15px}
+#amaran{color:#8c2400;font-size:14px;margin:8px 0 0;white-space:pre-line}
+.kanan{position:sticky;top:20px}
+canvas{display:block;width:100%;height:auto;aspect-ratio:960/639.75;background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.18)}
+.tukar{display:flex;align-items:center;gap:12px;margin-top:14px}
+.tukar button{min-width:48px;padding:10px}
+#siapa{flex:1;text-align:center;font-weight:600;overflow-wrap:anywhere}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr);padding:16px}.kanan{position:static;order:-1}textarea{height:240px}}
+</style>
+</head>
+<body>
+<header><h1>Sijil Penyertaan SUKYA Ke-13</h1></header>
+<main>
+<div>
+  <section>
+    <h2>1. Masukkan senarai nama</h2>
+    <label class="letak" id="letak"><b>Pilih PDF senarai nama</b><span>Boleh pilih banyak fail. Gambar senarai pun boleh.</span>
+      <input type="file" id="fail" accept="application/pdf,image/*" multiple></label>
+    <div id="status" role="status"></div>
+  </section>
+  <section>
+    <div class="baris"><h2><label for="senarai">2. Semak ejaan nama</label></h2><span id="kira">0 nama</span></div>
+    <textarea id="senarai" spellcheck="false" placeholder="Satu baris, satu nama"></textarea>
+    <p id="amaran"></p>
+    <label>Huruf nama: <select id="huruf"><option value="besar">HURUF BESAR</option><option value="asal">Ikut ejaan dalam senarai</option></select></label>
+  </section>
+  <section>
+    <h2>3. Muat turun sijil</h2>
+    <div class="muat">
+      <button class="utama" id="gabung" disabled>Satu PDF, semua sijil</button>
+      <button id="zip" disabled>ZIP, satu PDF setiap nama</button>
+      <button id="satu" disabled>Sijil yang sedang dipapar sahaja</button>
+    </div>
+  </section>
+</div>
+<div class="kanan">
+  <canvas id="papar" aria-label="Pratonton sijil"></canvas>
+  <div class="tukar"><button id="lepas" aria-label="Nama sebelum">&#8249;</button><span id="siapa">Belum ada nama</span><button id="depan" aria-label="Nama seterusnya">&#8250;</button></div>
+</div>
+</main>
+<script type="text/plain" id="d-templat">/*TEMPLAT*/</script>
+<script type="text/plain" id="d-fon">/*FON*/</script>
+<script type="text/plain" id="d-pekerja">/*PEKERJA*/</script>
+<script>/*PDFJS*/</script>
+<script>/*PDFLIB*/</script>
+<script>/*FONTKIT*/</script>
+<script>/*TERAS*/</script>
+<script>
+(function () {
+  'use strict';
+  const $ = (i) => document.getElementById(i);
+  const bait = (i) => Uint8Array.from(atob($(i).textContent.trim()), (c) => c.charCodeAt(0));
+  const TEMPLAT = bait('d-templat'), FON = bait('d-fon');
+  const TAJUK = 'Sijil Penyertaan SUKYA Ke-13 2026';
+  pdfjsLib.GlobalWorkerOptions.workerSrc = URL.createObjectURL(new Blob([bait('d-pekerja')], { type: 'text/javascript' }));
+  const buka = (data) => pdfjsLib.getDocument({ data: data.slice(), isEvalSupported: false }).promise;
+  let templat, kini = 0, sibuk = false;
+  const bina = async (n, t) => Sijil.bina(PDFLib, fontkit, templat || (templat = await PDFLib.PDFDocument.load(TEMPLAT, { updateMetadata: false })), FON, n, t);
+
+  const senarai = () => $('senarai').value.split('\n').map((s) => s.replace(/\s+/g, ' ').trim()).filter(Boolean)
+    .map((s) => ($('huruf').value === 'besar' ? s.toUpperCase() : s));
+
+  // ---- OCR untuk senarai yang diimbas atau gambar ----
+  let ocr;
+  async function bacaGambar(kanvas) {
+    if (!ocr) {
+      $('status').textContent = 'Senarai ini gambar. Sedang muat pembaca tulisan (perlu internet)…';
+      await new Promise((ya, tak) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js'; s.onload = ya; s.onerror = () => tak(new Error('Senarai ini gambar, jadi perlu internet untuk dibaca. Sambung internet dan cuba lagi, atau taip nama di bawah.')); document.head.append(s); });
+      ocr = await Tesseract.createWorker('eng');
+    }
+    $('status').textContent = 'Sedang baca tulisan dalam gambar…';
+    const { data } = await ocr.recognize(kanvas);
+    return data.words.filter((w) => w.confidence > 30).map((w) => ({ s: w.text, x: w.bbox.x0, y: w.baseline ? w.baseline.y0 : w.bbox.y1, w: w.bbox.x1 - w.bbox.x0, h: (w.line ? w.line.bbox.y1 - w.line.bbox.y0 : w.bbox.y1 - w.bbox.y0) * 0.8 }));
+  }
+  async function bacaFail(f) {
+    if (f.type.startsWith('image/')) {
+      const b = await createImageBitmap(f), k = document.createElement('canvas');
+      const s = Math.max(1, Math.min(3, 2000 / b.width)); k.width = b.width * s; k.height = b.height * s;
+      k.getContext('2d').drawImage(b, 0, 0, k.width, k.height);
+      return { nama: Sijil.cariNama([await bacaGambar(k)]), ocr: true };
+    }
+    const d = await buka(new Uint8Array(await f.arrayBuffer())), muka = []; let guna = false;
+    for (let n = 1; n <= d.numPages; n++) {
+      const p = await d.getPage(n), v = p.getViewport({ scale: 1 }), t = await p.getTextContent();
+      let it = t.items.filter((i) => i.str && i.str.trim()).map((i) => {
+        const m = pdfjsLib.Util.transform(v.transform, i.transform);
+        return { s: i.str, x: m[4], y: m[5], w: i.width, h: Math.hypot(m[2], m[3]) || i.height || 10 };
+      });
+      if (it.map((i) => i.s).join('').length < 15) {
+        const w = p.getViewport({ scale: 2200 / v.width }), k = document.createElement('canvas'); k.width = w.width; k.height = w.height;
+        await p.render({ canvasContext: k.getContext('2d'), viewport: w }).promise; it = await bacaGambar(k); guna = true;
+      }
+      muka.push(it);
+    }
+    return { nama: Sijil.cariNama(muka), ocr: guna };
+  }
+  async function terima(fail) {
+    if (sibuk || !fail.length) return; kunci(true);
+    let jumlah = 0, adaOcr = false; const gagal = [];
+    for (const f of fail) {
+      $('status').textContent = 'Membaca ' + f.name + '…';
+      try {
+        const r = await bacaFail(f); adaOcr = adaOcr || r.ocr;
+        if (!r.nama.length) { gagal.push(f.name + ': tiada nama dijumpai. Tampal nama di bawah.'); continue; }
+        jumlah += r.nama.length;
+        $('senarai').value = [$('senarai').value.trim(), r.nama.join('\n')].filter(Boolean).join('\n');
+      } catch (e) { gagal.push(f.name + ': ' + (e.name === 'PasswordException' ? 'PDF ini berkunci. Buang kata laluan dahulu.' : e.message)); }
+    }
+    $('fail').value = '';
+    $('status').textContent = [jumlah && jumlah + ' nama dibaca.' + (adaOcr ? ' Dibaca daripada gambar, semak setiap ejaan.' : ' Semak ejaan sebelum muat turun.'), ...gagal].filter(Boolean).join(' ');
+    kunci(false); kini = 0; ubah();
+  }
+
+  // ---- Pratonton ----
+  let giliran = 0, lukis = Promise.resolve();
+  function papar() {
+    const g = ++giliran;
+    lukis = lukis.then(async () => {
+      if (g !== giliran) return;
+      const n = senarai()[kini];
+      const d = await buka(n ? await bina([n]) : TEMPLAT), p = await d.getPage(1);
+      const v = p.getViewport({ scale: 1600 / 960 }), k = document.createElement('canvas'); k.width = v.width; k.height = v.height;
+      await p.render({ canvasContext: k.getContext('2d'), viewport: v }).promise; d.destroy();
+      if (g !== giliran) return;
+      const c = $('papar'); c.width = k.width; c.height = k.height; c.getContext('2d').drawImage(k, 0, 0); c.dataset.nama = n || '-';
+    }).catch((e) => { $('status').textContent = 'Pratonton gagal: ' + e.message; });
+  }
+  let tunda;
+  function ubah() {
+    const s = senarai(); kini = Math.max(0, Math.min(kini, s.length - 1));
+    $('kira').textContent = s.length + ' nama';
+    $('siapa').textContent = s.length ? (kini + 1) + ' / ' + s.length + '  ' + s[kini] : 'Belum ada nama';
+    for (const b of ['gabung', 'zip', 'satu']) $(b).disabled = sibuk || !s.length;
+    $('lepas').disabled = kini < 1; $('depan').disabled = kini >= s.length - 1;
+    const ulang = [...new Set(s.filter((n, i) => s.indexOf(n) !== i))], pelik = s.filter((n) => Sijil.aksaraTiada(fontkit, FON, n).length);
+    $('amaran').textContent = [ulang.length && 'Nama berulang: ' + ulang.join(', '), pelik.length && 'Ada huruf yang fon sijil tak boleh tulis: ' + pelik.join(', ')].filter(Boolean).join('\n');
+    clearTimeout(tunda); tunda = setTimeout(papar, 150);
+  }
+  function kunci(k) { sibuk = k; for (const i of ['gabung', 'zip', 'satu']) $(i).disabled = k || !senarai().length; }
+
+  // ---- Muat turun ----
+  function simpan(blob, nama) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nama; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); }
+  async function jalan(kerja) {
+    if (sibuk) return; kunci(true);
+    try { $('status').textContent = await kerja(senarai()); } catch (e) { $('status').textContent = 'Tak berjaya: ' + e.message; }
+    kunci(false);
+  }
+  const pdf = (b) => new Blob([b], { type: 'application/pdf' });
+  $('gabung').onclick = () => jalan(async (s) => { $('status').textContent = 'Menjana ' + s.length + ' sijil…'; simpan(pdf(await bina(s, TAJUK)), 'Sijil SUKYA Ke-13 (' + s.length + ' nama).pdf'); return s.length + ' sijil siap dalam satu PDF.'; });
+  $('satu').onclick = () => jalan(async (s) => { const n = s[kini]; simpan(pdf(await bina([n], TAJUK + ' - ' + n)), 'Sijil - ' + Sijil.namaFail(n) + '.pdf'); return 'Sijil ' + n + ' siap.'; });
+  $('zip').onclick = () => jalan(async (s) => {
+    const z = new Sijil.Zip(), g = String(s.length).length;
+    for (let i = 0; i < s.length; i++) {
+      $('status').textContent = 'Menjana ' + (i + 1) + ' / ' + s.length + '…';
+      z.tambah(String(i + 1).padStart(Math.max(2, g), '0') + ' - ' + Sijil.namaFail(s[i]) + '.pdf', await bina([s[i]], TAJUK + ' - ' + s[i]));
+      if (i % 5 === 4) await new Promise((r) => setTimeout(r));
+    }
+    simpan(z.siap(), 'Sijil SUKYA Ke-13 (' + s.length + ' nama).zip'); return s.length + ' sijil siap dalam ZIP.';
+  });
+
+  $('fail').onchange = (e) => terima([...e.target.files]);
+  const l = $('letak');
+  for (const t of ['dragover', 'dragleave', 'drop']) document.addEventListener(t, (e) => { e.preventDefault(); l.classList.toggle('atas', t === 'dragover'); if (t === 'drop') terima([...e.dataTransfer.files]); });
+  $('senarai').oninput = ubah; $('huruf').onchange = ubah;
+  const ikutKursor = () => { const a = $('senarai'), n = a.value.slice(0, a.selectionStart).split('\n'), k = n.filter((t, i) => t.trim() || i === n.length - 1).length - 1; if (k !== kini) { kini = k; ubah(); } };
+  $('senarai').onclick = ikutKursor; $('senarai').onkeyup = (e) => { if (/Arrow|Enter/.test(e.key)) ikutKursor(); };
+  $('lepas').onclick = () => { kini--; ubah(); }; $('depan').onclick = () => { kini++; ubah(); };
+  ubah();
+})();
+</script>
+</body>
+</html>
