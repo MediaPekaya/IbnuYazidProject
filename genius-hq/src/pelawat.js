@@ -108,7 +108,7 @@ function* layanTetamu(R, t) { // dijalankan oleh staf pejabat utama
   b.emosi = 'happy'; yield* this.berdiri(); b.emosi = 'relaxed';
 }
 // watak pelawat: berpasangan [fail, lelaki, tetapan]. Lapan model wajah Asia Tenggara dibina alat/orang_rupa.py. Pasangan Muslim (perempuan bertudung) sahaja yang masuk ruang dalam masjid
-const ORANG = [['awam-jubah', 1, {}], ['hijab-p', 0, {}], ['awam-l', 1, {}], ['awam-p', 0, {}], ['hud-l', 1, {}], ['gaya-p', 0, {}], ['pakcik', 1, {}], ['makcik', 0, {}], ['awam-kafiyeh', 1, {}], ['awam-raya', 0, {}]], MUSLIM = new Set([0, 4]);
+export const ORANG = [['awam-jubah', 1, {}], ['hijab-p', 0, {}], ['awam-l', 1, {}], ['awam-p', 0, {}], ['hud-l', 1, {}], ['gaya-p', 0, {}], ['pakcik', 1, {}], ['makcik', 0, {}], ['awam-kafiyeh', 1, {}], ['awam-raya', 0, {}]], MUSLIM = new Set([0, 4]);
 export async function binaPelawat(W, sc, bil, rupa) {
   const L = W.pelawat = [], fr = new T.Frustum(), m = new T.Matrix4(), bo = new T.Sphere(V(), 2.8), RM = W.pj.bandar.istana.luar.rumah, dalam = bolehDatang();
   for (let j = 0; j < bil; j += 2) {

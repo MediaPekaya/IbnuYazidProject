@@ -36,7 +36,7 @@ export class Bandar {
   }
   suasana(s) {
     this.maju(0); this.istana.suasana(s);
-    this.tanah.material.color.set({ siang: '#ffffff', senja: '#ffeadf', malam: '#a9b4dc' }[s]); this.kota?.suasana(s); this.skrg = s; for (const a of this.awan) { a.material.color.set({ siang: '#ffffff', senja: '#ffc9bd', malam: '#4c5290' }[s]); a.material.opacity = s === 'malam' ? .5 : .95; }
+    this.tanah.material.color.set({ siang: '#ffffff', senja: '#ffeadf', malam: '#a9b4dc' }[s]); this.kota?.suasana(s); this.skrg = s; window.HQpenghuni?.suasana(s); window.HQkubah?.suasana(s); window.HQperonda?.suasana(s); for (const a of this.awan) { a.material.color.set({ siang: '#ffffff', senja: '#ffc9bd', malam: '#4c5290' }[s]); a.material.opacity = s === 'malam' ? .5 : .95; }
   }
   // kota dibina di belakang selepas aplikasi dibuka
   pasangKota(k) { this.kota = k; k.pasangIsyarat(this.istana.luar.lalu.J); if (this.skrg) k.suasana(this.skrg); return k; }

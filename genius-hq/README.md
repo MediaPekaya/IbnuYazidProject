@@ -69,3 +69,25 @@ Punca: cip grafik tablet kurang tepat membezakan jarak. `aturNear()` dalam `main
 - `src/kanvas.js`: lukis gambar melalui `kanvasT`/`kanvasC` supaya saiznya dikecilkan di peranti sentuh. Salinan dalam memori utama dilepaskan oleh `lepasGambar` selepas semuanya siap dimuat.
 - Kerja latar selepas skrin terbuka (`window.penuh` dalam `src/main.js`) mesti habis tanpa amaran. Uji aplikasi tanpa `?uji=1` juga, kerana kerja itu tidak berjalan dalam mod ujian.
 - Jika telefon kehabisan memori grafik, aplikasi membuka semula dirinya (paling banyak tiga kali dalam lima minit).
+
+## Penghuni bandar
+`src/penghuni.js` (jadual harian: keluar rumah, kedai, taman, pantai, pulang) dan `src/ramai.js` (lukisan orang ramai). Mereka guna watak orang awam, bukan agent OpenBot: jangan masukkan ke `W.agents`. Di pantai semua berpakaian sopan.
+
+## Iron dome
+Kedudukan pelancar, meriam dan radar dalam `src/pelankubah.js`; tingkah laku dalam `src/kubahbesi.js`; asap dan letupan dalam `src/asapapi.js`. Meriam daripada `aset/kubah/meriam.glb` (kredit `LESEN.txt`, dibina `alat/kubah.mjs`). Jangan letak senjata di masjid.
+
+Serangan boleh datang daripada sistem lain melalui `window.GeniusHQ`:
+
+- `serang({ bil, arah, jenis, sasaran, lewat })`: `arah` `utara`/`selatan`/`timur`/`barat`, `jenis` `roket`/`peluru`/`berpandu`/`dron`
+- `jejak({ pos, musnah(pos) })`: daftarkan objek sendiri (peluru, pesawat) supaya dipintas; `pos` ialah Vector3 yang dikemas kini setiap bingkai
+- `keadaan()`: ancaman, pemintas, baki, musnah
+
+Butang cubaan: pop-up bangunan > Iron Dome.
+
+## Dron meronda
+`src/peronda.js`: dua belas dron di menara besi berlepas, meronda kompleks dan bandar, memeriksa bangunan dan pulang mengecas sendiri. Bila ada serangan semuanya meluru ke pagar arah ancaman dan menembak (`W.kubah.penembak`). Dron diraja istana dan dron air tidak ikut, dan dron meronda tidak masuk istana.
+
+- Laluan luar: `KOMPLEKS` dan `BANDAR`; laluan dalam: `MASUK`. Aras dikira sendiri daripada peta ketinggian (`W.dron.tinggi`).
+- Pintu dan ruang dalam: `src/ruangdron.js`. Hanya dron yang muat pintu boleh masuk, ketika bangunan dibuka dan bukan waktu solat. Dron yang dikawal user ikut peraturan pintu yang sama.
+- Klik dron yang sedang terbang untuk ikut; butang Kawal mengambil alih dari tempat ia berada, dan bila dilepaskan ia sambung meronda.
+- Bilah kipas: `src/kipasdata.js`, dijana `alat/kipas.mjs`. Jalankan semula bila model dron ditambah atau diubah.

@@ -297,7 +297,7 @@ export class Pejabat {
   }
   // Setiap bangunan sentiasa ada. Bumbung hanya dibuka (pudar lembut) bila yang dilihat memang di dalam bangunan itu.
   paparZon(cam, f, dt = 1, orang = 0) {
-    const jauh = cam.position.distanceTo(f), luar = this.luarSaja && jauh > 13; paparBangsal(cam, f, this.luarSaja && jauh > 9); this.lampauJauh = jauh > 96;
+    const jauh = cam.position.distanceTo(f), luar = this.luarSaja && jauh > 13 || !!this.paksaLuar; paparBangsal(cam, f, this.luarSaja && jauh > 9); this.lampauJauh = jauh > 96;
     this.bandar.istana.luar.lalu.lukis(cam, f); this.bandar.kota?.lukis(cam, uji0() ? 99 : 1); LUBANG.uPdF.value.copy(f); { const u = luar ? 0 : orang ? 2.6 : jauh * .42 * (1 - T.MathUtils.smoothstep(jauh, 42, 62)), r = LUBANG.uPdR; r.value += (u - r.value) * Math.min(1, dt * 5); if (u === 0 && r.value < .02) r.value = 0; }
     for (const z of Object.values(this.zon)) { const q = z.ruang, o = z.buka ? 1.2 : .1; z.buka = jauh < (z.buka ? 92 : 84) && !luar && f.x > q.x1 - o && f.x < q.x2 + o && f.z > q.z1 - o && f.z < q.z2 + o;
       const u = z.uPudar, t = z.buka ? 1 : 0; u.value += Math.sign(t - u.value) * Math.min(Math.abs(t - u.value), dt / .55); z.bumbung.visible = u.value < 1; z.s.visible = !!(z.tetap || z.sentiasa || u.value > 0); if (z.potong) tukarMasjid(z, cam); if (z.tukar) z.tukar(cam, f); }
