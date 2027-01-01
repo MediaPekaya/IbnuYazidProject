@@ -60,3 +60,11 @@ Punca: cip grafik tablet kurang tepat membezakan jarak. `aturNear()` dalam `main
 - Bangsal rehat istana: `src/bangsal.js`, dunia `bangsal`, tingkah laku `bangsalRehat` dalam `src/keluarga.js`.
 - Pagar utama, jalan awam, rumah jiran dan trafik: `src/pagarutama.js`, `src/rumahjiran.js`, `src/keretamy.js`.
 - Orang awam: `src/pelawat.js` (lapan pelawat berpasangan, empat pada peranti ringan; bukan ahli `W.agents`). Gerbang utama buka 7 pagi hingga 6 petang; pelawat masuk dari 8 pagi, mula balik 5.25 petang dan semua sudah keluar sebelum 6. Tempat melawat dalam `TEMPAT`; tempahan di ruang tetamu dilayan staf pejabat utama yang sedang lapang (`layanTetamu`), gerak sahaja tanpa mesej rekaan.
+
+## Prestasi telefon, tablet dan iPad
+
+- `src/satugeo.js` menggantikan `mergeGeometries` three.js: hasil padat (arah muka 8 bit, warna 16 bit) dan serpihan asal terus dilepaskan. Bentuk yang sudah digabung tidak boleh dipakai lagi.
+- `aset/kerja.js` (pekerja latar) dan `satukan` dalam `src/jimat.js` menggabungkan benda diam dan membina bentuk ringan ikut jarak (`tahap`). Benda yang bergerak dikeluarkan sendiri; tanda `userData.gerak`, `userData.orang` atau `userData.tunggal` jika tidak patut digabung, `userData.satu` jika bergambar dan boleh digabung.
+- `src/kanvas.js`: lukis gambar melalui `kanvasT`/`kanvasC` supaya saiznya dikecilkan di peranti sentuh. Salinan dalam memori utama dilepaskan oleh `lepasGambar` selepas semuanya siap dimuat.
+- Kerja latar selepas skrin terbuka (`window.penuh` dalam `src/main.js`) mesti habis tanpa amaran. Uji aplikasi tanpa `?uji=1` juga, kerana kerja itu tidak berjalan dalam mod ujian.
+- Jika telefon kehabisan memori grafik, aplikasi membuka semula dirinya (paling banyak tiga kali dalam lima minit).
