@@ -31,7 +31,7 @@ export function binaTempatAnak(pj, i, umur, lelaki) {
 
 const TEMPAT = [[1.7, -5.75], [2.65, -5.45], [3.5, -5.85], [1.25, -4.95], [2.15, -4.6], [3.1, -4.6], [3.75, -5.0]], DEPAN = { x: 2.75, z: -7.15 };
 // tangan bersusun sopan atas riba (kain labuh menutup paras tangan rakaman asal)
-const atasRiba = b => { if (b.ada.Abaya) for (const [s, k] of [['left', 1], ['right', -1]]) b.capai(s, b.titik(k * .075, .735, .345), b.arah(-k * .75, -.12, .7), b.arah(0, -1, -.15)); };
+const atasRiba = b => { if (b.ada.Abaya && b.baju !== 'kerja') for (const [s, k] of [['left', 1], ['right', -1]]) b.capai(s, b.titik(k * .075, .735, .345), b.arah(-k * .75, -.12, .7), b.arah(0, -1, -.15)); };
 const diIstana = a => a?.w.nama === 'istana' || a?.w.nama === 'istana-atas';
 const petak = (w, x, z) => { return w.nama === 'istana' || w.nama === 'istana-atas' ? bilikIst(w.nama, x, z)?.i ?? -1 : w.nama === 'utama' ? (x < -12.1 ? 4 : x < 12.1 ? z > 17.6 ? 5 : 0 : x < 19.3 && z < 8.1 ? 6 : 5) : 0; }; // jangan berdiri di sebalik dinding
 export const BOS = {
