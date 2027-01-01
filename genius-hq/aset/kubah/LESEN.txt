@@ -1,0 +1,6 @@
+meriam.glb dalam folder ini diubah suai (dipermudah, diwarnakan semula, dibahagi kepada tapak, kepala dan laras) oleh alat/kubah.mjs daripada model asal di Sketchfab,
+lesen Creative Commons Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/):
+
+"Phalanx CIWS" oleh DenisGLabrecque, https://sketchfab.com/3d-models/phalanx-ciws-close-in-weapons-system-6c038d4e66634fc4832be5b2d8697a0d
+
+Pelancar, radar, kabin, roket dan peluru berpandu dibina sendiri dalam src/kubahbesi.js.

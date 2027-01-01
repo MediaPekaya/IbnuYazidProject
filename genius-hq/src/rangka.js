@@ -59,7 +59,7 @@ export const detikKain = d => { kedut.value += d; };
 // watak manusia sebenar (alat/orang.py): kulit, kain dan rambut bahan biasa bercahaya, bukan kartun
 // baju yang boleh diwarnakan: 1 = bahagian atas sahaja, 2 = seluruh baju labuh
 const CATBAJU = { hud: 1, putih: 1, 'staf-b': 1, 'lelaki-ridak': 2, 'lelaki-jubah': 2, 'muslimah-salju': 2, 'muslimah-raya': 2, 'muslimah-sakura': 2 };
-function hiasNyata(m, kibar, warna, selimut, nama) {
+export function hiasNyata(m, kibar, warna, selimut, nama) {
   const n = m.name, kain = /Baju|Tudung|Telekung|Pelitup|Kopiah|Kasut|Alat/.test(n); bergerak(m); m.defines.MANUSIA = ''; m.envMapIntensity = n === 'Muka' ? 2 : 1.8; if (n === 'Rambut') m.alphaToCoverage = true;
   const cat = n === 'Baju' && warna?.baju && CATBAJU[nama] ? new T.Color(warna.baju).convertLinearToSRGB() : null;
   if (!kain) return; const dulu = m.onBeforeCompile; m.customProgramCacheKey = () => 'nyata' + (n === 'Baju' ? 0 : /Kasut|Alat/.test(n) ? 2 : 1) + (cat ? cat.getHexString() + CATBAJU[nama] : '');

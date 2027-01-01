@@ -19,7 +19,15 @@ const alat = b => {
     kipas(x, y, z) { b.s(.16, .2, x, y, y + .34, z, '#b9bcc0', 10, D); b.s(.22, .1, x, y + .34, y + .5, z, '#c9ccd0', 10, D); return A; }
   }; return A;
 };
+// gerai: bakul kayu berisi buah, kanopi berjumbai, timbang dan papan harga kosong
+const gerai = v => b => {
+  const W = [['#e07a2c', .052], ['#e8bd3c', .05], ['#7fa048', .058], ['#b32f3f', .046], ['#f0a13a', .056], ['#9c4a72', .044]]; for (let i = 0; i < 6; i++) { const x1 = -1.2 + i * .41, x2 = x1 + .34, [c, r] = W[(i + v) % 6]; for (const [a, e, z1, z2] of [[x1 - .02, x2 + .02, .58, .6], [x1 - .02, x2 + .02, 1.2, 1.22], [x1 - .02, x1, .6, 1.2], [x2, x2 + .02, .6, 1.2]]) b.k(a, e, .88, 1.0, z1, z2, '#b98a55', D);
+    for (let q = 0; q < 26; q++) { const g = q > 17, G = new T.IcosahedronGeometry(r * (.9 + .2 * rn(q + i * 7)), 1), nx = 3, k = g ? q - 18 : q; G.translate(x1 + .06 + (k % nx) * .11 + (g ? .03 : 0) + rn(q * 3 + i) * .02, 1.0 + (g ? .07 : 0), .66 + Math.floor(k / nx) * (g ? .17 : .095) + rn(q * 5) * .02); b.g(G, c, { ...D, l: 1 }); } }
+  for (let i = 0; i < 12; i++) for (const z of [-1.72, 1.72]) b.k(-1.7 + i * .2833, -1.7 + i * .2833 + .27, 2.2, 2.42, z - .01, z + .01, i % 2 ? '#ffffff' : ['#cf3557', '#2f7fd0', '#f2b632', '#2a8fa6', '#8a8f98'][v], D);
+  b.s(.1, .12, 1.15, .88, 1.0, .95, '#d7dadd', 12, D); b.s(.13, .13, 1.15, 1.0, 1.02, .95, '#eef0f1', 12, D); b.k(-1.28, 1.28, .05, .1, -1.3, -.6, '#a5794a', D); for (let i = 0; i < 3; i++) b.k(-1.2 + i * .8, -.55 + i * .8, .1, .45, -1.25, -.75, '#b98a55', D);
+};
 export const PERINCI = {
+  ...Object.fromEntries([0, 1, 2, 3, 4].map(v => ['gerai' + v, gerai(v)])),
   teres: b => { const A = alat(b), n = 6, w = 6.6, X0 = -n * w / 2; A.talang(X0 - .4, X0 + n * w + .4, 6.6, -5.1, 1, Array.from({ length: n + 1 }, (_, i) => X0 + i * w), 3.5, -5.92); A.talang(X0 - .4, X0 + n * w + .4, 6.6, -18.7, -1, Array.from({ length: n + 1 }, (_, i) => X0 + i * w + (i === n ? -.2 : .2)), .1, -18); b.k(X0 - .45, X0 + n * w + .45, 9.1, 9.24, -12.02, -11.78, '#7d3b2c', D);
     for (let i = 0; i < n; i++) { const x = X0 + i * w, xm = x + w / 2; A.ac(xm + 2.72, 3.75, -5.94).ac(xm - 2.4, 3.4, -18, -1).ac(xm + 2.3, 1.1, -18, -1); A.jeriji(xm - .9, .5, 3.1, 1.95, -6).jeriji(xm, .9, 2.2, 1.3, -18, -1); A.lampu(xm + 1.05, 2.15, -5.96).lampu(xm - 2.9, 2.3, -5.96);
       // serambi: siling, tangga, ambang pintu, rak kasut dan nombor rumah

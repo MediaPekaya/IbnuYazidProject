@@ -1,4 +1,5 @@
 // Tumbuhan berdaun lebat untuk seluruh kawasan: pokok, sakura, palma, semak berbunga, topiari. Semua guna satu tekstur daun dan dilukis berkumpulan supaya ringan.
+import { atasKubah } from './pelankubah.js';
 import * as T from 'three';
 import { mergeGeometries } from './satugeo.js';
 import { gelapkan } from './pejabat.js';
@@ -43,7 +44,7 @@ const T0 = (x, y, z) => new T.Vector3(x, y, z); export const BENTUK = {
   pakis: () => { const G = mula(), [ua, ub] = uvSel(3); for (let k = 0; k < 14; k++) { const a = k * 2.4, Ls = .75 + (k % 3) * .12, o = G.P.length / 3, m = 4, ca = Math.cos(a), sa = Math.sin(a); for (let q = 0; q <= m; q++) { const u = q / m, R = Ls * u, y = .1 + (.5 + (k % 4) * .16) * Math.sin(u * 2.2) - u * u * .3; for (const s of [-1, 1]) { G.P.push(ca * R - sa * s * .17, y, sa * R + ca * s * .17); G.N.push(ca * .4, .85, sa * .4); G.U.push(ua + (.5 + s * .5) * .246 + .002, ub + (1 - u) * .49 + .005); const g = .6 + .5 * u; G.C.push(g, g, g); } } for (let q = 0; q < m; q++) { const b = o + q * 2; G.I.push(b, b + 1, b + 2, b + 1, b + 3, b + 2); } } return [siapG(G)]; },
   pasu: () => { const G = mula(); for (let k = 0; k < 5; k++) { const a = k * PI / 5 + .2; const o = G.P.length / 3, [ua, ub] = uvSel(7); for (const [i, j] of [[-1, 0], [1, 0], [1, 1], [-1, 1]]) { G.P.push(Math.cos(a) * i * .42, j * .95, Math.sin(a) * i * .42); G.N.push(Math.cos(a) * i * .5, .75, Math.sin(a) * i * .5); G.U.push(ua + (i * .5 + .5) * .246 + .002, ub + (1 - j) * .49 + .005); const g = .62 + .45 * j; G.C.push(g, g, g); } G.I.push(o, o + 1, o + 2, o, o + 2, o + 3); } return [siapG(G)]; }
 };
-export const tumbuh = (jenis, x, y, z, s = 1, tinggi = 1) => { L.push([jenis, x, y, z, s, tinggi]); };
+export const tumbuh = (jenis, x, y, z, s = 1, tinggi = 1) => { if (atasKubah(x, z)) return; L.push([jenis, x, y, z, s, tinggi]); };
 let mD, mK, mT; const TERANG = new Set(['sakura', 'hidra', 'hidrau', 'ungu', 'melati']), terang = { siang: '#ffffff', senja: '#ffe4da', malam: '#ffe9e2' }; const warna = { siang: '#ffffff', senja: '#ffd8c4', malam: '#7c84c4' };
 export function tanamSemua(sc) {
   const petak = new Map(); for (const l of L) { const k = l[0] + '|' + Math.floor((l[1] + 200) / 96) + '|' + Math.floor((l[3] + 200) / 96); (petak.get(k) || petak.set(k, []).get(k)).push(l); }
