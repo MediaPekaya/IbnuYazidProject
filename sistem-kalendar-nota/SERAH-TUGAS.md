@@ -58,7 +58,7 @@ node live-push.mjs                    # laman sebenar: aplikasi mendaftar push (
 ## Kehendak tetap pemilik
 - Setiap kemas kini terus diterbitkan ke semua aplikasi, commit, dan push `main`.
 - Setiap kemas kini dihantar sebagai notifikasi push kepada semua pengguna (`alat/maklum.mjs`): apa yang dikemas kini, ditambah baik dan ditambah. Ayat formal dan kemas, bukan ayat sembang.
-- Hujung setiap balasan, beri 3 link:
+- Hujung setiap balasan tentang Kalendar Nota (projek ini sahaja, jangan dalam balasan projek lain), beri 3 link:
   1. Buka aplikasi: https://kalendar-nota-bayu.firebaseapp.com
   2. APK Android: https://mediapekaya.github.io/IbnuYazidProject/kalendar-nota/KalendarNota.apk
   3. Pasang di iPhone, iPad, Mac dan PC: https://kalendar-nota-bayu.firebaseapp.com/#pasang

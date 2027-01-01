@@ -97,3 +97,35 @@ vec3 latar(vec2 v,float a,float t){
   float aw=smoothstep(.5,.8,fb(vec2(p.x*1.3+t*.012,v.y*5.5))); c=mix(c,W2,aw*.28*smoothstep(.85,.25,v.y));
   c+=W2*.30*exp(-length((v-vec2(.5,.14))*vec2(a*.9,2.2))*3.); c*=mix(.52,.85,smoothstep(.2,.9,v.y)); return mix(W0*.55,c,smoothstep(.06,.12,v.y+.05*fb(vec2(p.x*2.2,1.)))); 
 }`;
+
+// Kesan di atas rakaman sebenar (medan "kesan" dalam latar). G = bingkai rakaman, ra = nisbahnya.
+export const KESAN = `
+vec3 pad(vec2 z,float a){vec2 u=z-.5;u*=a>ra?vec2(1.,ra/a):vec2(a/ra,1.);return texture(G,u*ks+.5).rgb;}
+vec3 rakaman(vec2 z,float a,float t){
+  if(KESAN==1){ // lautan api: barisan api bersusun hingga ke ufuk
+    float uf=.735; vec3 b=mix(vec3(.16,.030,.006),vec3(.030,.008,.008),smoothstep(uf-.02,1.,z.y)); b+=vec3(.85,.26,.05)*exp(-abs(z.y-uf)*13.)*.75;
+    float as=fb(vec2(z.x*2.6*a*2.,z.y*3.2-t*.05)+fb(z*5.+t*.03)); b+=vec3(.34,.085,.03)*smoothstep(.45,.85,as)*smoothstep(uf-.05,uf+.12,z.y);
+    for(int k=0;k<8;k++){float f=float(k)/7.,d=pow(f,1.75),y0=mix(uf-.015,-.14,d),h=mix(.060,.62,d),lb=h*ra/a*.78; // dari jauh ke dekat
+      float q=(z.y-y0)/h; if(q>1.)continue; if(q<0.){b*=mix(.97,.72,f);continue;}
+      vec3 c=vec3(0.); for(int j=0;j<2;j++){ // dua lapisan berselang supaya tiada garis sambungan
+        float x=z.x/lb+h1(vec2(float(k),3.))*7.+float(j)*.5+sin(t*.13+float(k))*.03,i=floor(x);x=fract(x);float w=x*(1.-x)*4.;w*=w; x=x*.60+.40*h1(vec2(i,float(k*2+j)+5.)); // jendela berlainan, tidak dicermin
+        float g=.80+.45*h1(vec2(i*1.7,float(k)+9.)); c+=textureLod(G,vec2(mix(.04,.96,x),clamp(mix(.16,1.,q/g),0.,.99)),mix(1.6,0.,f)).rgb*w*smoothstep(1.,.45,q/g);}
+      c*=smoothstep(0.,.16,q)*mix(.50,.95,f); c=mix(c*vec3(1.,.66,.45),c,f); b=b*(1.-.5*min(c.r,1.)*f)+c; b+=vec3(.30,.060,.012)*(1.-f)*exp(-q*3.)*.22; }
+    return b; }
+  if(KESAN==2){ // pusaran: api sebenar ditarik berpusing ke tengah
+    vec2 q=(z-vec2(.5,.47))*vec2(a,1.); float l=length(q)+1e-4,an=atan(q.y,q.x)/6.28318; vec3 s=vec3(0.);
+    for(int k=0;k<2;k++){float ph=fract(t*.085+float(k)*.5),w=1.-abs(ph*2.-1.);float lr=log(l)*.42+ph*.9+float(k)*.37;
+      float x=an*2.+log(l)*.55+t*.045+float(k)*.31; x=abs(fract(x)*2.-1.); s+=textureLod(G,vec2(mix(.05,.95,x),.15+.80*abs(fract(lr)*2.-1.)),0.).rgb*w;}
+    float l2=smoothstep(.02,.50,l); s*=mix(.10,1.15,l2); s+=vec3(1.,.30,.05)*exp(-l*5.5)*.22; return s*vec3(1.06,.86,.72); }
+  vec3 b=pad(z,a);
+  if(KESAN==3){ // jalan ditelan kabus gelap; habis hilang selepas blok terakhir babak dibaca
+    float p=smoothstep(-20.,5.,KL),g=dot(b,vec3(.3,.5,.2)); b=mix(vec3(g),b,.60)*vec3(.90,.86,.86); b=(b-.42)*1.35+.42; b=max(b,0.);
+    float jl=abs(z.x-.5)*a/(.02+.62*max(.72-z.y,0.)); b*=mix(vec3(1.),mix(vec3(1.10,1.06,1.0),vec3(.46),smoothstep(.55,1.6,jl)),smoothstep(.725,.66,z.y)); // jalan lebih terang daripada tanah sekeliling
+    float n=fb(vec2(z.x*a*3.2-t*.055,z.y*4.+t*.03)+fb(z*6.-t*.04)*1.3),jauh=smoothstep(.06,.74,z.y);
+    float k=clamp(jauh*(.55+1.1*p)+p*1.20-.42+(n-.5)*1.1*(.35+p),0.,1.); vec3 kb=mix(vec3(.040,.036,.050),vec3(.27,.235,.26),n)*(1.-.60*p);
+    return mix(b,kb,k*.97); }
+  if(KESAN==4){ // jalan lurus menuju cahaya
+    vec2 s0=vec2(.5,.715); vec2 q=(z-s0)*vec2(a,1.); float l=length(q); b*=vec3(1.10,.88,.62)*.80; float dk=smoothstep(.72,.98,z.y); b=mix(b,b*vec3(.38,.46,.72),dk*.8);
+    float an=atan(q.x,q.y); float sr=.5+.5*sin(an*11.+t*.10)*sin(an*23.-t*.07); b+=vec3(1.,.72,.36)*(exp(-l*7.5)*.95+exp(-l*2.6)*.34*(.55+.75*sr));
+    b+=vec3(1.,.80,.50)*exp(-pow(abs(q.x)/(.018+.20*max(s0.y-z.y,0.)),2.))*smoothstep(.0,.06,s0.y-z.y)*.20; b+=vec3(1.,.93,.78)*smoothstep(.034,.022,l)*.9; return b; }
+  return b; }`;

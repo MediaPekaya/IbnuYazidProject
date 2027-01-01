@@ -1,6 +1,6 @@
 // Enjin Izzul Edit 1: teks ayat tergantung dalam ruang 3D, satu kamera terbang ikut bacaan.
 // Semua gerakan dikira daripada masa (saat), jadi setiap frame boleh dijana berasingan dan hasilnya sama.
-import {TEMA,GLSL} from './latar.js';
+import {TEMA,GLSL,KESAN} from './latar.js';
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)), mix=(a,b,t)=>a+(b-a)*t, D=Math.PI/180;
 const lembut=x=>{x=clamp(x,0,1);return x*x*x*(x*(x*6-15)+10)};               // ease masuk & keluar, puncak di tengah
 const rawak=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
@@ -103,9 +103,10 @@ export async function sedia(k){K=k;[W,H]=k.saiz;H0=Math.min(W,H);asp=W/H;TAN=Mat
   for(const l of L){const T=TEMA[l.tema]||TEMA.gradien,w=(l.warna||T.warna).map(hex),[d,h]=l.blok||[0,k.blok.length-1];
     const bl=seg.filter(s=>{const i=blok.indexOf(s.b)-1;return i>=d&&i<=h}),s0=seg.indexOf(bl[0]),s1=seg.indexOf(bl.at(-1));
     babak.push({...l,w2:w[2],a:d===0?0:bl[0].a,kl:bl.at(-1).a,masuk0:s0>1?seg[s0-1].keluar0:-1,masuk1:s0>1?seg[s0-1].keluar1:-1,img:null,
-      p:prog(FS,`#define TM ${l.fail?-1:T.id}\nconst vec3 W0=vec3(${f(w[0])}),W1=vec3(${f(w[1])}),W2=vec3(${f(w[2])});uniform float t,ra,trg,ks,gp;uniform vec2 px,gs;in vec2 v;out vec4 o;
+      p:prog(FS,`#define TM ${l.fail?-1:T.id}\n#define KESAN ${{lautan:1,pusar:2,kabus:3,suria:4}[l.kesan]||0}\nconst vec3 W0=vec3(${f(w[0])}),W1=vec3(${f(w[1])}),W2=vec3(${f(w[2])});uniform float t,ra,trg,ks,gp;uniform vec2 px,gs;in vec2 v;out vec4 o;
 ${GLSL}
-void main(){vec3 b;vec2 z=(v-.5)*.965+.5+gs;float a=px.x/px.y;if(TM<0){vec2 u=z-.5;u*=a>ra?vec2(1.,ra/a):vec2(a/ra,1.);b=texture(G,u*ks+.5).rgb*(1.-gp*exp(-pow(abs(v.y-.45)/.25,4.)));}else b=latar(${T.id===0?'v':'z'},a,t);o=vec4(b*trg,1);}`)});
+${KESAN}
+void main(){vec3 b;vec2 z=(v-.5)*.965+.5+gs;float a=px.x/px.y;if(TM<0){b=rakaman(z,a,t);b*=(1.-gp*exp(-pow(abs(v.y-.45)/.25,4.)));}else b=latar(${T.id===0?'v':'z'},a,t);o=vec4(b*trg,1);}`)});
     if(!l.fail&&T.aset)babak.at(-1).img=await muat(T.aset);if(l.fail&&!l.video)babak.at(-1).img=await muat(l.fail)}
   P.akhir=prog(FS,`const vec3 W0=vec3(0),W1=W0,W2=W0;
 #define TM -1

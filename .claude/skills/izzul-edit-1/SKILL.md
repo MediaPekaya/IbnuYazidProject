@@ -37,7 +37,7 @@ Gaya subtitle biru `#38BDF8` dalam `video-subtitle-style` **tidak** dipakai di s
    python3 alat/ayat.py 26:87-89 --maksud maksud.json --tema gradien --audio rakaman.mp3 --keluar <folder>/projek.json
    ```
    Teks Arab diambil daripada Tanzil Uthmani. **Jangan salin Arab daripada PDF dan jangan taip sendiri.** Jika Arab dalam PDF berbeza ayat daripada nombor yang tertulis, beritahu user.
-4. **Masa bacaan.** `pip install faster-whisper scipy` dalam venv, kemudian `python3 alat/masa.py <folder>/projek.json`. Ia mengesan ayat yang diulang. Baris `<- SEMAK` dan amaran ayat tiada mesti disemak dengan tangan. Banding setiap masa `mula` dengan rehat nafas dalam gelombang bunyi. Betulkan terus dalam `bacaan`. Jika rakaman bergema, model kecil kerap silap dengar: dengar setiap rangkai kata berasingan, dan cari permulaannya pada spektrogram (`showspectrumpic`). Isti'azah dan Basmalah di awal tidak perlu blok; nama surah kekal di skrin waktu itu.
+4. **Masa bacaan.** `pip install faster-whisper scipy` dalam venv, kemudian `python3 alat/masa.py <folder>/projek.json`. Ia mengesan ayat yang diulang. Baris `<- SEMAK` dan amaran ayat tiada mesti disemak dengan tangan. Banding setiap masa `mula` dengan rehat nafas dalam gelombang bunyi. Betulkan terus dalam `bacaan`. Jika rakaman bergema, model kecil kerap silap dengar: dengar setiap rangkai kata berasingan, dan cari permulaannya pada spektrogram (`showspectrumpic`). Cara paling tepat untuk rakaman bergema: `python3 alat/jajar.py rakaman.m4a 33:63-69 [--ulang 33:67 33:66@5]` memberi masa setiap perkataan daripada teks yang sudah diketahui. Bahagian yang diulang imam: bandingkan `skor` dengan dan tanpa `--ulang`. Isti'azah dan Basmalah di awal tidak perlu blok; nama surah kekal di skrin waktu itu.
 5. **Ayat panjang.** Lebih daripada kira-kira 12 perkataan Arab: pecahkan kepada beberapa blok ikut tempat waqaf, `ayat` sama, maksud dipecah selari, `tanda` hanya pada blok terakhir (yang lain `""`). Selepas itu jalankan semula `masa.py` dan `python3 alat/ayat.py --semak <folder>/projek.json`. Ia mesti keluar SAMA untuk semua ayat.
 6. **Pilih latar** (jadual di bawah).
    Setiap ayat boleh ada latar sendiri. Latar bertukar semasa kamera menyapu:
@@ -46,7 +46,7 @@ Gaya subtitle biru `#38BDF8` dalam `video-subtitle-style` **tidak** dipakai di s
    ```
    `blok` ialah julat indeks blok. `masuk:"naik"` = latar baharu membakar naik dari bawah. `gelap` = gelapkan belakang teks. `teks:[bawah,atas]` (-1 hingga 1) = ruang teks menegak jika ada grafik di atas.
 7. **Uji bingkai dulu:** `node render.mjs <folder>/projek.json --frame 45,110,240,400`. Lihat gambarnya. "frame terpotong" mesti 0, teks mesti jelas, maksud tidak bertindih dengan ayat.
-8. **Pratonton dahulu.** Hantar pratonton bergerak (`--saiz 720x1280`) bagi satu dua ayat pertama. Jana penuh hanya selepas user setuju.
+8. **Pratonton dahulu.** Hantar pratonton bergerak (`--saiz 720x1280 --crf 20`): satu dua ayat pertama, kemudian pratonton penuh. Jana versi akhir 1080x1920 hanya selepas user setuju.
 9. **Jana:** `node render.mjs <folder>/projek.json`. Saiz untuk TikTok: `"saiz":"1080x1920"`. Lain-lain: `--saiz 3840x2160`, `--saiz 1920x1080`, `--dari 5 --hingga 9` untuk sebahagian. Jana di latar belakang; selepas bingkai siap ia masih mengekod seketika. Tunggu baris `siap`.
 10. **Semak sebelum hantar:** tonton helaian bingkai (`fps=1,tile`), pastikan setiap ayat muncul ketika dibaca, bunyi sekitar -14 LUFS. Hantar dengan `SendUserFile`.
 
@@ -74,17 +74,27 @@ Baca maksud ayat, pilih satu tema yang paling dekat dengan isi utamanya, dan ter
 - Warna lain: `"latar":{"tema":"laut","warna":["#gelap","#tengah","#terang"]}`.
 - Gambar atau video sendiri: `"latar":{"fail":"latar.mp4","terang":0.6}`. Video diulang sampai habis. Utamakan stok percuma tanpa manusia, haiwan atau muzik. Turunkan `terang` jika teks kurang jelas.
 - Jangan gambarkan nabi, malaikat atau rupa Allah. Kurangkan gambar sebenar untuk ayat azab.
+- Kesan di atas rakaman sebenar (`"kesan"` bersama `"fail"`):
+
+| `kesan` | Rupa | Rakaman asas | Pernah dipakai |
+|---|---|---|---|
+| `lautan` | barisan api bersusun hingga ke ufuk | api, latar hitam (Mixkit 12417) | 33:65 kekal selama-lamanya |
+| `pusar` | api berpusing ke tengah | api, latar hitam (12417) | 33:66 muka dibalik-balikkan |
+| `kabus` | jalan perlahan-lahan ditelan gelap | jalan lurus menegak (4310) | 33:67 disesatkan dari jalan |
+| `suria` | jalan lurus menuju cahaya | jalan lurus menegak (4310) | 33:70 perkataan yang tepat |
+
+- Rakaman lain yang sesuai: 4113 cahaya menembusi awan (33:69), 8624 hutan hijau bercahaya (33:71), 34744 langit berbintang dan gunung (33:72), 9704 awan gelap dan 30976 matahari terbit (33:73). Ambil dari `https://assets.mixkit.co/videos/<id>/<id>-1080.mp4` atau `-720.mp4`. Kuning yang digelapkan nampak kehijauan: betulkan dengan `selectivecolor=yellows=0 .30 -.30 0`.
 - Tema baharu ditambah dalam `latar.js` (`TEMA` dan fungsi GLSL).
 
 ## Adab dan ketepatan
 
 - Jangan ubah, ringkas atau potong teks ayat. `disahkan` hanya boleh jadi `true` melalui `ayat.py`.
 - Maksud ikut PDF user. Jika PDF tiada maksud untuk satu ayat, `ayat.py` mengisi terjemahan Basmeih dan menandanya sebagai draf; maklumkan kepada user.
-- Jangan letak muzik atau kesan bunyi di bawah bacaan. Jangan ubah kelajuan atau nada suara.
+- Jangan letak muzik atau kesan bunyi di bawah bacaan. Jangan ubah kelajuan atau nada suara. Gema masjid yang ringan pada suara imam ialah permintaan user: `"gema":0.35` (0 = tiada, 0.55 = jelas).
 - Jangan potong rakaman di tengah ayat.
 
 ## Medan `projek.json`
 
-`nama`, `disahkan`, `saiz`, `fps`, `tajuk` (nama surah berbaris Arab), `latar`, `audio`, `potong` [mula, tamat] saat dalam rakaman, `intro` (1.6 saat sebelum bunyi), `akhir` (2 saat selepas ayat terakhir), `blok` [{ayat, arab, tanda, maksud}], `bacaan` [{blok, mula, tamat}] saat dalam rakaman asal. Contoh: `templates/izzul-edit-1/contoh/asy-syuara-87-89.json`.
+`nama`, `disahkan`, `saiz`, `fps`, `tajuk` (nama surah berbaris Arab), `latar`, `audio`, `potong` [mula, tamat] saat dalam rakaman, `intro` (1.6 saat sebelum bunyi), `akhir` (2 saat selepas ayat terakhir), `gema` (0 hingga 1), `blok` [{ayat, arab, tanda, maksud}], `bacaan` [{blok, mula, tamat}] saat dalam rakaman asal. Contoh: `templates/izzul-edit-1/contoh/asy-syuara-87-89.json`.
 
 Fon dalam `fon/` semuanya lesen SIL OFL 1.1 (Amiri Quran, Cinzel, Cinzel Decorative).
